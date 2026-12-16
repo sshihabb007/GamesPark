@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D6B43" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Dhaka 999: N3 Ambulance Rush</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Main 60 FPS Top-Down Game Canvas -->
+    <canvas id="game-canvas" class="game-canvas" data-ga-world-surface aria-label="Dhaka N3 Highway Ambulance Game Canvas"></canvas>
+
+    <!-- Live In-Game HUD (Screenshot-Faithful Top Pills + Tactile Controls) -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <!-- Top Row: Area Shield | Timer + Route Pill | Action Buttons -->
+      <div class="hud-top">
+        <!-- Left: N3 Zone Shield & Patient Stability -->
+        <div class="hud-left">
+          <div class="n3-shield">
+            <span class="n3-badge">N3</span>
+            <div class="n3-zone-text">
+              <strong id="hud-zone-name">Banani</strong>
+              <span id="hud-zone-sub">বনানী</span>
+            </div>
+          </div>
+          <div class="vitals-pill" title="Patient Stability">
+            <span class="vitals-heart" aria-hidden="true">♥</span>
+            <div class="vitals-track">
+              <div id="hud-stability-bar" class="vitals-fill" style="width: 100%"></div>
+            </div>
+            <span id="hud-stability-val" class="vitals-num">100%</span>
+          </div>
+        </div>
+
+        <!-- Center: Countdown Timer Pill + Hospital Route Progress Pill (Direct SS Match!) -->
+        <div class="hud-center">
+          <div id="hud-timer-pill" class="timer-pill">
+            <svg class="timer-ring" viewBox="0 0 28 28" aria-hidden="true">
+              <circle class="timer-ring-bg" cx="14" cy="14" r="11" />
+              <circle id="hud-timer-arc" class="timer-ring-fg" cx="14" cy="14" r="11" stroke-dasharray="69.12" stroke-dashoffset="0" />
+            </svg>
+            <span id="hud-timer-text" class="timer-text">0:48</span>
+          </div>
+
+          <div class="route-pill">
+            <div class="route-header">
+              <span class="route-ecg" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16">
+                  <path fill="#E53935" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                  <polyline fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="5,11 9,11 10.5,8 12.5,14 14,11 19,11"/>
+                </svg>
+              </span>
+              <span id="hud-hospital-label" class="route-dest">Get to Kurmitola General Hospital</span>
+              <span id="hud-distance-text" class="route-dist">650 m</span>
+            </div>
+            <div class="route-bar-wrap">
+              <div class="route-bar-track">
+                <div id="hud-route-fill" class="route-bar-fill" style="width: 0%"></div>
+                <div id="hud-route-dot" class="route-bar-dot" style="left: 0%"></div>
+              </div>
+              <span class="route-h-icon" aria-hidden="true">H</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Score + Audio + Language + Pause -->
+        <div class="hud-right">
+          <div class="score-chip">
+            <span id="hud-score-label" class="score-k">Score</span>
+            <strong id="hud-score-val" class="score-v">0</strong>
+          </div>
+          <div class="hud-icon-row">
+            <button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle Sound" title="Sound (M)">🔊</button>
+            <button id="btn-lang-hud" class="icon-btn lang-btn" type="button" aria-label="Switch Language" title="English / বাংলা">বাং</button>
+            <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause Game" title="Pause (P)">❚❚</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Telemetry + Tactile Controls (Desktop + Android Multi-Touch) -->
+      <div class="hud-bottom">
+        <!-- Left Touch Cluster: Steer Left / Right -->
+        <div class="touch-cluster touch-left">
+          <button id="ctrl-left" class="ctrl-pad steer-btn" type="button" data-ga-action="steer-left" aria-label="Steer Left">◀</button>
+          <button id="ctrl-right" class="ctrl-pad steer-btn" type="button" data-ga-action="steer-right" aria-label="Steer Right">▶</button>
+        </div>
+
+        <!-- Center Telemetry Strip -->
+        <div class="telemetry-strip">
+          <div class="speed-box">
+            <strong id="hud-speed-val">0</strong>
+            <span>km/h</span>
+          </div>
+
+          <button id="ctrl-siren-toggle" class="siren-pill active" type="button" title="Toggle Siren">
+            <span class="siren-dot"></span>
+            <span id="hud-siren-label">999 SIREN</span>
+          </button>
+
+          <div class="boost-meter" title="Siren Boost Charge (Space)">
+            <div class="boost-track">
+              <div id="hud-boost-bar" class="boost-fill" style="width: 100%"></div>
+            </div>
+            <span id="hud-boost-label" class="boost-label">BOOST</span>
+          </div>
+
+          <button id="ctrl-cruise-toggle" class="cruise-pill active" type="button" title="Auto-Drive Assist">
+            <span id="hud-cruise-label">AUTO GAS</span>
+          </button>
+        </div>
+
+        <!-- Right Touch Cluster: Brake / Gas / Siren Boost -->
+        <div class="touch-cluster touch-right">
+          <button id="ctrl-brake" class="ctrl-pad pedal-brake" type="button" data-ga-action="brake" aria-label="Brake">BRAKE</button>
+          <button id="ctrl-gas" class="ctrl-pad pedal-gas" type="button" data-ga-action="accelerate" aria-label="Accelerate">GAS</button>
+          <button id="ctrl-boost" class="ctrl-pad pedal-boost" type="button" data-ga-action="siren-boost" aria-label="Siren Boost">
+            <span class="boost-icon">⚡</span>
+            <span>999</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Desktop Key Legend -->
+      <div id="desktop-hints" class="desktop-hints" aria-hidden="true">
+        <span><kbd>A</kbd><kbd>D</kbd> / <kbd>◀</kbd><kbd>▶</kbd> Steer</span>
+        <span><kbd>W</kbd><kbd>S</kbd> Speed</span>
+        <span><kbd>Space</kbd> Siren Boost</span>
+        <span><kbd>H</kbd> Horn</span>
+        <span><kbd>P</kbd> Pause</span>
+      </div>
+    </header>
+
+    <!-- Title & N3 Route Dispatch Menu Overlay -->
+    <section id="overlay-menu" class="overlay-screen" role="dialog" aria-labelledby="menu-title">
+      <div class="dispatch-card">
+        <div class="dispatch-top">
+          <div class="emblem-999">
+            <span class="emblem-cross">+</span>
+            <span class="emblem-num">999</span>
+          </div>
+          <div class="title-block">
+            <div class="n3-kicker">DHAKA–MYMENSINGH HIGHWAY · N3</div>
+            <h1 id="menu-title">Dhaka 999: N3 Ambulance Rush</h1>
+            <p id="menu-subtitle">Part Dhaka traffic with your emergency siren and reach the hospital bay in time.</p>
+          </div>
+          <button id="btn-lang-menu" class="lang-switch-pill" type="button">বাংলা / EN</button>
+        </div>
+
+        <!-- Interactive 7-Stage N3 Corridor Route Picker -->
+        <div class="route-picker-wrap">
+          <div class="route-picker-head">
+            <span id="menu-route-heading">Select N3 Highway Zone (Banani → Joydebpur)</span>
+            <span id="menu-total-stars" class="total-stars">★ 0 / 21</span>
+          </div>
+          <div id="stage-list" class="stage-list" role="listbox" aria-label="N3 Highway Zones"></div>
+        </div>
+
+        <!-- Primary Launch CTAs -->
+        <div class="menu-actions">
+          <button id="btn-start-stage" class="btn-primary" type="button" data-ga-start data-ga-action="start-dispatch">
+            <span class="btn-icon">🚑</span>
+            <span id="btn-start-label">Start Dispatch: Banani</span>
+          </button>
+          <button id="btn-start-endless" class="btn-secondary" type="button">
+            <span class="btn-icon">∞</span>
+            <span id="btn-endless-label">Endless N3 Rush</span>
+          </button>
+        </div>
+
+        <div class="menu-footer">
+          <span id="menu-best-endless">Endless Best: 0</span>
+          <span id="menu-controls-tip">Left 2 lanes: Northbound · Right 2 lanes: Oncoming · Siren parts traffic</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Modal -->
+    <section id="overlay-pause" class="overlay-screen hidden" role="dialog" aria-labelledby="pause-title">
+      <div class="modal-card compact-card">
+        <h2 id="pause-title">Dispatch Paused</h2>
+        <p id="pause-zone-info" class="modal-sub">Banani → Kurmitola General Hospital</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn-primary" type="button">Resume</button>
+          <button id="btn-restart-pause" class="btn-secondary" type="button">Restart Zone</button>
+          <button id="btn-menu-pause" class="btn-ghost" type="button">Route Map</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mission Complete / Game Over Modal -->
+    <section id="overlay-result" class="overlay-screen hidden" role="dialog" aria-labelledby="result-title">
+      <div class="modal-card result-card">
+        <div id="result-badge" class="result-badge win">DELIVERED</div>
+        <h2 id="result-title">Patient Safely Delivered!</h2>
+        <p id="result-cause" class="modal-sub" data-ga-cause>Kurmitola General Hospital reached with 18.4s remaining.</p>
+
+        <div id="result-stars" class="result-stars" aria-label="Star Rating">
+          <span class="star">★</span>
+          <span class="star">★</span>
+          <span class="star">★</span>
+        </div>
+
+        <div class="result-stats">
+          <div class="stat-item">
+            <span id="stat-lbl-score" class="stat-k">Score</span>
+            <strong id="stat-val-score" class="stat-v">0</strong>
+          </div>
+          <div class="stat-item">
+            <span id="stat-lbl-time" class="stat-k">Time Left</span>
+            <strong id="stat-val-time" class="stat-v">0.0s</strong>
+          </div>
+          <div class="stat-item">
+            <span id="stat-lbl-stability" class="stat-k">Stability</span>
+            <strong id="stat-val-stability" class="stat-v">100%</strong>
+          </div>
+          <div class="stat-item">
+            <span id="stat-lbl-nearmiss" class="stat-k">Near Misses</span>
+            <strong id="stat-val-nearmiss" class="stat-v">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-next-stage" class="btn-primary" type="button">Next Zone →</button>
+          <button id="btn-retry" class="btn-secondary" type="button" data-ga-restart>Play Again</button>
+          <button id="btn-menu-result" class="btn-ghost" type="button">Route Map</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#168eff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Super Mario: Prism Kingdom</title>
+  <link rel="icon" type="image/png" href="./assets/icon-512.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world data-ga-art-stage>
+      <canvas id="game-canvas" aria-label="Super Mario Prism Kingdom 2D Platformer"></canvas>
+
+      <!-- Vivid Minimalist Arcade HUD -->
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-group">
+          <span class="hud-pill hud-pill--lives" id="hud-lives" data-ga-meter="lives">♥ 5</span>
+          <span class="hud-pill hud-pill--coins" id="hud-coins" data-ga-meter="coins">● 00</span>
+          <span class="hud-pill hud-pill--score" id="hud-score" data-ga-meter="score">000000</span>
+          <span class="hud-pill hud-pill--power" id="hud-power">SMALL</span>
+        </div>
+
+        <div class="hud-world-pill" id="hud-world">1-1 · SUNLIT MUSHROOM PLAINS</div>
+
+        <div class="hud-group hud-group--right">
+          <span class="hud-pill hud-pill--time" id="hud-time">⏱ 300</span>
+          <button type="button" id="btn-map" class="hud-btn" aria-label="Open World Select" title="World Select">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+              <line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Gamepad">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="4"/>
+              <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
+            <svg id="icon-snd-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="icon-snd-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause" title="Pause (Esc)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Stage Intro Banner -->
+      <div id="stage-banner" class="stage-banner" role="status" aria-live="polite" hidden></div>
+
+      <!-- Multi-Touch Virtual Gamepad Overlay (Auto on Mobile/Android, toggleable on Desktop) -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch gamepad controls">
+        <div class="dpad-cluster">
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">◀</button>
+          <button type="button" class="pad-btn pad-btn--dir pad-btn--down" data-touch="down" aria-label="Crouch or Enter Pipe">▼</button>
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">▶</button>
+        </div>
+        <div class="action-cluster">
+          <button type="button" class="pad-btn pad-btn--fire" data-touch="fire" aria-label="Run and Shoot Fireball">
+            <span>B</span><small>FIRE</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
+            <span>A</span><small>JUMP</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Title & 8-World Select Ready Overlay -->
+      <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
+        <div class="modal-card modal-card--wide">
+          <div class="title-ribbon">PRISM KINGDOM EDITION · 8 WORLDS</div>
+          <h1 id="ready-title" data-ga-copy="title">Super Mario: Prism Kingdom</h1>
+          <p class="modal-sub" data-ga-goal>Run, jump, wall-kick, grab Mushrooms, Fire Flowers &amp; Super Stars across 8 colorful worlds to topple King Magma Bowser!</p>
+
+          <div class="world-grid" id="world-select-grid" role="group" aria-label="Select starting world"></div>
+
+          <div class="controls-strip">
+            <span><strong>Move:</strong> ← → / A D</span>
+            <span><strong>Jump:</strong> Space / W / ↑</span>
+            <span><strong>Run &amp; Fire:</strong> Shift / X / F</span>
+            <span><strong>Pipe / Pound:</strong> ↓ / S</span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">Play Selected World</button>
+          </div>
+          <div class="best-line">Best Score: <strong id="ready-best">0</strong> · Cleared: <strong id="ready-cleared">0 / 8</strong></div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-ribbon">PAUSED</div>
+          <h2 id="pause-title">Adventure Paused</h2>
+          <p class="modal-sub" id="pause-world-label">World 1-1 · Sunlit Mushroom Plains</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">Resume</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="reset">World Select / Reset</button>
+            <button type="button" id="btn-pause-retry-stage" class="btn-ghost">Restart Current Stage</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory / Game Over Overlay -->
+      <section id="overlay-end" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-ribbon" id="end-ribbon">KINGDOM SAVED!</div>
+          <h2 id="end-title">You Rescued the Prism Crown!</h2>
+          <p class="modal-sub" id="end-cause" data-ga-cause></p>
+          <div class="stats-row">
+            <div class="stat-box"><span>SCORE</span><strong id="end-score">0</strong></div>
+            <div class="stat-box"><span>BEST</span><strong id="end-best">0</strong></div>
+            <div class="stat-box"><span>COINS</span><strong id="end-coins">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-end-restart" class="btn-primary" data-ga-ui="restart">Play Again</button>
+            <button type="button" id="btn-end-map" class="btn-secondary">World Select</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

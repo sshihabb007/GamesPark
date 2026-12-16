@@ -1,0 +1,17 @@
+{
+  "name": "MHS Arcade — Game Hub",
+  "short_name": "MHS Arcade",
+  "description": "Unified browser game dashboard featuring Dhaka 999: N3 Ambulance Rush, Super Mario: Prism Kingdom, and SpaceShootMath with signed Android APKs.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070b18",
+  "theme_color": "#0b132b",
+  "icons": [
+    {
+      "src": "./assets/hub-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

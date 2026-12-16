@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111936"/>
+      <stop offset="50%" stop-color="#1b2654"/>
+      <stop offset="100%" stop-color="#0a1026"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4ef2ff"/>
+      <stop offset="50%" stop-color="#ffd53d"/>
+      <stop offset="100%" stop-color="#ff3b5c"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <circle cx="110" cy="110" r="160" fill="#4ef2ff" opacity="0.14"/>
+    <circle cx="420" cy="400" r="180" fill="#ff3b5c" opacity="0.16"/>
+    <!-- Sleek Modern Gamepad Silhouette -->
+    <path d="M138 190 h236 c46 0 78 36 84 88 l8 64 c4 32 -20 56 -50 56 c-22 0 -38 -12 -52 -32 l-24 -34 h-168 l-24 34 c-14 20 -30 32 -52 32 c-30 0 -54 -24 -50 -56 l8 -64 c6 -52 38 -88 84 -88 z" fill="#18254d" stroke="url(#accent)" stroke-width="14"/>
+    <!-- D-Pad -->
+    <rect x="132" y="252" width="76" height="24" rx="8" fill="#4ef2ff"/>
+    <rect x="158" y="226" width="24" height="76" rx="8" fill="#4ef2ff"/>
+    <!-- Action Buttons -->
+    <circle cx="352" cy="240" r="16" fill="#ffd53d"/>
+    <circle cx="384" cy="268" r="16" fill="#28d664"/>
+    <circle cx="320" cy="268" r="16" fill="#4ef2ff"/>
+    <circle cx="352" cy="296" r="16" fill="#ff3b5c"/>
+  </g>
+</svg>

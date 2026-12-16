@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="cardClip">
+      <rect width="512" height="512" rx="108"/>
+    </clipPath>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1484ff"/>
+      <stop offset="60%" stop-color="#4fd4ff"/>
+      <stop offset="100%" stop-color="#c4f3ff"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4757"/>
+      <stop offset="100%" stop-color="#cc182b"/>
+    </linearGradient>
+    <linearGradient id="qblock" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff07a"/>
+      <stop offset="100%" stop-color="#f09b13"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <!-- Cloud -->
+    <g fill="#ffffff" opacity="0.92">
+      <circle cx="110" cy="116" r="34"/><circle cx="152" cy="106" r="42"/><circle cx="196" cy="118" r="32"/>
+    </g>
+    <!-- Green Hill -->
+    <circle cx="256" cy="560" r="240" fill="#26c964"/>
+    <rect x="0" y="420" width="512" height="92" fill="#c9763c"/>
+    <rect x="0" y="410" width="512" height="28" fill="#2be06c"/>
+
+    <!-- Golden ? Block -->
+    <rect x="318" y="96" width="114" height="114" rx="18" fill="url(#qblock)" stroke="#7a4100" stroke-width="8"/>
+    <text x="375" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="76" font-weight="900" fill="#ffffff">?</text>
+
+    <!-- Emerald Pipe -->
+    <rect x="336" y="316" width="104" height="36" rx="6" fill="#22cf5f" stroke="#083d1a" stroke-width="6"/>
+    <rect x="348" y="352" width="80" height="72" fill="#22cf5f" stroke="#083d1a" stroke-width="6"/>
+    <rect x="352" y="320" width="18" height="98" fill="#8effa8" opacity="0.7"/>
+
+    <!-- Hero Red Cap & Star Crest -->
+    <g transform="translate(186, 286)">
+      <!-- Glowing Super Star behind -->
+      <polygon points="0,-128 16,-88 58,-88 24,-62 38,-22 0,-46 -38,-22 -24,-62 -58,-88 -16,-88" fill="#ffd53d" stroke="#ffffff" stroke-width="5"/>
+      <!-- Iconic Red Cap -->
+      <path d="M -92 22 C -92 -56 84 -56 92 22 Z" fill="url(#cap)" stroke="#5c0812" stroke-width="7"/>
+      <rect x="-78" y="14" width="188" height="28" rx="14" fill="#d91b2e" stroke="#5c0812" stroke-width="6"/>
+      <circle cx="8" cy="-14" r="30" fill="#ffffff"/>
+      <text x="8" y="-2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="900" fill="#ff293e">M</text>
+    </g>
+  </g>
+</svg>

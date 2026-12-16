@@ -1,0 +1,11 @@
+{
+  "title": "Super Mario: Prism Kingdom",
+  "subtitle": "Run, jump, power up, and conquer 8 colorful 2D worlds to rescue the Prism Crown.",
+  "start": "Start Adventure",
+  "worldMap": "World Select",
+  "pause": "Pause",
+  "resume": "Resume",
+  "restart": "Restart",
+  "wonTitle": "Kingdom Saved!",
+  "lostTitle": "Game Over"
+}

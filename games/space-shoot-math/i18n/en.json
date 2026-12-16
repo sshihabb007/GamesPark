@@ -1,0 +1,20 @@
+{
+  "title": "SpaceShootMath",
+  "subtitle": "Defend Earth from descending math meteors by solving equations to aim and fire plasma bolts.",
+  "start": "Launch Mission",
+  "endless": "Endless Arcade",
+  "pause": "Pause",
+  "resume": "Resume",
+  "restart": "Play Again",
+  "soundOn": "Sound On",
+  "soundOff": "Muted",
+  "keypad": "Keypad",
+  "wave": "Wave",
+  "score": "Score",
+  "best": "Best",
+  "shields": "Shields",
+  "combo": "Combo",
+  "wonTitle": "Orbit Secured",
+  "lostTitle": "Atmosphere Breached",
+  "lossCause": "Earth's orbital shields dropped to zero after four meteor impacts."
+}

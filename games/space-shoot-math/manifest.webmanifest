@@ -1,0 +1,18 @@
+{
+  "name": "SpaceShootMath",
+  "short_name": "SpaceShootMath",
+  "description": "Arcade mental-math orbital space shooter. Solve equations to aim and blast descending meteors before they reach Earth.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#050914",
+  "theme_color": "#050914",
+  "icons": [
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

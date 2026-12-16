@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="roundCard">
+      <rect width="512" height="512" rx="108"/>
+    </clipPath>
+    <radialGradient id="sky" cx="50%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#132245"/>
+      <stop offset="60%" stop-color="#070d1d"/>
+      <stop offset="100%" stop-color="#040710"/>
+    </radialGradient>
+    <radialGradient id="earth" cx="50%" cy="18%" r="60%">
+      <stop offset="0%" stop-color="#8ad4ff"/>
+      <stop offset="30%" stop-color="#2b82d9"/>
+      <stop offset="75%" stop-color="#0f3c7c"/>
+      <stop offset="100%" stop-color="#061838"/>
+    </radialGradient>
+    <linearGradient id="hull" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8b96a8"/>
+      <stop offset="45%" stop-color="#f6f9ff"/>
+      <stop offset="100%" stop-color="#7a8596"/>
+    </linearGradient>
+    <radialGradient id="goldRock" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fff0a8"/>
+      <stop offset="45%" stop-color="#e5b346"/>
+      <stop offset="100%" stop-color="#6c4514"/>
+    </radialGradient>
+    <radialGradient id="blast" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#74ecff" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#1e6ec7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <g clip-path="url(#roundCard)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <g fill="#ffffff" opacity="0.88">
+      <circle cx="88" cy="112" r="2.5"/><circle cx="152" cy="76" r="1.8"/>
+      <circle cx="235" cy="96" r="2.2"/><circle cx="430" cy="212" r="2.5"/>
+      <circle cx="98" cy="242" r="2.2"/><circle cx="176" cy="204" r="1.6"/>
+      <circle cx="412" cy="312" r="2.0"/><circle cx="122" cy="336" r="1.8"/>
+      <circle cx="294" cy="172" r="1.6"/><circle cx="64" cy="176" r="1.5"/>
+    </g>
+
+    <circle cx="256" cy="690" r="300" fill="#4ec4ff" opacity="0.26"/>
+    <circle cx="256" cy="698" r="290" fill="url(#earth)"/>
+    <path d="M 10 442 Q 256 370 502 442" fill="none" stroke="#c8f2ff" stroke-width="5" opacity="0.92"/>
+
+    <circle cx="372" cy="136" r="64" fill="url(#blast)" opacity="0.55"/>
+    <ellipse cx="372" cy="136" rx="44" ry="38" fill="url(#goldRock)" stroke="#ffe89c" stroke-width="2.5"/>
+    <rect x="312" y="182" width="120" height="36" rx="9" fill="#0b1220" stroke="#4ef2ff" stroke-width="2.5"/>
+    <text x="372" y="206" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#eefcff">7 × 5</text>
+
+    <line x1="252" y1="306" x2="352" y2="158" stroke="#4ef2ff" stroke-width="14" stroke-linecap="round" opacity="0.55"/>
+    <line x1="252" y1="306" x2="352" y2="158" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="352" cy="158" r="18" fill="url(#blast)"/>
+
+    <g transform="translate(232, 344) rotate(26)">
+      <polygon points="-20,44 -10,44 -15,82" fill="#4ef2ff" opacity="0.9"/>
+      <polygon points="10,44 20,44 15,82" fill="#4ef2ff" opacity="0.9"/>
+      <polygon points="0,-24 -64,42 -50,52 -18,38 18,38 50,52 64,42" fill="#b7c3d4" stroke="#ffffff" stroke-width="2" stroke-opacity="0.45"/>
+      <circle cx="-54" cy="44" r="6" fill="#ff6b4a"/>
+      <circle cx="54" cy="44" r="6" fill="#38e08a"/>
+      <path d="M 0 -66 C 18 -34 22 8 20 46 L -20 46 C -22 8 -18 -34 0 -66 Z" fill="url(#hull)" stroke="#1a2438" stroke-width="2.5"/>
+      <path d="M 0 -40 C 9 -28 9 -6 0 6 C -9 -6 -9 -28 0 -40 Z" fill="#101b2e" stroke="#9be2ff" stroke-width="1.8"/>
+    </g>
+
+    <circle cx="116" cy="368" r="36" fill="#0c1322" stroke="#f6b244" stroke-width="5"/>
+    <text x="116" y="377" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="800" fill="#ffd473">×3</text>
+  </g>
+</svg>

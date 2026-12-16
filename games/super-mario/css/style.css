@@ -1,0 +1,492 @@
+/* Super Mario: Prism Kingdom — Vivid Modern Arcade UI & Multi-Touch Gamepad */
+
+:root {
+  --bg-deep: #0b1633;
+  --glass: rgba(10, 18, 42, 0.80);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --ink: #ffffff;
+  --ink-muted: #c6d7f5;
+  --gold: #ffd53d;
+  --red: #ff3247;
+  --emerald: #28d664;
+  --cyan: #4ef2ff;
+  --font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-family: var(--font);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.app-shell,
+.world-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   Top Arcade HUD
+   ========================================================================== */
+.hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 12px) 0 calc(env(safe-area-inset-left, 0px) + 12px);
+  pointer-events: none;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hud-group--right {
+  pointer-events: auto;
+  justify-content: flex-end;
+}
+
+.hud-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(9, 16, 36, 0.74);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.hud-pill--lives { color: #ff7a8a; border-color: rgba(255, 92, 114, 0.45); }
+.hud-pill--coins { color: #ffe166; border-color: rgba(255, 213, 61, 0.45); }
+.hud-pill--score { color: #ffffff; }
+.hud-pill--power {
+  color: #8af7ff;
+  border-color: rgba(78, 242, 255, 0.45);
+  text-transform: uppercase;
+}
+.hud-pill--power.is-fire { color: #ffb347; border-color: rgba(255, 165, 50, 0.7); }
+.hud-pill--power.is-star {
+  background: linear-gradient(90deg, #ff4f79, #ffd53d, #28d664, #4ef2ff);
+  color: #0b1224;
+  text-shadow: none;
+}
+
+.hud-world-pill {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(9, 16, 36, 0.76);
+  border: 1.5px solid rgba(255, 213, 61, 0.4);
+  color: #fff6c9;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+
+.hud-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  background: rgba(9, 16, 36, 0.76);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: transform 90ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.hud-btn:hover { background: rgba(25, 42, 86, 0.92); border-color: var(--gold); }
+.hud-btn:active { transform: scale(0.92); }
+.hud-btn[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); }
+
+/* ==========================================================================
+   Stage Banner Toast
+   ========================================================================== */
+.stage-banner {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: rgba(8, 16, 38, 0.86);
+  border: 2px solid var(--gold);
+  color: #fff7cf;
+  font-size: clamp(0.76rem, 2.2vw, 1rem);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  animation: stagePop 2.1s ease forwards;
+}
+
+@keyframes stagePop {
+  0% { opacity: 0; transform: translate(-50%, 14px) scale(0.92); }
+  14% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -10px) scale(0.97); }
+}
+
+/* ==========================================================================
+   Multi-Touch Virtual Gamepad (Auto on Android/Touch, Toggleable on Desktop)
+   ========================================================================== */
+.touch-controls {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 calc(env(safe-area-inset-right, 0px) + 18px) calc(env(safe-area-inset-bottom, 0px) + 16px) calc(env(safe-area-inset-left, 0px) + 18px);
+  pointer-events: none;
+}
+
+body.touch-open .touch-controls {
+  display: flex;
+}
+
+.dpad-cluster,
+.action-cluster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.pad-btn {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.36);
+  background: rgba(12, 22, 48, 0.62);
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 900;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 60ms ease, background-color 80ms ease;
+}
+
+.pad-btn small {
+  font-size: 0.54rem;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+
+.pad-btn--down {
+  width: 52px;
+  height: 52px;
+  font-size: 1.05rem;
+}
+
+.pad-btn--fire {
+  width: 64px;
+  height: 64px;
+  background: rgba(255, 68, 78, 0.72);
+  border-color: rgba(255, 200, 205, 0.65);
+}
+
+.pad-btn--jump {
+  width: 72px;
+  height: 72px;
+  background: rgba(34, 212, 102, 0.76);
+  border-color: rgba(200, 255, 220, 0.72);
+}
+
+.pad-btn.is-down {
+  transform: scale(0.91);
+  filter: brightness(1.22);
+}
+
+/* ==========================================================================
+   Title / World Map / Pause / Victory Modals
+   ========================================================================== */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(6, 12, 28, 0.58);
+  backdrop-filter: blur(7px);
+}
+
+.modal-card {
+  width: min(640px, 95vw);
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 20px 22px 18px;
+  border-radius: 22px;
+  background: linear-gradient(165deg, rgba(16, 28, 64, 0.95), rgba(8, 15, 36, 0.97));
+  border: 2px solid rgba(255, 213, 61, 0.42);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  text-align: center;
+}
+
+.modal-card--compact {
+  width: min(380px, 92vw);
+}
+
+.title-ribbon {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff3247, #ff9f43);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  margin-bottom: 8px;
+  box-shadow: 0 4px 14px rgba(255, 50, 71, 0.4);
+}
+
+.modal-card h1,
+.modal-card h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.45rem, 3.6vw, 2.05rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.modal-sub {
+  margin: 0 0 14px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+/* 8-World Colorful Stage Selector Grid */
+.world-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.world-tile {
+  position: relative;
+  padding: 9px 8px 8px;
+  border-radius: 13px;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 110ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.world-tile::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--w-grad);
+}
+
+.world-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.world-tile.is-selected {
+  border-color: var(--gold);
+  background: rgba(255, 213, 61, 0.14);
+  box-shadow: 0 0 0 2px rgba(255, 213, 61, 0.25), 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.world-tile-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffe380;
+  margin-top: 2px;
+}
+
+.world-tile-name {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-top: 3px;
+  line-height: 1.22;
+  color: #ffffff;
+}
+
+.controls-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 0.72rem;
+  color: #cde0ff;
+  margin-bottom: 14px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.stat-box {
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stat-box span {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  letter-spacing: 0.08em;
+}
+
+.stat-box strong {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.modal-actions--stack {
+  flex-direction: column;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost {
+  min-height: 46px;
+  padding: 11px 24px;
+  border-radius: 13px;
+  font-size: 0.95rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 90ms ease, filter 120ms ease;
+}
+
+.btn-primary {
+  flex: 1 1 180px;
+  border: 2px solid #fff3a8;
+  background: linear-gradient(135deg, #ff3247, #ff8f26);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(255, 72, 66, 0.45);
+}
+
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-secondary {
+  flex: 1 1 150px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(26, 44, 88, 0.9);
+  color: #ffffff;
+}
+
+.btn-ghost {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.best-line {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.best-line strong { color: var(--gold); }
+
+/* Responsive Compact Phone Layout */
+@media (max-width: 720px) {
+  .hud-world-pill { display: none; }
+  .hud-pill { font-size: 0.7rem; padding: 4px 8px; }
+  .world-grid { grid-template-columns: repeat(2, 1fr); }
+  .controls-strip { display: none; }
+  .pad-btn { width: 56px; height: 56px; font-size: 1.2rem; }
+  .pad-btn--down { width: 46px; height: 46px; }
+  .pad-btn--jump { width: 66px; height: 66px; }
+  .pad-btn--fire { width: 58px; height: 58px; }
+}
