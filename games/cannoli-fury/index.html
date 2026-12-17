@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#e69b28">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Cannoli Fury 2 — 1940s Gangster Warehouse Shooter</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = { corePlugins: { preflight: false } };
+    }
+  </script>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body class="bg-slate-950 text-amber-50 select-none overflow-hidden">
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world data-ga-art-stage>
+      <canvas id="game-canvas" aria-label="Cannoli Fury 2 Comic Gangster Warehouse Action Shooter"></canvas>
+
+      <!-- Compact Comic-Noir Glass HUD -->
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-group hud-group--left">
+          <span class="hud-pill hud-pill--hp" id="hud-hp" data-ga-meter="hp">♥ 100</span>
+          <span class="hud-pill hud-pill--weapon" id="hud-weapon" data-ga-meter="weapon">TOMMY 16/16</span>
+          <span class="hud-pill hud-pill--grenade" id="hud-grenades" data-ga-meter="grenades">💣 6</span>
+          <span class="hud-pill hud-pill--score" id="hud-score" data-ga-meter="score">000000</span>
+        </div>
+
+        <div class="hud-stage-pill" id="hud-stage">STAGE 1 · PIER 19 WAREHOUSE</div>
+
+        <div class="hud-group hud-group--right">
+          <span class="hud-pill hud-pill--combo" id="hud-combo" hidden>×2</span>
+          <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Toggle Touch Controls">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="4"/>
+              <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-mute" class="hud-btn" aria-label="Mute or unmute audio" aria-pressed="false" title="Mute / Unmute (M)">
+            <svg id="icon-snd-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="icon-snd-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause game" title="Pause (Esc)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Stage / Wave Announcement Banner -->
+      <div id="stage-banner" class="stage-banner" role="status" aria-live="polite" hidden></div>
+
+      <!-- Multi-Touch Virtual Gamepad (Auto on Touch / <=960px, Toggleable on Desktop) -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch combat controls">
+        <div class="touch-left">
+          <div class="dpad-row">
+            <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">◀</button>
+            <button type="button" class="pad-btn pad-btn--drop" data-touch="down" aria-label="Drop Through Catwalk">▼</button>
+            <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">▶</button>
+          </div>
+          <div class="sub-row">
+            <button type="button" class="pad-btn pad-btn--dash" data-touch="dash" aria-label="Roll Dash">
+              <span>ROLL</span>
+            </button>
+            <button type="button" class="pad-btn pad-btn--weapon" data-touch="weapon" aria-label="Switch Weapon">
+              <span id="touch-wpn-label">GUN</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="touch-right">
+          <div class="action-grid">
+            <button type="button" class="pad-btn pad-btn--grenade" data-touch="grenade" aria-label="Throw Dynamite Grenade">
+              <span>TNT</span>
+              <small>BOMB</small>
+            </button>
+            <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
+              <span>UP</span>
+              <small>JUMP</small>
+            </button>
+            <button type="button" class="pad-btn pad-btn--fire" data-touch="fire" aria-label="Fire Weapon">
+              <span>FIRE</span>
+              <small>360°</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ready / Title Overlay -->
+      <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
+        <div class="modal-card modal-card--wide">
+          <div class="title-ribbon">1944 NOIR WAREHOUSE · 3 STAGES + CAPO BOSS</div>
+          <h1 id="ready-title" data-ga-copy="title">Cannoli Fury 2</h1>
+          <p class="modal-sub" data-ga-goal>Blast through 3 comic-inked gangster warehouse stages with 360° aiming, Tommy Gun, Pump Shotgun &amp; Dynamite, chain-detonate oil barrels, and bring down Capo Don Ironclad!</p>
+
+          <div class="stage-grid" id="stage-select-grid" role="group" aria-label="Select starting stage">
+            <button type="button" class="stage-tile is-selected" data-stage="0">
+              <span class="stage-code">STAGE 1</span>
+              <span class="stage-name">Pier 19 Warehouse</span>
+            </button>
+            <button type="button" class="stage-tile" data-stage="1">
+              <span class="stage-code">STAGE 2</span>
+              <span class="stage-name">Midtown Foundry</span>
+            </button>
+            <button type="button" class="stage-tile" data-stage="2">
+              <span class="stage-code">STAGE 3 · BOSS</span>
+              <span class="stage-name">Don Ironclad Vault</span>
+            </button>
+          </div>
+
+          <div class="controls-strip">
+            <span><strong>Move / Drop:</strong> A D / S</span>
+            <span><strong>Jump:</strong> Space / W</span>
+            <span><strong>360° Fire:</strong> Mouse / J</span>
+            <span><strong>Grenade:</strong> R-Click / K</span>
+            <span><strong>Weapons:</strong> 1–3 / Q / L</span>
+            <span><strong>Roll:</strong> Shift</span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">Enter Warehouse</button>
+          </div>
+          <div class="ready-stats" aria-label="Saved progress summary">
+            <div class="ready-stat"><span>BEST SCORE</span><strong id="ready-best">0</strong></div>
+            <div class="ready-stat ready-stat--wide"><span>CURRENT STAGE</span><strong id="ready-progress">Stage 1/3 · Pier 19 Warehouse</strong></div>
+            <div class="ready-stat"><span>CLEARED</span><strong id="ready-cleared">0/3</strong></div>
+            <div class="ready-stat"><span>PLAYS</span><strong id="ready-plays">0</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-ribbon">PAUSED</div>
+          <h2 id="pause-title">Shootout On Hold</h2>
+          <p class="modal-sub" id="pause-stage-label">Stage 1 · Pier 19 Warehouse</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">Resume Action</button>
+            <button type="button" id="btn-pause-retry" class="btn-secondary">Restart Stage (R)</button>
+            <button type="button" id="btn-pause-reset" class="btn-ghost" data-ga-ui="reset">Title / Stage Select</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory / Game Over Overlay -->
+      <section id="overlay-end" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-ribbon" id="end-ribbon">WAREHOUSE CLEARED!</div>
+          <h2 id="end-title">Leave The Gun, Take The Cannoli!</h2>
+          <p class="modal-sub" id="end-cause" data-ga-cause></p>
+          <div class="stats-row">
+            <div class="stat-box"><span>SCORE</span><strong id="end-score">0</strong></div>
+            <div class="stat-box"><span>BEST</span><strong id="end-best">0</strong></div>
+            <div class="stat-box"><span>KO&apos;S</span><strong id="end-kills">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-end-restart" class="btn-primary" data-ga-ui="restart">Play Again</button>
+            <button type="button" id="btn-end-menu" class="btn-secondary">Stage Select</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

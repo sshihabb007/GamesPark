@@ -1,0 +1,19 @@
+{
+  "name": "HAAK: Hook of Ruins",
+  "short_name": "HAAK Ruins",
+  "description": "Atmospheric post-apocalyptic neon-cyber metroidvania with energy grappling hook, plasma blade slash, wall-jumping, and air-dash across 3 wasteland sectors.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1020",
+  "theme_color": "#0e1529",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

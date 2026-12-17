@@ -1,0 +1,18 @@
+{
+  "name": "Lost Crown: Sands of Time",
+  "short_name": "Lost Crown",
+  "description": "Sunlit Persian temple acrobatic dual-scimitar action platformer with glowing cyan slash combos, air-dash, wall-jump, timed parry counter, crumbling stone traps, and Citadel Guardian boss.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1e120b",
+  "theme_color": "#d99244",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

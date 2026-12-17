@@ -12,10 +12,16 @@ import {
 } from './rules.js';
 import { SpaceRenderer } from './renderer.js';
 import { SoundEngine } from './audio.js';
+import { createGameStorage } from './storage.js';
 
 window.__GA_READY__ = false;
 
 const STORAGE_BEST_KEY = 'spaceshootmath_best_v1';
+const STORAGE_SAVE_KEY = 'gamespark_space_shoot_math_save_v1';
+const TOTAL_CAMPAIGN_WAVES = 5;
+const VALID_MODES = new Set(['campaign', 'endless']);
+const VALID_DIFFS = new Set(['cadet', 'pilot', 'ace']);
+const VALID_OPS = new Set(['mix', 'addsub', 'mul', 'div']);
 const RING_CIRCUMFERENCE = 2 * Math.PI * 25;
 
 // Parse URL params (?seed=N&fast=1)
@@ -43,6 +49,7 @@ const overlayReady = document.getElementById('overlay-ready');
 const overlayPause = document.getElementById('overlay-pause');
 const overlayEnd = document.getElementById('overlay-end');
 
+const btnContinue = document.getElementById('btn-continue');
 const btnStart = document.getElementById('btn-start');
 const btnPause = document.getElementById('btn-pause');
 const btnResume = document.getElementById('btn-resume');
@@ -57,6 +64,9 @@ const iconSoundOn = document.getElementById('icon-sound-on');
 const iconSoundOff = document.getElementById('icon-sound-off');
 
 const readyBestScore = document.getElementById('ready-best-score');
+const readyCurrentWave = document.getElementById('ready-current-wave');
+const readyBestWave = document.getElementById('ready-best-wave');
+const readyPlays = document.getElementById('ready-plays');
 const endBadge = document.getElementById('end-badge');
 const endTitle = document.getElementById('end-title');
 const endCause = document.getElementById('end-cause');
@@ -70,10 +80,99 @@ const keypadEl = document.getElementById('touch-keypad');
 const renderer = new SpaceRenderer(canvas);
 const sound = new SoundEngine();
 
+function formatWaveLabel(wave, mode) {
+  const safeWave = Math.max(1, Math.floor(Number(wave) || 1));
+  if (mode === 'endless') return `Endless · Wave ${safeWave}`;
+  return `Wave ${Math.min(TOTAL_CAMPAIGN_WAVES, safeWave)} / ${TOTAL_CAMPAIGN_WAVES}`;
+}
+
+const DEFAULT_SAVE = {
+  bestScore: 0,
+  stage: 1,
+  currentStage: 1,
+  currentStageLabel: formatWaveLabel(1, 'campaign'),
+  bestWave: 1,
+  totalStages: TOTAL_CAMPAIGN_WAVES,
+  cleared: false,
+  clearedCount: 0,
+  lastScore: 0,
+  totalDestroyed: 0,
+  plays: 0,
+  options: {
+    mode: 'campaign',
+    difficulty: 'pilot',
+    opMode: 'mix',
+  },
+  lastPlayed: 0,
+  inProgress: false,
+};
+
+function normalizeSave(raw) {
+  const rawOpts = raw.options && typeof raw.options === 'object' ? raw.options : {};
+  const mode = VALID_MODES.has(rawOpts.mode) ? rawOpts.mode : 'campaign';
+  const difficulty = VALID_DIFFS.has(rawOpts.difficulty) ? rawOpts.difficulty : 'pilot';
+  const opMode = VALID_OPS.has(rawOpts.opMode) ? rawOpts.opMode : 'mix';
+
+  const currentStage = Math.max(1, Math.floor(Number(raw.currentStage) || 1));
+  const bestWave = Math.max(
+    1,
+    Math.floor(Number(raw.bestWave) || 1),
+    Math.floor(Number(raw.stage) || 1),
+    currentStage
+  );
+  const cleared = Boolean(raw.cleared);
+  const clearedCount = Math.max(
+    0,
+    Math.floor(Number(raw.clearedCount) || 0),
+    cleared ? TOTAL_CAMPAIGN_WAVES : 0
+  );
+  const lastScore = Math.max(0, Math.floor(Number(raw.lastScore) || 0));
+  const bestScore = Math.max(0, Math.floor(Number(raw.bestScore) || 0), lastScore);
+  const totalDestroyed = Math.max(0, Math.floor(Number(raw.totalDestroyed) || 0));
+  const plays = Math.max(0, Math.floor(Number(raw.plays) || 0));
+  const lastPlayed = Math.max(0, Math.floor(Number(raw.lastPlayed) || 0));
+
+  return {
+    bestScore,
+    stage: bestWave,
+    currentStage,
+    currentStageLabel: formatWaveLabel(currentStage, mode),
+    bestWave,
+    totalStages: TOTAL_CAMPAIGN_WAVES,
+    cleared,
+    clearedCount,
+    lastScore,
+    totalDestroyed,
+    plays,
+    options: { mode, difficulty, opMode },
+    lastPlayed,
+    inProgress: Boolean(raw.inProgress),
+  };
+}
+
+const storage = createGameStorage({
+  gameId: 'space-shoot-math',
+  key: STORAGE_SAVE_KEY,
+  defaults: DEFAULT_SAVE,
+  normalize: normalizeSave,
+});
+
+function readLegacyBest() {
+  const raw = storage.readRaw(STORAGE_BEST_KEY);
+  const v = parseInt(raw || '0', 10);
+  return Number.isFinite(v) && v > 0 ? v : 0;
+}
+
+let saveData = storage.load();
+const initialLegacyBest = readLegacyBest();
+if (initialLegacyBest > saveData.bestScore) {
+  saveData.bestScore = initialLegacyBest;
+}
+
 const options = {
-  mode: 'campaign',
-  difficulty: 'pilot',
-  opMode: 'mix',
+  mode: saveData.options.mode,
+  difficulty: saveData.options.difficulty,
+  opMode: saveData.options.opMode,
 };
 
 let S = createInitialState(initialSeed, options);
@@ -81,30 +180,116 @@ let uiPhase = 'ready'; // 'ready' | 'playing' | 'paused' | 'ended'
 let inputBuffer = '';
 let lastComboShown = 1;
 let lastWaveBannerWave = 0;
-let bestScore = loadBestScore();
+let bestScore = saveData.bestScore;
 let rafId = 0;
 let lastFrameMs = 0;
 let hitFlashTimer = 0;
 let wrongFlashTimer = 0;
 
-function loadBestScore() {
-  try {
-    const v = parseInt(localStorage.getItem(STORAGE_BEST_KEY) || '0', 10);
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  } catch {
-    return 0;
+function persistSave() {
+  saveData.options = {
+    mode: options.mode,
+    difficulty: options.difficulty,
+    opMode: options.opMode,
+  };
+  saveData = storage.save(saveData);
+  bestScore = saveData.bestScore;
+  if (bestScore > 0) {
+    storage.writeRaw(STORAGE_BEST_KEY, String(bestScore));
   }
 }
 
 function saveBestScore(val) {
-  if (val <= bestScore) return false;
-  bestScore = val;
-  try {
-    localStorage.setItem(STORAGE_BEST_KEY, String(bestScore));
-  } catch {
-    // Ignore restricted storage
+  const safeVal = Math.max(0, Math.floor(Number(val) || 0));
+  const isNew = safeVal > bestScore;
+  if (isNew) {
+    bestScore = safeVal;
+    saveData.bestScore = safeVal;
+    storage.writeRaw(STORAGE_BEST_KEY, String(bestScore));
   }
-  return true;
+  return isNew;
+}
+
+function syncProgressFromState({ inProgress, touch = true, waveOverride } = {}) {
+  const activeWave = Math.max(1, Math.floor(Number(waveOverride ?? S.wave) || 1));
+  if (S.score > saveData.bestScore) {
+    saveData.bestScore = Math.floor(S.score);
+    bestScore = saveData.bestScore;
+    storage.writeRaw(STORAGE_BEST_KEY, String(bestScore));
+  }
+  saveData.currentStage = activeWave;
+  saveData.currentStageLabel = formatWaveLabel(activeWave, S.mode);
+  saveData.bestWave = Math.max(saveData.bestWave, S.wave, activeWave);
+  saveData.stage = saveData.bestWave;
+  saveData.lastScore = Math.max(0, Math.floor(S.score || 0));
+  saveData.options = {
+    mode: options.mode,
+    difficulty: options.difficulty,
+    opMode: options.opMode,
+  };
+  if (typeof inProgress === 'boolean') saveData.inProgress = inProgress;
+  if (touch) saveData.lastPlayed = Date.now();
+  return saveData;
+}
+
+function persistProgressThrottled() {
+  storage.saveThrottled(() => {
+    if (uiPhase !== 'playing' && uiPhase !== 'paused') return null;
+    return syncProgressFromState({ inProgress: true, touch: true });
+  }, 1500);
+}
+
+function getContinueWave() {
+  return options.mode === 'campaign'
+    ? Math.max(1, Math.min(TOTAL_CAMPAIGN_WAVES, saveData.currentStage))
+    : Math.max(1, saveData.currentStage);
+}
+
+function canContinueRun() {
+  return saveData.currentStage > 1 || saveData.inProgress;
+}
+
+function syncOptionPills() {
+  document.querySelectorAll('[data-opt-mode]').forEach((b) => {
+    b.classList.toggle('is-selected', b.getAttribute('data-opt-mode') === options.mode);
+  });
+  document.querySelectorAll('[data-opt-diff]').forEach((b) => {
+    b.classList.toggle('is-selected', b.getAttribute('data-opt-diff') === options.difficulty);
+  });
+  document.querySelectorAll('[data-opt-op]').forEach((b) => {
+    b.classList.toggle('is-selected', b.getAttribute('data-opt-op') === options.opMode);
+  });
+}
+
+function refreshReadyUi() {
+  syncOptionPills();
+  readyBestScore.textContent = bestScore.toLocaleString();
+  if (readyCurrentWave) {
+    readyCurrentWave.textContent = formatWaveLabel(saveData.currentStage, options.mode);
+  }
+  if (readyBestWave) {
+    readyBestWave.textContent = String(saveData.bestWave);
+  }
+  if (readyPlays) {
+    readyPlays.textContent = saveData.plays.toLocaleString();
+  }
+
+  const showContinue = canContinueRun();
+  if (btnContinue) {
+    btnContinue.hidden = !showContinue;
+    if (showContinue) {
+      btnContinue.textContent = `Continue Wave ${getContinueWave()}`;
+    }
+  }
+  if (showContinue) {
+    btnStart.textContent = 'New Mission (Wave 1)';
+    btnStart.classList.remove('btn-primary');
+    btnStart.classList.add('btn-secondary');
+  } else {
+    btnStart.textContent = 'Launch Mission';
+    btnStart.classList.add('btn-primary');
+    btnStart.classList.remove('btn-secondary');
+  }
 }
 
 function haptic(kind) {
@@ -142,6 +327,7 @@ function resizeWorld() {
 }
 
 function setUiPhase(next) {
+  const prev = uiPhase;
   uiPhase = next;
   document.documentElement.dataset.gaState = next;
   overlayReady.hidden = next !== 'ready';
@@ -149,7 +335,10 @@ function setUiPhase(next) {
   overlayEnd.hidden = next !== 'ended';
   btnPause.hidden = next !== 'playing';
   if (next === 'ready') {
-    readyBestScore.textContent = bestScore.toLocaleString();
+    refreshReadyUi();
+  } else if (next === 'paused' && prev === 'playing') {
+    syncProgressFromState({ inProgress: true, touch: true });
+    persistSave();
   }
 }
 
@@ -207,11 +396,17 @@ function syncHud() {
 function handleGameEvents(events) {
   if (!events || !events.length) return;
   renderer.ingestEvents(events);
+  let scoreIncreased = false;
   for (const ev of events) {
     if (ev.kind === 'laser') {
       sound.playLaser(ev.combo);
       haptic('laser');
       srStatus.textContent = `${ev.expression} equals ${ev.answer}, plus ${ev.points} points`;
+      saveData.totalDestroyed += 1;
+      if (S.score > bestScore) {
+        saveBestScore(S.score);
+      }
+      scoreIncreased = true;
     } else if (ev.kind === 'explode') {
       sound.playExplode(ev.asteroidKind === 'golden');
     } else if (ev.kind === 'impact') {
@@ -221,6 +416,11 @@ function handleGameEvents(events) {
     } else if (ev.kind === 'wave_clear') {
       sound.playWaveClear();
       lastWaveBannerWave = ev.wave;
+      if (S.mode === 'campaign') {
+        saveData.clearedCount = Math.max(saveData.clearedCount, Math.min(TOTAL_CAMPAIGN_WAVES, ev.wave - 1));
+      }
+      syncProgressFromState({ inProgress: true, touch: true });
+      persistSave();
       showWaveToast(ev.wave);
     } else if (ev.kind === 'victory') {
       sound.playVictory();
@@ -232,6 +432,9 @@ function handleGameEvents(events) {
       sound.playMiss();
       triggerWrongFlash();
     }
+  }
+  if (scoreIncreased && uiPhase === 'playing' && S.status === 'playing') {
+    persistProgressThrottled();
   }
 }
 
@@ -254,6 +457,17 @@ function triggerWrongFlash() {
 function presentEndScreen() {
   const isNewBest = saveBestScore(S.score);
   const won = S.status === 'won';
+  if (won && S.mode === 'campaign') {
+    saveData.cleared = true;
+    saveData.clearedCount = TOTAL_CAMPAIGN_WAVES;
+    saveData.bestWave = Math.max(saveData.bestWave, TOTAL_CAMPAIGN_WAVES);
+    saveData.stage = saveData.bestWave;
+    syncProgressFromState({ waveOverride: 1, inProgress: false, touch: true });
+  } else {
+    syncProgressFromState({ waveOverride: S.wave, inProgress: S.wave > 1, touch: true });
+  }
+  persistSave();
+
   endBadge.textContent = won
     ? (isNewBest ? 'MISSION COMPLETE · NEW BEST!' : 'MISSION COMPLETE')
     : (isNewBest ? 'SHIELD FAILURE · NEW BEST!' : 'SHIELD FAILURE');
@@ -270,6 +484,10 @@ function presentEndScreen() {
 }
 
 function resetToReady() {
+  if (uiPhase === 'playing' || uiPhase === 'paused') {
+    syncProgressFromState({ inProgress: true, touch: true });
+    persistSave();
+  }
   S = createInitialState(initialSeed, options);
   inputBuffer = '';
   lastComboShown = 1;
@@ -278,18 +496,21 @@ function resetToReady() {
   syncHud();
   setUiPhase('ready');
 }
-function startNewRun({ seed = Date.now() & 0xfffffff, overrideMode } = {}) {
+function startNewRun({ seed = Date.now() & 0xfffffff, overrideMode, startWave = 1 } = {}) {
   if (overrideMode) options.mode = overrideMode;
   sound.unlock();
-  S = createInitialState(seed, options);
+  S = createInitialState(seed, { ...options, startWave });
+  saveData.plays += 1;
+  syncProgressFromState({ waveOverride: S.wave, inProgress: true, touch: true });
+  persistSave();
   inputBuffer = '';
   lastComboShown = 1;
-  lastWaveBannerWave = 1;
+  lastWaveBannerWave = S.wave;
   renderer.clearVfx();
   syncAnswerBox();
   syncHud();
   setUiPhase('playing');
-  showWaveToast(1);
+  showWaveToast(S.wave);
 }
 
 function pushDigit(digit) {
@@ -370,7 +591,11 @@ window.addEventListener('keydown', (e) => {
 
   if (uiPhase === 'ready' && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault();
-    startNewRun();
+    if (canContinueRun()) {
+      startNewRun({ startWave: getContinueWave() });
+    } else {
+      startNewRun({ startWave: 1 });
+    }
     return;
   }
 
@@ -421,9 +646,9 @@ function bindOptionGroup(selector, attr, key) {
   document.querySelectorAll(selector).forEach((btn) => {
     btn.addEventListener('click', () => {
       options[key] = btn.getAttribute(attr);
-      document.querySelectorAll(selector).forEach((b) => {
-        b.classList.toggle('is-selected', b === btn);
-      });
+      saveData.options = { ...options };
+      persistSave();
+      refreshReadyUi();
     });
   });
 }
@@ -439,7 +664,10 @@ function toggleMute() {
   btnMute.setAttribute('aria-pressed', String(muted));
 }
 
-btnStart.addEventListener('click', () => startNewRun());
+if (btnContinue) {
+  btnContinue.addEventListener('click', () => startNewRun({ startWave: getContinueWave() }));
+}
+btnStart.addEventListener('click', () => startNewRun({ startWave: 1 }));
 btnPause.addEventListener('click', () => {
   if (uiPhase === 'playing') setUiPhase('paused');
 });
@@ -487,6 +715,13 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && uiPhase === 'playing') {
     setUiPhase('paused');
   }
+});
+
+storage.attachLifecycleFlush(() => {
+  if (uiPhase === 'playing' || uiPhase === 'paused') {
+    return syncProgressFromState({ inProgress: true, touch: true });
+  }
+  return saveData.lastPlayed > 0 || saveData.plays > 0 || saveData.bestScore > 0 ? saveData : null;
 });
 
 window.addEventListener('resize', resizeWorld);
@@ -562,3 +797,24 @@ setUiPhase('ready');
 renderer.render(S, 0);
 window.__GA_READY__ = true;
 rafId = requestAnimationFrame(frame);
+
+// Async IndexedDB hydration (recovers richer/fresher progress if localStorage was cleared)
+storage.hydrate((recovered) => {
+  saveData = recovered;
+  const legacyBest = readLegacyBest();
+  if (legacyBest > saveData.bestScore) {
+    saveData.bestScore = legacyBest;
+  }
+  bestScore = saveData.bestScore;
+  if (bestScore > 0) {
+    storage.writeRaw(STORAGE_BEST_KEY, String(bestScore));
+  }
+  if (uiPhase === 'ready') {
+    options.mode = saveData.options.mode;
+    options.difficulty = saveData.options.difficulty;
+    options.opMode = saveData.options.opMode;
+    S = createInitialState(initialSeed, options);
+    syncHud();
+    refreshReadyUi();
+  }
+});

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="clip">
+      <rect width="512" height="512" rx="108"/>
+    </clipPath>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2b1710"/>
+      <stop offset="45%" stop-color="#8b4d27"/>
+      <stop offset="100%" stop-color="#e3a457"/>
+    </linearGradient>
+    <linearGradient id="cyanArc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#6ef6ff"/>
+      <stop offset="100%" stop-color="#008cff"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff0a6"/>
+      <stop offset="55%" stop-color="#f5b841"/>
+      <stop offset="100%" stop-color="#a86314"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <!-- Persian Archway -->
+    <path d="M84 512 V240 Q84 110 256 64 Q428 110 428 240 V512 H372 V248 Q372 152 256 122 Q140 152 140 248 V512 Z" fill="#3a2013" opacity="0.88"/>
+    <!-- Sun Halo -->
+    <circle cx="256" cy="246" r="118" fill="#ffd482" opacity="0.24"/>
+    <!-- Glowing Cyan Twin Scimitar Slash Arcs -->
+    <path d="M96 346 C128 164 316 126 426 218 C346 176 178 202 146 356 Z" fill="url(#cyanArc)" opacity="0.95"/>
+    <path d="M416 196 C410 344 270 424 128 380 C248 386 356 320 374 204 Z" fill="url(#cyanArc)" opacity="0.8"/>
+    <!-- Crossed Twin Scimitars -->
+    <path d="M138 372 Q220 264 366 138 Q304 234 166 392 Z" fill="#e9fbff" stroke="#0d526b" stroke-width="6"/>
+    <path d="M374 372 Q292 264 146 138 Q208 234 346 392 Z" fill="#d9f4ff" stroke="#0d526b" stroke-width="6"/>
+    <!-- Golden Crown Crest -->
+    <path d="M180 184 L204 116 L256 154 L308 116 L332 184 Z" fill="url(#gold)" stroke="#4c2608" stroke-width="7" stroke-linejoin="round"/>
+    <circle cx="256" cy="144" r="11" fill="#4ff2ff"/>
+    <!-- Sandstone Ledge -->
+    <rect x="0" y="424" width="512" height="88" fill="#5e361c"/>
+    <rect x="0" y="424" width="512" height="14" fill="#1aa9b8"/>
+  </g>
+</svg>

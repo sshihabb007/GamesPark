@@ -44,12 +44,16 @@ function resizeCanvas() {
 resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
 
+let lastPersistedScore = -1;
+
 function startStage(stageId, seed = Date.now() % 1000000) {
-  currentStageId = stageId || STAGES[0].id;
+  currentStageId = stageId || hud.getSelectedStageId() || STAGES[0].id;
   currentSeed = seed;
+  lastPersistedScore = -1;
   sound.unlock();
   effectsRenderer.reset();
   input.clearAll();
+  hud.recordRunStart(currentStageId);
   engine.startStage(currentStageId, currentSeed);
   hud.setSelectedStage(currentStageId);
   hud.forceRefreshStatus();
@@ -57,6 +61,10 @@ function startStage(stageId, seed = Date.now() % 1000000) {
 }
 
 function openMenu() {
+  const prevState = engine.getState();
+  if (prevState.status === 'playing' || prevState.status === 'paused') {
+    hud.recordLiveProgress(prevState, { immediate: true });
+  }
   input.clearAll();
   engine.returnToMenu();
   sound.setSuspended(true);
@@ -70,7 +78,9 @@ function togglePause() {
     engine.setPaused(true);
     input.clearAll();
     sound.setSuspended(true);
-    hud.sync(engine.getState());
+    const pausedState = engine.getState();
+    hud.recordLiveProgress(pausedState, { immediate: true });
+    hud.sync(pausedState);
   } else if (st.status === 'paused') {
     engine.setPaused(false);
     sound.setSuspended(false);
@@ -162,13 +172,15 @@ window.addEventListener('keydown', (e) => {
     if (st.status === 'menu') {
       sound.unlock();
       sound.setSuspended(false);
-      startStage(currentStageId, params.has('seed') ? initialSeed : ((Date.now() & 0xfffff) + 1));
+      const chosenStageId = hud.getSelectedStageId() || currentStageId;
+      startStage(chosenStageId, params.has('seed') ? initialSeed : ((Date.now() & 0xfffff) + 1));
     }
   }
 });
 
-// Restore saved settings
+// Restore saved settings & current stage selection
 const initialSave = hud.getSave();
+currentStageId = hud.getSelectedStageId() || initialSave.currentStageId || STAGES[0].id;
 sound.setMuted(initialSave.muted);
 input.setAutoGas(initialSave.autoGas);
 
@@ -198,7 +210,11 @@ window.__CARAMBU_LIFECYCLE__ = (phase) => {
     if (st.status === 'playing') {
       engine.setPaused(true);
       input.clearAll();
-      hud.sync(engine.getState());
+      const pausedState = engine.getState();
+      hud.recordLiveProgress(pausedState, { immediate: true });
+      hud.sync(pausedState);
+    } else if (st.status === 'paused') {
+      hud.recordLiveProgress(st, { immediate: true });
     }
   } else if (phase === 'resume') {
     const st = engine.getState();
@@ -233,6 +249,8 @@ document.addEventListener('visibilitychange', () => {
     window.__CARAMBU_LIFECYCLE__('resume');
   }
 });
+
+hud.attachLifecycleFlush(() => engine.getState());
 
 // Render one complete frame
 function renderFrame(state) {
@@ -320,10 +338,14 @@ function tickFrame(now) {
     let steps = 0;
     while (accumulator >= FIXED_DT && steps < 4) {
       const events = engine.step(FIXED_DT);
-      effectsRenderer.update(FIXED_DT, engine.getState());
+      const stepState = engine.getState();
+      effectsRenderer.update(FIXED_DT, stepState);
       for (const evt of events) {
         effectsRenderer.emitEvent(evt, lang);
         sound.playEvent(evt);
+        if (evt.type === 'zone_advance') {
+          hud.recordZoneAdvance(stepState, evt.toZoneId);
+        }
       }
       accumulator -= FIXED_DT;
       steps++;
@@ -334,6 +356,13 @@ function tickFrame(now) {
   }
 
   const state = engine.getState();
+  if (state.status === 'playing') {
+    const roundedScore = Math.round(state.score || 0);
+    if (roundedScore > lastPersistedScore) {
+      lastPersistedScore = roundedScore;
+      hud.recordLiveProgress(state, { immediate: false });
+    }
+  }
   sound.updateContinuous({
     playing: state.status === 'playing',
     speedKmh: state.ambulance?.speedKmh || 0,
@@ -359,3 +388,12 @@ if (autostartStage) {
 renderFrame(engine.getState());
 window.__GA_READY__ = true;
 requestAnimationFrame(tickFrame);
+
+// Async IndexedDB hydration (recovers richer/fresher progress if localStorage was cleared)
+hud.hydrate((recovered) => {
+  sound.setMuted(recovered.muted);
+  input.setAutoGas(recovered.autoGas);
+  if (engine.getState().status === 'menu') {
+    currentStageId = hud.getSelectedStageId() || recovered.currentStageId || STAGES[0].id;
+  }
+});

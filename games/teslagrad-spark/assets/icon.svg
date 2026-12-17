@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d1b2e"/>
+      <stop offset="60%" stop-color="#152942"/>
+      <stop offset="100%" stop-color="#0b1320"/>
+    </linearGradient>
+    <radialGradient id="blueGlow" cx="35%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#1eb8ff" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#1eb8ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="redGlow" cx="65%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#ff3b4e" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#ff3b4e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5a3b22"/>
+      <stop offset="35%" stop-color="#c48a4b"/>
+      <stop offset="65%" stop-color="#e3b172"/>
+      <stop offset="100%" stop-color="#5a3b22"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <circle cx="96" cy="128" r="96" fill="url(#blueGlow)"/>
+  <circle cx="160" cy="128" r="96" fill="url(#redGlow)"/>
+  <!-- Steampunk arched iron lattice -->
+  <path d="M24 216 V92 A104 104 0 0 1 232 92 V216" fill="none" stroke="#2c4463" stroke-width="5"/>
+  <path d="M52 216 V100 A76 76 0 0 1 204 100 V216" fill="none" stroke="#243954" stroke-width="3"/>
+  <!-- Copper Tesla Coil Tower -->
+  <rect x="108" y="168" width="40" height="58" rx="6" fill="url(#copper)" stroke="#2b1b0f" stroke-width="4"/>
+  <rect x="96" y="182" width="64" height="10" rx="4" fill="#9c6a38" stroke="#2b1b0f" stroke-width="3"/>
+  <rect x="96" y="200" width="64" height="10" rx="4" fill="#9c6a38" stroke="#2b1b0f" stroke-width="3"/>
+  <!-- Split Magnetic Aura Ring -->
+  <path d="M128 46 A76 76 0 0 0 128 198" fill="none" stroke="#1eb8ff" stroke-width="12" stroke-linecap="round"/>
+  <path d="M128 46 A76 76 0 0 1 128 198" fill="none" stroke="#ff3b4e" stroke-width="12" stroke-linecap="round"/>
+  <path d="M128 58 A64 64 0 0 0 128 186" fill="none" stroke="#9ce8ff" stroke-width="3.5" stroke-dasharray="10 8" stroke-linecap="round"/>
+  <path d="M128 58 A64 64 0 0 1 128 186" fill="none" stroke="#ff9ea8" stroke-width="3.5" stroke-dasharray="10 8" stroke-linecap="round"/>
+  <!-- Central Teslamancer Silhouette & Spark -->
+  <circle cx="128" cy="100" r="19" fill="#f3dcc8"/>
+  <path d="M107 95 C107 79 149 79 149 95 L155 98 L103 98 Z" fill="#1b2c49"/>
+  <circle cx="122" cy="102" r="3" fill="#0d1726"/>
+  <circle cx="135" cy="102" r="3" fill="#0d1726"/>
+  <path d="M106 122 L128 116 L150 122 L156 164 L100 164 Z" fill="#2c3e59"/>
+  <path d="M106 122 L128 128 L128 164 L100 164 Z" fill="#1eb8ff" opacity="0.72"/>
+  <path d="M150 122 L128 128 L128 164 L156 164 Z" fill="#ff3b4e" opacity="0.72"/>
+  <!-- Polarity symbols -->
+  <text x="56" y="136" font-family="system-ui, sans-serif" font-weight="900" font-size="34" fill="#90e4ff" text-anchor="middle">−</text>
+  <text x="200" y="138" font-family="system-ui, sans-serif" font-weight="900" font-size="34" fill="#ff9ea8" text-anchor="middle">+</text>
+</svg>

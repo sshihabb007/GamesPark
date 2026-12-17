@@ -1,0 +1,18 @@
+{
+  "name": "Dead Cells: Crypt Run",
+  "short_name": "Crypt Run",
+  "description": "Fast-paced gothic roguelite action platformer with i-frame dodge-rolls, sword combos, bow shots, explosive grenades, glowing blue Cells, and an Elite Warden boss.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d091a",
+  "theme_color": "#2dd4e8",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

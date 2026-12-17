@@ -1,0 +1,18 @@
+{
+  "name": "Typoman: Living Letters",
+  "short_name": "Typoman",
+  "description": "Atmospheric monochrome word-puzzle platformer where living letters reshape a shadowed industrial wasteland.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141014",
+  "theme_color": "#261a24",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

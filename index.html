@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#070b18">
-  <title>MHS Arcade — Game Hub Dashboard</title>
-  <meta name="description" content="Play Super Mario: Prism Kingdom, SpaceShootMath, and Dhaka 999: N3 Ambulance Rush directly in your browser or download their signed offline Android APKs.">
+  <title>MHS Arcade — GamesPark 30-Game Hub Dashboard</title>
+  <meta name="description" content="Play 30 curated high-graphics HTML5 games across Action, Platformer, Metroidvania, Puzzle, Endless &amp; Flight, Arcade Math, and Driving directly in your browser on Desktop, Tablet, or Mobile — plus offline signed Android APKs.">
   <link rel="icon" type="image/png" href="./assets/hub-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./css/style.css">
@@ -16,11 +16,11 @@
   <!-- Top Navigation & Global Search -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="./index.html" class="brand" aria-label="MHS Arcade Home">
+      <a href="./index.html" class="brand" aria-label="MHS Arcade GamesPark Home">
         <img src="./assets/hub-icon.png" alt="" width="38" height="38" class="brand-icon">
         <div class="brand-text">
           <strong>MHS Arcade</strong>
-          <span>Unified Web &amp; Android Game Hub</span>
+          <span>GamesPark · Web &amp; Android Hub</span>
         </div>
       </a>
 
@@ -28,14 +28,19 @@
         <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
-        <input id="search-input" type="search" placeholder="Search games, genres, tags… (/)" aria-label="Search games" autocomplete="off">
+        <input id="search-input" type="search" placeholder="Search 30 games, genres, tags… (/)" aria-label="Search games" autocomplete="off">
       </div>
 
       <div class="topbar-actions">
         <div class="stat-pill" title="Total games available">
           <span class="dot-live" aria-hidden="true"></span>
-          <span id="stat-total-games">3 Games</span>
+          <span id="stat-total-games">30 Games</span>
         </div>
+        <button type="button" id="btn-saves" class="saves-btn" aria-label="Open Save Vault and Backup" title="Cached Progress &amp; Save Backup">
+          <span class="saves-btn-icon" aria-hidden="true">💾</span>
+          <span class="saves-btn-label">Saves</span>
+          <span class="saves-btn-badge" id="saves-btn-badge" hidden>0</span>
+        </button>
         <button type="button" id="btn-theme" class="icon-btn" aria-label="Switch color theme" title="Toggle Dark / Light Theme">
           <svg id="theme-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"/>
@@ -55,10 +60,11 @@
   <main class="container">
     <!-- Hero Featured Spotlight -->
     <section class="hero-spotlight" id="hero-spotlight" aria-label="Featured game spotlight">
-      <div class="hero-media">
+      <div class="hero-media" id="hero-media">
         <img id="hero-img" src="./assets/covers/super-mario.jpg" alt="Featured game preview" width="960" height="540">
         <div class="hero-media-scrim"></div>
         <span class="hero-badge" id="hero-genre">PLATFORMER</span>
+        <span class="hero-counter" id="hero-counter" aria-live="polite">1 / 30</span>
         <button type="button" id="hero-play-overlay" class="hero-play-fab" aria-label="Play featured game">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
         </button>
@@ -66,17 +72,18 @@
 
       <div class="hero-content">
         <div class="hero-kicker">
-          <span class="kicker-chip">FEATURED TITLE</span>
-          <span class="kicker-meta" id="hero-meta">v1.0.0 · 10–20 min · Android APK Ready</span>
+          <span class="kicker-chip">FEATURED SPOTLIGHT</span>
+          <span class="kicker-meta" id="hero-meta">v1.0.0 · 10–20 min · EN</span>
         </div>
         <h1 id="hero-title">Super Mario: Prism Kingdom</h1>
         <p class="hero-desc" id="hero-desc"></p>
         <div class="hero-tags" id="hero-tags"></div>
+        <div class="hero-progress" id="hero-progress" aria-live="polite"></div>
 
         <div class="hero-actions">
           <button type="button" id="hero-btn-play" class="btn btn-primary">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-            Play Now
+            <span id="hero-play-label">Play Now</span>
           </button>
           <a id="hero-btn-tab" href="./games/super-mario/index.html" target="_blank" rel="noopener" class="btn btn-outline">Open Full Tab</a>
           <a id="hero-btn-apk" href="./downloads/SuperMario-v1.0.0.apk" download class="btn btn-apk">
@@ -87,7 +94,15 @@
           </a>
         </div>
 
-        <div class="hero-switcher" id="hero-switcher" role="tablist" aria-label="Switch featured game"></div>
+        <div class="hero-switcher-wrap">
+          <button type="button" id="hero-prev" class="switcher-nav" aria-label="Previous featured game" title="Previous title">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="hero-switcher" id="hero-switcher" role="tablist" aria-label="Switch featured game"></div>
+          <button type="button" id="hero-next" class="switcher-nav" aria-label="Next featured game" title="Next title">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -95,7 +110,7 @@
     <section class="metrics-strip" aria-label="Arcade overview">
       <div class="metric-card">
         <span class="metric-label">Playable Titles</span>
-        <strong class="metric-val" id="metric-count">3</strong>
+        <strong class="metric-val" id="metric-count">30</strong>
       </div>
       <div class="metric-card">
         <span class="metric-label">Signed Android APKs</span>
@@ -115,20 +130,27 @@
     <section class="toolbar" aria-label="Filter and sort games">
       <div class="filter-pills" id="filter-pills" role="group" aria-label="Category filter">
         <button type="button" class="pill is-active" data-filter="all" aria-pressed="true">All Games</button>
+        <button type="button" class="pill" data-filter="action" aria-pressed="false">Action</button>
         <button type="button" class="pill" data-filter="platformer" aria-pressed="false">Platformer</button>
+        <button type="button" class="pill" data-filter="metroidvania" aria-pressed="false">Metroidvania</button>
+        <button type="button" class="pill" data-filter="puzzle" aria-pressed="false">Puzzle</button>
+        <button type="button" class="pill" data-filter="endless" aria-pressed="false">Endless &amp; Flight</button>
         <button type="button" class="pill" data-filter="arcade" aria-pressed="false">Arcade Math</button>
         <button type="button" class="pill" data-filter="driving" aria-pressed="false">Driving</button>
         <button type="button" class="pill" data-filter="favorites" aria-pressed="false">Favorites ♥</button>
         <button type="button" class="pill" data-filter="recent" aria-pressed="false">Recently Played</button>
       </div>
 
-      <div class="sort-wrap">
-        <label for="sort-select" class="sort-label">Sort:</label>
-        <select id="sort-select" class="sort-select">
-          <option value="featured">Featured</option>
-          <option value="title">Title (A–Z)</option>
-          <option value="score">Your Best Score</option>
-        </select>
+      <div class="toolbar-meta">
+        <span class="results-count" id="results-count" aria-live="polite">30 titles</span>
+        <div class="sort-wrap">
+          <label for="sort-select" class="sort-label">Sort:</label>
+          <select id="sort-select" class="sort-select">
+            <option value="featured">Featured</option>
+            <option value="title">Title (A–Z)</option>
+            <option value="score">Your Best Score</option>
+          </select>
+        </div>
       </div>
     </section>
 
@@ -147,8 +169,8 @@
       <div class="apk-banner-head">
         <div>
           <span class="kicker-chip">OFFLINE ANDROID PACKAGES</span>
-          <h2>Install All 3 Games on Android</h2>
-          <p>Every game in this hub includes a standalone, v2-signed offline <code>.apk</code> (Android 7.0+ / API 24–35) with touch controls and haptics — zero internet required after install.</p>
+          <h2>Install Games on Android</h2>
+          <p>Download standalone, v2-signed offline <code>.apk</code> packages (Android 7.0+ / API 24–35) with touch controls and haptics — zero internet required after install. All 30 titles also run instantly in Desktop, Tablet, and Mobile browsers.</p>
         </div>
       </div>
       <div class="apk-row" id="apk-download-list"></div>
@@ -156,7 +178,7 @@
   </main>
 
   <footer class="footer">
-    <p><strong>MHS Arcade</strong> — Unified HTML5/CSS3/JS Game Hub &amp; Signed Android APK Suite · 100% Offline Playable</p>
+    <p><strong>MHS Arcade · GamesPark v2.0.0</strong> — 30-Title Unified HTML5/CSS3/JS Game Hub &amp; Signed Android APK Suite · Desktop, Tablet &amp; Mobile Ready</p>
   </footer>
 
   <!-- Built-In Fullscreen Play Theatre -->
@@ -165,14 +187,14 @@
       <div class="theatre-bar">
         <div class="theatre-left">
           <button type="button" id="theatre-close" class="tbar-btn tbar-btn--back">← Hub</button>
-          <strong id="theatre-title">Game Title</strong>
+          <strong id="theatre-title" class="theatre-title">Game Title</strong>
           <span id="theatre-genre" class="tbar-pill">GENRE</span>
         </div>
         <div class="theatre-right">
           <button type="button" id="theatre-controls-btn" class="tbar-btn" aria-expanded="false">Controls</button>
           <button type="button" id="theatre-reload" class="tbar-btn">Restart</button>
-          <button type="button" id="theatre-fullscreen" class="tbar-btn">Fullscreen</button>
-          <a id="theatre-newtab" href="#" target="_blank" rel="noopener" class="tbar-btn">New Tab ↗</a>
+          <button type="button" id="theatre-fullscreen" class="tbar-btn tbar-btn--fs">Fullscreen</button>
+          <a id="theatre-newtab" href="#" target="_blank" rel="noopener" class="tbar-btn">Tab ↗</a>
           <a id="theatre-apk" href="#" download class="tbar-btn tbar-btn--apk">APK ⬇</a>
         </div>
       </div>
@@ -191,7 +213,7 @@
   <div id="details-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="details-title" hidden>
     <div class="details-card">
       <div class="details-media">
-        <img id="details-img" src="./assets/covers/super-mario.jpg" alt="Game preview" width="960" height="540" loading="lazy">
+        <img id="details-img" src="./assets/covers/super-mario.jpg" alt="Game preview" width="960" height="540">
         <button type="button" id="details-close" class="details-close" aria-label="Close details">&times;</button>
       </div>
       <div class="details-body">
@@ -201,6 +223,8 @@
         </div>
         <h2 id="details-title">Title</h2>
         <p id="details-desc" class="details-desc"></p>
+
+        <div class="details-progress" id="details-progress" aria-label="Your cached progress"></div>
 
         <div class="details-cols">
           <div>
@@ -218,6 +242,54 @@
           <a id="details-tab" href="#" target="_blank" rel="noopener" class="btn btn-outline">Open Full Tab</a>
           <a id="details-apk" href="#" download class="btn btn-apk">⬇ Download APK</a>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Vault & Offline Cache Modal -->
+  <div id="saves-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saves-modal-title" hidden>
+    <div class="vault-card">
+      <div class="vault-head">
+        <div>
+          <span class="kicker-chip">DURABLE MULTI-LAYER CACHE</span>
+          <h2 id="saves-modal-title">Save Vault &amp; Backup</h2>
+        </div>
+        <button type="button" id="saves-close" class="vault-close" aria-label="Close Save Vault">&times;</button>
+      </div>
+
+      <div class="vault-body">
+        <div class="vault-stats" aria-label="Cached profile summary">
+          <div class="vault-stat">
+            <span class="vault-stat-label">Games Played</span>
+            <strong class="vault-stat-val" id="vault-played">0 / 30</strong>
+          </div>
+          <div class="vault-stat">
+            <span class="vault-stat-label">Total Plays</span>
+            <strong class="vault-stat-val" id="vault-plays">0</strong>
+          </div>
+          <div class="vault-stat">
+            <span class="vault-stat-label">Combined High Score</span>
+            <strong class="vault-stat-val vault-stat-val--gold" id="vault-score">0</strong>
+          </div>
+          <div class="vault-stat">
+            <span class="vault-stat-label">Cache Status</span>
+            <strong class="vault-stat-val vault-stat-val--green" id="vault-cache-status">Browser + IndexedDB</strong>
+          </div>
+        </div>
+
+        <div class="vault-actions">
+          <button type="button" id="vault-export" class="btn btn-primary">⬇ Export Backup (.json)</button>
+          <button type="button" id="vault-import-btn" class="btn btn-outline">⬆ Import Backup (.json)</button>
+          <input type="file" id="vault-import-file" accept=".json,application/json" hidden>
+        </div>
+
+        <div id="vault-feedback" class="vault-feedback" role="status" aria-live="polite" hidden></div>
+
+        <div class="vault-list-head">
+          <h3>Saved Game Progress</h3>
+          <span id="vault-list-meta" class="vault-list-meta">0 of 30 titles saved</span>
+        </div>
+        <div id="vault-list" class="vault-list"></div>
       </div>
     </div>
   </div>

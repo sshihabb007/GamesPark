@@ -1,7 +1,150 @@
-// Unified Game Catalog for MHS Arcade Hub.
+// Unified 30-Game Catalog for MHS Arcade · GamesPark Hub.
 // Adding a future game is a single entry here (place web build under games/<id>/ and optional APK under downloads/).
 
+const SUPER_MARIO_WORLD_CODES = ['1-1', '1-2', '1-3', '2-1', '3-1', '4-1', '5-1', '6-1'];
+
+const DHAKA_999_ZONES = [
+  { id: 'banani', name: 'Banani' },
+  { id: 'airport', name: 'Airport' },
+  { id: 'uttara', name: 'Uttara' },
+  { id: 'tongi', name: 'Tongi' },
+  { id: 'board-bazar', name: 'Board Bazar' },
+  { id: 'chowrasta', name: 'Gazipur Chowrasta' },
+  { id: 'joydebpur', name: 'Joydebpur' },
+];
+
+function readStorageObject(storageKey) {
+  try {
+    const text = localStorage.getItem(storageKey);
+    if (!text) return null;
+    const parsed = JSON.parse(text);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function formatPlayCount(plays) {
+  if (!plays || plays <= 0) return '';
+  return `${plays} ${plays === 1 ? 'Play' : 'Plays'}`;
+}
+
+function buildProgressSummary({ hasProgress, defaultSummary, stageLabel, bestScore, plays, cleared, clearedText }) {
+  if (!hasProgress) return defaultSummary;
+  const parts = [];
+  if (stageLabel) parts.push(stageLabel);
+  if (bestScore > 0) parts.push(`Best ${bestScore.toLocaleString()}`);
+  if (plays > 0) parts.push(formatPlayCount(plays));
+  else if (clearedText) parts.push(clearedText);
+  else if (cleared) parts.push('Cleared');
+  return parts.join(' · ') || defaultSummary;
+}
+
+function makeSaveReader(storageKey, defaultSummary, stageUnit = 'Stage', totalStages = 0) {
+  const defaultStageLabel = totalStages > 0 ? `${stageUnit} 1/${totalStages}` : `${stageUnit} 1`;
+  const emptyResult = () => ({
+    bestScore: 0,
+    currentStage: 1,
+    stageLabel: defaultStageLabel,
+    plays: 0,
+    cleared: false,
+    clearedText: '',
+    summary: defaultSummary,
+    hasProgress: false,
+    inProgress: false,
+    lastPlayed: 0,
+  });
+
+  return function readProgress() {
+    const raw = readStorageObject(storageKey);
+    if (!raw) return emptyResult();
+
+    const bestScore = Math.max(
+      0,
+      Math.floor(Number(raw.bestScore) || 0),
+      Math.floor(Number(raw.highScore) || 0),
+      Math.floor(Number(raw.score) || 0)
+    );
+
+    const clearedCount = Array.isArray(raw.cleared)
+      ? raw.cleared.length
+      : Array.isArray(raw.clearedPages)
+        ? raw.clearedPages.length
+        : Array.isArray(raw.clearedStages)
+          ? raw.clearedStages.length
+          : typeof raw.cleared === 'number'
+            ? Math.max(0, Math.floor(raw.cleared))
+            : raw.cleared === true
+              ? (totalStages > 0 ? totalStages : 1)
+              : 0;
+
+    const cleared = Boolean(raw.cleared === true || (totalStages > 0 && clearedCount >= totalStages));
+    const rawStage = Math.floor(
+      Number(raw.currentStage || raw.stage || raw.level || raw.bestStage || 0) || 0
+    );
+    const derivedStage = rawStage >= 1
+      ? rawStage
+      : clearedCount > 0
+        ? (totalStages > 0 ? Math.min(totalStages, clearedCount + 1) : clearedCount + 1)
+        : 1;
+    const currentStage = totalStages > 0
+      ? Math.max(1, Math.min(totalStages, derivedStage))
+      : Math.max(1, derivedStage);
+
+    const customStageLabel = typeof raw.stageLabel === 'string' ? raw.stageLabel.trim() : '';
+    const stageLabel = customStageLabel || (totalStages > 0 ? `${stageUnit} ${currentStage}/${totalStages}` : `${stageUnit} ${currentStage}`);
+
+    const plays = Math.max(0, Math.floor(Number(raw.plays ?? raw.gamesPlayed) || 0));
+    const rawTs = raw.lastPlayed || raw.updatedAt;
+    const parsedTs = typeof rawTs === 'string' && rawTs.trim() && !/^\d+$/.test(rawTs.trim())
+      ? Date.parse(rawTs)
+      : Number(rawTs);
+    const lastPlayed = Number.isFinite(parsedTs) && parsedTs > 0 ? Math.floor(parsedTs) : 0;
+    const clearedText = cleared
+      ? (totalStages > 0 ? `${totalStages}/${totalStages} Cleared` : 'Cleared')
+      : clearedCount > 0
+        ? (totalStages > 0 ? `${clearedCount}/${totalStages} Cleared` : `${clearedCount} Cleared`)
+        : '';
+
+    const hasProgress = Boolean(
+      bestScore > 0 ||
+      currentStage > 1 ||
+      clearedCount > 0 ||
+      cleared ||
+      plays > 0 ||
+      raw.inProgress ||
+      lastPlayed > 0
+    );
+    const inProgress = Boolean(raw.inProgress) || (hasProgress && !cleared && currentStage > 1);
+    const summary = buildProgressSummary({
+      hasProgress,
+      defaultSummary,
+      stageLabel,
+      bestScore,
+      plays,
+      cleared,
+      clearedText,
+    });
+
+    return {
+      bestScore,
+      currentStage,
+      stageLabel,
+      plays,
+      cleared,
+      clearedText,
+      summary,
+      hasProgress,
+      inProgress,
+      lastPlayed,
+    };
+  };
+}
+
 export const GAME_CATALOG = [
+  // =========================================================================
+  // Core 5 Hub Originals
+  // =========================================================================
   {
     id: 'super-mario',
     title: 'Super Mario: Prism Kingdom',
@@ -13,7 +156,7 @@ export const GAME_CATALOG = [
     category: 'platformer',
     accent: '#ff3b4e',
     accentSoft: 'rgba(255, 59, 78, 0.16)',
-    version: '1.0.0',
+    version: '1.1.0',
     languages: ['EN'],
     playTime: '10–20 min',
     playUrl: './games/super-mario/index.html',
@@ -22,6 +165,7 @@ export const GAME_CATALOG = [
     apkName: 'SuperMario-v1.0.0.apk',
     apkSize: '2.57 MB',
     androidPkg: 'com.supermario.prism',
+    saveKey: 'supermario_prism_save_v1',
     tags: ['8 Worlds', 'Boss Fight', 'Power-Ups', 'Gamepad'],
     highlights: [
       '8 unique parallax worlds + Secret Sapphire Coin Vault',
@@ -37,17 +181,60 @@ export const GAME_CATALOG = [
       { key: 'Esc / M', action: 'Pause / Mute audio' },
     ],
     readProgress() {
-      try {
-        const raw = JSON.parse(localStorage.getItem('supermario_prism_save_v1') || '{}');
-        const best = Number(raw.bestScore) || 0;
-        const cleared = Array.isArray(raw.cleared) ? raw.cleared.length : 0;
+      const defaultSummary = '8 Worlds Ready';
+      const raw = readStorageObject('supermario_prism_save_v1');
+      if (!raw) {
         return {
-          bestScore: best,
-          summary: best > 0 || cleared > 0 ? `Best ${best.toLocaleString()} · ${cleared}/8 Worlds` : '8 Worlds Ready',
+          bestScore: 0,
+          currentStage: 1,
+          stageLabel: 'World 1-1',
+          plays: 0,
+          cleared: false,
+          clearedText: '',
+          summary: defaultSummary,
+          hasProgress: false,
+          inProgress: false,
+          lastPlayed: 0,
         };
-      } catch {
-        return { bestScore: 0, summary: '8 Worlds Ready' };
       }
+      const bestScore = Math.max(0, Math.floor(Number(raw.bestScore) || 0));
+      const clearedArr = Array.isArray(raw.cleared)
+        ? raw.cleared.map((n) => Math.floor(Number(n))).filter((n) => Number.isFinite(n) && n >= 0 && n < 8)
+        : [];
+      const clearedSet = new Set(clearedArr);
+      const clearedCount = clearedSet.size;
+      const cleared = Boolean(raw.cleared === true || clearedCount >= 8);
+
+      let worldIndex = 0;
+      if (Number.isFinite(Number(raw.currentStage)) && Number(raw.currentStage) >= 1) {
+        worldIndex = Math.min(7, Math.max(0, Math.floor(Number(raw.currentStage)) - 1));
+      } else if (Number.isFinite(Number(raw.worldIndex)) && Number(raw.worldIndex) >= 0) {
+        worldIndex = Math.min(7, Math.max(0, Math.floor(Number(raw.worldIndex))));
+      } else if (Number.isFinite(Number(raw.stage)) && Number(raw.stage) >= 1) {
+        worldIndex = Math.min(7, Math.max(0, Math.floor(Number(raw.stage)) - 1));
+      } else if (clearedCount > 0) {
+        const nextUncleared = SUPER_MARIO_WORLD_CODES.findIndex((_, i) => !clearedSet.has(i));
+        worldIndex = nextUncleared >= 0 ? nextUncleared : 7;
+      }
+
+      const currentStage = worldIndex + 1;
+      const customLabel = typeof raw.stageLabel === 'string' ? raw.stageLabel.trim() : '';
+      const stageLabel = customLabel || `World ${SUPER_MARIO_WORLD_CODES[worldIndex] || `${currentStage}-1`}`;
+      const plays = Math.max(0, Math.floor(Number(raw.plays ?? raw.gamesPlayed) || 0));
+      const lastPlayed = Math.max(0, Math.floor(Number(raw.lastPlayed || raw.updatedAt) || 0));
+      const clearedText = clearedCount > 0 ? `${clearedCount}/8 Worlds` : (cleared ? '8/8 Worlds' : '');
+      const hasProgress = Boolean(bestScore > 0 || clearedCount > 0 || currentStage > 1 || plays > 0 || raw.inProgress || lastPlayed > 0);
+      const inProgress = Boolean(raw.inProgress) || (hasProgress && !cleared && currentStage > 1);
+      const summary = buildProgressSummary({
+        hasProgress,
+        defaultSummary,
+        stageLabel,
+        bestScore,
+        plays,
+        cleared,
+        clearedText,
+      });
+      return { bestScore, currentStage, stageLabel, plays, cleared, clearedText, summary, hasProgress, inProgress, lastPlayed };
     },
   },
   {
@@ -61,7 +248,7 @@ export const GAME_CATALOG = [
     category: 'arcade',
     accent: '#4ef2ff',
     accentSoft: 'rgba(78, 242, 255, 0.15)',
-    version: '1.0.0',
+    version: '1.1.0',
     languages: ['EN'],
     playTime: '3–8 min',
     playUrl: './games/space-shoot-math/index.html',
@@ -70,6 +257,8 @@ export const GAME_CATALOG = [
     apkName: 'SpaceShootMath-v1.0.0.apk',
     apkSize: '2.67 MB',
     androidPkg: 'com.spaceshootmath.game',
+    saveKey: 'gamespark_space_shoot_math_save_v1',
+    legacySaveKey: 'spaceshootmath_best_v1',
     tags: ['Mental Math', '5 Waves + Endless', 'Touch Numpad', 'Combo ×8'],
     highlights: [
       'Instant auto-fire on exact match with zero duplicate active answers',
@@ -84,15 +273,56 @@ export const GAME_CATALOG = [
       { key: 'Esc / M', action: 'Pause / Mute audio' },
     ],
     readProgress() {
+      const defaultSummary = '5 Waves + Endless';
+      const raw = readStorageObject('gamespark_space_shoot_math_save_v1');
+      let legacyBest = 0;
       try {
-        const best = parseInt(localStorage.getItem('spaceshootmath_best_v1') || '0', 10) || 0;
+        legacyBest = Math.max(0, parseInt(localStorage.getItem('spaceshootmath_best_v1') || '0', 10) || 0);
+      } catch {}
+
+      if (!raw && legacyBest <= 0) {
         return {
-          bestScore: best,
-          summary: best > 0 ? `High Score ${best.toLocaleString()}` : '5 Waves + Endless',
+          bestScore: 0,
+          currentStage: 1,
+          stageLabel: 'Wave 1',
+          plays: 0,
+          cleared: false,
+          clearedText: '',
+          summary: defaultSummary,
+          hasProgress: false,
+          inProgress: false,
+          lastPlayed: 0,
         };
-      } catch {
-        return { bestScore: 0, summary: '5 Waves + Endless' };
       }
+
+      const bestScore = Math.max(
+        legacyBest,
+        Math.floor(Number(raw?.bestScore) || 0),
+        Math.floor(Number(raw?.highScore) || 0)
+      );
+      const currentStage = Math.max(
+        1,
+        Math.floor(Number(raw?.currentStage || raw?.wave || raw?.bestWave || raw?.stage) || 1)
+      );
+      const customLabel = typeof raw?.stageLabel === 'string' ? raw.stageLabel.trim() : '';
+      const isEndless = String(raw?.mode || '').toLowerCase() === 'endless';
+      const stageLabel = customLabel || (isEndless ? `Endless · Wave ${currentStage}` : `Wave ${currentStage}`);
+      const plays = Math.max(0, Math.floor(Number(raw?.plays ?? raw?.gamesPlayed) || 0));
+      const lastPlayed = Math.max(0, Math.floor(Number(raw?.lastPlayed || raw?.updatedAt) || 0));
+      const cleared = Boolean(raw?.cleared === true || Number(raw?.cleared) > 0 || currentStage > 5);
+      const clearedText = cleared ? 'Campaign Cleared' : '';
+      const hasProgress = Boolean(bestScore > 0 || currentStage > 1 || plays > 0 || cleared || raw?.inProgress || lastPlayed > 0);
+      const inProgress = Boolean(raw?.inProgress) || (hasProgress && !cleared && currentStage > 1);
+      const summary = buildProgressSummary({
+        hasProgress,
+        defaultSummary,
+        stageLabel,
+        bestScore,
+        plays,
+        cleared,
+        clearedText,
+      });
+      return { bestScore, currentStage, stageLabel, plays, cleared, clearedText, summary, hasProgress, inProgress, lastPlayed };
     },
   },
   {
@@ -106,7 +336,7 @@ export const GAME_CATALOG = [
     category: 'driving',
     accent: '#f2c94c',
     accentSoft: 'rgba(242, 201, 76, 0.16)',
-    version: '1.0.0',
+    version: '1.1.0',
     languages: ['EN', 'বাংলা'],
     playTime: '5–10 min',
     playUrl: './games/dhaka-999/index.html',
@@ -115,6 +345,7 @@ export const GAME_CATALOG = [
     apkName: 'Dhaka999-AmbulanceRush.apk',
     apkSize: '0.17 MB',
     androidPkg: 'com.carambu.dhaka999',
+    saveKey: 'dhaka999_n3_save_v1',
     tags: ['Dhaka N3 Highway', 'EN / বাংলা', '999 Siren Boost', 'Top-Down'],
     highlights: [
       'Authentic Dhaka–Mymensingh N3 route: Banani, Kurmitola, Tongi Bridge & Joydebpur',
@@ -129,16 +360,1207 @@ export const GAME_CATALOG = [
       { key: 'H / P', action: 'Horn / Pause' },
     ],
     readProgress() {
-      try {
-        const raw = JSON.parse(localStorage.getItem('dhaka999_n3_save_v1') || '{}');
-        const best = Number(raw.bestScore || raw.highScore || 0);
+      const defaultSummary = 'EN / বাংলা Ready';
+      const raw = readStorageObject('dhaka999_n3_save_v1');
+      if (!raw) {
         return {
-          bestScore: best,
-          summary: best > 0 ? `Best ${best.toLocaleString()}` : 'EN / বাংলা Ready',
+          bestScore: 0,
+          currentStage: 1,
+          stageLabel: 'Zone 1 · Banani',
+          plays: 0,
+          cleared: false,
+          clearedText: '',
+          summary: defaultSummary,
+          hasProgress: false,
+          inProgress: false,
+          lastPlayed: 0,
         };
-      } catch {
-        return { bestScore: 0, summary: 'EN / বাংলা Ready' };
       }
+
+      const stageBest = raw.bestScores && typeof raw.bestScores === 'object'
+        ? Math.max(0, ...Object.values(raw.bestScores).map((n) => Math.floor(Number(n) || 0)))
+        : 0;
+      const bestScore = Math.max(
+        Math.floor(Number(raw.bestScore || raw.highScore || 0)),
+        Math.floor(Number(raw.endlessBest || 0)),
+        stageBest
+      );
+
+      const stars = raw.stars && typeof raw.stars === 'object' ? raw.stars : {};
+      const clearedCount = DHAKA_999_ZONES.filter((z) => Number(stars[z.id]) > 0).length;
+      const cleared = Boolean(raw.cleared === true || clearedCount >= DHAKA_999_ZONES.length);
+
+      const explicitId = String(raw.currentStageId || raw.stageId || raw.lastStageId || '');
+      let zoneIdx = -1;
+      if (explicitId && explicitId !== 'endless') {
+        zoneIdx = DHAKA_999_ZONES.findIndex((z) => z.id === explicitId);
+      }
+      if (zoneIdx < 0 && Number.isFinite(Number(raw.currentStage || raw.stage)) && Number(raw.currentStage || raw.stage) >= 1) {
+        zoneIdx = Math.min(DHAKA_999_ZONES.length - 1, Math.floor(Number(raw.currentStage || raw.stage)) - 1);
+      }
+      if (zoneIdx < 0) {
+        const nextIdx = DHAKA_999_ZONES.findIndex((z) => !(Number(stars[z.id]) > 0));
+        zoneIdx = nextIdx >= 0 ? nextIdx : DHAKA_999_ZONES.length - 1;
+      }
+
+      const currentStage = zoneIdx + 1;
+      const customLabel = typeof raw.stageLabel === 'string' ? raw.stageLabel.trim() : '';
+      const stageLabel = customLabel || (
+        explicitId === 'endless'
+          ? 'Endless N3 Rush'
+          : `Zone ${currentStage} · ${DHAKA_999_ZONES[zoneIdx].name}`
+      );
+      const plays = Math.max(0, Math.floor(Number(raw.plays ?? raw.gamesPlayed) || 0));
+      const lastPlayed = Math.max(0, Math.floor(Number(raw.lastPlayed || raw.updatedAt) || 0));
+      const clearedText = clearedCount > 0 ? `${clearedCount}/${DHAKA_999_ZONES.length} Zones` : '';
+      const hasProgress = Boolean(bestScore > 0 || clearedCount > 0 || currentStage > 1 || plays > 0 || raw.inProgress || lastPlayed > 0);
+      const inProgress = Boolean(raw.inProgress) || (hasProgress && !cleared && currentStage > 1);
+      const summary = buildProgressSummary({
+        hasProgress,
+        defaultSummary,
+        stageLabel,
+        bestScore,
+        plays,
+        cleared,
+        clearedText,
+      });
+      return { bestScore, currentStage, stageLabel, plays, cleared, clearedText, summary, hasProgress, inProgress, lastPlayed };
     },
   },
+  {
+    id: 'block-buster',
+    title: 'Block Buster: Hex & Square',
+    shortTitle: 'Block Buster',
+    tagline: 'Drag, rotate, and drop jewel blocks across 10×10 Square and 61-cell Hexagon boards to smash lines, crack ice, and blast bombs.',
+    description:
+      'A crisp, tactile geometric block puzzle combining classic 10×10 Square and 3-axis 61-cell Honeycomb Hexagon modes with zero timer pressure. Rotate pieces on demand, shatter 2-layer frosted Ice Blocks, detonate radial Bombs across tight grids, and unlock 6 procedural block skins including 3D Gem and Neon Wireframe.',
+    genre: 'Puzzle',
+    category: 'puzzle',
+    accent: '#ff8b2b',
+    accentSoft: 'rgba(255, 139, 43, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '5–15 min',
+    playUrl: './games/block-buster/index.html',
+    coverUrl: './assets/covers/block-buster.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    saveKey: 'blockbuster_hexsq_save_v1',
+    tags: ['Square & Hex', 'Rotate Pieces', 'Ice & Bombs', '6 Skins'],
+    highlights: [
+      'Dual Square (10×10) and Honeycomb Hexagon (3-axis, 61-cell) puzzle boards',
+      'Per-piece 90° / 60° rotation buttons + live full-line clear ghost preview',
+      '2-stage frosted Ice Blocks to crack & shatter plus radial Blast Bombs',
+      '6 procedural skins (Classic, 3D Gem, Neon Wireframe, Ceramic, Prism, Retro)',
+    ],
+    controls: [
+      { key: 'Drag / Tap', action: 'Place pieces from tray onto the board' },
+      { key: '↻ / R', action: 'Rotate piece (90° Square / 60° Hex)' },
+      { key: 'B', action: 'Arm or cancel Blast Bomb power-up' },
+      { key: '1 / 2 / 3', action: 'Quick-select tray piece slot' },
+      { key: 'Esc / M', action: 'Menu / Mute sound effects' },
+    ],
+    readProgress() {
+      const defaultSummary = 'Square & Hex Ready';
+      const raw = readStorageObject('blockbuster_hexsq_save_v1');
+      if (!raw) {
+        return {
+          bestScore: 0,
+          currentStage: 1,
+          stageLabel: 'Square · Lv.1',
+          plays: 0,
+          cleared: false,
+          clearedText: '',
+          summary: defaultSummary,
+          hasProgress: false,
+          inProgress: false,
+          lastPlayed: 0,
+        };
+      }
+      const bestSquare = Math.max(0, Math.floor(Number(raw.bestSquare) || 0));
+      const bestHex = Math.max(0, Math.floor(Number(raw.bestHex) || 0));
+      const bestScore = Math.max(bestSquare, bestHex, Math.floor(Number(raw.bestScore) || 0));
+      const currentStage = Math.max(1, Math.floor(Number(raw.currentStage || raw.level || raw.stage) || 1));
+      const modeVal = String(raw.currentMode || raw.mode || raw.lastMode || '').toLowerCase();
+      const modeName = modeVal === 'hex' ? 'Hex' : modeVal === 'square' ? 'Square' : (bestHex > bestSquare ? 'Hex' : 'Square');
+      const customLabel = typeof raw.stageLabel === 'string' ? raw.stageLabel.trim() : '';
+      const stageLabel = customLabel || `${modeName} · Lv.${currentStage}`;
+      const plays = Math.max(0, Math.floor(Number(raw.plays ?? raw.gamesPlayed) || 0));
+      const lastPlayed = Math.max(0, Math.floor(Number(raw.lastPlayed || raw.updatedAt) || 0));
+      const skinsUnlocked = Array.isArray(raw.unlockedSkins) ? raw.unlockedSkins.length : 0;
+      const cleared = Boolean(raw.cleared === true || skinsUnlocked >= 6);
+      const clearedText = skinsUnlocked > 1 ? `${skinsUnlocked}/6 Skins` : '';
+      const hasProgress = Boolean(bestScore > 0 || currentStage > 1 || plays > 0 || raw.inProgress || lastPlayed > 0);
+      const inProgress = Boolean(raw.inProgress) || (hasProgress && currentStage > 1);
+      const summary = buildProgressSummary({
+        hasProgress,
+        defaultSummary,
+        stageLabel,
+        bestScore,
+        plays,
+        cleared,
+        clearedText,
+      });
+      return { bestScore, currentStage, stageLabel, plays, cleared, clearedText, summary, hasProgress, inProgress, lastPlayed };
+    },
+  },
+  {
+    id: 'color-arrow-escape',
+    title: 'Color Arrow Escape',
+    shortTitle: 'Arrow Escape',
+    tagline: 'Untangle densely woven colored arrow mazes in the right order so every arrow slithers cleanly off the dot grid.',
+    description:
+      'A hypnotic, 100% mathematically guaranteed-solvable logic puzzle inspired by the viral colored arrow maze challenge. Tap unblocked arrows to watch them glide around their own bends and shoot off the dot-matrix board with soothing musical chimes—avoiding blocked collisions across Easy through dense 24×28 Viral Master labyrinths.',
+    genre: 'Puzzle',
+    category: 'puzzle',
+    accent: '#22c55e',
+    accentSoft: 'rgba(34, 197, 94, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '3–15 min',
+    playUrl: './games/color-arrow-escape/index.html',
+    coverUrl: './assets/covers/color-arrow-escape.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    saveKey: 'colorarrow_escape_save_v1',
+    tags: ['Arrow Maze', '100% Solvable', 'Zoom & Pan', 'Smart Hints'],
+    highlights: [
+      'Acyclic DAG-verified maze generator — zero deadlocks on every level & seed',
+      'True arc-length path-following slither exit animations & kalimba chimes',
+      'Scales from 8×9 Warmup boards to dense 24×28 Viral Master labyrinths',
+      'Smooth zoom slider, drag-to-pan, smart Hint spotlight, Zen & Dark modes',
+    ],
+    controls: [
+      { key: 'Click / Tap', action: 'Release an arrow along its facing direction' },
+      { key: 'Drag / Wheel', action: 'Pan & zoom smoothly across large mazes' },
+      { key: 'H', action: 'Highlight a guaranteed-free arrow (Hint)' },
+      { key: '+ / −', action: 'Zoom in or out on the dot grid' },
+      { key: 'R / M / Esc', action: 'Restart / Mute / Pause menu' },
+    ],
+    readProgress() {
+      const defaultSummary = '50+ Mazes Ready';
+      const raw = readStorageObject('colorarrow_escape_save_v1');
+      if (!raw) {
+        return {
+          bestScore: 0,
+          currentStage: 1,
+          stageLabel: 'Level 1',
+          plays: 0,
+          cleared: false,
+          clearedText: '',
+          summary: defaultSummary,
+          hasProgress: false,
+          inProgress: false,
+          lastPlayed: 0,
+        };
+      }
+      const bestScore = Math.max(0, Math.floor(Number(raw.bestScore) || 0));
+      const clearedCount = Array.isArray(raw.clearedLevels)
+        ? raw.clearedLevels.length
+        : Math.max(0, Math.floor(Number(raw.clearedLevels) || 0));
+      const currentStage = Math.max(
+        1,
+        Math.floor(Number(raw.currentStage || raw.currentLevel || raw.maxLevel || (clearedCount > 0 ? clearedCount + 1 : 1)) || 1)
+      );
+      const customLabel = typeof raw.stageLabel === 'string' ? raw.stageLabel.trim() : '';
+      const stageLabel = customLabel || `Level ${currentStage}`;
+      const plays = Math.max(0, Math.floor(Number(raw.plays ?? raw.gamesPlayed) || 0));
+      const lastPlayed = Math.max(0, Math.floor(Number(raw.lastPlayed || raw.updatedAt) || 0));
+      const cleared = Boolean(raw.cleared === true || clearedCount >= 50);
+      const clearedText = clearedCount > 0 ? `${clearedCount} Cleared` : '';
+      const hasProgress = Boolean(
+        bestScore > 0 ||
+        clearedCount > 0 ||
+        currentStage > 1 ||
+        plays > 0 ||
+        Number(raw.totalArrows || 0) > 0 ||
+        raw.inProgress ||
+        lastPlayed > 0
+      );
+      const inProgress = Boolean(raw.inProgress) || (hasProgress && currentStage > 1);
+      const summary = buildProgressSummary({
+        hasProgress,
+        defaultSummary,
+        stageLabel,
+        bestScore,
+        plays,
+        cleared,
+        clearedText,
+      });
+      return { bestScore, currentStage, stageLabel, plays, cleared, clearedText, summary, hasProgress, inProgress, lastPlayed };
+    },
+  },
+
+  // =========================================================================
+  // Squad 1 — PC Action & Combat Showcase
+  // =========================================================================
+  {
+    id: 'lost-crown',
+    title: 'Lost Crown: Sands of Time',
+    shortTitle: 'Lost Crown',
+    tagline: 'Slash, air-dash, wall-jump, and timed-parry through sunlit Persian temple ruins in an acrobatic dual-scimitar adventure.',
+    description:
+      'Race across golden sandstone palace halls, fluttering desert tapestries, and crumbling stone traps as an agile dual-scimitar warrior. Chain cyan blade arcs, leap off temple columns with fluid wall-jumps and air-dashes, and land golden timed parries against royal guardians across 3 stages and a palace boss duel.',
+    genre: 'Metroidvania',
+    category: 'metroidvania',
+    accent: '#00e5ff',
+    accentSoft: 'rgba(0, 229, 255, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/lost-crown/index.html',
+    coverUrl: './assets/covers/lost-crown.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Dual Scimitars', 'Timed Parry', 'Air-Dash', 'Persian Ruins'],
+    highlights: [
+      'Sunlit sandstone temple parallax, desert pillars & flowing tapestries',
+      'Glowing cyan dual-scimitar slash arcs with crisp hitstop feedback',
+      'Acrobatic wall-jump, directional air-dash & timed parry counter-stuns',
+      '3 progressive temple stages culminating in an armored Guardian Boss',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Run & climb walls' },
+      { key: 'Space / W / ↑', action: 'Jump, double-jump & wall-jump' },
+      { key: 'J', action: 'Dual-scimitar combo slash' },
+      { key: 'K / Shift', action: 'Air-dash & evade' },
+      { key: 'L', action: 'Timed golden parry counter' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_lost_crown_save_v1',
+    readProgress: makeSaveReader('gamespark_lost_crown_save_v1', '3 Temple Stages + Boss', 'Stage', 3),
+  },
+  {
+    id: 'cannoli-fury',
+    title: 'Cannoli Fury 2',
+    shortTitle: 'Cannoli Fury 2',
+    tagline: 'Blast through comic-inked 1940s gangster warehouses with 360° aim, Tommy Gun, Shotgun, grenades, and explosive barrels.',
+    description:
+      'Step into bold hand-inked 1940s noir catwalks swaying beneath industrial lamps as an unstoppable mobster hero. Sweep 360° with mouse or mobile auto-aim, swap cleanly between Tommy Gun, Shotgun, and Frag Grenades, send brass shell casings flying, and detonate red barrels to clear wave after wave of rival thugs and bosses.',
+    genre: 'Action',
+    category: 'action',
+    accent: '#ff6b2b',
+    accentSoft: 'rgba(255, 107, 43, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '5–10 min',
+    playUrl: './games/cannoli-fury/index.html',
+    coverUrl: './assets/covers/cannoli-fury.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['360° Aim', 'Tommy Gun', 'Comic Ink', 'Explosive Barrels'],
+    highlights: [
+      'Bold comic-book inked 1940s gangster warehouse & swaying ceiling lamps',
+      '360° mouse aiming on Desktop + smart target-lock on Mobile & Tablet',
+      'Instant switching between Tommy Gun, Shotgun & parabolic Grenades',
+      'Flying shell casings, chain-reaction explosive barrels & boss waves',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Run across warehouse catwalks' },
+      { key: 'Space / W / ↑', action: 'Jump & double-jump' },
+      { key: 'Mouse / J', action: '360° aim & fire active weapon' },
+      { key: 'K / Q / 1–3', action: 'Switch Tommy Gun / Shotgun' },
+      { key: 'L / Shift', action: 'Toss explosive grenade' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_cannoli_fury_save_v1',
+    readProgress: makeSaveReader('gamespark_cannoli_fury_save_v1', 'Gangster Waves Ready', 'Stage', 3),
+  },
+  {
+    id: 'neon-rage',
+    title: 'Neon Rage 4',
+    shortTitle: 'Neon Rage 4',
+    tagline: 'Brawl through glowing neon-noir city alleys in a 2.5D belt-scroller with punch-kick chains and electric guitar AoE specials.',
+    description:
+      'Clean up rain-slicked neon avenues in a hand-drawn 2.5D arcade beat-’em-up with true horizontal and depth-lane movement. Chain snappy jab-cross-kick combos, launch aerial jump-kicks, pick up street food to restore health, and unleash a screen-shaking electric guitar shockwave special when punks surround you.',
+    genre: 'Action',
+    category: 'action',
+    accent: '#e040fb',
+    accentSoft: 'rgba(224, 64, 251, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '5–12 min',
+    playUrl: './games/neon-rage/index.html',
+    coverUrl: './assets/covers/neon-rage.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['2.5D Belt-Scroller', 'Guitar Special', 'Combo Chains', 'Neon Noir'],
+    highlights: [
+      'True 2.5D depth-lane street brawling under glowing neon signage',
+      'Multi-hit punch & kick combo chains plus flying jump-kick knockdowns',
+      'Screen-clearing Electric Guitar AoE special with meter management',
+      'Health crate pickups, escalating street gangs & zone boss fights',
+    ],
+    controls: [
+      { key: 'WASD / Arrows', action: 'Move across street X & depth Y' },
+      { key: 'Space', action: 'Jump & flying jump-kick' },
+      { key: 'J', action: 'Punch & kick combo chain' },
+      { key: 'K / Shift', action: 'Electric Guitar AoE Special' },
+      { key: 'L', action: 'Quick dash / grab' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_neon_rage_save_v1',
+    readProgress: makeSaveReader('gamespark_neon_rage_save_v1', 'Neon Alley Waves Ready', 'Stage', 3),
+  },
+  {
+    id: 'yomi-blade',
+    title: 'Yomi Blade',
+    shortTitle: 'Yomi Blade',
+    tagline: 'Master rain-swept Kurosawa monochrome katana duels with directional parries, stagger strikes, and stamina discipline.',
+    description:
+      'Walk a cinematic black-and-white samurai trail inspired by classic Kurosawa cinema, complete with slanting rain, drifting village mist, wooden torii silhouettes, and subtle film grain. Read enemy telegraphs, balance stamina between swift and heavy katana strokes, deflect blades at the last instant to stagger foes, and face the master ronin.',
+    genre: 'Action',
+    category: 'action',
+    accent: '#e2e8f0',
+    accentSoft: 'rgba(226, 232, 240, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '5–10 min',
+    playUrl: './games/yomi-blade/index.html',
+    coverUrl: './assets/covers/yomi-blade.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Monochrome Cinema', 'Katana Parry', 'Stamina Duels', 'Ronin Boss'],
+    highlights: [
+      'High-contrast Kurosawa black-and-white cinema with rain, mist & film grain',
+      'Deliberate light & heavy katana slashes governed by a tactical stamina bar',
+      'Last-second directional parry sparks that stagger & open lethal counters',
+      'Atmospheric wooden torii village stages leading to a Boss Ronin duel',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Advance, retreat & face attacker' },
+      { key: 'J', action: 'Swift katana slash' },
+      { key: 'K', action: 'Heavy guard-breaking strike' },
+      { key: 'L / Space / Shift', action: 'Directional parry & roll evade' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_yomi_blade_save_v1',
+    readProgress: makeSaveReader('gamespark_yomi_blade_save_v1', 'Ronin Duels Ready', 'Act', 3),
+  },
+  {
+    id: 'shank-fury',
+    title: 'Shank Fury 2',
+    shortTitle: 'Shank Fury 2',
+    tagline: 'Chain dual knives, machete slashes, chain-whip aerial juggles, and timed red-prompt counters in a gritty comic-noir yard.',
+    description:
+      'Tear through an industrial comic-noir scrapyard with relentless multi-weapon flow. Carve enemies with twin knives, cleave armor with heavy machete swings, launch foes skyward with a chain-whip for soaring aerial JUGGLE combos, watch for the flashing red ! COUNTER prompt to turn enemy attacks around, and rack up huge HIT counters.',
+    genre: 'Action',
+    category: 'action',
+    accent: '#ff2e4c',
+    accentSoft: 'rgba(255, 46, 76, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '5–10 min',
+    playUrl: './games/shank-fury/index.html',
+    coverUrl: './assets/covers/shank-fury.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Aerial Juggle', 'Red ! Counter', 'Chain-Whip', 'Comic Noir'],
+    highlights: [
+      'Gritty graphic-novel comic-noir industrial yard & dramatic hit flashes',
+      'Seamless dual-knife, machete & chain-whip aerial JUGGLE combos',
+      'Flashing red ! COUNTER prompts above lunging enemies for brutal reversals',
+      'Live HIT-combo multiplier, grenade tosses & heavy brawler waves',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Move & reposition' },
+      { key: 'Space / W / ↑', action: 'Jump & aerial juggle follow-up' },
+      { key: 'J', action: 'Fast dual-knife slash combo' },
+      { key: 'K', action: 'Heavy machete & chain-whip launcher' },
+      { key: 'L / Shift', action: 'Red ! Counter / Dodge-roll / Grenade' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_shank_fury_save_v1',
+    readProgress: makeSaveReader('gamespark_shank_fury_save_v1', 'Scrapyard Waves Ready', 'Stage', 3),
+  },
+
+  // =========================================================================
+  // Squad 2 — Iconic 2D Adventures
+  // =========================================================================
+  {
+    id: 'little-orpheus',
+    title: 'Little Orpheus: Core Quest',
+    shortTitle: 'Little Orpheus',
+    tagline: 'Parachute-glide and vine-swing as a retro cosmonaut across technicolor subterranean dino-jungles and ancient idols.',
+    description:
+      'Plunge beneath the Earth’s crust in a vibrant retro-Soviet technicolor expedition! Guide your red-and-cream cosmonaut across bioluminescent dinosaur jungles, glowing giant mushrooms, and towering stone idols—popping open your parachute mid-air to ride thermal currents and grabbing swinging jungle vines over chasm hazards.',
+    genre: 'Platformer',
+    category: 'platformer',
+    accent: '#ff5252',
+    accentSoft: 'rgba(255, 82, 82, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/little-orpheus/index.html',
+    coverUrl: './assets/covers/little-orpheus.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Parachute Glide', 'Vine Swing', 'Technicolor', 'Dino Jungle'],
+    highlights: [
+      'Theatrical sunrise-cavern parallax with giant stone idols & glowing flora',
+      'Responsive hold-to-open parachute glide across wide subterranean chasms',
+      'Pendulum jungle vine swings, bouncing mushrooms & rolling boulder chases',
+      'Multi-act subterranean expedition with collectibles & checkpoints',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Run & swing momentum' },
+      { key: 'Space / W / ↑', action: 'Jump & hold to open parachute' },
+      { key: 'J / Shift', action: 'Grab vine / Sprint dash' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_little_orpheus_save_v1',
+    readProgress: makeSaveReader('gamespark_little_orpheus_save_v1', 'Subterranean Acts Ready', 'Act', 3),
+  },
+  {
+    id: 'unruly-heroes',
+    title: 'Unruly Heroes: Jade Path',
+    shortTitle: 'Unruly Heroes',
+    tagline: 'Unleash golden Monkey King staff combos and whirlwind air-spins across painterly misty pagoda cliffs and stone demons.',
+    description:
+      'Leap across floating jade pagodas suspended in sunlit Chinese mountain mist as the agile Monkey King. Weave glowing golden bo-staff strike chains, spin into an airborne whirlwind vortex to cross gaps and juggle stone demons, collect radiant spirit orbs, and clash with an ancient mountain guardian.',
+    genre: 'Action',
+    category: 'action',
+    accent: '#ffb300',
+    accentSoft: 'rgba(255, 179, 0, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/unruly-heroes/index.html',
+    coverUrl: './assets/covers/unruly-heroes.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Golden Staff', 'Kung-Fu Combos', 'Whirlwind Spin', 'Jade Pagodas'],
+    highlights: [
+      'Painterly misty mountain silhouettes, floating jade cliffs & cherry blossoms',
+      'Glowing golden staff martial arts combos & acrobatic double-jump',
+      'Whirlwind air-spin attack that extends airtime & shreds stone demons',
+      'Spirit orb collectibles, shrine checkpoints & mythical boss encounter',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Move across jade cliffs' },
+      { key: 'Space / W / ↑', action: 'Jump & agile double-jump' },
+      { key: 'J', action: 'Golden staff kung-fu combo' },
+      { key: 'K / Shift', action: 'Whirlwind air-spin special' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_unruly_heroes_save_v1',
+    readProgress: makeSaveReader('gamespark_unruly_heroes_save_v1', 'Jade Pagodas Ready', 'Stage', 3),
+  },
+  {
+    id: 'oddmar-viking',
+    title: 'Oddmar: Viking Forest',
+    shortTitle: 'Oddmar Viking',
+    tagline: 'Bounce off giant glowing forest mushrooms, shield-slam hazards, and slash through a hand-painted Nordic storybook realm.',
+    description:
+      'Prove your worth to Valhalla across sunbeam-drenched Nordic pine forests rendered like an animated fairy tale. Launch sky-high off bouncy bioluminescent mushrooms, dive down with a heavy Viking shield-slam to crush crates and spring even higher, cleave woodland foes with your axe, and gather golden Valhalla runes.',
+    genre: 'Platformer',
+    category: 'platformer',
+    accent: '#f59e0b',
+    accentSoft: 'rgba(245, 158, 11, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/oddmar-viking/index.html',
+    coverUrl: './assets/covers/oddmar-viking.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Mushroom Bounce', 'Shield Slam', 'Nordic Forest', 'Valhalla Runes'],
+    highlights: [
+      'Lush hand-painted Nordic pine canopy with golden sunbeams & rolling logs',
+      'Elastic giant mushroom bounce chains & heavy mid-air Shield-Slam dive',
+      'Crisp Viking battle-axe slashes & glowing golden Valhalla rune trails',
+      'Charming storybook platforming tuned for Desktop & touch gamepads',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Run through the Viking forest' },
+      { key: 'Space / W / ↑', action: 'Jump & super-bounce off mushrooms' },
+      { key: 'J', action: 'Viking battle-axe slash' },
+      { key: '↓ / S / K', action: 'Heavy shield-slam bounce' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_oddmar_viking_save_v1',
+    readProgress: makeSaveReader('gamespark_oddmar_viking_save_v1', 'Nordic Stages Ready', 'Stage', 3),
+  },
+  {
+    id: 'huntdown-cyber',
+    title: 'Huntdown: Neon Bounty',
+    shortTitle: 'Huntdown',
+    tagline: 'Duck behind cover crates and collect shotguns & plasma rifles in a rain-soaked 16-bit cyberpunk bounty run-and-gun.',
+    description:
+      'Hunt outlaw rooftop gangs across neon-drenched cyberpunk streets shimmering with wet billboard reflections. Snap behind tactical cover crates to dodge enemy laser sights, snag dropped heavy shotguns and plasma cannons mid-firefight, and take down an armored sector boss for your bounty payout.',
+    genre: 'Action',
+    category: 'action',
+    accent: '#ff2a85',
+    accentSoft: 'rgba(255, 42, 133, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '5–10 min',
+    playUrl: './games/huntdown-cyber/index.html',
+    coverUrl: './assets/covers/huntdown-cyber.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Cover Ducking', 'Cyberpunk Rain', 'Weapon Pickups', 'Bounty Boss'],
+    highlights: [
+      'Crisp 16-bit cyberpunk skyline with animated rain & neon puddle reflections',
+      'Tactical duck-behind-cover mechanic to evade laser-sighted enemy volleys',
+      'Pick up heavy shotguns, plasma rifles & rapid-fire submachine guns',
+      'Rooftop punk waves leading to an armored Cyberpunk Bounty Boss',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Move along neon rooftops' },
+      { key: 'Space / W / ↑', action: 'Jump over gunfire & gaps' },
+      { key: '↓ / S', action: 'Duck behind tactical cover crates' },
+      { key: 'J', action: 'Fire active weapon' },
+      { key: 'K / Shift', action: 'Combat dash / Weapon swap' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_huntdown_cyber_save_v1',
+    readProgress: makeSaveReader('gamespark_huntdown_cyber_save_v1', 'Bounty Contracts Ready', 'Sector', 3),
+  },
+  {
+    id: 'leos-fortune',
+    title: "Leo's Fortune: Gold Trail",
+    shortTitle: "Leo's Fortune",
+    tagline: 'Inflate to float over spikes and heavy-drop down curved mossy hills as a mustachioed fuzzball chasing trails of gold.',
+    description:
+      'Roll through richly painted mossy forests and steampunk clockwork valleys as Leo, an expressive green mustachioed fuzzball on the trail of his stolen fortune. Puff up into a buoyant balloon to glide past spike traps and spinning gears, then heavy-drop onto curved ramps to build exhilarating downhill speed and smash weight switches.',
+    genre: 'Platformer',
+    category: 'platformer',
+    accent: '#4ade80',
+    accentSoft: 'rgba(74, 222, 128, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/leos-fortune/index.html',
+    coverUrl: './assets/covers/leos-fortune.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Inflate Float', 'Heavy Drop', 'Slope Physics', 'Gold Trails'],
+    highlights: [
+      'Richly painted mossy forest & steampunk clockwork gear scenery',
+      'Signature inflate-to-float glide physics over thorns & chasms',
+      'Heavy-drop slam to press floor triggers & boost momentum on curved hills',
+      'Shimmering gold coin trails & expressive squash-and-stretch animation',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Roll along mossy slopes' },
+      { key: 'Space / W / ↑', action: 'Jump & hold to inflate and glide' },
+      { key: '↓ / S / K', action: 'Heavy-drop slam & speed dive' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_leos_fortune_save_v1',
+    readProgress: makeSaveReader('gamespark_leos_fortune_save_v1', 'Gold Trail Stages Ready', 'Stage', 3),
+  },
+
+  // =========================================================================
+  // Squad 3 — Roguelite, Polarity & Artistic Platformers
+  // =========================================================================
+  {
+    id: 'dead-cells-crypt',
+    title: 'Dead Cells: Crypt Run',
+    shortTitle: 'Dead Cells',
+    tagline: 'Dodge-roll with i-frames, slash with blades, loose arrows, and toss grenades across torchlit roguelite crypts for blue Cells.',
+    description:
+      'Race through flickering torchlit stone crypts as a blazing-flame-headed prisoner in a lightning-fast roguelite run. Phase cleanly through enemy swings with an i-frame dodge-roll, chain rapid sword combos with bow volleys and cooldown grenades, harvest glowing blue Cells from fallen foes, and challenge the Elite Crypt Warden.',
+    genre: 'Metroidvania',
+    category: 'metroidvania',
+    accent: '#38bdf8',
+    accentSoft: 'rgba(56, 189, 248, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–15 min',
+    playUrl: './games/dead-cells-crypt/index.html',
+    coverUrl: './assets/covers/dead-cells-crypt.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Roguelite Run', 'Dodge-Roll', 'Sword + Bow', 'Blue Cells'],
+    highlights: [
+      'Blazing-flame prisoner hero in torchlit gothic stone crypt chambers',
+      'Invulnerability dodge-roll, crisp sword combo, bow shot & frag grenade',
+      'Glowing blue Cell drops, scroll upgrades & multi-room procedural runs',
+      'Escalating crypt enemies culminating in an Elite Warden showdown',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Move through crypt corridors' },
+      { key: 'Space / W / ↑', action: 'Jump & double-jump' },
+      { key: 'J', action: 'Fast sword slash combo' },
+      { key: 'K', action: 'Fire ranged bow / throw grenade' },
+      { key: 'Shift / E', action: 'I-frame dodge-roll / Grenade skill' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_dead_cells_crypt_save_v1',
+    readProgress: makeSaveReader('gamespark_dead_cells_crypt_save_v1', 'Crypt Run Ready', 'Biome', 4),
+  },
+  {
+    id: 'teslagrad-spark',
+    title: 'Teslagrad: Polarity Tower',
+    shortTitle: 'Teslagrad',
+    tagline: 'Toggle Red (+) and Blue (−) electromagnetic polarity to attract, repel, and blink-dash up a steampunk Tesla Tower.',
+    description:
+      'Ascend a hand-painted European steampunk tower pulsing with living magnetism. Flip your Teslamancer cloak between Red (+) and Blue (−) polarity to soar upward inside magnetic fields, cling to energized ceilings, repel across giant copper coils, and blink-dash right through lethal electric grates.',
+    genre: 'Puzzle',
+    category: 'puzzle',
+    accent: '#60a5fa',
+    accentSoft: 'rgba(96, 165, 250, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/teslagrad-spark/index.html',
+    coverUrl: './assets/covers/teslagrad-spark.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Polarity Fields', 'Magnet Physics', 'Blink-Dash', 'Steampunk'],
+    highlights: [
+      'Hand-painted European steampunk Tesla Tower with glowing magnetic coils',
+      'Instant Red (+) / Blue (−) polarity cloak toggle for attract & repel flight',
+      'Electric blink-dash that phases safely through energized barrier grates',
+      'Handcrafted magnetic puzzle chambers & tower scroll collectibles',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Move & steer inside magnet fields' },
+      { key: 'Space / W / ↑', action: 'Jump' },
+      { key: 'J / E', action: 'Toggle Red (+) / Blue (−) polarity' },
+      { key: 'K / Shift', action: 'Electric blink-dash through grates' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_teslagrad_spark_save_v1',
+    readProgress: makeSaveReader('gamespark_teslagrad_spark_save_v1', 'Tower Floors Ready', 'Floor', 4),
+  },
+  {
+    id: 'gris-bloom',
+    title: 'GRIS: Watercolor Bloom',
+    shortTitle: 'GRIS Bloom',
+    tagline: 'Collect Starlight to restore watercolor hues from monochrome ruins, turn to heavy stone in windstorms, and glide on star-wings.',
+    description:
+      'Drift through an ethereal hand-painted watercolor world where each Starlight orb blooms new color across delicate ink architecture — awakening Crimson, Emerald, Azure, and Gold. Transform your flowing dress into a Heavy Geometric Stone Block to stand firm against howling desert winds and shatter cracked temple floors.',
+    genre: 'Platformer',
+    category: 'platformer',
+    accent: '#f472b6',
+    accentSoft: 'rgba(244, 114, 182, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/gris-bloom/index.html',
+    coverUrl: './assets/covers/gris-bloom.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Watercolor Art', 'Color Restore', 'Heavy Stone Block', 'Star-Wings'],
+    highlights: [
+      'Dynamic watercolor bloom restoring Monochrome → Crimson → Emerald → Azure → Gold',
+      'Heavy Geometric Stone Block form resists windstorms & smashes cracked stone',
+      'Starlight double-jump & graceful star-wing glide across ink ruins',
+      'Meditative procedural chimes & atmospheric particle petals',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Move through watercolor ruins' },
+      { key: 'Space / W / ↑', action: 'Jump & glide on star-wings' },
+      { key: '↓ / S / K', action: 'Transform into Heavy Stone Block' },
+      { key: 'J / E', action: 'Resonate / Bloom nearby flora' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_gris_bloom_save_v1',
+    readProgress: makeSaveReader('gamespark_gris_bloom_save_v1', '4 Color Chapters Ready', 'Chapter', 4),
+  },
+  {
+    id: 'never-alone',
+    title: 'Never Alone: Spirit Fox',
+    shortTitle: 'Never Alone',
+    tagline: 'Journey across Arctic blizzards under the Aurora with your Spirit Fox to reveal spirit platforms and shatter ice with a bola.',
+    description:
+      'Traverse a windswept Arctic tundra lit by shimmering curtains of Aurora Borealis alongside your loyal luminous Spirit Fox. Command the fox to materialize glowing cyan spirit platforms across icy chasms, brace low whenever howling blizzard gusts sweep the snowfield, and sling your carved bola to shatter frozen barriers.',
+    genre: 'Platformer',
+    category: 'platformer',
+    accent: '#67e8f9',
+    accentSoft: 'rgba(103, 232, 249, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/never-alone/index.html',
+    coverUrl: './assets/covers/never-alone.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Spirit Fox', 'Blizzard Brace', 'Bola Throw', 'Aurora Tundra'],
+    highlights: [
+      'Atmospheric Arctic snowfield beneath dancing Aurora Borealis skies',
+      'Luminous Arctic Spirit Fox companion reveals glowing blue spirit platforms',
+      'Dynamic howling blizzard winds requiring timed crouch-bracing & tailwind leaps',
+      'Aimed bola throw shatters frozen ice walls & clears the tundra path',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Move Nuna across snow & ice' },
+      { key: 'Space / W / ↑', action: 'Jump & ride blizzard tailwinds' },
+      { key: '↓ / S', action: 'Brace low against fierce blizzard gusts' },
+      { key: 'K / E', action: 'Call Spirit Fox to reveal spirit platforms' },
+      { key: 'J', action: 'Hurl bola to shatter ice barriers' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_never_alone_save_v1',
+    readProgress: makeSaveReader('gamespark_never_alone_save_v1', 'Tundra Journey Ready', 'Chapter', 4),
+  },
+  {
+    id: 'lost-words',
+    title: 'Lost Words: Living Journal',
+    shortTitle: 'Lost Words',
+    tagline: 'Run across handwritten diary pages and drag magic words like RISE, BREAK, BRIGHT, and REPAIR to reshape the living story.',
+    description:
+      'Step right onto the cream parchment of an open watercolor diary where handwritten sentences become platforms beneath your feet. Tap or drag glowing words — RISE, BREAK, BRIGHT, and REPAIR — directly onto inked obstacles to raise bridges, shatter dark barriers, illuminate shadow ink, and gather drifting fireflies.',
+    genre: 'Puzzle',
+    category: 'puzzle',
+    accent: '#fbbf24',
+    accentSoft: 'rgba(251, 191, 36, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/lost-words/index.html',
+    coverUrl: './assets/covers/lost-words.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Living Journal', 'Magic Words', 'Touch Drag', 'Firefly Quest'],
+    highlights: [
+      'Playable open storybook pages with handwritten ink lines & watercolor art',
+      'Drag or cast RISE, BREAK, BRIGHT & REPAIR words onto world elements',
+      'Direct touch-drag & mouse-drag interaction plus keyboard quick-cast',
+      'Collect glowing golden fireflies across enchanted diary chapters',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Run along handwritten journal lines' },
+      { key: 'Space / W / ↑', action: 'Jump across pages & ink gaps' },
+      { key: 'Drag / Click / E', action: 'Cast magic word onto target object' },
+      { key: 'J / K', action: 'Select active magic word' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_lost_words_save_v1',
+    readProgress: makeSaveReader('gamespark_lost_words_save_v1', 'Journal Pages Ready', 'Page', 4),
+  },
+
+  // =========================================================================
+  // Squad 4 — Gothic, Stealth & Shadow Action
+  // =========================================================================
+  {
+    id: 'dead-rain',
+    title: 'Dead Rain 2: Storm Outbreak',
+    shortTitle: 'Dead Rain 2',
+    tagline: 'Fight tree-infected zombies through lightning-lit rainstorms using melee combos, shotgun blasts, and flying jump-kicks.',
+    description:
+      'Survive an endless storm where eerie forest roots sprout from the infected. Dash past overturned streetcars and shattered crates beneath slanted sheets of rain and crackling lightning, chaining brutal pipe-blade melee strikes, pump-shotgun blasts, and flying jump-kicks to earn high combo star ratings.',
+    genre: 'Action',
+    category: 'action',
+    accent: '#22d3ee',
+    accentSoft: 'rgba(34, 211, 238, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '5–10 min',
+    playUrl: './games/dead-rain/index.html',
+    coverUrl: './assets/covers/dead-rain.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Storm Outbreak', 'Melee + Shotgun', 'Jump-Kick', 'Combo Stars'],
+    highlights: [
+      'Moody rain-lashed urban ruins with lightning flashes & ruined streetcars',
+      'Fluid pipe/blade melee combos, heavy shotgun blast & aerial jump-kick',
+      'Tree-infected zombie variants, supply crates & high-score combo stars',
+      'Responsive multi-touch combat controls & punchy storm audio',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Move through storm-swept streets' },
+      { key: 'Space / W / ↑', action: 'Jump & aerial jump-kick' },
+      { key: 'J', action: 'Melee blade/pipe combo' },
+      { key: 'K', action: 'Pump-shotgun blast' },
+      { key: 'Shift / E', action: 'Dash evade / Special strike' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_dead_rain_save_v1',
+    readProgress: makeSaveReader('gamespark_dead_rain_save_v1', 'Storm Sectors Ready', 'Stage', 3),
+  },
+  {
+    id: 'ebenezer-ghosts',
+    title: 'Ebenezer: Phantom London',
+    shortTitle: 'Ebenezer',
+    tagline: 'Slash greed-phantoms across snowy lamplit Victorian London and summon a Spectral Ghost ally to phase through barriers.',
+    description:
+      'Patrol foggy, snow-dusted Victorian cobblestones beneath gas streetlamps and Big Ben’s towering silhouette. Wield Ebenezer’s enchanted cane to banish haunted greed-phantoms, summon your luminous Spectral Ghost Ally to unleash spirit blasts and phase-dash straight through locked iron gates, and kindle warm lantern checkpoints.',
+    genre: 'Metroidvania',
+    category: 'metroidvania',
+    accent: '#a78bfa',
+    accentSoft: 'rgba(167, 139, 250, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/ebenezer-ghosts/index.html',
+    coverUrl: './assets/covers/ebenezer-ghosts.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Victorian Gothic', 'Ghost Ally', 'Phase-Dash', 'Lantern Checkpoints'],
+    highlights: [
+      'Hand-painted snowy Victorian London with warm gaslights & Big Ben backdrop',
+      'Enchanted cane combos paired with a summonable Spectral Ghost Ally',
+      'Ethereal phase-dash passes through iron barriers & phantom projectiles',
+      'Glowing lantern checkpoints & gothic greed-phantom boss encounters',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Stride across Victorian streets' },
+      { key: 'Space / W / ↑', action: 'Jump & double-jump' },
+      { key: 'J', action: 'Enchanted cane slash combo' },
+      { key: 'K / E', action: 'Summon Spectral Ghost spirit-blast' },
+      { key: 'Shift', action: 'Spectral phase-dash' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_ebenezer_ghosts_save_v1',
+    readProgress: makeSaveReader('gamespark_ebenezer_ghosts_save_v1', 'London Districts Ready', 'District', 3),
+  },
+  {
+    id: 'nyxquest-wings',
+    title: 'NyxQuest: Wings of Sun',
+    shortTitle: 'NyxQuest',
+    tagline: 'Soar across ancient Greek golden desert ruins on warm updraft thermals and wield Zeus Telekinesis to shift marble pillars.',
+    description:
+      'Take flight as winged Nyx across sun-scorched ancient Greek temple ruins searching for Icarus. Flap and glide over shimmering desert thermals to stay above blistering sands, then channel golden Zeus Telekinesis to lift marble pillars into bridges or hurl crackling sun-bolts at swooping harpies.',
+    genre: 'Platformer',
+    category: 'platformer',
+    accent: '#facc15',
+    accentSoft: 'rgba(250, 204, 21, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/nyxquest-wings/index.html',
+    coverUrl: './assets/covers/nyxquest-wings.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Wing Glide', 'Desert Thermals', 'Zeus Telekinesis', 'Greek Ruins'],
+    highlights: [
+      'Sun-drenched Greek desert temples, marble arches & shimmering heat haze',
+      'Multi-flap wing flight & buoyant warm updraft thermal gliding',
+      'Zeus Telekinesis shifts heavy marble blocks & redirects fireballs at harpies',
+      'Seamless mouse/touch drag telekinesis plus full keyboard controls',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Run & steer flight path' },
+      { key: 'Space / W / ↑', action: 'Flap wings & hold to glide' },
+      { key: 'Click / Drag / E', action: 'Zeus Telekinesis (move pillars & orbs)' },
+      { key: 'J / K', action: 'Cast sun bolt / Pull pillar' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_nyxquest_wings_save_v1',
+    readProgress: makeSaveReader('gamespark_nyxquest_wings_save_v1', 'Greek Ruins Ready', 'Temple', 3),
+  },
+  {
+    id: 'little-nightmares',
+    title: 'Little Nightmares: Lantern Run',
+    shortTitle: 'Little Nightmares',
+    tagline: 'Creep through eerie shadowed ship corridors in a yellow raincoat with a flickering brass lighter, dodging sweeping searchlights.',
+    description:
+      'Guide a miniature hero in an iconic bright yellow raincoat through towering, creaking ship-hull kitchens and shadowed passages. Flick on your warm brass lighter to pierce the darkness with dynamic radial light, slip beneath wooden tables to hide from sweeping searchlights and reaching shadow-hands, push crates, pull wall levers, and escape.',
+    genre: 'Puzzle',
+    category: 'puzzle',
+    accent: '#fde047',
+    accentSoft: 'rgba(253, 224, 71, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/little-nightmares/index.html',
+    coverUrl: './assets/covers/little-nightmares.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Dynamic Lantern', 'Stealth Horror', 'Crate Puzzles', 'Yellow Raincoat'],
+    highlights: [
+      'Atmospheric miniature dark-fantasy corridors with dynamic radial lighter glow',
+      'Crouch-stealth under tables to evade sweeping searchlights & shadow hands',
+      'Tactile pushable crates, climbable ledges & mechanical door levers',
+      'Tense creaking-hull sound design & lantern checkpoint progression',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Walk, sprint & push crates' },
+      { key: 'Space / W / ↑', action: 'Jump & climb ledges' },
+      { key: '↓ / S', action: 'Crouch & hide beneath tables' },
+      { key: 'E / J', action: 'Toggle brass lighter / Pull lever' },
+      { key: 'K / Shift', action: 'Grab crate / Sprint' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_little_nightmares_save_v1',
+    readProgress: makeSaveReader('gamespark_little_nightmares_save_v1', 'Ship Corridors Ready', 'Deck', 3),
+  },
+  {
+    id: 'ninja-arashi',
+    title: 'Ninja Arashi: Shadow Blade',
+    shortTitle: 'Ninja Arashi',
+    tagline: 'Carve through crimson moonlit pagoda silhouettes with wall-jumps, razor shurikens, and lightning dash-slashes past lethal traps.',
+    description:
+      'Become a razor-sharp shadow shinobi silhouetted against blazing crimson, amber, and indigo Japanese moonlit skies. Trail your fluttering red scarf through double-jumps and crisp wall-slides, snipe distant traps with throwing shurikens, and cleave straight through enemies and wooden barricades with a blinding lightning dash-slash.',
+    genre: 'Action',
+    category: 'action',
+    accent: '#ef4444',
+    accentSoft: 'rgba(239, 68, 68, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '5–12 min',
+    playUrl: './games/ninja-arashi/index.html',
+    coverUrl: './assets/covers/ninja-arashi.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Shadow Silhouette', 'Shurikens', 'Dash-Slash', 'Wall-Jump'],
+    highlights: [
+      'High-contrast shadow silhouette art against crimson & indigo moonlit pagodas',
+      'Flowing red scarf physics, double-jump & snappy wall-slide / wall-jump',
+      'Precision throwing shurikens & lethal lightning dash-slash burst',
+      'Spinning sawblades, spike pits, arrow traps & scroll checkpoints',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Sprint & wall-slide' },
+      { key: 'Space / W / ↑', action: 'Double-jump & wall-jump' },
+      { key: 'J', action: 'Throw razor shuriken' },
+      { key: 'K / Shift', action: 'Lightning dash-slash' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_ninja_arashi_save_v1',
+    readProgress: makeSaveReader('gamespark_ninja_arashi_save_v1', 'Shadow Stages Ready', 'Stage', 3),
+  },
+
+  // =========================================================================
+  // Squad 5 — Alpine Endless, Souls, Word & Noir Indies
+  // =========================================================================
+  {
+    id: 'altos-adventure',
+    title: "Alto's Adventure: Alpine Rush",
+    shortTitle: "Alto's Adventure",
+    tagline: 'Carve endless Bezier alpine slopes, chain backflips, grind village bunting ropes, and chase llamas through dynamic day-to-night skies.',
+    description:
+      'Glide down serene endless alpine ridges sculpted from smooth Bezier snow slopes, silhouette pine forests, and mountain villages strung with colorful bunting. Tap to leap chasms and boulders, hold mid-air to pull off graceful backflips for golden scarf speed boosts, grind rooftops and bunting lines, catch runaway llamas, and watch dawn fade through sunset into starry blizzards.',
+    genre: 'Endless & Flight',
+    category: 'endless',
+    accent: '#fb923c',
+    accentSoft: 'rgba(251, 146, 60, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '3–10 min',
+    playUrl: './games/altos-adventure/index.html',
+    coverUrl: './assets/covers/altos-adventure.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Downhill Snowboard', 'Backflip Boost', 'Rope Grinding', 'Dynamic Weather'],
+    highlights: [
+      'Smooth Bezier snow slopes, silhouette villages & fluttering bunting ropes',
+      'One-touch jump + hold-to-backflip with golden scarf speed boost on clean landing',
+      'Grind bunting wires & slate rooftops while rounding up runaway llamas',
+      'Seamless dynamic day-to-night cycle from dawn to sunset, starry night & storm',
+    ],
+    controls: [
+      { key: 'Tap / Space / ↑', action: 'Jump across chasms & boulders' },
+      { key: 'Hold in Air', action: 'Spin backflip (land cleanly for boost)' },
+      { key: 'Esc / P', action: 'Pause run' },
+      { key: 'M / R', action: 'Mute audio / Quick restart' },
+    ],
+    saveKey: 'gamespark_altos_adventure_save_v1',
+    readProgress: makeSaveReader('gamespark_altos_adventure_save_v1', 'Endless Alpine Run', 'Cycle', 0),
+  },
+  {
+    id: 'grimvalor-souls',
+    title: 'Grimvalor: Dark Citadel',
+    shortTitle: 'Grimvalor',
+    tagline: 'Unleash 3-hit greatsword combos, charge-cleaves, and perfect shadow-dodges through a torchlit citadel toward the Guardian Knight.',
+    description:
+      'Enter the gothic torchlit halls of Vallaris as a lone armored slayer. Master fluid souls-like combat featuring rapid 3-hit greatsword combos, devastating charge-cleaves, and timed shadow-dodges that trigger a gleaming perfect-dodge counter flash against telegraphed strikes—sipping soul-shard healing flasks on your march to the Guardian Knight boss.',
+    genre: 'Metroidvania',
+    category: 'metroidvania',
+    accent: '#c084fc',
+    accentSoft: 'rgba(192, 132, 252, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–15 min',
+    playUrl: './games/grimvalor-souls/index.html',
+    coverUrl: './assets/covers/grimvalor-souls.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Souls-Like Combat', 'Perfect Dodge', 'Soul Flasks', 'Guardian Boss'],
+    highlights: [
+      'Torchlit gothic stone citadel with glowing weapon trails & enemy telegraphs',
+      'Fast 3-hit greatsword combo & armor-shattering heavy charge-cleave',
+      'Directional shadow-dodge with golden perfect-dodge counter flash',
+      'Soul-shard healing flasks & an epic multi-phase Guardian Knight boss',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Move through citadel halls' },
+      { key: 'Space / W / ↑', action: 'Jump & aerial strike' },
+      { key: 'J', action: '3-hit greatsword combo' },
+      { key: 'K', action: 'Heavy charge-cleave' },
+      { key: 'Shift', action: 'Directional shadow-dodge' },
+      { key: 'E', action: 'Drink Soul-Shard healing flask' },
+    ],
+    saveKey: 'gamespark_grimvalor_souls_save_v1',
+    readProgress: makeSaveReader('gamespark_grimvalor_souls_save_v1', 'Citadel Halls Ready', 'Act', 3),
+  },
+  {
+    id: 'typoman-words',
+    title: 'Typoman: Living Letters',
+    shortTitle: 'Typoman',
+    tagline: 'Guide a hero built of H-E-R-O through misty industrial ruins, pushing and swapping physical Letter Blocks to spell reality-bending words.',
+    description:
+      'Navigate foggy monochrome industrial chasms as a nimble figure crafted from the letters H-E-R-O. Push, pull, and reorder heavy 3D-shaded Letter Blocks (or use the one-tap mobile word scrambler) to spell words like ON, UP, OPEN, GOOD, RISE, and BRIDGE—transforming machinery and purifying shadowy DOOM and HATE creatures across 5 clever puzzles.',
+    genre: 'Puzzle',
+    category: 'puzzle',
+    accent: '#94a3b8',
+    accentSoft: 'rgba(148, 163, 184, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/typoman-words/index.html',
+    coverUrl: './assets/covers/typoman-words.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Word Physics', 'Letter Blocks', 'Ink Silhouette', '5 Puzzles'],
+    highlights: [
+      'Atmospheric ink-silhouette industrial world with volumetric fog & sparks',
+      'Physical 3D-shaded Letter Blocks that reshape gates, lifts & bridges',
+      'Spell ON, UP, OPEN, GOOD, RISE & BRIDGE to neutralize DOOM & HATE foes',
+      '5 handcrafted linguistic puzzles with mobile word-scrambler controls',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Move H-E-R-O & push letter blocks' },
+      { key: 'Space / W / ↑', action: 'Jump over industrial hazards' },
+      { key: 'J / E', action: 'Grab / Carry / Place letter block' },
+      { key: 'K / Shift', action: 'Swap adjacent letters / Word scrambler' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_typoman_words_save_v1',
+    readProgress: makeSaveReader('gamespark_typoman_words_save_v1', '5 Word Puzzles Ready', 'Puzzle', 5),
+  },
+  {
+    id: 'haak-wasteland',
+    title: 'HAAK: Hook of Ruins',
+    shortTitle: 'HAAK Ruins',
+    tagline: 'Swing across neon-cyber wasteland chasms with an Energy Grappling Claw, pull power switches, and slash rogue drones.',
+    description:
+      'Explore a post-apocalyptic neon-cyber wasteland as an agile scavenger armed with an Energy Grappling Hook and plasma blade. Latch onto glowing overhead anchor nodes to zip and swing above bubbling acid pits, yank distant power conduits open, chain directional air-dashes, and dismantle patrolling rogue drones.',
+    genre: 'Metroidvania',
+    category: 'metroidvania',
+    accent: '#2dd4bf',
+    accentSoft: 'rgba(45, 212, 191, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '6–12 min',
+    playUrl: './games/haak-wasteland/index.html',
+    coverUrl: './assets/covers/haak-wasteland.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Energy Grapple', 'Plasma Blade', 'Air-Dash', 'Cyber Wasteland'],
+    highlights: [
+      'Neon-cyber wasteland ruins with glowing conduits & bubbling acid trenches',
+      'Signature Energy Grappling Hook zips to anchor nodes & pulls switches',
+      'Glowing plasma blade slashes + omnidirectional air-dash mobility',
+      'Rogue patrol drones, security gates & multi-zone ruin exploration',
+    ],
+    controls: [
+      { key: '← → / A D', action: 'Run & aim grapple swing' },
+      { key: 'Space / W / ↑', action: 'Jump & release grapple boost' },
+      { key: 'J', action: 'Plasma blade slash' },
+      { key: 'K / E', action: 'Fire Energy Grappling Hook' },
+      { key: 'Shift', action: 'Directional air-dash' },
+      { key: 'Esc / M / R', action: 'Pause / Mute / Restart' },
+    ],
+    saveKey: 'gamespark_haak_wasteland_save_v1',
+    readProgress: makeSaveReader('gamespark_haak_wasteland_save_v1', 'Wasteland Zones Ready', 'Zone', 3),
+  },
+  {
+    id: 'grayland-flight',
+    title: 'Grayland: Noir Wings',
+    shortTitle: 'Grayland',
+    tagline: 'Flap and glide as a silhouetted bird through rainy neon-noir factories, dodging swaying cranes and shadow-crows for golden feathers.',
+    description:
+      'Take wing in a poignant silhouetted noir journey across rain-soaked twilight cities and neon-lit industrial smokestacks. Feel gentle, responsive wing-flap and glide physics as you weave past swaying cranes, sweeping factory lasers, and hostile shadow-crows—collecting luminous golden light feathers across 4 atmospheric zones to reunite with your partner bird.',
+    genre: 'Endless & Flight',
+    category: 'endless',
+    accent: '#fde68a',
+    accentSoft: 'rgba(253, 230, 138, 0.16)',
+    version: '1.0.0',
+    languages: ['EN'],
+    playTime: '4–10 min',
+    playUrl: './games/grayland-flight/index.html',
+    coverUrl: './assets/covers/grayland-flight.jpg',
+    apkUrl: null,
+    apkName: null,
+    apkSize: null,
+    androidPkg: null,
+    tags: ['Noir Bird Flight', 'Flap & Glide', '4 Zones', 'Golden Feathers'],
+    highlights: [
+      'Atmospheric rainy twilight skyline with neon factory lights & silhouette depth',
+      'Silky responsive wing-flap & gentle glide physics tuned for 1-finger or keys',
+      'Swaying cranes, laser grids & patrolling shadow-crows across 4 distinct zones',
+      'Collect glowing golden feathers on your quest to reunite with your partner',
+    ],
+    controls: [
+      { key: 'Tap / Space / ↑', action: 'Flap wings upward' },
+      { key: 'Hold / ← →', action: 'Glide smoothly & adjust speed' },
+      { key: 'Esc / P', action: 'Pause flight' },
+      { key: 'M / R', action: 'Mute audio / Quick restart' },
+    ],
+    saveKey: 'gamespark_grayland_flight_save_v1',
+    readProgress: makeSaveReader('gamespark_grayland_flight_save_v1', '4 Noir Zones Ready', 'Zone', 4),
+  },
 ];
+
+export function getAllGameSaveKeys() {
+  const keys = [];
+  const seen = new Set();
+  for (const game of GAME_CATALOG) {
+    if (game.saveKey && !seen.has(game.saveKey)) {
+      seen.add(game.saveKey);
+      keys.push(game.saveKey);
+    }
+    if (game.legacySaveKey && !seen.has(game.legacySaveKey)) {
+      seen.add(game.legacySaveKey);
+      keys.push(game.legacySaveKey);
+    }
+  }
+  return keys;
+}

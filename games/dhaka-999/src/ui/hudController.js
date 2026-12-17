@@ -1,30 +1,116 @@
 import { STAGES, ENDLESS_STAGE } from '../config/stages.js';
-import { t } from '../config/i18n.js';
+import { t, toBengaliDigits } from '../config/i18n.js';
+import { createGameStorage } from '../core/storage.js';
 
 const SAVE_KEY = 'dhaka999_n3_save_v1';
 
-function loadSave() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        stars: parsed.stars || {},
-        bestScores: parsed.bestScores || {},
-        endlessBest: Number(parsed.endlessBest) || 0,
-        lang: parsed.lang === 'bn' ? 'bn' : 'en',
-        muted: Boolean(parsed.muted),
-        autoGas: parsed.autoGas !== false,
-      };
-    }
-  } catch {}
-  return { stars: {}, bestScores: {}, endlessBest: 0, lang: 'en', muted: false, autoGas: true };
+function findCampaignStage(stageId) {
+  return STAGES.find((s) => s.id === stageId) || null;
 }
 
-function persistSave(save) {
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-  } catch {}
+function formatStageLabel(stageObj) {
+  const st = stageObj || STAGES[0];
+  return `${st.index + 1}/${STAGES.length} · ${st.nameEn}`;
+}
+
+function formatNum(value, lang) {
+  const formatted = Math.max(0, Math.floor(Number(value) || 0)).toLocaleString();
+  return lang === 'bn' ? toBengaliDigits(formatted) : formatted;
+}
+
+const DEFAULT_SAVE = {
+  stars: {},
+  bestScores: {},
+  endlessBest: 0,
+  bestScore: 0,
+  currentStageId: STAGES[0].id,
+  currentStage: 1,
+  currentStageLabel: formatStageLabel(STAGES[0]),
+  stage: 1,
+  totalStages: STAGES.length,
+  clearedCount: 0,
+  cleared: false,
+  lastScore: 0,
+  plays: 0,
+  lastPlayed: 0,
+  inProgress: false,
+  lang: 'en',
+  muted: false,
+  autoGas: true,
+};
+
+function normalizeSave(raw) {
+  const stars = {};
+  const bestScores = {};
+  let highestClearedNum = 1;
+  let clearedCount = 0;
+  let campaignBest = 0;
+
+  const rawStars = raw.stars && typeof raw.stars === 'object' ? raw.stars : {};
+  const rawBestScores = raw.bestScores && typeof raw.bestScores === 'object' ? raw.bestScores : {};
+
+  for (const st of STAGES) {
+    const sVal = Math.max(0, Math.min(3, Math.floor(Number(rawStars[st.id]) || 0)));
+    if (sVal > 0) {
+      stars[st.id] = sVal;
+      clearedCount += 1;
+      highestClearedNum = Math.max(highestClearedNum, st.index + 1);
+    }
+    const bVal = Math.max(0, Math.floor(Number(rawBestScores[st.id]) || 0));
+    if (bVal > 0) {
+      bestScores[st.id] = bVal;
+      if (bVal > campaignBest) campaignBest = bVal;
+    }
+  }
+
+  const endlessBest = Math.max(0, Math.floor(Number(raw.endlessBest) || 0));
+  const lastScore = Math.max(0, Math.floor(Number(raw.lastScore) || 0));
+  const bestScore = Math.max(
+    0,
+    Math.floor(Number(raw.bestScore) || 0),
+    endlessBest,
+    campaignBest,
+    lastScore
+  );
+
+  let currentObj = findCampaignStage(raw.currentStageId);
+  if (!currentObj && Number.isFinite(Number(raw.currentStage))) {
+    const idx = Math.max(0, Math.min(STAGES.length - 1, Math.floor(Number(raw.currentStage)) - 1));
+    currentObj = STAGES[idx];
+  }
+  if (!currentObj && clearedCount > 0) {
+    currentObj = STAGES.find((st) => !(stars[st.id] > 0)) || STAGES[STAGES.length - 1];
+  }
+  if (!currentObj) currentObj = STAGES[0];
+
+  const currentStage = currentObj.index + 1;
+  const stage = Math.min(
+    STAGES.length,
+    Math.max(1, Math.floor(Number(raw.stage) || 1), currentStage, highestClearedNum)
+  );
+  const plays = Math.max(0, Math.floor(Number(raw.plays) || 0));
+  const lastPlayed = Math.max(0, Math.floor(Number(raw.lastPlayed) || 0));
+
+  return {
+    stars,
+    bestScores,
+    endlessBest,
+    bestScore,
+    currentStageId: currentObj.id,
+    currentStage,
+    currentStageLabel: formatStageLabel(currentObj),
+    stage,
+    totalStages: STAGES.length,
+    clearedCount,
+    cleared: clearedCount >= STAGES.length,
+    lastScore,
+    plays,
+    lastPlayed,
+    inProgress: Boolean(raw.inProgress),
+    lang: raw.lang === 'bn' ? 'bn' : 'en',
+    muted: Boolean(raw.muted),
+    autoGas: raw.autoGas !== false,
+  };
 }
 
 function formatClock(sec) {
@@ -35,8 +121,15 @@ function formatClock(sec) {
 }
 
 export function createHudController(callbacks) {
-  const save = loadSave();
-  let selectedStageId = STAGES[0].id;
+  const storage = createGameStorage({
+    gameId: 'dhaka-999',
+    key: SAVE_KEY,
+    defaults: DEFAULT_SAVE,
+    normalize: normalizeSave,
+  });
+
+  let save = storage.load();
+  let selectedStageId = save.currentStageId || STAGES[0].id;
   let lastStatus = null;
   let lastClockText = '';
   let lastDistText = '';
@@ -44,6 +137,11 @@ export function createHudController(callbacks) {
   let lastScoreText = '';
   let lastStabilityText = '';
   let lastZoneKey = '';
+
+  function persistSave() {
+    save = storage.save(save);
+    return save;
+  }
 
   const el = {
     hud: document.getElementById('hud'),
@@ -78,6 +176,14 @@ export function createHudController(callbacks) {
     menuSubtitle: document.getElementById('menu-subtitle'),
     menuRouteHeading: document.getElementById('menu-route-heading'),
     menuTotalStars: document.getElementById('menu-total-stars'),
+    menuStatBestLbl: document.getElementById('menu-stat-best-lbl'),
+    menuStatBestVal: document.getElementById('menu-stat-best-val'),
+    menuStatStageLbl: document.getElementById('menu-stat-stage-lbl'),
+    menuStatStageVal: document.getElementById('menu-stat-stage-val'),
+    menuStatStarsLbl: document.getElementById('menu-stat-stars-lbl'),
+    menuStatStarsVal: document.getElementById('menu-stat-stars-val'),
+    menuStatPlaysLbl: document.getElementById('menu-stat-plays-lbl'),
+    menuStatPlaysVal: document.getElementById('menu-stat-plays-val'),
     stageList: document.getElementById('stage-list'),
     btnLangMenu: document.getElementById('btn-lang-menu'),
     btnStartStage: document.getElementById('btn-start-stage'),
@@ -122,17 +228,36 @@ export function createHudController(callbacks) {
     return save;
   }
 
+  function getSelectedStageId() {
+    return selectedStageId;
+  }
+
+  function getTotalStars() {
+    let total = 0;
+    for (const st of STAGES) {
+      total += save.stars[st.id] || 0;
+    }
+    return total;
+  }
+
+  function hasResumableCurrent() {
+    return save.inProgress || save.currentStage > 1 || save.plays > 0 || save.clearedCount > 0;
+  }
+
   function renderStageList() {
     const lang = save.lang;
     el.stageList.innerHTML = '';
     let totalStars = 0;
+    const showCurrent = hasResumableCurrent();
+    const currentBadgeLabel = t(lang, 'currentBadge');
 
     for (const st of STAGES) {
       const earned = save.stars[st.id] || 0;
       totalStars += earned;
+      const isCurrent = showCurrent && st.id === save.currentStageId;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `stage-btn${st.id === selectedStageId ? ' selected' : ''}`;
+      btn.className = `stage-btn${st.id === selectedStageId ? ' selected' : ''}${isCurrent ? ' is-current' : ''}`;
       btn.setAttribute('role', 'option');
       btn.setAttribute('aria-selected', st.id === selectedStageId ? 'true' : 'false');
       btn.dataset.stageId = st.id;
@@ -144,10 +269,14 @@ export function createHudController(callbacks) {
       const title = lang === 'bn' ? st.nameBn : st.nameEn;
       const subTitle = lang === 'bn' ? st.nameEn : st.nameBn;
       const hosp = lang === 'bn' ? st.hospitalBn : st.hospitalEn;
+      const stageNumStr = lang === 'bn' ? toBengaliDigits(st.index + 1) : String(st.index + 1);
 
       btn.innerHTML = `
         <div class="stage-btn-top">
-          <span class="stage-num">#${st.index + 1}</span>
+          <span class="stage-top-left">
+            <span class="stage-num">#${stageNumStr}</span>
+            ${isCurrent ? `<span class="stage-current-badge">${currentBadgeLabel}</span>` : ''}
+          </span>
           <span class="stage-stars">${starHtml}</span>
         </div>
         <div class="stage-name">${title} · ${subTitle}</div>
@@ -165,22 +294,45 @@ export function createHudController(callbacks) {
       el.stageList.appendChild(btn);
     }
 
-    el.menuTotalStars.textContent = `★ ${totalStars} / ${STAGES.length * 3}`;
+    const totalStr = lang === 'bn' ? toBengaliDigits(totalStars) : String(totalStars);
+    const maxStarsStr = lang === 'bn' ? toBengaliDigits(STAGES.length * 3) : String(STAGES.length * 3);
+    el.menuTotalStars.textContent = `★ ${totalStr} / ${maxStarsStr}`;
   }
 
   function applyStaticCopy() {
     const lang = save.lang;
     document.documentElement.lang = lang;
     const selected = STAGES.find((s) => s.id === selectedStageId) || STAGES[0];
+    const currentObj = findCampaignStage(save.currentStageId) || STAGES[0];
     const zoneLabel = lang === 'bn' ? selected.nameBn : selected.nameEn;
+    const currentZoneLabel = lang === 'bn' ? currentObj.nameBn : currentObj.nameEn;
+    const isContinue = hasResumableCurrent() && selected.id === save.currentStageId;
 
     el.menuTitle.textContent = t(lang, 'gameTitle');
     el.menuSubtitle.textContent = t(lang, 'gameSubtitle');
     el.menuRouteHeading.textContent = t(lang, 'routeHeading');
-    el.btnStartLabel.textContent = t(lang, 'startZone', { zone: zoneLabel });
+    el.btnStartLabel.textContent = isContinue
+      ? t(lang, 'continueZone', { zone: zoneLabel })
+      : t(lang, 'startZone', { zone: zoneLabel });
     el.btnEndlessLabel.textContent = t(lang, 'endlessMode');
-    el.menuBestEndless.textContent = t(lang, 'endlessBest', { score: save.endlessBest });
+    el.menuBestEndless.textContent = t(lang, 'endlessBest', { score: formatNum(save.endlessBest, lang) });
     el.menuControlsTip.textContent = t(lang, 'controlsTip');
+
+    // Cached stats bar (both EN & বাংলা)
+    const totalStars = getTotalStars();
+    const curIdxText = lang === 'bn' ? toBengaliDigits(currentObj.index + 1) : String(currentObj.index + 1);
+    const starsStr = lang === 'bn'
+      ? `★ ${toBengaliDigits(totalStars)} / ${toBengaliDigits(STAGES.length * 3)}`
+      : `★ ${totalStars} / ${STAGES.length * 3}`;
+
+    if (el.menuStatBestLbl) el.menuStatBestLbl.textContent = t(lang, 'statsBest');
+    if (el.menuStatBestVal) el.menuStatBestVal.textContent = formatNum(save.bestScore, lang);
+    if (el.menuStatStageLbl) el.menuStatStageLbl.textContent = t(lang, 'statsCurrent');
+    if (el.menuStatStageVal) el.menuStatStageVal.textContent = `#${curIdxText} ${currentZoneLabel}`;
+    if (el.menuStatStarsLbl) el.menuStatStarsLbl.textContent = t(lang, 'statsStars');
+    if (el.menuStatStarsVal) el.menuStatStarsVal.textContent = starsStr;
+    if (el.menuStatPlaysLbl) el.menuStatPlaysLbl.textContent = t(lang, 'statsPlays');
+    if (el.menuStatPlaysVal) el.menuStatPlaysVal.textContent = formatNum(save.plays, lang);
 
     el.btnLangHud.textContent = lang === 'bn' ? 'EN' : 'বাং';
     el.btnLangMenu.textContent = lang === 'bn' ? 'English' : 'বাংলা';
@@ -207,14 +359,96 @@ export function createHudController(callbacks) {
     lastZoneKey = '';
   }
 
+  function applyLiveStateToSave(state, { inProgress, zoneIdOverride, touch = true } = {}) {
+    if (!state) return save;
+    const roundedScore = Math.max(0, Math.round(state.score || 0));
+    save.lastScore = roundedScore;
+    if (roundedScore > save.bestScore) {
+      save.bestScore = roundedScore;
+    }
+
+    if (state.mode === 'endless') {
+      if (roundedScore > save.endlessBest) {
+        save.endlessBest = roundedScore;
+      }
+    } else if (state.stageId && findCampaignStage(state.stageId)) {
+      const prevBest = save.bestScores[state.stageId] || 0;
+      if (roundedScore > prevBest) {
+        save.bestScores[state.stageId] = roundedScore;
+      }
+    }
+
+    const activeZoneId = zoneIdOverride || (state.mode === 'endless' ? state.zoneId : state.stageId);
+    const zoneObj = findCampaignStage(activeZoneId);
+    if (zoneObj) {
+      save.currentStageId = zoneObj.id;
+      save.currentStage = zoneObj.index + 1;
+      save.currentStageLabel = formatStageLabel(zoneObj);
+      save.stage = Math.max(save.stage, save.currentStage);
+    }
+
+    if (typeof inProgress === 'boolean') {
+      save.inProgress = inProgress;
+    }
+    if (touch) {
+      save.lastPlayed = Date.now();
+    }
+    return save;
+  }
+
+  function recordRunStart(stageId) {
+    save.plays = Math.max(0, Number(save.plays) || 0) + 1;
+    const stObj = findCampaignStage(stageId);
+    if (stObj) {
+      selectedStageId = stObj.id;
+      save.currentStageId = stObj.id;
+      save.currentStage = stObj.index + 1;
+      save.currentStageLabel = formatStageLabel(stObj);
+      save.stage = Math.max(save.stage, save.currentStage);
+    }
+    save.inProgress = true;
+    save.lastPlayed = Date.now();
+    return persistSave();
+  }
+
+  let latestLiveState = null;
+
+  function recordLiveProgress(state, { immediate = false } = {}) {
+    if (!state || state.status === 'menu') return;
+    latestLiveState = state;
+    if (immediate) {
+      applyLiveStateToSave(latestLiveState, {
+        inProgress: latestLiveState.status === 'playing' || latestLiveState.status === 'paused',
+        touch: true,
+      });
+      persistSave();
+    } else {
+      storage.saveThrottled(() => {
+        if (!latestLiveState || (latestLiveState.status !== 'playing' && latestLiveState.status !== 'paused')) return null;
+        return applyLiveStateToSave(latestLiveState, { inProgress: true, touch: true });
+      }, 1500);
+    }
+  }
+
+  function recordZoneAdvance(state, nextZoneId) {
+    applyLiveStateToSave(state, {
+      inProgress: true,
+      zoneIdOverride: nextZoneId,
+      touch: true,
+    });
+    if (findCampaignStage(nextZoneId)) {
+      selectedStageId = nextZoneId;
+    }
+    return persistSave();
+  }
+
   function recordOutcome(state) {
     if (state.mode === 'endless') {
-      if (state.score > save.endlessBest) {
-        save.endlessBest = Math.round(state.score);
-        persistSave(save);
-      }
+      applyLiveStateToSave(state, { inProgress: false, touch: true });
+      persistSave();
       return;
     }
+
     if (state.status === 'won' && state.stageId) {
       const prevStars = save.stars[state.stageId] || 0;
       if (state.stars > prevStars) {
@@ -224,8 +458,24 @@ export function createHudController(callbacks) {
       if (state.score > prevScore) {
         save.bestScores[state.stageId] = Math.round(state.score);
       }
-      persistSave(save);
+      const curIdx = STAGES.findIndex((s) => s.id === state.stageId);
+      const nextStage = curIdx >= 0 && curIdx < STAGES.length - 1
+        ? STAGES[curIdx + 1]
+        : STAGES[Math.max(0, curIdx)];
+      if (nextStage) {
+        selectedStageId = nextStage.id;
+      }
+      applyLiveStateToSave(state, {
+        inProgress: false,
+        zoneIdOverride: nextStage ? nextStage.id : state.stageId,
+        touch: true,
+      });
+      persistSave();
+      return;
     }
+
+    applyLiveStateToSave(state, { inProgress: false, touch: true });
+    persistSave();
   }
 
   function showResultModal(state) {
@@ -367,7 +617,7 @@ export function createHudController(callbacks) {
 
   function toggleLanguage() {
     save.lang = save.lang === 'en' ? 'bn' : 'en';
-    persistSave(save);
+    persistSave();
     renderStageList();
     applyStaticCopy();
     if (callbacks.onLanguageChange) callbacks.onLanguageChange(save.lang);
@@ -375,14 +625,14 @@ export function createHudController(callbacks) {
 
   function toggleMute() {
     save.muted = !save.muted;
-    persistSave(save);
+    persistSave();
     el.btnMute.textContent = save.muted ? '🔇' : '🔊';
     if (callbacks.onMuteChange) callbacks.onMuteChange(save.muted);
   }
 
   function toggleAutoGas() {
     save.autoGas = !save.autoGas;
-    persistSave(save);
+    persistSave();
     el.cruiseToggle.classList.toggle('active', save.autoGas);
     if (callbacks.onAutoGasChange) callbacks.onAutoGasChange(save.autoGas);
   }
@@ -407,10 +657,8 @@ export function createHudController(callbacks) {
   el.btnMenuPause.addEventListener('click', () => callbacks.onOpenMenu && callbacks.onOpenMenu());
 
   el.btnNextStage.addEventListener('click', () => {
-    const idx = STAGES.findIndex((s) => s.id === selectedStageId);
-    const next = STAGES[Math.min(STAGES.length - 1, Math.max(0, idx + 1))];
-    selectedStageId = next.id;
-    if (callbacks.onStartStage) callbacks.onStartStage(selectedStageId);
+    const nextStageId = selectedStageId;
+    if (callbacks.onStartStage) callbacks.onStartStage(nextStageId);
   });
   el.btnRetry.addEventListener('click', () => callbacks.onRestart && callbacks.onRestart());
   el.btnMenuResult.addEventListener('click', () => callbacks.onOpenMenu && callbacks.onOpenMenu());
@@ -423,6 +671,30 @@ export function createHudController(callbacks) {
     }
   }
 
+  function attachLifecycleFlush(getEngineState) {
+    return storage.attachLifecycleFlush(() => {
+      const st = typeof getEngineState === 'function' ? getEngineState() : null;
+      if (st && (st.status === 'playing' || st.status === 'paused')) {
+        return applyLiveStateToSave(st, { inProgress: true, touch: true });
+      }
+      return save.lastPlayed > 0 || save.plays > 0 || save.bestScore > 0 ? save : null;
+    });
+  }
+
+  function hydrate(onRecovered) {
+    return storage.hydrate((recovered) => {
+      save = recovered;
+      if (lastStatus === 'menu' || lastStatus === null) {
+        selectedStageId = save.currentStageId || STAGES[0].id;
+      }
+      renderStageList();
+      applyStaticCopy();
+      if (typeof onRecovered === 'function') {
+        onRecovered(save);
+      }
+    });
+  }
+
   // Initial render
   renderStageList();
   applyStaticCopy();
@@ -431,9 +703,15 @@ export function createHudController(callbacks) {
     sync,
     getLang,
     getSave,
+    getSelectedStageId,
     toggleMute,
     toggleLanguage,
     setSelectedStage,
+    recordRunStart,
+    recordLiveProgress,
+    recordZoneAdvance,
+    attachLifecycleFlush,
+    hydrate,
     forceRefreshStatus() {
       lastStatus = null;
     },

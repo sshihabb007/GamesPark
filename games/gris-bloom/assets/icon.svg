@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="GRIS: Watercolor Bloom Icon">
+  <defs>
+    <linearGradient id="paperBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6f1e8"/>
+      <stop offset="55%" stop-color="#efe7da"/>
+      <stop offset="100%" stop-color="#e5dacb"/>
+    </linearGradient>
+    <radialGradient id="roseBloom" cx="30%" cy="34%" r="55%">
+      <stop offset="0%" stop-color="#d84664" stop-opacity="0.58"/>
+      <stop offset="55%" stop-color="#e58ca0" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#e58ca0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sageBloom" cx="76%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#6ca18d" stop-opacity="0.52"/>
+      <stop offset="60%" stop-color="#a2cab8" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#a2cab8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="goldBloom" cx="50%" cy="56%" r="36%">
+      <stop offset="0%" stop-color="#f5c969" stop-opacity="0.65"/>
+      <stop offset="58%" stop-color="#e7a541" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#e7a541" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="archRose" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d44563" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#9e243e" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="dressGrad" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#221b20"/>
+      <stop offset="70%" stop-color="#3a2732"/>
+      <stop offset="100%" stop-color="#693446"/>
+    </linearGradient>
+    <clipPath id="roundClip">
+      <rect x="0" y="0" width="512" height="512" rx="96" ry="96"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#roundClip)">
+    <!-- Ivory Watercolor Paper -->
+    <rect width="512" height="512" fill="url(#paperBg)"/>
+
+    <!-- Diagonal God-Rays -->
+    <polygon points="0,0 185,0 415,512 225,512" fill="#fffdf8" opacity="0.34"/>
+    <polygon points="235,0 320,0 512,380 440,512" fill="#fffdf8" opacity="0.22"/>
+
+    <!-- Translucent Watercolor Washes -->
+    <circle cx="155" cy="175" r="215" fill="url(#roseBloom)"/>
+    <circle cx="385" cy="165" r="195" fill="url(#sageBloom)"/>
+    <circle cx="256" cy="285" r="175" fill="url(#goldBloom)"/>
+
+    <!-- Geometric Square Watercolor Canopies -->
+    <rect x="318" y="84" width="116" height="116" fill="#7aa997" opacity="0.52"/>
+    <rect x="336" y="102" width="80" height="80" fill="#4f8371" opacity="0.26"/>
+    <line x1="376" y1="200" x2="376" y2="392" stroke="#2d262b" stroke-width="3" opacity="0.65"/>
+
+    <!-- Rose Architectural Arch with Pill Cutout -->
+    <path d="M64,74 H196 V374 H64 Z M104,74 V224 A26,26 0 0 0 156,224 V74 Z" fill="url(#archRose)" fill-rule="evenodd" opacity="0.72"/>
+
+    <!-- Central Temple Circle & Rings -->
+    <circle cx="256" cy="256" r="108" fill="none" stroke="#c92f4d" stroke-width="2" stroke-dasharray="6 7" opacity="0.5"/>
+    <circle cx="256" cy="256" r="78" fill="#fbf6ec" stroke="#d89b3c" stroke-width="6" opacity="0.88"/>
+    <circle cx="256" cy="256" r="56" fill="#fffdf7"/>
+
+    <!-- Graceful Ink Swallow Silhouette -->
+    <path d="M258,108 C246,142 226,162 204,174 C228,166 245,172 254,190 C264,170 284,158 314,132 C290,142 272,132 258,108 Z" fill="#23181e"/>
+    <path d="M254,186 C250,210 236,228 214,240 C235,222 246,206 250,188 Z" fill="#471a27"/>
+
+    <!-- Dark Ink Foreground Hills & Tendrils -->
+    <path d="M0,388 Q125,332 256,368 T512,354 L512,512 L0,512 Z" fill="#1e191d"/>
+    <path d="M0,388 Q125,332 256,368 T512,354" fill="none" stroke="#c92f4d" stroke-width="4" opacity="0.55"/>
+    <path d="M74,368 C70,312 108,284 146,296" fill="none" stroke="#1e191d" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M412,358 C416,304 448,280 478,292" fill="none" stroke="#1e191d" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Cloaked Heroine Silhouette with Flowing Triangular Dress -->
+    <g transform="translate(256,312)">
+      <path d="M-2,-40 C-14,-16 -38,34 -56,64 L26,64 C14,28 8,-14 2,-40 Z" fill="url(#dressGrad)"/>
+      <path d="M-4,-34 L-44,58 L-18,62 L4,-32 Z" fill="#171317" opacity="0.65"/>
+      <circle cx="0" cy="-52" r="10.5" fill="#1b161a"/>
+      <path d="M-9,-54 C-11,-66 8,-68 11,-54 C11,-46 5,-43 0,-43 C-6,-43 -9,-47 -9,-54 Z" fill="#1b161a"/>
+      <!-- Starlight Orb Held Above -->
+      <circle cx="0" cy="-86" r="16" fill="#f7cf70" opacity="0.35"/>
+      <polygon points="0,-99 4,-89 14,-86 4,-83 0,-73 -4,-83 -14,-86 -4,-89" fill="#fffdf6" stroke="#d9962b" stroke-width="1.5"/>
+    </g>
+  </g>
+</svg>

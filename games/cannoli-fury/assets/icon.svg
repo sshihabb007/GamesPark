@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d2a36"/>
+      <stop offset="55%" stop-color="#1c5c6b"/>
+      <stop offset="100%" stop-color="#11161f"/>
+    </linearGradient>
+    <radialGradient id="lampGlow" cx="50%" cy="24%" r="60%">
+      <stop offset="0%" stop-color="#ffe066" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#ffb830" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffb830" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#27477a"/>
+      <stop offset="100%" stop-color="#14233f"/>
+    </linearGradient>
+    <linearGradient id="barrel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a81924"/>
+      <stop offset="50%" stop-color="#e3303d"/>
+      <stop offset="100%" stop-color="#871019"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded comic badge background -->
+  <rect x="16" y="16" width="480" height="480" rx="88" fill="url(#sky)" stroke="#090a0e" stroke-width="18"/>
+
+  <!-- Mullioned warehouse window panes -->
+  <g opacity="0.45" stroke="#090a0e" stroke-width="10">
+    <rect x="64" y="60" width="384" height="230" fill="#236f7e" rx="14"/>
+    <line x1="192" y1="60" x2="192" y2="290"/>
+    <line x1="320" y1="60" x2="320" y2="290"/>
+    <line x1="64" y1="175" x2="448" y2="175"/>
+  </g>
+
+  <!-- Volumetric Edison lamp cone -->
+  <polygon points="256,64 70,450 442,450" fill="url(#lampGlow)"/>
+  <line x1="256" y1="22" x2="256" y2="68" stroke="#090a0e" stroke-width="8"/>
+  <path d="M222 72 Q256 46 290 72 Z" fill="#2f3542" stroke="#090a0e" stroke-width="7"/>
+  <circle cx="256" cy="80" r="14" fill="#fff29c" stroke="#090a0e" stroke-width="5"/>
+
+  <!-- Steel catwalk girder -->
+  <rect x="34" y="394" width="444" height="42" fill="#464d5c" stroke="#090a0e" stroke-width="10"/>
+  <path d="M56 398 L98 432 M98 398 L140 432 M140 398 L182 432 M182 398 L224 432 M224 398 L266 432 M266 398 L308 432 M308 398 L350 432 M350 398 L392 432 M392 398 L434 432" stroke="#181c24" stroke-width="7"/>
+
+  <!-- Explosive red oil barrel on right -->
+  <g transform="translate(348,292)">
+    <rect x="0" y="0" width="84" height="104" rx="10" fill="url(#barrel)" stroke="#090a0e" stroke-width="9"/>
+    <line x1="4" y1="30" x2="80" y2="30" stroke="#090a0e" stroke-width="7"/>
+    <line x1="4" y1="74" x2="80" y2="74" stroke="#090a0e" stroke-width="7"/>
+    <polygon points="42,38 58,52 42,66 26,52" fill="#ffd43b" stroke="#090a0e" stroke-width="4"/>
+  </g>
+
+  <!-- Mobster Hero Silhouette + Comic Color -->
+  <g transform="translate(88,128)">
+    <!-- Trench coat body -->
+    <path d="M54 128 L168 128 L192 266 L36 266 Z" fill="url(#coat)" stroke="#090a0e" stroke-width="11" stroke-linejoin="round"/>
+    <!-- Shirt & Crimson Tie -->
+    <polygon points="98,132 136,132 124,186 110,186" fill="#f2efe9" stroke="#090a0e" stroke-width="6"/>
+    <polygon points="112,134 122,134 126,192 117,208 108,192" fill="#d92638" stroke="#090a0e" stroke-width="5"/>
+    <!-- Head & Jaw -->
+    <rect x="78" y="64" width="76" height="70" rx="20" fill="#f0be96" stroke="#090a0e" stroke-width="10"/>
+    <!-- Fierce eyes -->
+    <path d="M98 94 L114 97 M124 97 L142 93" stroke="#090a0e" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="107" cy="104" r="4.5" fill="#090a0e"/>
+    <circle cx="133" cy="104" r="4.5" fill="#090a0e"/>
+    <!-- Bushy Mustache -->
+    <path d="M90 124 Q106 110 119 118 Q132 110 150 124 Q134 134 119 127 Q104 134 90 124 Z" fill="#1b1512" stroke="#090a0e" stroke-width="5"/>
+    <!-- Dark Fedora -->
+    <ellipse cx="116" cy="70" rx="76" ry="16" fill="#1a1f2b" stroke="#090a0e" stroke-width="9"/>
+    <path d="M68 68 L80 22 Q116 10 150 22 L164 68 Z" fill="#232a3a" stroke="#090a0e" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M71 58 Q116 66 161 58" fill="none" stroke="#c92a35" stroke-width="10"/>
+
+    <!-- Tommy Gun + Muzzle Flash -->
+    <g transform="translate(106,162) rotate(-7)">
+      <rect x="0" y="16" width="116" height="22" rx="4" fill="#323947" stroke="#090a0e" stroke-width="8"/>
+      <rect x="-28" y="20" width="38" height="24" rx="4" fill="#7a4320" stroke="#090a0e" stroke-width="7"/>
+      <circle cx="58" cy="48" r="24" fill="#242933" stroke="#090a0e" stroke-width="8"/>
+      <circle cx="58" cy="48" r="9" fill="#505a6e" stroke="#090a0e" stroke-width="4"/>
+      <rect x="114" y="21" width="50" height="12" fill="#4f586b" stroke="#090a0e" stroke-width="7"/>
+      <!-- Comic fiery muzzle burst -->
+      <polygon points="164,26 198,-6 194,16 238,6 206,30 242,46 194,40 198,64 164,32" fill="#ff9f1c" stroke="#090a0e" stroke-width="7" stroke-linejoin="round"/>
+      <polygon points="168,27 194,10 191,23 216,20 196,30 212,42 188,35 168,31" fill="#fff7b2"/>
+    </g>
+  </g>
+</svg>

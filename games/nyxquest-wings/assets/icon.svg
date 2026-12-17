@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#3c8d7a"/>
+      <stop offset="52%" stop-color="#d8d688"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#sky)"/>
+  <!-- Sunbeams -->
+  <polygon points="360,0 512,0 320,420 190,420" fill="#fef08a" opacity="0.28"/>
+  <!-- Doric Columns -->
+  <rect x="342" y="106" width="44" height="310" fill="#9a3412" opacity="0.85"/>
+  <rect x="414" y="88" width="48" height="328" fill="#7c2d12"/>
+  <polygon points="318,106 492,58 492,98 318,136" fill="#431407"/>
+  <!-- Sandstone blocks -->
+  <rect x="0" y="388" width="512" height="124" fill="url(#sand)"/>
+  <rect x="44" y="318" width="166" height="86" rx="6" fill="#785111" stroke="#fbbf24" stroke-width="5"/>
+  <!-- Winged Nyx silhouette with glowing white wings -->
+  <g transform="translate(230, 232)">
+    <path d="M-12 -10 Q-108 -74 -124 -12 Q-82 14 -14 14 Z" fill="#ffffff" stroke="#fde68a" stroke-width="4"/>
+    <path d="M12 -10 Q108 -74 124 -12 Q82 14 14 14 Z" fill="#ffffff" stroke="#fde68a" stroke-width="4"/>
+    <circle cx="0" cy="-34" r="18" fill="#fde68a"/>
+    <path d="M-18 -14 L18 -14 L26 54 L-26 54 Z" fill="#f8fafc"/>
+  </g>
+</svg>

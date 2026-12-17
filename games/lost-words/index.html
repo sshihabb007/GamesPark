@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2c7a88">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Lost Words: Living Journal</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>if (window.tailwind) window.tailwind.config = { corePlugins: { preflight: false } };</script>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world data-ga-art-stage>
+      <canvas id="game-canvas" aria-label="Lost Words: Living Journal interactive storybook canvas"></canvas>
+
+      <!-- Compact Storybook Glass HUD -->
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-group hud-group--left">
+          <span class="hud-pill hud-pill--page" id="hud-page" data-ga-meter="stage">Page I · Quiet Meadow</span>
+          <span class="hud-pill hud-pill--fireflies" id="hud-fireflies" data-ga-meter="fireflies" title="Fireflies Collected">✦ 0/5</span>
+          <span class="hud-pill hud-pill--score" id="hud-score" data-ga-meter="score" title="Journal Score">0000</span>
+        </div>
+
+        <div class="hud-group hud-group--right">
+          <span class="hud-pill hud-pill--hint" id="hud-hint">Drag words or press 1–4</span>
+          <button type="button" id="btn-chapters" class="hud-btn" aria-label="Open Chapter Pages" title="Chapters">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16.5Z"/>
+              <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v16a2 2 0 0 1 2-2h5.5a2.5 2.5 0 0 0 2.5-2.5Z"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Controls">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="4"/>
+              <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle sound" aria-pressed="false" title="Mute / Unmute (M)">
+            <svg id="icon-snd-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="icon-snd-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause" title="Pause (Esc)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="9" y1="5" x2="9" y2="19"/>
+              <line x1="15" y1="5" x2="15" y2="19"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Floating Storybook Whisper Banner -->
+      <div id="chapter-banner" class="chapter-banner" role="status" aria-live="polite" hidden></div>
+
+      <!-- Multi-Touch Virtual Controls (Auto on touch or <= 960px, toggleable on desktop) -->
+      <div id="touch-controls" class="touch-controls" aria-label="Virtual touch controls">
+        <div class="dpad-cluster">
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">◀</button>
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">▶</button>
+        </div>
+        <div class="action-cluster">
+          <button type="button" class="pad-btn pad-btn--cast" data-touch="cast" aria-label="Cast nearest magic word">
+            <span class="pad-icon">✦</span>
+            <small>CAST</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
+            <span class="pad-icon">▲</span>
+            <small>JUMP</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ready / Storybook Cover & Chapter Select Overlay -->
+      <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
+        <div class="modal-card modal-card--wide">
+          <div class="title-ribbon">ESTORIA STORYBOOK EDITION · IV PAGES</div>
+          <h1 id="ready-title" data-ga-copy="title">Lost Words: Living Journal</h1>
+          <p class="modal-sub" data-ga-goal>Guide Izzy across handwritten diary lines and painted watercolor worlds. Tap or drag glowing Magic Words — <strong>RISE</strong>, <strong>BREAK</strong>, <strong>BRIGHT</strong>, and <strong>REPAIR</strong> — onto objects to transform the page and gather golden Fireflies.</p>
+
+          <div class="word-legend" aria-label="Magic Words Guide">
+            <span class="legend-chip legend-chip--rise"><b>1</b> RISE</span>
+            <span class="legend-chip legend-chip--break"><b>2</b> BREAK</span>
+            <span class="legend-chip legend-chip--bright"><b>3</b> BRIGHT</span>
+            <span class="legend-chip legend-chip--repair"><b>4</b> REPAIR</span>
+          </div>
+
+          <div class="chapter-grid" id="chapter-select-grid" role="group" aria-label="Choose a Storybook Page"></div>
+
+          <div class="controls-strip">
+            <span><strong>Move:</strong> A D / ← →</span>
+            <span><strong>Jump:</strong> Space / W / ↑</span>
+            <span><strong>Magic Words:</strong> Tap / Drag or 1–4 / E</span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">Open the Journal</button>
+          </div>
+          <div class="best-line">Best Score: <strong id="ready-best">0</strong> · Current Page: <strong id="ready-current">Page I</strong> · Pages Cleared: <strong id="ready-cleared">0 / 4</strong> · Plays: <strong id="ready-plays">0</strong></div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-ribbon">BOOKMARK PLACED</div>
+          <h2 id="pause-title">Journal Paused</h2>
+          <p class="modal-sub" id="pause-chapter-label">Page I · The Quiet Meadow</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">Resume Reading</button>
+            <button type="button" id="btn-pause-retry" class="btn-secondary">Restart This Page</button>
+            <button type="button" id="btn-pause-chapters" class="btn-ghost" data-ga-ui="reset">Choose Page / Cover</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory / Journal Complete Overlay -->
+      <section id="overlay-end" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-ribbon" id="end-ribbon">STORY COMPLETE</div>
+          <h2 id="end-title">The Living Journal Blooms</h2>
+          <p class="modal-sub" id="end-summary" data-ga-cause>Every forgotten word has returned to Estoria, and the golden Fireflies light the margins once more.</p>
+          <div class="stats-row">
+            <div class="stat-box"><span>SCORE</span><strong id="end-score">0</strong></div>
+            <div class="stat-box"><span>BEST</span><strong id="end-best">0</strong></div>
+            <div class="stat-box"><span>FIREFLIES</span><strong id="end-fireflies">0 / 24</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-end-restart" class="btn-primary" data-ga-ui="restart">Play Again</button>
+            <button type="button" id="btn-end-chapters" class="btn-secondary">Page Select</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

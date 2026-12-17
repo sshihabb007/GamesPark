@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#13171e" />
+  <meta name="description" content="Grayland: Noir Wings — Atmospheric monochrome silhouette bird flight across four storm-swept zones." />
+  <title>Grayland: Noir Wings</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>if (window.tailwind) tailwind.config = { corePlugins: { preflight: false } };</script>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="game-app" class="game-app">
+    <!-- Full-Viewport HiDPI Canvas -->
+    <canvas
+      id="game-canvas"
+      class="game-canvas"
+      data-ga-world="grayland-flight"
+      aria-label="Grayland: Noir Wings playfield"
+    ></canvas>
+
+    <!-- Compact Non-Overlapping Top HUD -->
+    <header id="hud" class="hud" data-ga-hud>
+      <div class="hud-left">
+        <div id="hud-lives" class="hud-lives" aria-label="Feather lives">
+          <span class="life-icon is-full" aria-hidden="true"></span>
+          <span class="life-icon is-full" aria-hidden="true"></span>
+          <span class="life-icon is-full" aria-hidden="true"></span>
+        </div>
+
+        <div class="hud-pill hud-feather-pill" title="Golden Feathers & Wing-Dash Light">
+          <span class="feather-gem" aria-hidden="true"></span>
+          <span id="hud-feathers" class="hud-val">0</span>
+          <span class="dash-track" aria-label="Wing-Dash charge">
+            <span id="hud-dash-fill" class="dash-fill"></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Authentic Minimal Horizontal Zone Progress Bar -->
+      <div class="hud-center" aria-label="Flight progress">
+        <div class="progress-rail">
+          <div id="hud-progress-fill" class="progress-fill"></div>
+          <span class="progress-tick" style="left:25%"></span>
+          <span class="progress-tick" style="left:50%"></span>
+          <span class="progress-tick" style="left:75%"></span>
+          <span id="hud-progress-dot" class="progress-dot"></span>
+        </div>
+        <div id="hud-zone-label" class="zone-label">I · RAINY OUTSKIRTS</div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-pill hud-score-pill" title="Score">
+          <span class="score-tag">PTS</span>
+          <span id="hud-score" class="hud-val" data-ga-meter="score">0</span>
+        </div>
+
+        <div class="hud-actions">
+          <button
+            id="btn-touch-toggle"
+            type="button"
+            class="hud-icon-btn"
+            aria-label="Toggle touch controls"
+            title="Toggle touch controls"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="6" width="18" height="12" rx="3" />
+              <path d="M7 12h4M9 10v4" />
+              <circle cx="15.5" cy="11" r="0.9" fill="currentColor" />
+              <circle cx="17.5" cy="13" r="0.9" fill="currentColor" />
+            </svg>
+          </button>
+
+          <button
+            id="btn-mute"
+            type="button"
+            class="hud-icon-btn"
+            aria-label="Toggle sound"
+            title="Mute / Unmute (M)"
+          >
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M19 5a9.5 9.5 0 0 1 0 14" />
+            </svg>
+            <svg id="icon-sound-off" class="is-hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="22" y1="9" x2="16" y2="15" />
+              <line x1="16" y1="9" x2="22" y2="15" />
+            </svg>
+          </button>
+
+          <button
+            id="btn-pause"
+            type="button"
+            class="hud-icon-btn"
+            aria-label="Pause game"
+            title="Pause (Esc)"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="9" y1="6" x2="9" y2="18" />
+              <line x1="15" y1="6" x2="15" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Transient Atmospheric Zone Banner -->
+    <div id="zone-banner" class="zone-banner" aria-live="polite">
+      <span id="zone-banner-num" class="zone-banner-num">ZONE I</span>
+      <span id="zone-banner-title" class="zone-banner-title">RAINY OUTSKIRTS</span>
+    </div>
+
+    <!-- Minimal Bottom Touch Controls (auto-shown on touch or <= 960px, toggleable) -->
+    <div id="touch-controls" class="touch-controls is-hidden" aria-label="Touch flight controls">
+      <div class="touch-left">
+        <button
+          id="btn-touch-flap"
+          type="button"
+          class="touch-pad touch-flap"
+          aria-label="Flap or hold to glide"
+        >
+          <span class="touch-pad-title">FLAP</span>
+          <span class="touch-pad-sub">HOLD GLIDE</span>
+        </button>
+
+        <div class="touch-nudge-group">
+          <button
+            id="btn-touch-slow"
+            type="button"
+            class="touch-nudge"
+            aria-label="Slow flight pace"
+            title="Slow pace"
+          >◀</button>
+          <button
+            id="btn-touch-surge"
+            type="button"
+            class="touch-nudge"
+            aria-label="Boost flight pace"
+            title="Boost pace"
+          >▶</button>
+        </div>
+      </div>
+
+      <div class="touch-right">
+        <button
+          id="btn-touch-dash"
+          type="button"
+          class="touch-pad touch-dash"
+          aria-label="Wing-Dash burst"
+        >
+          <span class="touch-pad-title">DASH</span>
+          <span id="touch-dash-sub" class="touch-pad-sub">READY</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Start / Ready Overlay -->
+    <section id="overlay-start" class="overlay overlay-start" data-ga-run-ready role="dialog" aria-modal="true" aria-labelledby="title-heading">
+      <div class="modal-card modal-start-card">
+        <div class="noir-brush-badge">
+          <h1 id="title-heading" class="game-title" data-ga-copy="title">GRAYLAND</h1>
+        </div>
+        <div class="game-subtitle">NOIR WINGS</div>
+
+        <p class="game-goal" data-ga-goal>
+          Soar across four rain-swept noir zones, gather azure orbs and golden light feathers, and shatter the shadow cage to reunite with your partner bird.
+        </p>
+
+        <div class="controls-grid" aria-label="Controls overview">
+          <div class="ctrl-chip">
+            <span class="ctrl-key">TAP / SPACE</span>
+            <span class="ctrl-desc">Flap · Hold to Glide</span>
+          </div>
+          <div class="ctrl-chip">
+            <span class="ctrl-key">SHIFT / E</span>
+            <span class="ctrl-desc">Wing-Dash Through Lasers</span>
+          </div>
+          <div class="ctrl-chip">
+            <span class="ctrl-key">A / D</span>
+            <span class="ctrl-desc">Pace Airspeed</span>
+          </div>
+        </div>
+
+        <div id="start-save-row" class="save-row is-hidden">
+          <span class="save-badge">BEST <strong id="start-best-score">0</strong></span>
+          <span class="save-badge">ZONE <strong id="start-best-stage">ZONE I</strong></span>
+          <span class="save-badge">CLEARED <strong id="start-cleared-count">No</strong></span>
+          <span class="save-badge">PLAYS <strong id="start-plays">0</strong></span>
+          <span id="start-cleared-badge" class="save-badge save-badge-gold is-hidden">★ REUNITED</span>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-start" type="button" class="btn-primary" data-ga-ui="start">
+            <span class="btn-wing-dot" aria-hidden="true"></span>
+            TAKE FLIGHT
+          </button>
+          <button id="btn-start-zone" type="button" class="btn-secondary is-hidden">
+            CONTINUE ZONE
+          </button>
+        </div>
+
+        <p class="tap-hint">Tap or hold anywhere on the sky to fly · Esc Pause · M Mute</p>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="overlay-pause" class="overlay is-hidden" role="dialog" aria-modal="true" aria-label="Game paused">
+      <div class="modal-card modal-compact">
+        <div class="modal-eyebrow">FLIGHT SUSPENDED</div>
+        <h2 class="modal-heading">PAUSED</h2>
+        <div class="stats-mini">
+          <div class="stat-box">
+            <span class="stat-label">ZONE</span>
+            <span id="pause-zone" class="stat-num">I · RAINY OUTSKIRTS</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">SCORE</span>
+            <span id="pause-score" class="stat-num">0</span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-resume" type="button" class="btn-primary">RESUME FLIGHT</button>
+          <button id="btn-pause-restart" type="button" class="btn-secondary">RESTART (R)</button>
+          <button id="btn-pause-title" type="button" class="btn-secondary">TITLE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="overlay-gameover" class="overlay is-hidden" role="dialog" aria-modal="true" aria-label="Flight ended">
+      <div class="modal-card modal-compact">
+        <div class="modal-eyebrow eyebrow-crimson">LOST IN THE STORM</div>
+        <h2 class="modal-heading">WINGS FALTERED</h2>
+        <p id="gameover-reason" class="modal-copy">The storm claimed your light before the spire.</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">SCORE</span>
+            <span id="over-score" class="stat-num">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BEST</span>
+            <span id="over-best" class="stat-num">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">FEATHERS</span>
+            <span id="over-feathers" class="stat-num">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">PROGRESS</span>
+            <span id="over-progress" class="stat-num">0%</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-retry" type="button" class="btn-primary">FLY AGAIN (R)</button>
+          <button id="btn-retry-zone" type="button" class="btn-secondary is-hidden">RETRY ZONE</button>
+          <button id="btn-over-title" type="button" class="btn-secondary">TITLE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Victory / Reunion Overlay -->
+    <section id="overlay-victory" class="overlay overlay-victory is-hidden" role="dialog" aria-modal="true" aria-label="Reunion complete">
+      <div class="modal-card modal-victory-card">
+        <div class="modal-eyebrow eyebrow-gold">SUNLIGHT BREAKS THE STORM</div>
+        <h2 class="modal-heading heading-gold">REUNITED IN LIGHT</h2>
+        <p class="modal-copy">
+          The shadow cage shattered into dawn. Together again, your blue and golden wings soar beyond the gray.
+        </p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">FINAL SCORE</span>
+            <span id="vic-score" class="stat-num stat-gold">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BEST SCORE</span>
+            <span id="vic-best" class="stat-num">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">GOLDEN FEATHERS</span>
+            <span id="vic-feathers" class="stat-num">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">AZURE ORBS</span>
+            <span id="vic-orbs" class="stat-num">0</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-victory-replay" type="button" class="btn-primary btn-gold">SOAR AGAIN</button>
+          <button id="btn-vic-title" type="button" class="btn-secondary">TITLE</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./js/storage.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

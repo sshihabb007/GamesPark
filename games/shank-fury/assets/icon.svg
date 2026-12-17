@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Shank Fury 2 Icon">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3b667"/>
+      <stop offset="52%" stop-color="#a85a2a"/>
+      <stop offset="100%" stop-color="#2b120b"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#d7dde4"/>
+      <stop offset="100%" stop-color="#7c8792"/>
+    </linearGradient>
+    <linearGradient id="redCloth" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e82b2b"/>
+      <stop offset="100%" stop-color="#8b0e14"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Comic-noir framed background -->
+  <rect x="14" y="14" width="484" height="484" rx="56" fill="url(#sky)" stroke="#0c0706" stroke-width="24"/>
+
+  <!-- Dusty industrial crane & roof silhouette -->
+  <path d="M26 356 L120 310 L120 335 L205 300 L205 340 L325 316 L418 282 L486 312 L486 462 C486 476 476 486 462 486 L50 486 C36 486 26 476 26 462 Z" fill="#21100a" opacity="0.88"/>
+  <path d="M74 316 L112 132 L142 132 L116 314 Z M92 146 L236 116 L240 130 L96 164 Z" fill="#170b07" opacity="0.72"/>
+
+  <!-- Iconic giant stark-white machete crescent arc -->
+  <path d="M74 368 C58 214 176 74 364 84 C244 128 168 232 178 366 C234 402 332 414 432 374 C330 452 146 460 74 368 Z" fill="#ffffff" stroke="#0c0706" stroke-width="11" stroke-linejoin="round"/>
+
+  <!-- Crimson comic blood burst behind weapons -->
+  <path d="M254 226 L296 154 L314 218 L394 188 L338 258 L412 292 L322 308 L342 380 L264 328 L194 378 L216 300 L146 276 L218 246 L186 172 Z" fill="#d91e26" stroke="#0c0706" stroke-width="10" stroke-linejoin="round"/>
+
+  <!-- Crossed Heavy Machete & Combat Knife -->
+  <g stroke="#0c0706" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Heavy Machete -->
+    <path d="M138 394 L182 346 L372 132 L426 112 L408 176 L220 384 L170 426 Z" fill="url(#blade)"/>
+    <path d="M134 396 L176 434 L126 466 L98 438 Z" fill="#3a2319"/>
+    <path d="M168 338 L228 392" stroke="#0c0706" stroke-width="18"/>
+
+    <!-- Dual Combat Knife -->
+    <path d="M374 396 L132 140 L108 106 L168 134 L402 364 Z" fill="url(#blade)"/>
+    <path d="M368 390 L414 446 L442 422 L396 364 Z" fill="#2d1c15"/>
+  </g>
+
+  <!-- Flowing Crimson Bandana Emblem at Top Center -->
+  <g stroke="#0c0706" stroke-width="11" stroke-linejoin="round">
+    <path d="M212 212 C236 184 294 182 326 206 C322 252 296 296 258 302 C222 296 204 258 212 212 Z" fill="#d9a176"/>
+    <!-- Crimson bandana + whipping tails -->
+    <path d="M204 202 C240 184 296 186 332 204 L328 232 C292 220 242 220 206 232 Z" fill="url(#redCloth)"/>
+    <path d="M206 212 C164 202 126 216 96 244 C128 242 162 246 206 232 Z" fill="url(#redCloth)"/>
+    <path d="M208 224 C172 232 142 256 122 284 C154 274 182 264 212 242 Z" fill="#a81219"/>
+    <!-- Fierce eyes -->
+    <polygon points="232,240 256,246 236,252" fill="#ffffff" stroke-width="5"/>
+    <polygon points="304,240 280,246 300,252" fill="#ffffff" stroke-width="5"/>
+    <!-- Grim smirk -->
+    <path d="M244 276 Q268 270 292 278" fill="none" stroke="#0c0706" stroke-width="8"/>
+  </g>
+
+  <!-- Pulsing Crimson Counter Exclamation Badge -->
+  <g transform="translate(396, 118)">
+    <polygon points="0,-54 44,0 0,54 -44,0" fill="#e61c24" stroke="#0c0706" stroke-width="10"/>
+    <rect x="-8" y="-30" width="16" height="34" rx="4" fill="#fff7dc"/>
+    <circle cx="0" cy="20" r="9" fill="#fff7dc"/>
+  </g>
+</svg>

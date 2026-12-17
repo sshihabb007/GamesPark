@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Little Orpheus: Core Quest">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#072b28"/>
+      <stop offset="52%" stop-color="#146d60"/>
+      <stop offset="100%" stop-color="#0b3b2d"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="28%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#ffe77a" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#45d3a8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#072b28" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="suit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2493d"/>
+      <stop offset="100%" stop-color="#a81d1d"/>
+    </linearGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a5f3fc"/>
+      <stop offset="55%" stop-color="#1d6a7a"/>
+      <stop offset="100%" stop-color="#0c2f3a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="96" fill="url(#sun)"/>
+  <!-- Sunbeam shafts -->
+  <polygon points="40,0 190,0 340,512 160,512" fill="#ffe77a" opacity="0.14"/>
+  <polygon points="210,0 310,0 480,512 370,512" fill="#7ff7d4" opacity="0.10"/>
+  <!-- Parachute canopy -->
+  <path d="M96 196 C118 82, 394 82, 416 196 Z" fill="#f6ebd4" stroke="#7c1d18" stroke-width="10"/>
+  <path d="M168 196 C178 106, 232 94, 256 94 C280 94, 334 106, 344 196 Z" fill="#dc2e2e"/>
+  <path d="M96 196 Q132 178 168 196 Q212 176 256 196 Q300 176 344 196 Q380 178 416 196" fill="none" stroke="#7c1d18" stroke-width="8"/>
+  <!-- Parachute cords -->
+  <g stroke="#f6ebd4" stroke-width="4" opacity="0.85">
+    <line x1="112" y1="194" x2="218" y2="300"/>
+    <line x1="176" y1="194" x2="232" y2="298"/>
+    <line x1="256" y1="194" x2="256" y2="296"/>
+    <line x1="336" y1="194" x2="280" y2="298"/>
+    <line x1="400" y1="194" x2="294" y2="300"/>
+  </g>
+  <!-- Mossy ledge & glowing blue star flower -->
+  <path d="M0 416 Q130 388 260 408 T512 400 L512 512 L0 512 Z" fill="#3a2c16"/>
+  <path d="M0 416 Q130 388 260 408 T512 400 L512 432 Q360 444 240 428 Q120 414 0 436 Z" fill="#6cc423"/>
+  <!-- Giant spotted mushroom -->
+  <path d="M352 408 L352 354 Q374 354 374 408 Z" fill="#e8d6b3"/>
+  <path d="M312 362 C312 316, 414 316, 414 362 Z" fill="#c0323d" stroke="#5e161d" stroke-width="6"/>
+  <circle cx="342" cy="342" r="9" fill="#f7ebd4"/>
+  <circle cx="378" cy="336" r="11" fill="#f7ebd4"/>
+  <circle cx="392" cy="354" r="6" fill="#f7ebd4"/>
+  <!-- Blue bioluminescent star flower -->
+  <g transform="translate(112,386)">
+    <circle r="34" fill="#3b82f6" opacity="0.28"/>
+    <polygon points="0,-24 6,-6 24,0 6,6 0,24 -6,6 -24,0 -6,-6" fill="#60a5fa"/>
+    <circle r="7" fill="#e0f2fe"/>
+  </g>
+  <!-- Cosmonaut hero -->
+  <rect x="218" y="302" width="76" height="84" rx="28" fill="url(#suit)" stroke="#5c1111" stroke-width="7"/>
+  <rect x="206" y="320" width="18" height="44" rx="9" fill="#f6ebd4"/>
+  <rect x="288" y="320" width="18" height="44" rx="9" fill="#f6ebd4"/>
+  <circle cx="256" cy="276" r="44" fill="#f6ebd4" stroke="#a81d1d" stroke-width="8"/>
+  <circle cx="256" cy="278" r="30" fill="url(#visor)"/>
+  <ellipse cx="244" cy="266" rx="10" ry="6" transform="rotate(-25 244 266)" fill="#ffffff" opacity="0.65"/>
+  <!-- Red star emblem -->
+  <polygon points="256,332 260,343 272,343 262,350 266,361 256,354 246,361 250,350 240,343 252,343" fill="#ffd859"/>
+</svg>

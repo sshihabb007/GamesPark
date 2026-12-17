@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#d4952a">
+  <meta name="description" content="Leo's Fortune: Gold Trail — Mossy forest and warm lantern-lit steampunk physics platformer.">
+  <title>Leo's Fortune: Gold Trail</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>if (typeof tailwind !== 'undefined') tailwind.config = { corePlugins: { preflight: false } };</script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <!-- Full-viewport Painterly Game Canvas -->
+    <canvas id="game-canvas" class="game-canvas" data-ga-world="leos-fortune" aria-label="Leo's Fortune: Gold Trail gameplay canvas"></canvas>
+
+    <!-- Compact Non-Overlapping Top HUD -->
+    <header class="hud" data-ga-hud>
+      <div class="hud-left">
+        <div class="hud-pill hud-stage" title="Current Stage">
+          <span class="hud-badge-dot" aria-hidden="true"></span>
+          <span id="hud-stage-num" class="hud-val">1/3</span>
+          <span id="hud-stage-name" class="hud-stage-label">Mossy Woods</span>
+        </div>
+
+        <div class="hud-pill hud-coins" title="Gold Coins Collected">
+          <svg class="hud-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" fill="#f2b82e" stroke="#7a480a" stroke-width="2"/>
+            <circle cx="12" cy="12" r="6" fill="none" stroke="#fff2a8" stroke-width="1.3"/>
+            <polygon points="12,7 13.6,10.2 17,10.7 14.5,13 15.1,16.4 12,14.8 8.9,16.4 9.5,13 7,10.7 10.4,10.2" fill="#ffe47a"/>
+          </svg>
+          <span id="hud-coins" class="hud-val">0/32</span>
+        </div>
+
+        <div class="hud-pill hud-score" title="Score">
+          <span class="hud-label">PTS</span>
+          <span id="hud-score" class="hud-val" data-ga-meter="score">0</span>
+        </div>
+
+        <div id="hud-combo" class="hud-pill hud-combo hidden" title="Gold Trail Combo">
+          <span id="hud-combo-val" class="hud-val">x2</span>
+        </div>
+
+        <div class="hud-pill hud-lives" title="Lives Remaining" aria-label="Lives">
+          <span id="hud-lives" class="lives-dots"></span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-touch-toggle" type="button" class="hud-btn" title="Toggle Touch Controls" aria-label="Toggle Touch Controls" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="4"/>
+            <path d="M6 12h4M8 10v4M15.5 11h.01M18 13h.01"/>
+          </svg>
+        </button>
+        <button id="btn-mute" type="button" class="hud-btn" title="Mute / Unmute (M)" aria-label="Toggle Audio" aria-pressed="false">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="22" y1="9" x2="16" y2="15"/>
+            <line x1="16" y1="9" x2="22" y2="15"/>
+          </svg>
+        </button>
+        <button id="btn-restart" type="button" class="hud-btn" title="Restart Stage (R)" aria-label="Restart Stage">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+        <button id="btn-pause" type="button" class="hud-btn" title="Pause (Esc)" aria-label="Pause Game">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="9" y1="5" x2="9" y2="19"/>
+            <line x1="15" y1="5" x2="15" y2="19"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Ephemeral Stage / Checkpoint Toast -->
+    <div id="hud-toast" class="hud-toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Multi-Touch Virtual Gamepad (auto-shown on touch or <= 960px, toggleable) -->
+    <nav id="touch-controls" class="touch-controls hidden" aria-label="Virtual Gamepad">
+      <div class="touch-cluster touch-left">
+        <button id="touch-left" type="button" class="touch-btn touch-dir" data-action="left" aria-label="Roll Left">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path d="M15.5 5.5 8.5 12l7 6.5V5.5z"/>
+          </svg>
+        </button>
+        <button id="touch-right" type="button" class="touch-btn touch-dir" data-action="right" aria-label="Roll Right">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path d="M8.5 5.5 15.5 12l-7 6.5V5.5z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="touch-cluster touch-right">
+        <button id="touch-drop" type="button" class="touch-btn touch-slam" data-action="drop" aria-label="Heavy Drop">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+            <path d="M12 18.5 5.5 10.5h4V5h5v5.5h4L12 18.5z"/>
+          </svg>
+          <span class="touch-sub">SLAM</span>
+        </button>
+        <button id="touch-inflate" type="button" class="touch-btn touch-float" data-action="inflate" aria-label="Inflate and Float">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path d="M12 4.5 18.5 12.5h-4V19h-5v-6.5h-4L12 4.5z"/>
+          </svg>
+          <span class="touch-sub">FLOAT</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Start / Title Modal -->
+    <section id="modal-start" class="modal-overlay" data-ga-run-ready role="dialog" aria-modal="true" aria-labelledby="title-heading">
+      <div class="modal-card modal-start-card">
+        <div class="modal-header">
+          <img src="assets/icon.svg" alt="" class="modal-emblem" width="60" height="60">
+          <div class="modal-title-wrap">
+            <span class="modal-kicker">STEAMPUNK PHYSICS PLATFORMER</span>
+            <h1 id="title-heading" class="modal-title" data-ga-copy="title">Leo's Fortune: Gold Trail</h1>
+          </div>
+        </div>
+
+        <p class="modal-goal" data-ga-goal>Follow the glittering coin trail across mossy woods, lantern-lit cogwheel mines, and the steampunk vault. Inflate to float on air and steam drafts, or heavy-drop to smash plates and build blazing downhill momentum!</p>
+
+        <div class="stage-picker" role="group" aria-label="Select Stage">
+          <button type="button" class="stage-chip active" data-stage="0">
+            <span class="stage-chip-num">STAGE 1</span>
+            <span class="stage-chip-name">Mossy Lantern Woods</span>
+          </button>
+          <button type="button" class="stage-chip" data-stage="1">
+            <span class="stage-chip-num">STAGE 2</span>
+            <span class="stage-chip-name">Clockwork Gear Mine</span>
+          </button>
+          <button type="button" class="stage-chip" data-stage="2">
+            <span class="stage-chip-num">STAGE 3</span>
+            <span class="stage-chip-name">Deep Steampunk Vault</span>
+          </button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="ctrl-item"><kbd>A / D</kbd> or <kbd>&larr; / &rarr;</kbd><span>Roll</span></div>
+          <div class="ctrl-item"><kbd>Hold Space / W / &uarr;</kbd><span>Inflate &amp; Float</span></div>
+          <div class="ctrl-item"><kbd>S / &darr; / Shift / K</kbd><span>Heavy-Drop &amp; Boost</span></div>
+          <div class="ctrl-item"><kbd>Esc</kbd> <kbd>M</kbd> <kbd>R</kbd><span>Pause &middot; Mute &middot; Retry</span></div>
+        </div>
+
+        <div class="save-strip">
+          <span>Best Score: <strong id="start-best-score">0</strong></span>
+          <span>Stage: <strong id="start-current-stage">Stage 1 · Mossy Lantern Woods</strong></span>
+          <span>Cleared: <strong id="start-cleared-count">0/3</strong></span>
+          <span>Plays: <strong id="start-plays">0</strong></span>
+          <span id="start-cleared-badge" class="cleared-badge hidden">VAULT CLEARED</span>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-start" type="button" class="btn-primary" data-ga-ui="start">Play Adventure</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Modal -->
+    <section id="modal-pause" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
+      <div class="modal-card modal-compact">
+        <span class="modal-kicker">ADVENTURE PAUSED</span>
+        <h2 id="pause-heading" class="modal-subtitle">Catch Your Breath, Leo</h2>
+        <p class="modal-desc">Hold <strong>Float</strong> to ride glowing steam updrafts, and <strong>Heavy-Drop</strong> onto downhill tracks for thrilling launches.</p>
+        <div class="modal-btn-row">
+          <button id="btn-resume" type="button" class="btn-primary">Resume</button>
+          <button id="btn-pause-restart" type="button" class="btn-secondary">Restart Stage</button>
+          <button id="btn-pause-menu" type="button" class="btn-ghost">Title Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage Clear / Grand Victory / Game Over Modal -->
+    <section id="modal-result" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="result-heading">
+      <div class="modal-card modal-compact">
+        <span id="result-kicker" class="modal-kicker">STAGE COMPLETE</span>
+        <h2 id="result-heading" class="modal-subtitle">Gold Trail Secured!</h2>
+        <p id="result-desc" class="modal-desc"></p>
+
+        <div class="result-stats">
+          <div class="stat-box">
+            <span class="stat-label">Gold Coins</span>
+            <strong id="result-coins" class="stat-value">0 / 0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Stage Score</span>
+            <strong id="result-score" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Best Score</span>
+            <strong id="result-best" class="stat-value">0</strong>
+          </div>
+        </div>
+
+        <div id="result-bonus" class="bonus-banner hidden">ALL GOLD COLLECTED! +2500 BONUS</div>
+
+        <div class="modal-btn-row">
+          <button id="btn-result-primary" type="button" class="btn-primary">Next Stage</button>
+          <button id="btn-result-retry" type="button" class="btn-secondary">Replay Stage</button>
+          <button id="btn-result-menu" type="button" class="btn-ghost">Title Menu</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

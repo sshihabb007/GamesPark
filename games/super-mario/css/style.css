@@ -361,6 +361,29 @@ body.touch-open .touch-controls {
   box-shadow: 0 0 0 2px rgba(255, 213, 61, 0.25), 0 8px 20px rgba(0, 0, 0, 0.35);
 }
 
+.world-tile.is-current:not(.is-selected) {
+  border-color: rgba(78, 242, 255, 0.6);
+  background: rgba(78, 242, 255, 0.09);
+}
+
+.world-tile-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.world-tile-current {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(78, 242, 255, 0.2);
+  border: 1px solid rgba(78, 242, 255, 0.65);
+  color: #9bf7ff;
+  font-size: 0.56rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+}
+
 .world-tile-code {
   display: flex;
   align-items: center;

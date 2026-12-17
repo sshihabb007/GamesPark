@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b0718"/>
+      <stop offset="52%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#sky)"/>
+  <!-- Massive Dramatic Full Moon -->
+  <circle cx="316" cy="186" r="108" fill="#ffe4e6"/>
+  <!-- Pagoda Silhouette -->
+  <path d="M370 390 V270 H335 L395 232 L455 270 H420 V390 Z" fill="#090507"/>
+  <!-- Pure Black Cliff Silhouette -->
+  <path d="M0 388 H340 L372 418 H512 V512 H0 Z" fill="#050406"/>
+  <!-- Fluttering Red Scarf -->
+  <path d="M196 254 Q118 228 54 274 Q110 282 184 278 Z" fill="#e11d48"/>
+  <!-- Razor-Sharp Black Shadow Shinobi Silhouette -->
+  <g transform="translate(216, 294)">
+    <!-- Conical Straw Hat -->
+    <polygon points="-58,-42 0,-82 58,-42" fill="#050406"/>
+    <!-- Body + Legs -->
+    <path d="M-20,-42 H20 L34,94 H12 L0,36 L-12,94 H-34 Z" fill="#050406"/>
+    <!-- Glowing Fierce White Eye -->
+    <ellipse cx="10" cy="-30" rx="6" ry="3" fill="#ffffff"/>
+    <!-- Katana across shoulder -->
+    <line x1="-54" y1="-8" x2="96" y2="-48" stroke="#050406" stroke-width="11" stroke-linecap="round"/>
+    <line x1="18" y1="-27" x2="96" y2="-48" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

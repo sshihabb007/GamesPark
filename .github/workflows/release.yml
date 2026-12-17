@@ -1,0 +1,139 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to publish or update release for (e.g. v2.0.0)'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Resolve release tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          fi
+          if ! echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Invalid release tag format: $TAG" >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Static syntax & manifest verification
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const { execFileSync } = require("node:child_process");
+            function walk(dir, out = []) {
+              for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+                if (ent.name === ".git" || ent.name === ".github" || ent.name === "node_modules") continue;
+                const full = path.join(dir, ent.name);
+                if (ent.isDirectory()) walk(full, out);
+                else out.push(full);
+              }
+              return out;
+            }
+            const files = walk(".");
+            let jsCount = 0;
+            let mfCount = 0;
+            for (const f of files) {
+              if (f.endsWith(".js") || f.endsWith(".mjs")) {
+                execFileSync(process.execPath, ["--check", f], { stdio: "inherit" });
+                jsCount++;
+              } else if (f.endsWith(".webmanifest")) {
+                JSON.parse(fs.readFileSync(f, "utf8"));
+                mfCount++;
+              }
+            }
+            console.log(`Verified ${jsCount} JS files and ${mfCount} web manifests.`);
+          '
+
+      - name: Package offline web hub archive
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/release-out
+          ZIP_PATH="/tmp/release-out/GamesPark-${TAG}-web.zip"
+          zip -rq "$ZIP_PATH" . \
+            -x ".git/*" ".github/*" "scripts/*" "downloads/*.apk" "*.tmp" "*.log"
+          SHA256="$(sha256sum "$ZIP_PATH" | awk '{print $1}')"
+          SIZE="$(stat -c%s "$ZIP_PATH")"
+          echo "zip_path=$ZIP_PATH" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "Packaged $ZIP_PATH ($SIZE bytes, sha256=$SHA256)"
+
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          ZIP_PATH="/tmp/release-out/GamesPark-${TAG}-web.zip"
+          export SHA256="$(sha256sum "$ZIP_PATH" | awk '{print $1}')"
+          node -e '
+            const fs = require("node:fs");
+            const ver = process.env.VERSION;
+            const tag = process.env.TAG;
+            const sha = process.env.SHA256;
+            const md = fs.existsSync("CHANGELOG.md") ? fs.readFileSync("CHANGELOG.md", "utf8").replace(/\r\n/g, "\n") : "";
+            const header = `## [${ver}]`;
+            const start = md.indexOf(header);
+            let body = "";
+            if (start !== -1) {
+              const afterHeader = md.indexOf("\n", start);
+              const nextHeading = afterHeader !== -1 ? md.indexOf("\n## [", afterHeader) : -1;
+              body = (afterHeader === -1 ? "" : (nextHeading === -1 ? md.slice(afterHeader + 1) : md.slice(afterHeader + 1, nextHeading))).trim();
+            }
+            if (!body) body = `Release ${tag} of MHS Arcade · GamesPark (30 playable HTML5 games).`;
+            const full = `${body}\n\n---\n\n### Release Asset Integrity\n- \`GamesPark-${tag}-web.zip\` — SHA-256: \`${sha}\`\n`;
+            fs.writeFileSync("/tmp/release-out/notes.md", full, "utf8");
+          '
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          ZIP_PATH="/tmp/release-out/GamesPark-${TAG}-web.zip"
+          NOTES="/tmp/release-out/notes.md"
+          TITLE="MHS Arcade · GamesPark ${TAG} — 30 Games, Multi-Layer Persistence & Mobile Ready"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES"
+            gh release upload "$TAG" "$ZIP_PATH" --clobber
+          else
+            gh release create "$TAG" "$ZIP_PATH" --title "$TITLE" --notes-file "$NOTES"
+          fi

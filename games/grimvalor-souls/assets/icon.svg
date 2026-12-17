@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Grimvalor: Dark Citadel Icon">
+  <defs>
+    <radialGradient id="bg-glow" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#ff9d2e" stop-opacity="0.72"/>
+      <stop offset="42%" stop-color="#8a3210" stop-opacity="0.55"/>
+      <stop offset="78%" stop-color="#241008" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#0d0604" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#d8dee8"/>
+      <stop offset="100%" stop-color="#6e7785"/>
+    </linearGradient>
+    <linearGradient id="gold-trim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f7d07a"/>
+      <stop offset="50%" stop-color="#b97b32"/>
+      <stop offset="100%" stop-color="#5e3612"/>
+    </linearGradient>
+    <linearGradient id="flame-arc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0a8"/>
+      <stop offset="45%" stop-color="#ff8c1a"/>
+      <stop offset="100%" stop-color="#b81d0a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="92" fill="#0d0604"/>
+  <rect x="16" y="16" width="480" height="480" rx="80" fill="url(#bg-glow)" stroke="url(#gold-trim)" stroke-width="10"/>
+
+  <!-- Gothic Archway -->
+  <path d="M116 444 V216 C116 112 184 68 256 68 C328 68 396 112 396 216 V444 Z" fill="#170a06" stroke="#80502a" stroke-width="8"/>
+  <path d="M138 430 V220 C138 134 192 94 256 94 C320 94 374 134 374 220 V430 Z" fill="none" stroke="#3c2012" stroke-width="4"/>
+
+  <!-- Molten Slash Crescent -->
+  <path d="M122 332 C170 398 330 404 398 290 C354 348 214 358 158 298 Z" fill="url(#flame-arc)" opacity="0.92"/>
+  <path d="M134 316 C188 370 320 368 386 278 C332 334 218 338 166 286 Z" fill="#fff3c4" opacity="0.72"/>
+
+  <!-- Glowing Lantern Core Behind Sword -->
+  <circle cx="256" cy="222" r="74" fill="#ff9f2d" opacity="0.28"/>
+  <circle cx="256" cy="222" r="36" fill="#ffd97d" opacity="0.46"/>
+
+  <!-- Greatsword Blade -->
+  <polygon points="256,64 282,118 274,316 238,316 230,118" fill="url(#blade)" stroke="#231814" stroke-width="5"/>
+  <line x1="256" y1="88" x2="256" y2="306" stroke="#8f9aa8" stroke-width="4"/>
+
+  <!-- Ornate Crossguard -->
+  <path d="M168 312 L222 302 L256 326 L290 302 L344 312 L322 336 L256 350 L190 336 Z" fill="url(#gold-trim)" stroke="#231208" stroke-width="5"/>
+  <circle cx="256" cy="324" r="14" fill="#d81e1e" stroke="#f7d07a" stroke-width="4"/>
+
+  <!-- Hilt & Pommel -->
+  <rect x="244" y="346" width="24" height="62" rx="6" fill="#2c1710" stroke="#9d6b34" stroke-width="4"/>
+  <polygon points="256,438 276,414 256,396 236,414" fill="url(#gold-trim)" stroke="#231208" stroke-width="4"/>
+
+  <!-- Ash & Ember Sparks -->
+  <circle cx="174" cy="186" r="6" fill="#ffd36e"/>
+  <circle cx="342" cy="172" r="5" fill="#ff9224"/>
+  <circle cx="358" cy="244" r="4" fill="#ffe49c"/>
+  <circle cx="152" cy="264" r="5" fill="#ff6b1a"/>
+</svg>

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Unruly Heroes: Jade Path Icon">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8b1d14"/>
+      <stop offset="42%" stop-color="#e34f1e"/>
+      <stop offset="78%" stop-color="#ff9938"/>
+      <stop offset="100%" stop-color="#ffe07d"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#fffde7" stop-opacity="1"/>
+      <stop offset="38%" stop-color="#ffd54f" stop-opacity="0.95"/>
+      <stop offset="68%" stop-color="#ff7043" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ff5722" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff8c5"/>
+      <stop offset="45%" stop-color="#ffd046"/>
+      <stop offset="100%" stop-color="#c97914"/>
+    </linearGradient>
+    <linearGradient id="staffWood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a82418"/>
+      <stop offset="50%" stop-color="#df3c24"/>
+      <stop offset="100%" stop-color="#6b120c"/>
+    </linearGradient>
+    <linearGradient id="plume" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff3b24"/>
+      <stop offset="55%" stop-color="#ff9824"/>
+      <stop offset="100%" stop-color="#ffe57f"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a7ffeb"/>
+      <stop offset="50%" stop-color="#26c69a"/>
+      <stop offset="100%" stop-color="#0d6b54"/>
+    </linearGradient>
+    <clipPath id="roundedFrame">
+      <rect x="16" y="16" width="480" height="480" rx="92"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#roundedFrame)">
+    <!-- Vermilion Sunset Sky -->
+    <rect x="16" y="16" width="480" height="480" fill="url(#sky)"/>
+    <circle cx="256" cy="238" r="220" fill="url(#sunGlow)"/>
+    <circle cx="256" cy="234" r="118" fill="#fff3b0" opacity="0.92"/>
+
+    <!-- Misty Ink-Wash Mountains -->
+    <path d="M16 370 L108 242 L166 294 L256 178 L342 288 L412 224 L496 355 L496 496 L16 496 Z" fill="#5e1b13" opacity="0.55"/>
+    <path d="M16 410 L96 318 L188 372 L274 282 L366 362 L446 306 L496 382 L496 496 L16 496 Z" fill="#2c0e0a" opacity="0.88"/>
+
+    <!-- Floating Luminous Ancient Square-Hole Coins -->
+    <g transform="translate(116 146)">
+      <circle r="34" fill="#fffde7" opacity="0.28"/>
+      <circle r="24" fill="#fff5cc" stroke="#e3a83b" stroke-width="4"/>
+      <rect x="-7" y="-7" width="14" height="14" rx="1.5" fill="#c9471b"/>
+    </g>
+    <g transform="translate(402 156)">
+      <circle r="30" fill="#fffde7" opacity="0.26"/>
+      <circle r="21" fill="#fff5cc" stroke="#e3a83b" stroke-width="3.5"/>
+      <rect x="-6" y="-6" width="12" height="12" rx="1.5" fill="#c9471b"/>
+    </g>
+
+    <!-- Diagonal Golden-Banded Ruyi Jingu Bang Staff -->
+    <g transform="translate(256 276) rotate(-32)">
+      <rect x="-230" y="-16" width="460" height="32" rx="14" fill="#240b07" opacity="0.45" transform="translate(0 8)"/>
+      <rect x="-226" y="-14" width="452" height="28" rx="12" fill="url(#staffWood)" stroke="#3a0d08" stroke-width="4"/>
+      <!-- Golden end caps & bands -->
+      <rect x="-226" y="-16" width="58" height="32" rx="10" fill="url(#gold)" stroke="#5b2c06" stroke-width="3.5"/>
+      <rect x="168" y="-16" width="58" height="32" rx="10" fill="url(#gold)" stroke="#5b2c06" stroke-width="3.5"/>
+      <rect x="-152" y="-15" width="16" height="30" fill="url(#gold)"/>
+      <rect x="136" y="-15" width="16" height="30" fill="url(#gold)"/>
+      <rect x="-12" y="-15" width="24" height="30" fill="url(#gold)"/>
+      <!-- Glowing jade seal on staff center -->
+      <circle cx="0" cy="0" r="7" fill="url(#jade)"/>
+    </g>
+
+    <!-- Sweeping Pheasant-Feather Crown Plumes -->
+    <path d="M236 220 C190 120, 128 84, 72 104 C132 114, 178 158, 218 228 Z" fill="url(#plume)" stroke="#4c1008" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M276 220 C322 120, 384 84, 440 104 C380 114, 334 158, 294 228 Z" fill="url(#plume)" stroke="#4c1008" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M120 104 Q152 120 182 162" fill="none" stroke="#fff8c5" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+    <path d="M392 104 Q360 120 330 162" fill="none" stroke="#fff8c5" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- Monkey King Silhouette Head & Iconic Golden Circlet Crown -->
+    <path d="M168 350 C166 268, 198 214, 256 214 C314 214, 346 268, 344 350 C342 396, 310 434, 256 438 C202 434, 170 396, 168 350 Z" fill="#1e0b08"/>
+    <!-- Fur side tufts -->
+    <path d="M174 302 L144 282 L166 326 L142 346 L176 356 Z" fill="#1e0b08"/>
+    <path d="M338 302 L368 282 L346 326 L370 346 L336 356 Z" fill="#1e0b08"/>
+    <!-- Glowing martial eyes -->
+    <path d="M204 316 Q226 304 242 318 Q224 328 204 316 Z" fill="#ffe57f"/>
+    <path d="M308 316 Q286 304 270 318 Q288 328 308 316 Z" fill="#ffe57f"/>
+
+    <!-- Iconic Golden Circlet Headband -->
+    <path d="M174 268 C196 244, 232 238, 256 238 C280 238, 316 244, 338 268 C328 286, 306 280, 286 272 C272 266, 264 262, 256 262 C248 262, 240 266, 226 272 C206 280, 184 286, 174 268 Z" fill="url(#gold)" stroke="#5b2c06" stroke-width="5" stroke-linejoin="round"/>
+    <!-- Spiral filigree scroll & center jade crest -->
+    <path d="M214 256 C222 242, 238 242, 244 254 C248 240, 264 240, 268 254 C274 242, 290 242, 298 256" fill="none" stroke="#fff9d2" stroke-width="4" stroke-linecap="round"/>
+    <polygon points="256,216 272,246 256,270 240,246" fill="url(#jade)" stroke="#5b2c06" stroke-width="4" stroke-linejoin="round"/>
+
+    <!-- Foreground Dark Silhouette Reeds & Bamboo -->
+    <path d="M16 496 L16 408 Q84 422 140 496 Z" fill="#120604"/>
+    <path d="M496 496 L496 396 Q418 424 366 496 Z" fill="#120604"/>
+    <path d="M74 496 Q86 432 94 388" stroke="#120604" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M438 496 Q426 436 416 392" stroke="#120604" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- Subtle Gold Lacquer Rim -->
+  <rect x="18" y="18" width="476" height="476" rx="90" fill="none" stroke="url(#gold)" stroke-width="6" opacity="0.85"/>
+</svg>

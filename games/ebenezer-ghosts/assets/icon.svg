@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141831"/>
+      <stop offset="55%" stop-color="#293556"/>
+      <stop offset="100%" stop-color="#1b1019"/>
+    </linearGradient>
+    <radialGradient id="spiritGlow" cx="0.72" cy="0.35" r="0.34">
+      <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#06b6d4" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#141831" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#sky)"/>
+  <rect width="512" height="512" rx="96" fill="url(#spiritGlow)"/>
+  <!-- Big Ben Silhouette -->
+  <path d="M352 420 V140 L388 64 L424 140 V420 Z" fill="#0f1120"/>
+  <circle cx="388" cy="186" r="22" fill="#fde68a"/>
+  <!-- Crimson Curtains frame -->
+  <path d="M0 0 H108 Q64 180 28 380 H0 Z" fill="#7f1d1d"/>
+  <!-- Mahogany Floor -->
+  <rect x="0" y="396" width="512" height="116" fill="#2b1214"/>
+  <rect x="0" y="396" width="512" height="14" fill="#d97706"/>
+  <!-- Scrooge Top Hat & Cyan Coat with Crimson Scarf -->
+  <g transform="translate(188, 306)">
+    <rect x="-34" y="-128" width="68" height="62" rx="6" fill="#0f172a" stroke="#eab64d" stroke-width="5"/>
+    <rect x="-52" y="-72" width="104" height="14" rx="7" fill="#0f172a"/>
+    <circle cx="0" cy="-42" r="24" fill="#fde6d2"/>
+    <path d="M-28 -16 L28 -16 L40 90 L-40 90 Z" fill="#0891b2"/>
+    <path d="M-24 -22 Q-76 6 -92 58 L-58 64 Q-36 16 -4 -10 Z" fill="#dc2626"/>
+    <!-- Brass Cane -->
+    <line x1="28" y1="6" x2="102" y2="-44" stroke="#f59e0b" stroke-width="11" stroke-linecap="round"/>
+  </g>
+  <!-- Spectral Ghost Ally -->
+  <g transform="translate(332, 194)">
+    <circle cx="0" cy="0" r="32" fill="#67e8f9" opacity="0.9"/>
+    <circle cx="-10" cy="-4" r="5" fill="#082f49"/>
+    <circle cx="10" cy="-4" r="5" fill="#082f49"/>
+    <path d="M-28 16 Q0 58 28 16" fill="#22d3ee" opacity="0.7"/>
+  </g>
+</svg>

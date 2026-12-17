@@ -14,7 +14,13 @@ export const TRANSLATIONS = Object.freeze({
 
     // Navigation & start
     play: 'Start Dispatch',
-    startZone: 'Start {zone}',
+    startZone: 'Start Dispatch: {zone}',
+    continueZone: 'Continue {zone}',
+    currentBadge: 'CURRENT',
+    statsBest: 'Best Score',
+    statsCurrent: 'Current Stage',
+    statsStars: 'Stars',
+    statsPlays: 'Plays',
     campaign: 'N3 Campaign',
     endless: 'Endless N3 Rush',
     endlessMode: 'Endless N3 Rush',
@@ -125,7 +131,13 @@ export const TRANSLATIONS = Object.freeze({
 
     // Navigation & start
     play: 'যাত্রা শুরু',
-    startZone: '{zone} শুরু করুন',
+    startZone: 'যাত্রা শুরু: {zone}',
+    continueZone: 'চালিয়ে যান: {zone}',
+    currentBadge: 'চলমান',
+    statsBest: 'সেরা স্কোর',
+    statsCurrent: 'বর্তমান জোন',
+    statsStars: 'তারকা',
+    statsPlays: 'খেলা হয়েছে',
     campaign: 'এন৩ অভিযান',
     endless: 'অবিরাম এন৩ রাশ',
     endlessMode: 'অবিরাম এন৩ রাশ',

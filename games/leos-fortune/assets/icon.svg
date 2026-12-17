@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Leo's Fortune: Gold Trail">
+  <defs>
+    <radialGradient id="bgGlow" cx="52%" cy="36%" r="68%">
+      <stop offset="0%" stop-color="#3c2a14"/>
+      <stop offset="48%" stop-color="#192419"/>
+      <stop offset="100%" stop-color="#0b110d"/>
+    </radialGradient>
+    <radialGradient id="lanternAura" cx="50%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#ffe794" stop-opacity="0.65"/>
+      <stop offset="45%" stop-color="#e39427" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#e39427" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d8a24a"/>
+      <stop offset="45%" stop-color="#9c6a24"/>
+      <stop offset="100%" stop-color="#4e3210"/>
+    </linearGradient>
+    <radialGradient id="furGrad" cx="42%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#75d459"/>
+      <stop offset="45%" stop-color="#338f3d"/>
+      <stop offset="82%" stop-color="#1b5927"/>
+      <stop offset="100%" stop-color="#0e3418"/>
+    </radialGradient>
+    <linearGradient id="mustacheGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8ab37d"/>
+      <stop offset="50%" stop-color="#4c6e46"/>
+      <stop offset="100%" stop-color="#223821"/>
+    </linearGradient>
+    <radialGradient id="coinGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fff4a8"/>
+      <stop offset="45%" stop-color="#f2b82e"/>
+      <stop offset="85%" stop-color="#b87414"/>
+      <stop offset="100%" stop-color="#7c4909"/>
+    </radialGradient>
+    <linearGradient id="trackGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8a5a2c"/>
+      <stop offset="45%" stop-color="#523318"/>
+      <stop offset="100%" stop-color="#27170b"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#050806" flood-opacity="0.72"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded icon backdrop -->
+  <rect width="512" height="512" rx="96" fill="url(#bgGlow)"/>
+  <rect width="512" height="512" rx="96" fill="url(#lanternAura)"/>
+
+  <!-- Background Brass Steampunk Cogwheel (upper-right) -->
+  <g transform="translate(362 154)" opacity="0.92" filter="url(#softShadow)">
+    <g fill="url(#brassGrad)" stroke="#331e09" stroke-width="4">
+      <path d="M-16,-126 L16,-126 L22,-98 L48,-91 L68,-112 L92,-94 L80,-68 L98,-46 L126,-52 L134,-22 L108,-8 L108,20 L134,34 L122,64 L94,58 L76,80 L88,106 L64,124 L42,102 L16,110 L10,136 L-20,136 L-26,108 L-52,98 L-74,118 L-96,98 L-84,72 L-100,48 L-128,54 L-136,24 L-110,10 L-110,-18 L-136,-32 L-124,-62 L-96,-56 L-78,-78 L-90,-104 L-66,-122 L-44,-100 L-18,-108 Z"/>
+    </g>
+    <circle r="86" fill="#23190f" stroke="#c8923e" stroke-width="10"/>
+    <!-- Spokes -->
+    <g stroke="url(#brassGrad)" stroke-width="14" stroke-linecap="round">
+      <line x1="-82" y1="0" x2="82" y2="0"/>
+      <line x1="-41" y1="-71" x2="41" y2="71"/>
+      <line x1="41" y1="-71" x2="-41" y2="71"/>
+    </g>
+    <circle r="30" fill="url(#brassGrad)" stroke="#331e09" stroke-width="5"/>
+    <circle r="11" fill="#1b140c"/>
+  </g>
+
+  <!-- Curved Wooden Roller Track -->
+  <path d="M24,380 Q246,456 488,334 L488,364 Q246,492 24,412 Z" fill="url(#trackGrad)" stroke="#24140a" stroke-width="4"/>
+  <!-- Trestle struts -->
+  <g stroke="#3e2512" stroke-width="14" stroke-linecap="round">
+    <line x1="88" y1="408" x2="64" y2="492"/>
+    <line x1="176" y1="426" x2="164" y2="496"/>
+    <line x1="278" y1="424" x2="294" y2="496"/>
+    <line x1="382" y1="398" x2="412" y2="492"/>
+  </g>
+  <!-- Iron Rivets along Track -->
+  <g fill="#d7a657" stroke="#2c190a" stroke-width="2">
+    <circle cx="72" cy="396" r="5"/>
+    <circle cx="152" cy="414" r="5"/>
+    <circle cx="236" cy="419" r="5"/>
+    <circle cx="322" cy="404" r="5"/>
+    <circle cx="404" cy="378" r="5"/>
+  </g>
+
+  <!-- Warm Hanging Tungsten Lantern (top-left) -->
+  <g transform="translate(108 66)">
+    <line x1="0" y1="-66" x2="0" y2="12" stroke="#5d4224" stroke-width="5"/>
+    <rect x="-18" y="8" width="36" height="10" rx="4" fill="#6d4b23" stroke="#261708" stroke-width="3"/>
+    <ellipse cx="0" cy="34" rx="18" ry="22" fill="#ffe999" stroke="#d88f25" stroke-width="4"/>
+    <circle cx="0" cy="32" r="10" fill="#ffffff" opacity="0.9"/>
+  </g>
+
+  <!-- Embossed Gold Coin (right side of Leo) -->
+  <g transform="translate(384 318)" filter="url(#softShadow)">
+    <circle r="54" fill="url(#coinGrad)" stroke="#6d4008" stroke-width="5"/>
+    <circle r="41" fill="none" stroke="#fff0a6" stroke-width="3" opacity="0.8"/>
+    <polygon points="0,-24 8,-8 25,-6 12,6 16,23 0,14 -16,23 -12,6 -25,-6 -8,-8" fill="#ffd95a" stroke="#9d610e" stroke-width="3"/>
+    <ellipse cx="-16" cy="-18" rx="12" ry="6" transform="rotate(-32 -16 -18)" fill="#ffffff" opacity="0.65"/>
+  </g>
+
+  <!-- Leo: Expressive Green Mustachioed Fuzzball Hero -->
+  <g transform="translate(216 286)" filter="url(#softShadow)">
+    <!-- Soft contact shadow -->
+    <ellipse cx="0" cy="112" rx="92" ry="18" fill="#070d08" opacity="0.72"/>
+
+    <!-- Plush Fur Tufts Ring -->
+    <path d="M0,-122 L22,-104 L50,-116 L60,-90 L90,-94 L88,-66 L116,-60 L102,-34 L126,-16 L104,8 L122,34 L94,48 L104,76 L72,82 L72,106 L38,98 L24,116 L0,104 L-24,116 L-38,98 L-72,106 L-72,82 L-104,76 L-94,48 L-122,34 L-104,8 L-126,-16 L-102,-34 L-116,-60 L-88,-66 L-90,-94 L-60,-90 L-50,-116 L-22,-104 Z"
+      fill="url(#furGrad)" stroke="#0f3116" stroke-width="6" stroke-linejoin="round"/>
+
+    <!-- Warm top lantern rim highlight on fur -->
+    <path d="M-74,-66 Q-22,-108 58,-72" fill="none" stroke="#b9f589" stroke-width="7" stroke-linecap="round" opacity="0.55"/>
+
+    <!-- Expressive Big White Eyes -->
+    <g transform="translate(0 -12)">
+      <ellipse cx="-30" cy="0" rx="26" ry="30" fill="#fbfdf9" stroke="#18381d" stroke-width="5"/>
+      <ellipse cx="30" cy="0" rx="26" ry="30" fill="#fbfdf9" stroke="#18381d" stroke-width="5"/>
+      <!-- Pupils looking eagerly toward gold coin -->
+      <circle cx="-21" cy="2" r="12" fill="#101812"/>
+      <circle cx="38" cy="2" r="12" fill="#101812"/>
+      <!-- Glossy eye highlights -->
+      <circle cx="-26" cy="-6" r="5" fill="#ffffff"/>
+      <circle cx="33" cy="-6" r="5" fill="#ffffff"/>
+      <!-- Expressive Brows -->
+      <path d="M-56,-34 Q-30,-48 -4,-30" fill="none" stroke="#133d1b" stroke-width="11" stroke-linecap="round"/>
+      <path d="M4,-30 Q30,-48 56,-34" fill="none" stroke="#133d1b" stroke-width="11" stroke-linecap="round"/>
+    </g>
+
+    <!-- Classic Handlebar Mustache -->
+    <path d="M0,26 C-18,12 -52,18 -76,42 C-92,56 -108,42 -100,26 C-92,40 -76,34 -68,24 C-46,2 -14,6 0,18 C14,6 46,2 68,24 C76,34 92,40 100,26 C108,42 92,56 76,42 C52,18 18,12 0,26 Z"
+      fill="url(#mustacheGrad)" stroke="#162b17" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M-56,28 C-34,18 -14,20 -2,29 C-18,48 -48,54 -72,42 Z" fill="#3a5935" stroke="#162b17" stroke-width="3"/>
+    <path d="M56,28 C34,18 14,20 2,29 C18,48 48,54 72,42 Z" fill="#3a5935" stroke="#162b17" stroke-width="3"/>
+  </g>
+
+  <!-- Subtle Frame Rim -->
+  <rect x="6" y="6" width="500" height="500" rx="90" fill="none" stroke="#d8a24a" stroke-opacity="0.35" stroke-width="4"/>
+</svg>

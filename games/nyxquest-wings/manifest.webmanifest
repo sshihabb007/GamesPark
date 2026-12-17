@@ -1,0 +1,18 @@
+{
+  "name": "NyxQuest: Wings of Sun",
+  "short_name": "NyxQuest",
+  "description": "Sun-drenched ancient Greek desert ruins platformer where winged Nyx rides desert thermals and wields Zeus Telekinesis.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#24180c",
+  "theme_color": "#b46918",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

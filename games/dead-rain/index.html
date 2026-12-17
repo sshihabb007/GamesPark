@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1b2a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Dead Rain 2: Storm Outbreak</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>if (window.tailwind) window.tailwind.config = { corePlugins: { preflight: false } };</script>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Dead Rain 2: Storm Outbreak 2D Action Platformer"></canvas>
+
+      <!-- Minimalist Storm HUD -->
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <div class="bar-stack">
+            <div class="bar-row">
+              <span class="bar-tag">HP</span>
+              <div class="bar-track"><div id="hud-hp-fill" class="bar-fill bar-fill--hp" style="width:100%"></div></div>
+              <span id="hud-hp-text" class="bar-val">100</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-tag">SHELL</span>
+              <div class="bar-track bar-track--ammo"><div id="hud-ammo-fill" class="bar-fill bar-fill--ammo" style="width:100%"></div></div>
+              <span id="hud-ammo-text" class="bar-val">8/8</span>
+            </div>
+          </div>
+          <div id="hud-stars" class="stars-row" aria-label="Combo Rating Stars">
+            <span class="star" data-star="1">★</span>
+            <span class="star" data-star="2">★</span>
+            <span class="star" data-star="3">★</span>
+            <span class="star star--emerald" data-star="4">★</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <span id="hud-stage" class="hud-pill hud-pill--stage">1/3 · SUBMERGED TRANSIT</span>
+          <span id="hud-combo" class="hud-pill hud-pill--combo" hidden>COMBO ×2</span>
+        </div>
+
+        <div class="hud-right">
+          <span id="hud-score" class="hud-pill hud-pill--score" data-ga-meter="score">000000</span>
+          <span id="hud-coins" class="hud-pill hud-pill--coins">◉ 0</span>
+          <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Controls">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-mute" class="hud-btn" aria-label="Mute audio" aria-pressed="false" title="Mute (M)">
+            <svg id="icon-snd-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+            <svg id="icon-snd-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-pause" class="hud-btn" aria-label="Pause" title="Pause (Esc)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="stage-banner" class="stage-banner" role="status" aria-live="polite" hidden></div>
+
+      <!-- Multi-Touch Virtual Controls -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch gamepad controls">
+        <div class="pad-group pad-group--move">
+          <button type="button" class="pad-btn" data-touch="left" aria-label="Move Left">◀</button>
+          <button type="button" class="pad-btn" data-touch="right" aria-label="Move Right">▶</button>
+        </div>
+        <div class="pad-group pad-group--actions">
+          <button type="button" class="pad-btn pad-btn--melee" data-touch="melee" aria-label="Pipe Strike or Jump-Kick">
+            <span>PIPE</span><small>MELEE</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--shot" data-touch="shoot" aria-label="Shotgun Blast">
+            <span>SHOT</span><small>BLAST</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump or Climb">
+            <span>JUMP</span><small>KICK</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Start Overlay -->
+      <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
+        <div class="modal-card">
+          <div class="modal-badge">STORM OUTBREAK · 3 URBAN ZONES</div>
+          <h1 id="ready-title" data-ga-copy="title">Dead Rain 2: Storm Outbreak</h1>
+          <p class="modal-desc" data-ga-goal>Fight through rain-lashed overgrown ruins with melee pipe combos, jump-kicks, and shotgun blasts to purge tree-infected zombies and earn 4-star ratings.</p>
+          <div class="controls-grid">
+            <span><b>Move / Climb:</b> A D / ← → / ↑</span>
+            <span><b>Jump:</b> Space / W / ↑</span>
+            <span><b>Pipe / Jump-Kick:</b> J / E / Click</span>
+            <span><b>Shotgun:</b> K / Shift / Right-Click</span>
+          </div>
+          <div class="ready-stats" aria-label="Cached Progress">
+            <div class="ready-stat"><span class="ready-stat__label">BEST SCORE</span><strong id="ready-best" class="ready-stat__value">0</strong></div>
+            <div class="ready-stat"><span class="ready-stat__label">CURRENT STAGE</span><strong id="ready-stage" class="ready-stat__value">Zone 1/3</strong></div>
+            <div class="ready-stat"><span class="ready-stat__label">CLEARED</span><strong id="ready-cleared" class="ready-stat__value">0 / 3</strong></div>
+            <div class="ready-stat"><span class="ready-stat__label">PLAYS</span><strong id="ready-plays" class="ready-stat__value">0</strong></div>
+          </div>
+          <div class="modal-actions modal-actions--ready">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">Enter The Storm</button>
+            <button type="button" id="btn-new-game" class="btn-secondary" hidden>New Game (Zone 1)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="modal-badge">PAUSED</div>
+          <h2 id="pause-title">Shelter in the Storm</h2>
+          <p id="pause-stage-label" class="modal-desc">Zone 1 · Submerged Transit</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary">Resume</button>
+            <button type="button" id="btn-restart-stage" class="btn-secondary">Restart Run (R)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- End Overlay -->
+      <section id="overlay-end" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div id="end-badge" class="modal-badge">EXTRACTION COMPLETE</div>
+          <h2 id="end-title">Outbreak Survived</h2>
+          <p id="end-cause" class="modal-desc">You fought through the infected storm zones.</p>
+          <div class="stats-row">
+            <div class="stat-box"><span>SCORE</span><strong id="end-score">0</strong></div>
+            <div class="stat-box"><span>BEST</span><strong id="end-best">0</strong></div>
+            <div class="stat-box"><span>STARS</span><strong id="end-stars">★★★★</strong></div>
+          </div>
+          <div class="modal-actions modal-actions--end">
+            <button type="button" id="btn-end-restart" class="btn-primary">Play Again</button>
+            <button type="button" id="btn-end-new" class="btn-secondary" hidden>New Game (Zone 1)</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

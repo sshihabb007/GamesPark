@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1a0c07">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Grimvalor: Dark Citadel</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>if (window.tailwind) tailwind.config = { corePlugins: { preflight: false } };</script>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Grimvalor: Dark Citadel 2.5D Gothic Action Game"></canvas>
+
+      <!-- Compact Ornate Gothic HUD -->
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <div class="vital-plate">
+            <div class="hp-frame" aria-label="Health">
+              <span class="hp-filigree hp-filigree--l" aria-hidden="true"></span>
+              <div class="hp-track">
+                <div id="hud-hp-lag" class="hp-lag" style="width:100%"></div>
+                <div id="hud-hp-fill" class="hp-fill" style="width:100%"></div>
+              </div>
+              <span class="hp-filigree hp-filigree--r" aria-hidden="true"></span>
+              <span id="hud-hp-text" class="hp-val">120/120</span>
+            </div>
+
+            <div class="energy-row" aria-label="Energy">
+              <div class="energy-track">
+                <div id="hud-energy-fill" class="energy-fill" style="width:100%"></div>
+                <div class="energy-pips" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="resource-strip">
+              <div class="res-chip res-chip--shards" title="Soul Shards">
+                <svg viewBox="0 0 20 20" width="13" height="13" fill="none" aria-hidden="true">
+                  <path d="M10 1.8 L14.5 9.2 L10 18.2 L5.5 9.2 Z" fill="#ffe6b0" stroke="#ff9c38" stroke-width="1.3"/>
+                  <path d="M10 4.8 L12.2 9.4 L10 14.5 L7.8 9.4 Z" fill="#ffffff"/>
+                </svg>
+                <span id="hud-shards">0</span>
+              </div>
+
+              <div class="res-chip res-chip--flask" id="hud-flask-chip" title="Soul-Shard Healing Flasks (Q / H)">
+                <svg viewBox="0 0 20 20" width="13" height="13" fill="none" aria-hidden="true">
+                  <path d="M8 2.5 H12 V5.5 L15.5 11.8 C16.3 13.3 15.3 17.5 10 17.5 C4.7 17.5 3.7 13.3 4.5 11.8 L8 5.5 Z" fill="#b81818" stroke="#f0bf68" stroke-width="1.3"/>
+                  <path d="M7.5 12.2 C8.5 11.2 11.5 11.2 12.5 12.2 C12.8 14.4 11.8 15.8 10 15.8 C8.2 15.8 7.2 14.4 7.5 12.2 Z" fill="#ff5e3a"/>
+                </svg>
+                <span id="hud-flasks">3/3</span>
+                <span class="flask-refill-bar"><i id="hud-flask-refill" style="width:0%"></i></span>
+              </div>
+
+              <span id="hud-empowered" class="empowered-pill" hidden>COUNTER READY</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-zone" class="hud-pill hud-pill--zone">I/III · HALL OF LANTERNS</div>
+          <div id="hud-combo" class="hud-pill hud-pill--combo" hidden>COMBO ×3</div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-pill hud-pill--score">
+            <span class="score-label">SCORE</span>
+            <strong id="hud-score" data-ga-meter="score">000000</strong>
+          </div>
+
+          <div class="hud-actions">
+            <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Toggle Virtual Controls">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="4"/>
+                <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-mute" class="hud-btn" aria-label="Mute audio" aria-pressed="false" title="Mute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart run" title="Restart (R)">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" aria-label="Pause" title="Pause (Esc)">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Guardian Knight Boss Bar -->
+      <div id="boss-hud" class="boss-hud" hidden aria-live="polite">
+        <div class="boss-head">
+          <span class="boss-name">IRON GUARDIAN KNIGHT</span>
+          <span id="boss-phase-tag" class="boss-phase">PHASE I · WARDEN</span>
+        </div>
+        <div class="boss-track">
+          <div id="boss-hp-lag" class="boss-lag" style="width:100%"></div>
+          <div id="boss-hp-fill" class="boss-fill" style="width:100%"></div>
+        </div>
+      </div>
+
+      <!-- Atmospheric Zone Title Banner -->
+      <div id="zone-banner" class="zone-banner" role="status" aria-live="polite" hidden>
+        <div id="zone-banner-sub" class="zone-banner-sub">ZONE I</div>
+        <div id="zone-banner-title" class="zone-banner-title">HALL OF LANTERNS</div>
+      </div>
+
+      <!-- Multi-Touch Virtual Controls -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch combat controls">
+        <div class="pad-group pad-group--move">
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7"/>
+            </svg>
+          </button>
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="pad-group pad-group--actions">
+          <div class="pad-row pad-row--top">
+            <button type="button" class="pad-btn pad-btn--heal" data-touch="heal" aria-label="Use Healing Flask">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M9 3h6v4l4 7.2c.8 1.5-.3 5.8-7 5.8s-7.8-4.3-7-5.8L9 7V3z"/>
+              </svg>
+              <span id="touch-flask-badge" class="pad-badge">3</span>
+            </button>
+            <button type="button" class="pad-btn pad-btn--heavy" data-touch="heavy" aria-label="Heavy Charge Cleave">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 4.5l5 5-9.5 9.5-5.5.5.5-5.5z"/>
+                <path d="M4 20l4-4M13 6l5 5"/>
+              </svg>
+              <small>HVY</small>
+            </button>
+            <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19V5M6 11l6-6 6 6"/>
+              </svg>
+              <small>JMP</small>
+            </button>
+          </div>
+          <div class="pad-row pad-row--bot">
+            <button type="button" class="pad-btn pad-btn--dodge" data-touch="dodge" aria-label="Shadow Dodge">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12h11M11 7l5 5-5 5"/>
+                <path d="M18 6a7 7 0 0 1 0 12" opacity="0.7"/>
+              </svg>
+              <small>DASH</small>
+            </button>
+            <button type="button" class="pad-btn pad-btn--attack" data-touch="attack" aria-label="Greatsword Slash">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 5L9 15"/>
+                <path d="M14 5h5v5"/>
+                <path d="M6 14l4 4M4.5 19.5l3-3"/>
+              </svg>
+              <small>SLASH</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ready / Title Overlay -->
+      <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
+        <div class="modal-card">
+          <div class="modal-ornament" aria-hidden="true"></div>
+          <div class="modal-badge">DARK CITADEL · 3 ZONES · BOSS GAUNTLET</div>
+          <h1 id="ready-title" data-ga-copy="title">Grimvalor: Dark Citadel</h1>
+          <p class="modal-desc" data-ga-goal>Cleave through three torchlit gothic halls with 3-hit greatsword combos, shield-shattering Heavy Cleaves, and Shadow-Dodge slow-mo counters to topple the Iron Guardian Knight.</p>
+
+          <div class="controls-grid">
+            <span><b>Move / Jump:</b> A D / ← → · W / ↑</span>
+            <span><b>3-Hit Combo:</b> J / Space / Click</span>
+            <span><b>Heavy Cleave:</b> K / E <i>(Breaks Shields)</i></span>
+            <span><b>Shadow-Dodge:</b> Shift / L <i>(Perfect Flash)</i></span>
+            <span><b>Soul Flask:</b> Q / H <i>(Refills on Kills)</i></span>
+            <span><b>System:</b> Esc Pause · M Mute · R Reset</span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-continue" class="btn-primary" hidden>Continue Zone 2</button>
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">Enter The Citadel</button>
+          </div>
+
+          <div class="best-line">
+            <span>Best Score: <strong id="ready-best">0</strong></span>
+            <span class="sep">·</span>
+            <span>Current Zone: <strong id="ready-stage">1 / 3</strong></span>
+            <span class="sep">·</span>
+            <span>Cleared: <strong id="ready-cleared">No</strong></span>
+            <span class="sep">·</span>
+            <span>Plays: <strong id="ready-plays">0</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="modal-ornament" aria-hidden="true"></div>
+          <div class="modal-badge">SANCTUARY REST</div>
+          <h2 id="pause-title">Citadel Paused</h2>
+          <p id="pause-zone-label" class="modal-desc">Zone I · Hall of Lanterns</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary">Resume Battle</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary">Restart Citadel (R)</button>
+            <button type="button" id="btn-pause-title" class="btn-secondary">Title Screen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- End (Victory / Defeat) Overlay -->
+      <section id="overlay-end" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="modal-ornament" aria-hidden="true"></div>
+          <div id="end-badge" class="modal-badge">CITADEL CONQUERED</div>
+          <h2 id="end-title">Warden Vanquished</h2>
+          <p id="end-cause" class="modal-desc">The Guardian Knight shattered into embers.</p>
+          <div class="stats-row">
+            <div class="stat-box"><span>SCORE</span><strong id="end-score">0</strong></div>
+            <div class="stat-box"><span>BEST</span><strong id="end-best">0</strong></div>
+            <div class="stat-box"><span>SHARDS</span><strong id="end-shards">0</strong></div>
+            <div class="stat-box"><span>DODGES</span><strong id="end-dodges">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-end-retry-zone" class="btn-primary" hidden>Retry Zone</button>
+            <button type="button" id="btn-end-restart" class="btn-primary">Descend Again</button>
+            <button type="button" id="btn-end-title" class="btn-secondary">Title</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

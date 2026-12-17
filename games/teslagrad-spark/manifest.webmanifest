@@ -1,0 +1,18 @@
+{
+  "name": "Teslagrad: Polarity Tower",
+  "short_name": "Teslagrad",
+  "description": "Hand-painted European steampunk electromagnetic puzzle-platformer set in the towering Tesla Tower.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b1422",
+  "theme_color": "#13243b",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

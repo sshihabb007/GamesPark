@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#121629">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Block Buster: Hex &amp; Square</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script>
+    window.tailwind = { config: { corePlugins: { preflight: false } } };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body class="bb-body select-none">
+  <div id="app" class="bb-app flex flex-col items-center justify-between" data-ga-world data-ga-art-stage>
+    <!-- Ambient Background Glow -->
+    <div class="bb-ambient" aria-hidden="true"></div>
+
+    <!-- Top Arcade HUD Bar -->
+    <header class="bb-hud flex items-center justify-between gap-2 w-full" data-ga-hud>
+      <!-- Left: Menu/Mode Switcher + Crown Best -->
+      <div class="bb-hud-left flex items-center gap-2">
+        <button type="button" id="btn-menu" class="bb-hud-pill bb-btn-menu" title="Menu &amp; Mode Switch (Esc)" aria-label="Open menu and mode switcher">
+          <svg class="bb-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+          <span id="hud-mode-label" class="bb-mode-tag">SQ</span>
+        </button>
+
+        <div class="bb-hud-pill bb-best-pill" title="Best Score in Current Mode" aria-label="Best score">
+          <svg class="bb-crown-ico" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M3 18h18v2H3v-2zm0-2L5 7l4.5 4L12 5l2.5 6L19 7l2 9H3z"/>
+          </svg>
+          <span id="hud-best" class="bb-tabular">0</span>
+        </div>
+      </div>
+
+      <!-- Center: Hero Current Score + Level Badge & XP Bar -->
+      <div class="bb-hud-center flex flex-col items-center">
+        <div class="bb-score-row flex items-baseline gap-2">
+          <span id="hud-score" class="bb-hero-score bb-tabular" data-ga-meter="score" aria-live="polite">0</span>
+        </div>
+        <div class="bb-xp-row flex items-center gap-2">
+          <span id="hud-level" class="bb-level-badge">LV 1</span>
+          <div id="xp-bar" class="bb-xp-track" role="progressbar" aria-label="Level XP progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="xp-fill" class="bb-xp-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Skins, Bomb, Sound, Help -->
+      <div class="bb-hud-right flex items-center gap-1.5">
+        <button type="button" id="btn-skins" class="bb-icon-btn bb-btn-skins" title="Pick Your Skin" aria-label="Open skins gallery">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 19 8.5 16 21 8 21 5 8.5 12 2"/>
+            <line x1="5" y1="8.5" x2="19" y2="8.5"/>
+            <line x1="12" y1="2" x2="12" y2="21"/>
+          </svg>
+          <span id="skins-dot" class="bb-notify-dot" hidden></span>
+        </button>
+
+        <button type="button" id="btn-bomb" class="bb-icon-btn bb-btn-bomb" title="Bomb Blast Mode (B)" aria-label="Arm bomb blast" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="14" r="7" fill="currentColor" fill-opacity="0.22"/>
+            <path d="M15.5 8.5L18 6"/>
+            <path d="M18 3v2M21 6h-2M19.8 4.2l-1.2 1.2"/>
+            <circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+          </svg>
+          <span id="hud-bombs" class="bb-bomb-badge bb-tabular">3</span>
+        </button>
+
+        <button type="button" id="btn-mute" class="bb-icon-btn" title="Toggle Sound (M)" aria-label="Toggle sound" aria-pressed="false">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+
+        <button type="button" id="btn-help" class="bb-icon-btn" title="How to Play" aria-label="How to play">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9.4 9.3a2.6 2.6 0 0 1 5.1.8c0 1.8-2.5 2.2-2.5 3.6"/>
+            <circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Playfield Stage -->
+    <main id="stage-main" class="bb-stage-main flex flex-col items-center justify-center w-full">
+      <!-- Non-blocking Floating Status Toast (Level Up / Skin Unlock / Tight Spot Bomb Prompt) -->
+      <div id="status-toast" class="bb-toast" role="status" aria-live="polite" hidden></div>
+
+      <!-- Board Cabinet Frame -->
+      <div id="board-shell" class="bb-board-shell">
+        <canvas id="board-canvas" class="bb-board-canvas" aria-label="Block Buster puzzle board"></canvas>
+      </div>
+
+      <!-- Bottom 3-Piece Tray / Armed Bomb Bar -->
+      <section class="bb-tray-wrap w-full" aria-label="Piece tray">
+        <!-- Standard 3-Piece Tray -->
+        <div id="piece-tray" class="bb-tray-grid">
+          <div class="bb-slot" data-slot-wrap="0">
+            <div class="bb-slot-card" data-slot="0" role="button" tabindex="0" aria-label="Piece slot 1">
+              <canvas class="bb-tray-canvas" data-slot-canvas="0"></canvas>
+            </div>
+            <button type="button" class="bb-rotate-btn" data-rotate-slot="0" title="Rotate piece 1 (R)" aria-label="Rotate piece 1">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <polyline points="21 3 21 9 15 9"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="bb-slot" data-slot-wrap="1">
+            <div class="bb-slot-card" data-slot="1" role="button" tabindex="0" aria-label="Piece slot 2">
+              <canvas class="bb-tray-canvas" data-slot-canvas="1"></canvas>
+            </div>
+            <button type="button" class="bb-rotate-btn" data-rotate-slot="1" title="Rotate piece 2 (R)" aria-label="Rotate piece 2">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <polyline points="21 3 21 9 15 9"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="bb-slot" data-slot-wrap="2">
+            <div class="bb-slot-card" data-slot="2" role="button" tabindex="0" aria-label="Piece slot 3">
+              <canvas class="bb-tray-canvas" data-slot-canvas="2"></canvas>
+            </div>
+            <button type="button" class="bb-rotate-btn" data-rotate-slot="2" title="Rotate piece 3 (R)" aria-label="Rotate piece 3">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <polyline points="21 3 21 9 15 9"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Armed Bomb Mode Bar (replaces tray visually while Bomb is armed) -->
+        <div id="bomb-bar" class="bb-bomb-bar" hidden>
+          <div id="bomb-drag-token" class="bb-bomb-token" role="button" tabindex="0" aria-label="Drag bomb onto board">
+            <svg viewBox="0 0 36 36" width="36" height="36" fill="none" aria-hidden="true">
+              <circle cx="16" cy="21" r="11" fill="#2b194d" stroke="#c594ff" stroke-width="2.4"/>
+              <circle cx="13" cy="17.5" r="2.6" fill="#ff92f5" opacity="0.85"/>
+              <path d="M23 12.5 L27 8.5" stroke="#ffd426" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="28.5" cy="7" r="3" fill="#ff5268"/>
+              <circle cx="28.5" cy="7" r="1.4" fill="#fff4b8"/>
+            </svg>
+          </div>
+          <div class="bb-bomb-copy">
+            <strong class="bb-bomb-title">BOMB ARMED</strong>
+            <span id="bomb-bar-hint" class="bb-bomb-sub">Drag or click board to blast 3×3 area (+2 per tile)</span>
+          </div>
+          <button type="button" id="btn-bomb-cancel" class="bb-btn-cancel-pill">Cancel</button>
+        </div>
+
+        <!-- Tight-Spot Bomb Nudge Pill (shown when no piece fits, but player has bombs!) -->
+        <div id="no-moves-bar" class="bb-nomoves-bar" hidden>
+          <span class="bb-nomoves-text">No pieces fit! Use a Bomb to blast space.</span>
+          <div class="bb-nomoves-actions">
+            <button type="button" id="btn-nomoves-bomb" class="bb-nomoves-bomb-btn">Arm Bomb</button>
+            <button type="button" id="btn-nomoves-end" class="bb-nomoves-end-btn">End Run</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Full-Stage Floating Drag Canvas (prevents clipping between tray & board) -->
+    <canvas id="drag-canvas" class="bb-drag-canvas" aria-hidden="true"></canvas>
+
+    <!-- Screen-Reader Live Region -->
+    <div id="sr-status" class="bb-sr-only" aria-live="polite"></div>
+
+    <!-- ================================================================
+         OVERLAY 1: TITLE / START SCREEN (data-ga-run-ready)
+         ================================================================ -->
+    <section id="overlay-ready" class="bb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
+      <div class="bb-modal-card bb-modal-card--ready">
+        <div class="bb-logo-wrap">
+          <img src="./assets/icon.svg" alt="" width="64" height="64" class="bb-logo-img">
+          <div class="bb-brand-pill">HEX &amp; SQUARE ARCADE PUZZLE</div>
+        </div>
+
+        <h1 id="ready-title" class="bb-title" data-ga-copy="title">Block Buster: Hex &amp; Square</h1>
+        <p class="bb-subtitle" data-ga-goal>
+          Drop jewel polyominoes &amp; polyhexes to clear full lines across 2 or 3 axes, crack frozen Ice Blocks, and blast tight spots with Bombs.
+        </p>
+
+        <!-- Dual Mode Selector Cards -->
+        <div class="bb-mode-picker" role="group" aria-label="Choose board mode">
+          <button type="button" class="bb-mode-card is-active" data-select-mode="square">
+            <span class="bb-mode-icon bb-mode-icon--sq" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="30" height="30">
+                <rect x="3" y="3" width="13" height="13" rx="3.5" fill="#ff5268"/>
+                <rect x="20" y="3" width="13" height="13" rx="3.5" fill="#ffd426"/>
+                <rect x="3" y="20" width="13" height="13" rx="3.5" fill="#38d97c"/>
+                <rect x="20" y="20" width="13" height="13" rx="3.5" fill="#2bb8ff" opacity="0.45"/>
+              </svg>
+            </span>
+            <span class="bb-mode-name">Square Mode</span>
+            <span class="bb-mode-meta">10×10 Grid · Rows &amp; Cols</span>
+            <span class="bb-mode-best">Best: <strong id="ready-best-sq">0</strong></span>
+          </button>
+
+          <button type="button" class="bb-mode-card" data-select-mode="hex">
+            <span class="bb-mode-icon bb-mode-icon--hex" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="32" height="32">
+                <polygon points="20,4 28,8.5 28,17.5 20,22 12,17.5 12,8.5" fill="#2bb8ff"/>
+                <polygon points="11,18.5 19,23 19,32 11,36.5 3,32 3,23" fill="#a86bff"/>
+                <polygon points="29,18.5 37,23 37,32 29,36.5 21,32 21,23" fill="#ff8b2b"/>
+              </svg>
+            </span>
+            <span class="bb-mode-name">Hexagon Mode</span>
+            <span class="bb-mode-meta">61-Cell · 3-Axis Clears</span>
+            <span class="bb-mode-best">Best: <strong id="ready-best-hex">0</strong></span>
+          </button>
+        </div>
+
+        <!-- Ice Challenge Option Toggle -->
+        <div class="bb-option-strip">
+          <div class="bb-option-label">
+            <span class="bb-ice-chip" aria-hidden="true">❄</span>
+            <div>
+              <strong>Ice Challenge</strong>
+              <small>Start Level 1 with frozen Ice Blocks immediately</small>
+            </div>
+          </div>
+          <button type="button" id="btn-ready-ice" class="bb-switch" role="switch" aria-checked="false" aria-label="Toggle Ice Challenge">
+            <span class="bb-switch-knob"></span>
+          </button>
+        </div>
+
+        <button type="button" id="btn-continue" class="bb-btn-continue" hidden>
+          <span id="btn-continue-label">Continue Saved Game</span>
+        </button>
+
+        <div class="bb-modal-actions">
+          <button type="button" id="btn-start" class="bb-btn-primary" data-ga-ui="start">Play Now</button>
+          <button type="button" id="btn-ready-skins" class="bb-btn-secondary">Pick Your Skin</button>
+        </div>
+
+        <div class="bb-ready-stats" id="ready-stats-strip">
+          <div class="bb-ready-stat"><span>Best Sq</span><strong id="ready-stat-sq">0</strong></div>
+          <div class="bb-ready-stat"><span>Best Hex</span><strong id="ready-stat-hex">0</strong></div>
+          <div class="bb-ready-stat"><span>Highest Lv</span><strong id="ready-stat-level">Lv.1</strong></div>
+          <div class="bb-ready-stat"><span>Plays</span><strong id="ready-stat-plays">0</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         OVERLAY 2: MENU / MODE SWITCHER MODAL
+         ================================================================ -->
+    <section id="overlay-menu" class="bb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="menu-title" hidden>
+      <div class="bb-modal-card bb-modal-card--compact">
+        <div class="bb-modal-head">
+          <h2 id="menu-title" class="bb-modal-title">Game Menu</h2>
+          <button type="button" class="bb-close-btn" data-close-modal="menu" aria-label="Close menu">✕</button>
+        </div>
+
+        <div class="bb-menu-section">
+          <span class="bb-section-label">Switch Mode</span>
+          <div class="bb-seg-group">
+            <button type="button" class="bb-seg-btn" data-menu-mode="square">Square 10×10</button>
+            <button type="button" class="bb-seg-btn" data-menu-mode="hex">Hex 61-Cell</button>
+          </div>
+        </div>
+
+        <div class="bb-option-strip">
+          <div class="bb-option-label">
+            <span class="bb-ice-chip" aria-hidden="true">❄</span>
+            <div>
+              <strong>Ice Challenge</strong>
+              <small>Starter ice tiles on new runs</small>
+            </div>
+          </div>
+          <button type="button" id="btn-menu-ice" class="bb-switch" role="switch" aria-checked="false" aria-label="Toggle Ice Challenge">
+            <span class="bb-switch-knob"></span>
+          </button>
+        </div>
+
+        <div class="bb-modal-actions bb-modal-actions--stack">
+          <button type="button" id="btn-menu-resume" class="bb-btn-primary">Resume Game</button>
+          <button type="button" id="btn-menu-skins" class="bb-btn-secondary">Pick Your Skin</button>
+          <button type="button" id="btn-menu-restart" class="bb-btn-ghost" data-ga-ui="reset">Restart Current Mode</button>
+          <button type="button" id="btn-menu-title" class="bb-btn-ghost">Title Screen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         OVERLAY 3: PICK YOUR SKIN MODAL
+         ================================================================ -->
+    <section id="overlay-skins" class="bb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="skins-title" hidden>
+      <div class="bb-modal-card bb-modal-card--wide">
+        <div class="bb-modal-head">
+          <div>
+            <h2 id="skins-title" class="bb-modal-title">Pick Your Skin</h2>
+            <p class="bb-modal-desc">Click any unlocked style to transform the live board instantly.</p>
+          </div>
+          <button type="button" class="bb-close-btn" data-close-modal="skins" aria-label="Close skins gallery">✕</button>
+        </div>
+
+        <div id="skins-grid" class="bb-skins-grid"></div>
+
+        <div class="bb-modal-actions">
+          <button type="button" class="bb-btn-primary" data-close-modal="skins">Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         OVERLAY 4: HELP / HOW TO PLAY MODAL
+         ================================================================ -->
+    <section id="overlay-help" class="bb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+      <div class="bb-modal-card bb-modal-card--wide">
+        <div class="bb-modal-head">
+          <h2 id="help-title" class="bb-modal-title">How to Play</h2>
+          <button type="button" class="bb-close-btn" data-close-modal="help" aria-label="Close help">✕</button>
+        </div>
+
+        <div class="bb-help-grid">
+          <div class="bb-help-item">
+            <span class="bb-help-badge bb-help-badge--cyan">2 &amp; 3 AXES</span>
+            <h3>Fill Complete Lines</h3>
+            <p>Drag pieces from the tray (or click to select, then click the board). Square mode clears full rows &amp; columns; Hexagon mode clears along all 3 honeycomb axes!</p>
+          </div>
+          <div class="bb-help-item">
+            <span class="bb-help-badge bb-help-badge--mint">↻ ROTATE</span>
+            <h3>Rotate Anytime</h3>
+            <p>Tap the cyan <strong>↻</strong> button beneath any rotatable piece (90° in Square, 60° in Hex), or press <strong>R</strong> while selecting or dragging.</p>
+          </div>
+          <div class="bb-help-item">
+            <span class="bb-help-badge bb-help-badge--ice">❄ ICE BLOCKS</span>
+            <h3>Crush Frozen Tiles</h3>
+            <p>Frozen Ice Blocks appear from Level 2 (or Level 1 in Ice Challenge). First line clear cracks the frost; second line clear shatters it for a big bonus!</p>
+          </div>
+          <div class="bb-help-item">
+            <span class="bb-help-badge bb-help-badge--purple">💣 BOMBS</span>
+            <h3>Blast Tight Spots</h3>
+            <p>Start with 3 Bombs and earn +1 every level up (max 5). Arm Bomb mode (<strong>B</strong>) to obliterate a 3×3 Square or 7-Hex cluster — including ice!</p>
+          </div>
+        </div>
+
+        <div class="bb-keys-bar">
+          <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Select Piece</span>
+          <span><kbd>R</kbd> Rotate</span>
+          <span><kbd>B</kbd> Bomb</span>
+          <span><kbd>M</kbd> Mute</span>
+          <span><kbd>Esc</kbd> Cancel / Menu</span>
+        </div>
+
+        <div class="bb-modal-actions">
+          <button type="button" class="bb-btn-primary" data-close-modal="help">Got It</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         OVERLAY 5: GAME OVER & REVIVE MODAL
+         ================================================================ -->
+    <section id="overlay-gameover" class="bb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gameover-title" hidden>
+      <div class="bb-modal-card bb-modal-card--compact">
+        <div id="gameover-badge" class="bb-brand-pill bb-brand-pill--warn">NO MORE MOVES</div>
+        <h2 id="gameover-title" class="bb-modal-title bb-title--center">Game Over</h2>
+        <p id="gameover-cause" class="bb-subtitle bb-subtitle--center" data-ga-cause>None of the remaining pieces fit on the board.</p>
+
+        <div class="bb-stats-grid">
+          <div class="bb-stat-tile">
+            <span class="bb-stat-label">Score</span>
+            <strong id="go-score" class="bb-stat-val bb-stat-val--gold bb-tabular">0</strong>
+          </div>
+          <div class="bb-stat-tile">
+            <span class="bb-stat-label">Best</span>
+            <strong id="go-best" class="bb-stat-val bb-tabular">0</strong>
+          </div>
+          <div class="bb-stat-tile">
+            <span class="bb-stat-label">Level</span>
+            <strong id="go-level" class="bb-stat-val bb-stat-val--cyan bb-tabular">1</strong>
+          </div>
+          <div class="bb-stat-tile">
+            <span class="bb-stat-label">Lines</span>
+            <strong id="go-lines" class="bb-stat-val bb-stat-val--mint bb-tabular">0</strong>
+          </div>
+        </div>
+
+        <div class="bb-modal-actions bb-modal-actions--stack">
+          <button type="button" id="btn-revive" class="bb-btn-revive">
+            <span>⚡ Revive — Blast Center Clear</span>
+            <small>1× per run · Clears center cluster</small>
+          </button>
+          <button type="button" id="btn-gameover-restart" class="bb-btn-primary" data-ga-ui="restart">Play Again</button>
+          <button type="button" id="btn-gameover-switch" class="bb-btn-secondary">Switch Mode</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

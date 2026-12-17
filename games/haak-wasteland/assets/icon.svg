@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#17203d"/>
+      <stop offset="55%" stop-color="#5a6b9e"/>
+      <stop offset="100%" stop-color="#14182a"/>
+    </linearGradient>
+    <linearGradient id="cape" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5e8bff"/>
+      <stop offset="60%" stop-color="#2948b8"/>
+      <stop offset="100%" stop-color="#16266b"/>
+    </linearGradient>
+    <linearGradient id="tether" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4ef4ff"/>
+      <stop offset="65%" stop-color="#ff4988"/>
+      <stop offset="100%" stop-color="#9cfaff"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="128" height="128" rx="24" fill="url(#sky)"/>
+
+  <!-- Ruined skyscraper and drooping crane silhouette -->
+  <g fill="#2b375e" opacity="0.65">
+    <rect x="74" y="16" width="32" height="82"/>
+    <rect x="80" y="24" width="6" height="5" fill="#7c8fbe"/>
+    <rect x="92" y="24" width="8" height="5" fill="#7c8fbe"/>
+    <rect x="80" y="36" width="8" height="5" fill="#7c8fbe"/>
+    <rect x="93" y="36" width="7" height="5" fill="#7c8fbe"/>
+    <rect x="80" y="48" width="6" height="5" fill="#7c8fbe"/>
+    <path d="M58 96 V28 L42 30 L32 42 L36 46 L45 36 L58 34" stroke="#2b375e" stroke-width="4" fill="none"/>
+  </g>
+
+  <!-- Hanging crimson neon cable -->
+  <path d="M12 18 Q36 58 64 20" stroke="#ff3d7b" stroke-width="2.2" fill="none" filter="url(#glow)" opacity="0.9"/>
+
+  <!-- Glowing Anchor Node -->
+  <g transform="translate(94 34)" filter="url(#glow)">
+    <polygon points="0,-11 11,0 0,11 -11,0" fill="none" stroke="#68f6ff" stroke-width="2.6"/>
+    <polygon points="0,-5 5,0 0,5 -5,0" fill="#e6fdff"/>
+  </g>
+
+  <!-- Energy grapple tether -->
+  <path d="M58 66 Q76 52 94 34" stroke="url(#tether)" stroke-width="3.2" fill="none" stroke-linecap="round" filter="url(#glow)"/>
+
+  <!-- Concrete pier & steel railing -->
+  <path d="M14 96 H72 V128 H14 Z" fill="#120c11"/>
+  <path d="M14 90 H72 M22 90 V96 M36 90 V96 M50 90 V96 M64 90 V96" stroke="#271f28" stroke-width="2.4" fill="none"/>
+  <path d="M84 102 H120 V128 H84 Z" fill="#120c11"/>
+
+  <!-- Hooded explorer with flowing cobalt cape -->
+  <g transform="translate(46 72)">
+    <path d="M-2,-4 C-18,-2 -28,6 -32,19 C-21,15 -11,14 -1,10 Z" fill="url(#cape)"/>
+    <circle cx="4" cy="-10" r="8" fill="#0d0d14"/>
+    <path d="M-2,-3 L10,-3 L8,14 L-1,14 Z" fill="#0d0d14"/>
+    <path d="M2,13 L-4,24 M7,13 L13,22" stroke="#0d0d14" stroke-width="4" stroke-linecap="round"/>
+    <path d="M6,-2 L16,-8" stroke="#0d0d14" stroke-width="3.6" stroke-linecap="round"/>
+    <!-- Glowing yellow eyes -->
+    <circle cx="8" cy="-10" r="2.1" fill="#ffe455" filter="url(#glow)"/>
+  </g>
+
+  <!-- Floating cyan energy cube -->
+  <g transform="translate(30 48)" filter="url(#glow)">
+    <polygon points="0,-9 8,-4 8,5 0,10 -8,5 -8,-4" fill="#b4f8ff" fill-opacity="0.88" stroke="#ffffff" stroke-width="1.4"/>
+    <path d="M0,-9 V10 M-8,-4 L0,1 L8,-4" stroke="#53d6ff" stroke-width="1.2" fill="none"/>
+  </g>
+</svg>

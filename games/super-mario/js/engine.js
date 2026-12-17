@@ -140,6 +140,7 @@ export function createGameState(options = {}) {
       skidding: false,
       crouching: false,
       groundPounding: false,
+      bounceAir: false,
       animFrame: 0,
       fireCooldown: 0,
       stompChain: 0,
@@ -206,6 +207,7 @@ export function loadWorldIntoState(S, worldIndex, { keepCheckpoint = false, pres
     skidding: false,
     crouching: false,
     groundPounding: false,
+    bounceAir: false,
     animFrame: 0,
     fireCooldown: 0,
     stompChain: 0,
@@ -256,6 +258,7 @@ function enterBonusRoom(S) {
   S.player.y = bonus.spawn.y;
   S.player.vx = 0;
   S.player.vy = 0;
+  S.player.bounceAir = false;
   S.cameraX = 0;
   S.events.push({ kind: 'pipe_warp', to: 'bonus' });
   addPopup(S, bonus.spawn.x + 20, bonus.spawn.y, 'SECRET VAULT!', '#5df2ff');
@@ -281,6 +284,7 @@ function exitBonusRoom(S) {
   S.player.y = ret.y - S.player.h - 4;
   S.player.vx = 0;
   S.player.vy = -260;
+  S.player.bounceAir = false;
   S.cameraX = Math.max(0, S.player.x - 260);
   S.events.push({ kind: 'pipe_warp', to: 'overworld' });
 }
@@ -445,9 +449,35 @@ function killPlayer(S) {
   p.deathTimer = 1.5;
   p.vx = 0;
   p.vy = -480;
+  p.bounceAir = false;
   S.lives -= 1;
   S.shake = 9;
   S.events.push({ kind: 'die', livesLeft: S.lives });
+}
+
+const HEAD_CORNER_NUDGE_PX = 8;
+const LEDGE_LIP_STEP_PX = 6;
+
+function tryAirborneLedgeStepUp(S, ent, col, bot) {
+  if (ent.onGround || ent.vy < -220) return false;
+  const footPen = ent.y + ent.h - bot * TILE;
+  if (footPen <= 0 || footPen > LEDGE_LIP_STEP_PX) return false;
+  const above = tileAt(S, col, bot - 1);
+  if (isSolidTile(above) || above === T.SPIKE) return false;
+  const newY = bot * TILE - ent.h;
+  if (newY < 0) return false;
+  const checkLeft = Math.floor(ent.x / TILE);
+  const checkRight = Math.floor((ent.x + ent.w) / TILE);
+  const checkTop = Math.floor(newY / TILE);
+  const checkBot = Math.floor((newY + ent.h - 3) / TILE);
+  for (let ty = checkTop; ty <= checkBot; ty++) {
+    for (let tx = checkLeft; tx <= checkRight; tx++) {
+      if (isSolidTile(tileAt(S, tx, ty))) return false;
+    }
+  }
+  ent.y = newY;
+  if (ent.vy > 0) ent.vy = 0;
+  return true;
 }
 
 function resolveEntityTilesX(S, ent, isPlayer = false) {
@@ -457,6 +487,9 @@ function resolveEntityTilesX(S, ent, isPlayer = false) {
     const right = Math.floor((ent.x + ent.w) / TILE);
     for (let ty = top; ty <= bot; ty++) {
       if (isSolidTile(tileAt(S, right, ty))) {
+        if (isPlayer && ty === bot && tryAirborneLedgeStepUp(S, ent, right, bot)) {
+          return -1;
+        }
         ent.x = right * TILE - ent.w - 0.01;
         if (isPlayer) ent.wallDir = 1;
         return right;
@@ -466,6 +499,9 @@ function resolveEntityTilesX(S, ent, isPlayer = false) {
     const left = Math.floor(ent.x / TILE);
     for (let ty = top; ty <= bot; ty++) {
       if (isSolidTile(tileAt(S, left, ty))) {
+        if (isPlayer && ty === bot && tryAirborneLedgeStepUp(S, ent, left, bot)) {
+          return -1;
+        }
         ent.x = (left + 1) * TILE + 0.01;
         if (isPlayer) ent.wallDir = -1;
         return left;
@@ -494,6 +530,8 @@ function resolveEntityTilesY(S, ent, isPlayer = false) {
         if (isPlayer && tile === T.BOUNCE) {
           ent.vy = PHYS.BOUNCE_VEL;
           ent.onGround = false;
+          ent.groundPounding = false;
+          ent.bounceAir = true;
           S.bumps.push({ tx, ty: bot, age: 0, maxAge: 0.22 });
           S.events.push({ kind: 'bounce' });
           spawnParticles(S, ent.x + ent.w / 2, bot * TILE, '#ffd53d', 8, 160);
@@ -509,12 +547,50 @@ function resolveEntityTilesY(S, ent, isPlayer = false) {
     }
   } else if (ent.vy < 0) {
     const top = Math.floor(ent.y / TILE);
+    // Classic upward corner-correction (head nudge) when only an outer edge grazes a solid corner
+    if (isPlayer && right === left + 1) {
+      const leftSolid = isSolidTile(tileAt(S, left, top));
+      const rightSolid = isSolidTile(tileAt(S, right, top));
+      if (leftSolid !== rightSolid) {
+        const centerTx = Math.floor((ent.x + ent.w / 2) / TILE);
+        const bodyBot = Math.floor((ent.y + ent.h - 3) / TILE);
+        const maxX = S.level.width * TILE - ent.w - 4;
+        if (rightSolid && centerTx === left) {
+          const clip = (ent.x + ent.w - 3) - right * TILE;
+          const newX = right * TILE - ent.w - 0.01;
+          if (clip >= 0 && clip <= HEAD_CORNER_NUDGE_PX && newX >= 4) {
+            let clear = true;
+            for (let ty = top; ty <= bodyBot; ty++) {
+              if (isSolidTile(tileAt(S, left, ty))) { clear = false; break; }
+            }
+            if (clear) {
+              ent.x = newX;
+              return -1;
+            }
+          }
+        } else if (leftSolid && centerTx === right) {
+          const clip = (left + 1) * TILE - (ent.x + 3);
+          const newX = (left + 1) * TILE + 0.01;
+          if (clip >= 0 && clip <= HEAD_CORNER_NUDGE_PX && newX <= maxX) {
+            let clear = true;
+            for (let ty = top; ty <= bodyBot; ty++) {
+              if (isSolidTile(tileAt(S, right, ty))) { clear = false; break; }
+            }
+            if (clear) {
+              ent.x = newX;
+              return -1;
+            }
+          }
+        }
+      }
+    }
     for (let tx = left; tx <= right; tx++) {
       const tile = tileAt(S, tx, top);
       if (isSolidTile(tile)) {
         ent.y = (top + 1) * TILE + 0.01;
         ent.vy = 0;
         if (isPlayer) {
+          ent.bounceAir = false;
           // Bump the tile closest to player center X
           const centerTx = Math.floor((ent.x + ent.w / 2) / TILE);
           if (isBumpableTile(tileAt(S, centerTx, top))) bumpTile(S, centerTx, top);
@@ -646,6 +722,7 @@ export function stepSimulation(S, input = {}, dt = 1 / 60) {
     p.coyote = PHYS.COYOTE_TIME;
     p.stompChain = 0;
     p.groundPounding = false;
+    p.bounceAir = false;
   } else if (p.coyote > 0) {
     p.coyote = Math.max(0, p.coyote - dt);
   }
@@ -688,6 +765,7 @@ export function stepSimulation(S, input = {}, dt = 1 / 60) {
   // Ground-Pound if Down tapped mid-air while falling
   if (down && !p.onGround && p.vy > -120 && !p.groundPounding && !p.wallDir) {
     p.groundPounding = true;
+    p.bounceAir = false;
     p.vx *= 0.25;
     p.vy = 620;
     S.events.push({ kind: 'bump' });
@@ -699,6 +777,7 @@ export function stepSimulation(S, input = {}, dt = 1 / 60) {
       const runBonus = Math.abs(p.vx) > PHYS.WALK_MAX * 0.9 ? PHYS.RUN_JUMP_BONUS : 0;
       p.vy = PHYS.JUMP_VEL + runBonus;
       p.onGround = false;
+      p.bounceAir = false;
       p.coyote = 0;
       p.jumpBuf = 0;
       S.events.push({ kind: 'jump', big: p.power !== 'small' });
@@ -709,6 +788,7 @@ export function stepSimulation(S, input = {}, dt = 1 / 60) {
       p.vy = PHYS.WALL_JUMP_Y;
       p.facing = -p.wallDir;
       p.wallDir = 0;
+      p.bounceAir = false;
       p.jumpBuf = 0;
       S.events.push({ kind: 'jump', big: true });
       spawnParticles(S, p.x + p.w / 2, p.y + p.h / 2, '#d8f4ff', 6, 110);
@@ -733,8 +813,9 @@ export function stepSimulation(S, input = {}, dt = 1 / 60) {
   }
 
   // Gravity & Variable Jump Arc
+  if (p.vy >= 0 || p.onGround) p.bounceAir = false;
   let grav = p.vy < 0
-    ? (jump ? PHYS.GRAVITY_UP : PHYS.GRAVITY_HOLD_CUT)
+    ? (jump || p.bounceAir ? PHYS.GRAVITY_UP : PHYS.GRAVITY_HOLD_CUT)
     : PHYS.GRAVITY_DOWN;
   p.vy = Math.min(PHYS.MAX_FALL, p.vy + grav * dt);
 

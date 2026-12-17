@@ -1,0 +1,20 @@
+{
+  "name": "Grayland: Noir Wings",
+  "short_name": "Grayland",
+  "description": "Atmospheric monochrome noir silhouette bird flight across 4 storm-swept zones toward a sunlit reunion.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c0f14",
+  "theme_color": "#13171e",
+  "categories": ["games", "arcade", "action"],
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

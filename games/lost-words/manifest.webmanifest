@@ -1,0 +1,18 @@
+{
+  "name": "Lost Words: Living Journal",
+  "short_name": "Lost Words",
+  "description": "Enchanting open storybook diary and watercolor fantasy platformer. Run across handwritten ink lines and cast glowing magic words (RISE, BREAK, BRIGHT, REPAIR) across Estoria.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1d3330",
+  "theme_color": "#2c7a88",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

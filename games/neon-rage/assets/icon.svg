@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#130829"/>
+      <stop offset="55%" stop-color="#25104b"/>
+      <stop offset="100%" stop-color="#0b0618"/>
+    </linearGradient>
+    <linearGradient id="neonPink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff4db8"/>
+      <stop offset="100%" stop-color="#ff1f7a"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#fff066"/>
+      <stop offset="100%" stop-color="#ff9900"/>
+    </linearGradient>
+    <linearGradient id="guitarBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff3b5c"/>
+      <stop offset="100%" stop-color="#b80f3c"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+
+  <!-- Neon alley perspective grid floor -->
+  <g opacity="0.28" stroke="#00f0ff" stroke-width="3">
+    <line x1="24" y1="378" x2="488" y2="378"/>
+    <line x1="24" y1="422" x2="488" y2="422"/>
+    <line x1="24" y1="468" x2="488" y2="468"/>
+    <line x1="256" y1="352" x2="64" y2="496"/>
+    <line x1="256" y1="352" x2="176" y2="496"/>
+    <line x1="256" y1="352" x2="336" y2="496"/>
+    <line x1="256" y1="352" x2="448" y2="496"/>
+  </g>
+
+  <!-- Neon border frame -->
+  <rect x="26" y="26" width="460" height="460" rx="74" fill="none" stroke="url(#neonPink)" stroke-width="10" filter="url(#glow)"/>
+  <rect x="44" y="44" width="424" height="424" rx="58" fill="none" stroke="#00f0ff" stroke-width="4" opacity="0.75"/>
+
+  <!-- Comic electric starburst behind guitar -->
+  <polygon points="256,64 286,154 378,108 334,196 436,222 346,274 404,358 304,328 278,426 232,334 134,376 176,282 78,246 176,204 128,116 222,158"
+           fill="#ffe24a" opacity="0.18"/>
+
+  <!-- Stylized Electric Guitar -->
+  <g transform="translate(256 248) rotate(-32)">
+    <!-- Neck & Headstock -->
+    <rect x="-14" y="-175" width="28" height="175" rx="6" fill="#2c1a47" stroke="#090514" stroke-width="10"/>
+    <path d="M-26,-218 L24,-204 L18,-158 L-20,-168 Z" fill="#ff2a9d" stroke="#090514" stroke-width="10" stroke-linejoin="round"/>
+    <!-- Frets -->
+    <line x1="-11" y1="-138" x2="11" y2="-138" stroke="#00f0ff" stroke-width="4"/>
+    <line x1="-11" y1="-102" x2="11" y2="-102" stroke="#00f0ff" stroke-width="4"/>
+    <line x1="-11" y1="-66" x2="11" y2="-66" stroke="#00f0ff" stroke-width="4"/>
+    <!-- Flying-V Punk Body -->
+    <path d="M0,-26 L92,134 L40,148 L0,76 L-40,148 L-92,134 Z"
+          fill="url(#guitarBody)" stroke="#090514" stroke-width="12" stroke-linejoin="round"/>
+    <!-- Yellow lightning stripe & pickups -->
+    <path d="M0,-8 L56,112 L28,120 L0,62 L-28,120 L-56,112 Z" fill="#ffd629" opacity="0.85"/>
+    <rect x="-24" y="8" width="48" height="16" rx="4" fill="#130829" stroke="#ffffff" stroke-width="3"/>
+    <rect x="-24" y="34" width="48" height="16" rx="4" fill="#130829" stroke="#00f0ff" stroke-width="3"/>
+  </g>
+
+  <!-- Crackling comic lightning bolt -->
+  <polygon points="348,84 268,218 326,218 228,382 268,256 212,256 300,108"
+           fill="url(#bolt)" stroke="#090514" stroke-width="10" stroke-linejoin="round" filter="url(#glow)"/>
+
+  <!-- Bold NR4 badge -->
+  <g transform="translate(256 436)">
+    <rect x="-132" y="-34" width="264" height="58" rx="16" fill="#090514" stroke="#00f0ff" stroke-width="5"/>
+    <text x="0" y="9" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="38" letter-spacing="3" fill="#ffe44d">NEON RAGE 4</text>
+  </g>
+</svg>

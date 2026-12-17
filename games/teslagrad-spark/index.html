@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#13243b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Teslagrad: Polarity Tower</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>if (window.tailwind) window.tailwind.config = { corePlugins: { preflight: false } };</script>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world data-ga-art-stage>
+      <canvas id="game-canvas" aria-label="Teslagrad Polarity Tower Electromagnetic Platformer"></canvas>
+
+      <!-- Compact Steampunk Glass HUD -->
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-group hud-group--left">
+          <span class="hud-pill hud-pill--health" id="hud-health" data-ga-meter="health" title="Vitality">♥♥♥♥</span>
+          <span class="hud-pill hud-pill--polarity is-blue" id="hud-polarity" title="Cloak Polarity (J / E)">− BLUE</span>
+          <span class="hud-pill hud-pill--scrolls" id="hud-scrolls" data-ga-meter="scrolls" title="Tesla Scrolls">✦ 0/4</span>
+          <span class="hud-pill hud-pill--score" id="hud-score" data-ga-meter="score" title="Score">000000</span>
+        </div>
+
+        <div class="hud-chamber-pill" id="hud-chamber">I · INDUCTION HALL</div>
+
+        <div class="hud-group hud-group--right">
+          <span class="hud-pill hud-pill--blink is-ready" id="hud-blink" title="Blink-Dash (K / Shift)">⚡ BLINK</span>
+          <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Virtual Gamepad">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="4"/>
+              <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
+            <svg id="icon-snd-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="icon-snd-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause" title="Pause (Esc)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+              <line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Chamber Intro / Toast Banner -->
+      <div id="stage-banner" class="stage-banner" role="status" aria-live="polite" hidden></div>
+
+      <!-- Multi-Touch Virtual Gamepad Overlay -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch gamepad controls">
+        <div class="dpad-cluster">
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">◀</button>
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">▶</button>
+        </div>
+        <div class="action-cluster">
+          <button type="button" class="pad-btn pad-btn--polarity is-blue" id="touch-btn-polarity" data-touch="polarity" aria-label="Toggle Red or Blue Polarity">
+            <span id="touch-polarity-sym">−</span><small>POLAR</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--blink" id="touch-btn-blink" data-touch="blink" aria-label="Electric Blink Dash">
+            <span>⚡</span><small>BLINK</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
+            <span>▲</span><small>JUMP</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Title & Chamber Select Ready Overlay -->
+      <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
+        <div class="modal-card modal-card--wide">
+          <div class="title-ribbon">TESLA TOWER ASCENT · 4 CHAMBERS</div>
+          <h1 id="ready-title" data-ga-copy="title">Teslagrad: Polarity Tower</h1>
+          <p class="modal-sub" id="ready-goal" data-ga-goal>Shift your cloak between Blue (−) and Red (+) polarity to repel upward on same-color magnetic coils, attract toward opposites, blink-dash through crackling grates, and gather Tesla Scrolls to ignite the Crown Spire.</p>
+
+          <div class="polarity-guide">
+            <span class="guide-chip guide-chip--blue"><strong>SAME COLOR</strong> = REPEL / LIFT</span>
+            <span class="guide-chip guide-chip--red"><strong>OPPOSITE COLOR</strong> = ATTRACT / PULL</span>
+            <span class="guide-chip guide-chip--spark"><strong>BLINK-DASH</strong> = PHASE GRATES</span>
+          </div>
+
+          <div class="chamber-grid" id="chamber-select-grid" role="group" aria-label="Select starting chamber"></div>
+
+          <div class="controls-strip">
+            <span><strong>Move:</strong> A D / ← →</span>
+            <span><strong>Jump:</strong> Space / W / ↑</span>
+            <span><strong>Polarity:</strong> J / E</span>
+            <span><strong>Blink:</strong> K / Shift</span>
+            <span><strong>Restart:</strong> R</span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">Enter Tesla Tower</button>
+          </div>
+          <div class="best-line">Best Score: <strong id="ready-best">0</strong> · Current Chamber: <strong id="ready-current">Chamber I</strong> · Cleared: <strong id="ready-cleared">0 / 4</strong> · Plays: <strong id="ready-plays">0</strong></div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-ribbon">CHAMBER PAUSED</div>
+          <h2 id="pause-title">Dynamo Halted</h2>
+          <p class="modal-sub" id="pause-chamber-label">Chamber I · Induction Hall</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">Resume Ascent</button>
+            <button type="button" id="btn-pause-retry" class="btn-secondary">Restart Chamber (R)</button>
+            <button type="button" id="btn-pause-menu" class="btn-ghost" data-ga-ui="reset">Chamber Select</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory / Game Over Overlay -->
+      <section id="overlay-end" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-ribbon" id="end-ribbon">CROWN SPIRE LIT!</div>
+          <h2 id="end-title">Tower Summit Conquered</h2>
+          <p class="modal-sub" id="end-cause" data-ga-cause></p>
+          <div class="stats-row">
+            <div class="stat-box"><span>SCORE</span><strong id="end-score">0</strong></div>
+            <div class="stat-box"><span>BEST</span><strong id="end-best">0</strong></div>
+            <div class="stat-box"><span>SCROLLS</span><strong id="end-scrolls">0 / 16</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-end-restart" class="btn-primary" data-ga-ui="restart">Ascend Again</button>
+            <button type="button" id="btn-end-menu" class="btn-secondary">Chamber Select</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Yomi Blade</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>if (typeof tailwind !== 'undefined') { tailwind.config = { corePlugins: { preflight: false } }; }</script>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Yomi Blade Monochrome Samurai Duel"></canvas>
+
+      <!-- Monochrome Ink Glass HUD -->
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-group hud-group--left">
+          <div class="hud-vitals" aria-label="Samurai vitality and stamina">
+            <div class="hp-row" id="hud-hp" aria-label="Health">
+              <span class="hp-pip is-full"></span>
+              <span class="hp-pip is-full"></span>
+              <span class="hp-pip is-full"></span>
+              <span class="hp-pip is-full"></span>
+              <span class="hp-pip is-full"></span>
+            </div>
+            <div class="stamina-track" aria-label="Stamina">
+              <div class="stamina-fill" id="hud-stamina-bar"></div>
+            </div>
+          </div>
+
+          <span class="hud-pill hud-pill--score" id="hud-score" data-ga-meter="score">000000</span>
+          <span class="hud-pill hud-pill--combo" id="hud-combo" hidden>0×</span>
+        </div>
+
+        <div class="hud-act-pill" id="hud-act">
+          <span class="act-code" id="hud-act-code">ACT I</span>
+          <span class="act-sep">·</span>
+          <span class="act-name" id="hud-act-name">BURNING VILLAGE</span>
+        </div>
+
+        <div class="hud-group hud-group--right">
+          <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Controls">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="4"/>
+              <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
+            <svg id="icon-snd-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="icon-snd-off" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause" title="Pause (Esc)">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+              <line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Act / Phase Cinema Banner -->
+      <div id="stage-banner" class="stage-banner" role="status" aria-live="polite" hidden></div>
+
+      <!-- Multi-Touch Virtual Controls (Auto on coarse pointer or <=960px, toggleable via HUD) -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch samurai duel controls">
+        <div class="move-cluster">
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">
+            <span>◀</span><small>LEFT</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">
+            <span>▶</span><small>RIGHT</small>
+          </button>
+        </div>
+
+        <div class="combat-cluster">
+          <button type="button" class="pad-btn pad-btn--parry" data-touch="parry" aria-label="Parry or Guard">
+            <span>L</span><small>PARRY</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--heavy" data-touch="heavy" aria-label="Heavy Cleave">
+            <span>K</span><small>CLEAVE</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--roll" data-touch="roll" aria-label="Evade Roll">
+            <span>⤿</span><small>ROLL</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--light" data-touch="light" aria-label="Light Katana Slash">
+            <span>J</span><small>SLASH</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ready / Cinema Title Overlay -->
+      <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
+        <div class="modal-card modal-card--wide">
+          <div class="title-ribbon">KUROSAWA MONOCHROME CINEMA · 3 ACTS</div>
+          <h1 id="ready-title" data-ga-copy="title">Yomi Blade</h1>
+          <p class="modal-sub" data-ga-goal>Deflect flashing blades with directional parries, unleash razor ink-brush katana chains and finishers, restore your spirit at wayside shrines, and vanquish the Shadow Ronin on the Moonlit Bridge.</p>
+
+          <div class="act-select-row" id="act-select-row" role="group" aria-label="Select starting act">
+            <button type="button" class="act-tile is-selected" data-act="0">
+              <span class="act-tile-code">ACT I</span>
+              <span class="act-tile-name">Burning Village</span>
+            </button>
+            <button type="button" class="act-tile" data-act="1">
+              <span class="act-tile-code">ACT II</span>
+              <span class="act-tile-name">Bamboo Torii</span>
+            </button>
+            <button type="button" class="act-tile" data-act="2">
+              <span class="act-tile-code">ACT III</span>
+              <span class="act-tile-name">Moonlit Bridge</span>
+            </button>
+          </div>
+
+          <div class="controls-strip">
+            <span><strong>Move:</strong> A D / ← →</span>
+            <span><strong>Light:</strong> J</span>
+            <span><strong>Cleave:</strong> K</span>
+            <span><strong>Parry:</strong> L / Shift</span>
+            <span><strong>Roll:</strong> Space</span>
+            <span><strong>Turn:</strong> F</span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">Draw Katana</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Saved progress summary">
+            <div class="ready-stat"><span>BEST SCORE</span><strong id="ready-best">0</strong></div>
+            <div class="ready-stat ready-stat--wide"><span>CURRENT ACT</span><strong id="ready-stage">Act 1/3 · Burning Village</strong></div>
+            <div class="ready-stat"><span>CLEARED</span><strong id="ready-cleared">0/3</strong></div>
+            <div class="ready-stat"><span>PLAYS</span><strong id="ready-plays">0</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-ribbon">INTERMISSION</div>
+          <h2 id="pause-title">Blade Sheathed</h2>
+          <p class="modal-sub" id="pause-act-label">ACT I · BURNING VILLAGE</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">Resume Duel</button>
+            <button type="button" id="btn-pause-retry" class="btn-secondary">Restart Current Act</button>
+            <button type="button" id="btn-pause-reset" class="btn-ghost" data-ga-ui="reset">Return to Title</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory / Defeat Overlay -->
+      <section id="overlay-end" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-ribbon" id="end-ribbon">FINALE</div>
+          <h2 id="end-title">The Shadow Falls</h2>
+          <p class="modal-sub" id="end-cause" data-ga-cause></p>
+          <div class="stats-row">
+            <div class="stat-box"><span>SCORE</span><strong id="end-score">0</strong></div>
+            <div class="stat-box"><span>BEST</span><strong id="end-best">0</strong></div>
+            <div class="stat-box"><span>PARRIES</span><strong id="end-parries">0</strong></div>
+            <div class="stat-box"><span>FINISHERS</span><strong id="end-finishers">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-end-restart" class="btn-primary" data-ga-ui="restart">Duel Again</button>
+            <button type="button" id="btn-end-title" class="btn-secondary">Title Screen</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

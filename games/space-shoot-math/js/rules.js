@@ -20,6 +20,10 @@ export function createInitialState(seed = 1042, options = {}) {
   const opMode = options.opMode || 'mix';
   const mode = options.mode === 'endless' ? 'endless' : 'campaign';
   const cfg = DIFFICULTIES[difficulty];
+  const rawStartWave = Math.floor(Number(options.startWave) || 1);
+  const startWave = mode === 'campaign'
+    ? Math.max(1, Math.min(CAMPAIGN_WAVES, rawStartWave))
+    : Math.max(1, rawStartWave);
 
   const S = {
     _rng: initRngSeed(seed),
@@ -31,10 +35,10 @@ export function createInitialState(seed = 1042, options = {}) {
     mode,
     difficulty,
     opMode,
-    wave: 1,
+    wave: startWave,
     totalWaves: mode === 'campaign' ? CAMPAIGN_WAVES : 0,
     waveKills: 0,
-    waveTarget: waveTargetFor(1),
+    waveTarget: waveTargetFor(startWave),
     waveSpawned: 0,
     waveGoldenSpawned: false,
     totalKills: 0,
@@ -64,7 +68,10 @@ export function createInitialState(seed = 1042, options = {}) {
 
   // Spawn an immediate opening meteor so frame 1 is unmistakably alive and playable!
   spawnAsteroid(S, { yOverride: 0.08, xBias: 0.34, forceKind: 'standard' });
-  S.spawnCooldownMs = 1150;
+  const initWaveFactor = Math.max(0.55, 1 - (startWave - 1) * 0.08);
+  S.spawnCooldownMs = startWave === 1
+    ? 1150
+    : Math.max(cfg.spawnMinMs, Math.round(1150 * initWaveFactor));
   return S;
 }
 

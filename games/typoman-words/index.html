@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#261a24" />
+  <meta name="description" content="Typoman: Living Letters — Atmospheric monochrome word-puzzle platformer where living letters reshape a shadowed industrial wasteland." />
+  <title>Typoman: Living Letters</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>if (window.tailwind) tailwind.config = { corePlugins: { preflight: false } };</script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="tm-body">
+  <div id="app" class="tm-app">
+    <!-- Full-viewport atmospheric world container -->
+    <main id="game-world" class="tm-world" data-ga-world="typoman-words">
+      <canvas id="game-canvas" class="tm-canvas" aria-label="Typoman: Living Letters interactive canvas"></canvas>
+
+      <!-- Compact non-overlapping Top HUD -->
+      <header id="hud" class="tm-hud" data-ga-hud aria-label="Game status and controls">
+        <div class="tm-hud-left">
+          <div class="tm-pill tm-stage-pill" title="Current Stage">
+            <span id="hud-stage-num" class="tm-stage-num">1/5</span>
+            <span id="hud-stage-name" class="tm-stage-name">The Dark Gate</span>
+          </div>
+          <div id="hud-words" class="tm-words-strip" aria-label="Formed power words"></div>
+        </div>
+
+        <div class="tm-hud-center">
+          <button id="hud-goal" type="button" class="tm-pill tm-goal-pill" data-ga-goal title="Tap for a subtle hint">
+            <span class="tm-goal-dot" aria-hidden="true"></span>
+            <span id="hud-goal-text">Form ON to power relay, then OPEN the gate</span>
+          </button>
+        </div>
+
+        <div class="tm-hud-right">
+          <div class="tm-pill tm-score-pill" title="Score">
+            <span class="tm-score-label">SCORE</span>
+            <span id="hud-score" class="tm-score-value" data-ga-meter="score">0</span>
+          </div>
+          <div class="tm-hud-actions">
+            <button id="btn-scrambler-toggle" type="button" class="tm-icon-btn" title="Toggle Word Scrambler (Tab)" aria-label="Toggle Word Scrambler" aria-pressed="false">
+              <span class="tm-btn-glyph">AZ</span>
+            </button>
+            <button id="btn-touch-toggle" type="button" class="tm-icon-btn" title="Toggle Touch Controls" aria-label="Toggle Touch Controls" aria-pressed="false">
+              <span class="tm-btn-glyph" aria-hidden="true">&#x2328;</span>
+            </button>
+            <button id="btn-mute" type="button" class="tm-icon-btn" title="Mute Audio (M)" aria-label="Mute Audio" aria-pressed="false">
+              <span id="mute-glyph" class="tm-btn-glyph" aria-hidden="true">&#x266B;</span>
+            </button>
+            <button id="btn-restart" type="button" class="tm-icon-btn" title="Restart Stage (R)" aria-label="Restart Stage">
+              <span class="tm-btn-glyph" aria-hidden="true">&#x21BA;</span>
+            </button>
+            <button id="btn-pause" type="button" class="tm-icon-btn" title="Pause (Esc)" aria-label="Pause Game">
+              <span class="tm-btn-glyph" aria-hidden="true">&#x275A;&#x275A;</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Subtle floating toast for hints / word echoes -->
+      <div id="toast-banner" class="tm-toast" role="status" aria-live="polite" hidden></div>
+
+      <!-- Interactive Word Scrambler Overlay Bar -->
+      <section id="scrambler-bar" class="tm-scrambler" aria-label="Word Scrambler Controls" hidden>
+        <div class="tm-scrambler-head">
+          <div class="tm-scrambler-title-group">
+            <span class="tm-scrambler-tag">WORD SCRAMBLER</span>
+            <span id="scrambler-zone-label" class="tm-scrambler-zone">Power Relay</span>
+          </div>
+          <div class="tm-scrambler-meta">
+            <span id="scrambler-hint" class="tm-scrambler-hint">Tap two tiles to swap</span>
+            <button id="btn-scrambler-close" type="button" class="tm-mini-btn" aria-label="Hide Word Scrambler">&times;</button>
+          </div>
+        </div>
+        <div id="scrambler-tiles" class="tm-scrambler-tiles" role="group" aria-label="Scrambler letter tiles"></div>
+      </section>
+
+      <!-- Multi-touch Virtual Controls -->
+      <div id="touch-controls" class="tm-touch-controls" aria-label="Touch controls" hidden>
+        <div class="tm-touch-cluster tm-touch-left">
+          <button type="button" class="tm-touch-btn" data-control="left" aria-label="Walk Left">
+            <span class="tm-touch-icon" aria-hidden="true">&larr;</span>
+            <span class="tm-touch-sub">LEFT</span>
+          </button>
+          <button type="button" class="tm-touch-btn" data-control="right" aria-label="Walk Right">
+            <span class="tm-touch-icon" aria-hidden="true">&rarr;</span>
+            <span class="tm-touch-sub">RIGHT</span>
+          </button>
+        </div>
+        <div class="tm-touch-cluster tm-touch-right">
+          <button type="button" class="tm-touch-btn tm-touch-secondary" data-control="swap" aria-label="Swap Adjacent Letters">
+            <span class="tm-touch-icon" aria-hidden="true">&#x21C4;</span>
+            <span class="tm-touch-sub">SWAP</span>
+          </button>
+          <button type="button" class="tm-touch-btn tm-touch-secondary" data-control="grab" aria-label="Grab or Drop Letter">
+            <span class="tm-touch-icon" aria-hidden="true">E</span>
+            <span class="tm-touch-sub">GRAB</span>
+          </button>
+          <button type="button" class="tm-touch-btn tm-touch-primary" data-control="jump" aria-label="Jump">
+            <span class="tm-touch-icon" aria-hidden="true">&uarr;</span>
+            <span class="tm-touch-sub">JUMP</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Start / Ready Overlay -->
+      <section id="overlay-start" class="tm-overlay" data-ga-run-ready role="dialog" aria-modal="true" aria-labelledby="title-heading">
+        <div class="tm-modal tm-modal-start">
+          <div class="tm-modal-eyebrow">INDUSTRIAL WORD-PUZZLE PLATFORMER</div>
+          <h1 id="title-heading" class="tm-title" data-ga-copy="title">
+            <span class="tm-title-main">TYPOMAN</span>
+            <span class="tm-title-sub">Living Letters</span>
+          </h1>
+          <p class="tm-lead">
+            Guide <strong>H-E-R-O</strong> across five shadowed ruins. Push, carry, and scramble living steel letters to forge power words that awaken machines, bridge chasms, and purify shadow monsters.
+          </p>
+
+          <div class="tm-word-preview" aria-hidden="true">
+            <span class="tm-tile-mini">O</span>
+            <span class="tm-tile-mini">P</span>
+            <span class="tm-tile-mini">E</span>
+            <span class="tm-tile-mini">N</span>
+            <span class="tm-tile-sep">&middot;</span>
+            <span class="tm-tile-mini tm-tile-gold">G</span>
+            <span class="tm-tile-mini tm-tile-gold">O</span>
+            <span class="tm-tile-mini tm-tile-gold">O</span>
+            <span class="tm-tile-mini tm-tile-gold">D</span>
+            <span class="tm-tile-sep">&middot;</span>
+            <span class="tm-tile-mini tm-tile-rose">H</span>
+            <span class="tm-tile-mini tm-tile-rose">O</span>
+            <span class="tm-tile-mini tm-tile-rose">P</span>
+            <span class="tm-tile-mini tm-tile-rose">E</span>
+          </div>
+
+          <div class="tm-controls-grid">
+            <div class="tm-ctrl-item"><kbd>A/D</kbd> / <kbd>&larr;&rarr;</kbd> Walk &amp; Push</div>
+            <div class="tm-ctrl-item"><kbd>W</kbd> / <kbd>Space</kbd> Jump</div>
+            <div class="tm-ctrl-item"><kbd>E</kbd> / <kbd>J</kbd> Grab / Drop Letter</div>
+            <div class="tm-ctrl-item"><kbd>Q</kbd> / <kbd>K</kbd> Swap Adjacent</div>
+          </div>
+
+          <div id="start-save-info" class="tm-save-row" hidden>
+            <span>Best Score: <strong id="start-best-score">0</strong></span>
+            <span>&middot;</span>
+            <span>Current Stage: <strong id="start-current-stage">1/5</strong></span>
+            <span>&middot;</span>
+            <span>Cleared: <strong id="start-cleared-status">No</strong></span>
+            <span>&middot;</span>
+            <span>Plays: <strong id="start-plays">0</strong></span>
+          </div>
+
+          <div class="tm-btn-row">
+            <button id="btn-continue" type="button" class="tm-btn tm-btn-primary" hidden>Continue Stage</button>
+            <button id="btn-start" type="button" class="tm-btn tm-btn-primary" data-ga-ui="start">Enter the Ruins</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="tm-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-heading" hidden>
+        <div class="tm-modal tm-modal-compact">
+          <div class="tm-modal-eyebrow">PAUSED</div>
+          <h2 id="pause-heading" class="tm-modal-title">Ink Suspended</h2>
+          <p id="pause-stage-desc" class="tm-lead">Stage 1: The Dark Gate</p>
+          <div class="tm-controls-grid">
+            <div class="tm-ctrl-item"><kbd>A/D</kbd> Walk &amp; Push</div>
+            <div class="tm-ctrl-item"><kbd>W</kbd> / <kbd>Space</kbd> Jump</div>
+            <div class="tm-ctrl-item"><kbd>E</kbd> / <kbd>J</kbd> Grab / Carry</div>
+            <div class="tm-ctrl-item"><kbd>Q</kbd> / <kbd>K</kbd> Swap Letters</div>
+            <div class="tm-ctrl-item"><kbd>Tab</kbd> Word Scrambler</div>
+            <div class="tm-ctrl-item"><kbd>R</kbd> Restart &middot; <kbd>M</kbd> Mute</div>
+          </div>
+          <div class="tm-btn-row">
+            <button id="btn-resume" type="button" class="tm-btn tm-btn-primary">Resume</button>
+            <button id="btn-pause-restart" type="button" class="tm-btn tm-btn-secondary">Restart Stage</button>
+            <button id="btn-pause-menu" type="button" class="tm-btn tm-btn-ghost">Title</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stage Clear Overlay -->
+      <section id="overlay-stage-clear" class="tm-overlay" role="dialog" aria-modal="true" aria-labelledby="clear-heading" hidden>
+        <div class="tm-modal tm-modal-compact">
+          <div class="tm-modal-eyebrow">STAGE CLEARED</div>
+          <h2 id="clear-heading" class="tm-modal-title">The Word Prevails</h2>
+          <p id="clear-summary" class="tm-lead">You unlocked The Dark Gate.</p>
+          <div id="clear-words" class="tm-word-preview"></div>
+          <div class="tm-stat-strip">
+            <div class="tm-stat-box">
+              <span class="tm-stat-label">STAGE BONUS</span>
+              <span id="clear-bonus" class="tm-stat-val">+300</span>
+            </div>
+            <div class="tm-stat-box">
+              <span class="tm-stat-label">TOTAL SCORE</span>
+              <span id="clear-score" class="tm-stat-val">0</span>
+            </div>
+          </div>
+          <div class="tm-btn-row">
+            <button id="btn-next-stage" type="button" class="tm-btn tm-btn-primary">Next Stage</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory Overlay -->
+      <section id="overlay-victory" class="tm-overlay" role="dialog" aria-modal="true" aria-labelledby="victory-heading" hidden>
+        <div class="tm-modal tm-modal-start">
+          <div class="tm-modal-eyebrow tm-eyebrow-gold">DAWN REACHED</div>
+          <h2 id="victory-heading" class="tm-modal-title">Light Outlasts the Shadow</h2>
+          <p class="tm-lead">
+            <strong>H-E-R-O</strong> has purified <em>DOOM</em> and <em>HATE</em>, reshaped the steel ruins with living words, and stepped beyond the Citadel into the rising dawn.
+          </p>
+          <div class="tm-stat-strip">
+            <div class="tm-stat-box">
+              <span class="tm-stat-label">FINAL SCORE</span>
+              <span id="victory-score" class="tm-stat-val">0</span>
+            </div>
+            <div class="tm-stat-box">
+              <span class="tm-stat-label">BEST SCORE</span>
+              <span id="victory-best" class="tm-stat-val">0</span>
+            </div>
+            <div class="tm-stat-box">
+              <span class="tm-stat-label">WORDS FORGED</span>
+              <span id="victory-words" class="tm-stat-val">0</span>
+            </div>
+          </div>
+          <div class="tm-btn-row">
+            <button id="btn-play-again" type="button" class="tm-btn tm-btn-primary">Play Again</button>
+            <button id="btn-victory-menu" type="button" class="tm-btn tm-btn-secondary">Title</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

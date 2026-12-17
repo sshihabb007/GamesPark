@@ -1,7 +1,7 @@
 {
-  "name": "MHS Arcade — Game Hub",
+  "name": "MHS Arcade — GamesPark 30-Game Hub",
   "short_name": "MHS Arcade",
-  "description": "Unified browser game dashboard featuring Dhaka 999: N3 Ambulance Rush, Super Mario: Prism Kingdom, and SpaceShootMath with signed Android APKs.",
+  "description": "Offline-ready 30-game HTML5 arcade hub spanning Action, Platformer, Metroidvania, Puzzle, Endless & Flight, Arcade Math, and Driving with durable Browser + IndexedDB progress caching, Save Vault backup/restore, and signed offline Android APKs.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#070b18",

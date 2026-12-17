@@ -1,0 +1,19 @@
+{
+  "name": "Leo's Fortune: Gold Trail",
+  "short_name": "Leo's Fortune",
+  "description": "Atmospheric mossy forest and lantern-lit steampunk physics platformer. Roll, inflate to glide, and heavy-drop to reclaim Leo's stolen gold trail.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c130e",
+  "theme_color": "#d4952a",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

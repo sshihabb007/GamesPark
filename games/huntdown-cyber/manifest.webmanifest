@@ -1,0 +1,19 @@
+{
+  "name": "Huntdown: Neon Bounty",
+  "short_name": "Neon Bounty",
+  "description": "16-bit neon-rain cyberpunk bounty-hunter run-and-gun across three dystopian districts.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#070913",
+  "theme_color": "#00f0ff",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

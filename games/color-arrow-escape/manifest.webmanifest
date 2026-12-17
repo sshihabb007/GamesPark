@@ -1,0 +1,18 @@
+{
+  "name": "Color Arrow Escape",
+  "short_name": "Arrow Escape",
+  "description": "Untangle densely interlocked colorful arrows on a crisp dot-matrix board. Tap arrows with a clear path ahead to slide them free without losing your 3 hearts.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef2f7",
+  "theme_color": "#fcfdff",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2dd4e8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Dead Cells: Crypt Run</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>if (window.tailwind) window.tailwind.config = { corePlugins: { preflight: false } };</script>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Dead Cells Crypt Run 2D Roguelite Action Platformer"></canvas>
+
+      <!-- Top Roguelite HUD -->
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-group hud-group--left">
+          <div class="hp-bar-wrap" aria-label="Health">
+            <div class="hp-bar-fill" id="hud-hp-fill" style="width:100%"></div>
+            <span class="hp-bar-text" id="hud-hp-text">100 / 100</span>
+          </div>
+          <span class="hud-pill hud-pill--cells" id="hud-cells" title="Collected Cells">◆ 0</span>
+          <span class="hud-pill hud-pill--score" id="hud-score" data-ga-meter="score">000000</span>
+          <span class="hud-pill hud-pill--combo" id="hud-combo" hidden>×2</span>
+        </div>
+
+        <div class="hud-stage-pill" id="hud-stage">CRYPT 1 · PRISONERS' QUARTERS</div>
+
+        <div class="hud-group hud-group--right">
+          <div class="cooldown-strip" aria-label="Equipment readiness">
+            <span class="cd-chip cd-chip--bow" id="cd-bow" title="Bow (K)">🏹</span>
+            <span class="cd-chip cd-chip--grenade" id="cd-grenade" title="Grenade (E)">💣</span>
+          </div>
+          <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Gamepad">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="4"/>
+              <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
+            <svg id="icon-snd-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="icon-snd-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause" title="Pause (Esc)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Room Banner Toast -->
+      <div id="stage-banner" class="stage-banner" role="status" aria-live="polite" hidden></div>
+
+      <!-- Multi-Touch Virtual Gamepad (Auto on Touch / <=960px, Toggleable in HUD) -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch action controls">
+        <div class="dpad-cluster">
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">◀</button>
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">▶</button>
+          <button type="button" class="pad-btn pad-btn--roll" data-touch="roll" aria-label="Dodge Roll">
+            <span>💨</span><small>ROLL</small>
+          </button>
+        </div>
+        <div class="action-cluster">
+          <button type="button" class="pad-btn pad-btn--grenade" data-touch="grenade" aria-label="Throw Grenade">
+            <span>💣</span><small>BOMB</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--bow" data-touch="bow" aria-label="Shoot Bow">
+            <span>🏹</span><small>BOW</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--slash" data-touch="slash" aria-label="Sword Combo">
+            <span>⚔</span><small>SLASH</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
+            <span>▲</span><small>JUMP</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ready / Start Overlay -->
+      <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
+        <div class="modal-card">
+          <div class="title-ribbon">GOTHIC ROGUELITE · 4 CRYPT DEPTHS</div>
+          <h1 id="ready-title" data-ga-copy="title">Dead Cells: Crypt Run</h1>
+          <p class="modal-sub" data-ga-goal>Fight through 4 torchlit procedural crypts with blazing sword combos, piercing arrows, explosive grenades, and i-frame dodge-rolls — harvest glowing blue Cells and defeat the Elite Warden!</p>
+
+          <div class="controls-strip">
+            <span><strong>Move:</strong> A D / ← →</span>
+            <span><strong>Jump ×2:</strong> Space / W / ↑</span>
+            <span><strong>Slash:</strong> J / Z</span>
+            <span><strong>Bow:</strong> K / X</span>
+            <span><strong>Grenade:</strong> E / C</span>
+            <span><strong>Dodge Roll:</strong> Shift / L</span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">Enter The Crypt</button>
+            <button type="button" id="btn-new-run" class="btn-secondary" hidden>New Run (Depth 1)</button>
+          </div>
+          <div class="best-line">Best Score: <strong id="ready-best">0</strong> · Current Depth: <strong id="ready-current">Depth 1</strong> · Deepest Crypt: <strong id="ready-stage">1 / 4</strong> · Plays: <strong id="ready-plays">0</strong></div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-ribbon">RUN PAUSED</div>
+          <h2 id="pause-title">Crypt Paused</h2>
+          <p class="modal-sub" id="pause-stage-label">Crypt 1 · Prisoners' Quarters</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">Resume Run</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="reset">New Procedural Run (R)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory / Death Overlay -->
+      <section id="overlay-end" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-ribbon" id="end-ribbon">WARDEN VANQUISHED</div>
+          <h2 id="end-title">Crypt Run Complete!</h2>
+          <p class="modal-sub" id="end-cause" data-ga-cause></p>
+          <div class="stats-row">
+            <div class="stat-box"><span>SCORE</span><strong id="end-score">0</strong></div>
+            <div class="stat-box"><span>BEST</span><strong id="end-best">0</strong></div>
+            <div class="stat-box"><span>CELLS</span><strong id="end-cells">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-end-restart" class="btn-primary" data-ga-ui="restart">New Run</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

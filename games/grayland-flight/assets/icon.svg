@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b3037"/>
+      <stop offset="52%" stop-color="#6e7782"/>
+      <stop offset="86%" stop-color="#bcc4cc"/>
+      <stop offset="100%" stop-color="#87919b"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="1" y1="0.3" x2="0.1" y2="0.85">
+      <stop offset="0%" stop-color="#eef7ff" stop-opacity="0.58"/>
+      <stop offset="70%" stop-color="#dce9f5" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#dce9f5" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bluePlumage" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4fd0ff"/>
+      <stop offset="55%" stop-color="#1ca7ff"/>
+      <stop offset="100%" stop-color="#0b6cd4"/>
+    </linearGradient>
+    <radialGradient id="goldGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4bf" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#ffd24c" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ffd24c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8de2ff" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#1ca7ff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#1ca7ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Stormy Monochrome Sky -->
+  <rect width="512" height="512" rx="92" fill="url(#sky)"/>
+
+  <!-- Distant Looming Mech / Silhouette in Fog -->
+  <g fill="#4c535c" opacity="0.42">
+    <path d="M332 108 L404 94 L424 166 L382 198 L442 292 L416 306 L362 222 L346 312 L318 310 L330 202 L308 164 Z"/>
+    <rect x="64" y="218" width="12" height="170" transform="rotate(-6 70 300)"/>
+    <rect x="34" y="236" width="68" height="7" transform="rotate(-6 70 240)"/>
+  </g>
+
+  <!-- Volumetric Searchlight Cone -->
+  <path d="M512 226 L190 124 A280 280 0 0 0 132 346 L512 372 Z" fill="url(#beam)"/>
+
+  <!-- Slanted Rain Streaks -->
+  <g stroke="#e6eef7" stroke-opacity="0.28" stroke-width="2.5" stroke-linecap="round">
+    <line x1="94" y1="48" x2="62" y2="144"/>
+    <line x1="176" y1="36" x2="146" y2="128"/>
+    <line x1="274" y1="54" x2="246" y2="140"/>
+    <line x1="418" y1="42" x2="388" y2="132"/>
+    <line x1="138" y1="184" x2="110" y2="270"/>
+    <line x1="358" y1="162" x2="332" y2="244"/>
+    <line x1="454" y1="216" x2="424" y2="306"/>
+  </g>
+
+  <!-- Drooping Barbed Wire -->
+  <path d="M294 0 Q384 156 472 0" fill="none" stroke="#111419" stroke-width="5"/>
+  <g stroke="#111419" stroke-width="3.5" stroke-linecap="round">
+    <line x1="322" y1="48" x2="338" y2="40"/>
+    <line x1="325" y1="36" x2="335" y2="54"/>
+    <line x1="376" y1="82" x2="392" y2="74"/>
+    <line x1="382" y1="68" x2="386" y2="88"/>
+    <line x1="426" y1="56" x2="442" y2="46"/>
+    <line x1="432" y1="42" x2="438" y2="62"/>
+  </g>
+
+  <!-- Foreground Silhouette Harvester & Jagged Grass -->
+  <path d="M0 398 L54 394 L72 362 L138 358 L146 312 L176 312 L182 356 L224 356 L232 316 L260 316 L268 360 L328 366 L342 406 L422 414 L468 386 L512 396 L512 512 L0 512 Z" fill="#0d1015"/>
+  <path d="M0 434 Q42 402 88 430 Q144 406 196 432 Q256 404 322 430 Q398 402 456 432 L512 424 L512 512 L0 512 Z" fill="#080a0d"/>
+
+  <!-- Collectible Azure Orb -->
+  <circle cx="294" cy="276" r="30" fill="url(#orbGlow)"/>
+  <circle cx="294" cy="276" r="11" fill="#1ca7ff" stroke="#eff8ff" stroke-width="3"/>
+
+  <!-- Golden Light Feather -->
+  <circle cx="378" cy="212" r="40" fill="url(#goldGlow)"/>
+  <g transform="translate(378 212) rotate(-28)">
+    <path d="M-24 2 Q-4 -15 24 -3 Q4 14 -24 2 Z" fill="#ffd24c"/>
+    <line x1="-26" y1="3" x2="22" y2="-3" stroke="#fff7d6" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Hero Electric-Blue Songbird Silhouette -->
+  <g transform="translate(204 236) rotate(-6)">
+    <!-- Back Wing -->
+    <path d="M-4 -10 C-26 -58 -6 -84 22 -74 C30 -54 24 -26 10 -6 Z" fill="#171b22"/>
+    <!-- Electric Blue Tail & Plump Breast -->
+    <path d="M-78 4 L-26 -2 C-16 26 24 30 44 10 C48 2 46 -8 34 -12 C12 -14 -12 -10 -34 -6 Z" fill="url(#bluePlumage)"/>
+    <!-- Crisp Dark Head & Beak -->
+    <path d="M18 -14 C28 -26 48 -24 56 -12 L68 -9 L56 -3 C52 5 44 10 34 8 C24 4 18 -4 18 -14 Z" fill="#0d1015"/>
+    <circle cx="44" cy="-12" r="2.6" fill="#e8f6ff"/>
+    <!-- Foreground Swept Feathered Wing -->
+    <path d="M2 -6 C-34 -42 -40 -82 -8 -94 C8 -84 18 -64 22 -42 C24 -26 18 -12 8 -2 Z" fill="#090c10"/>
+    <!-- Feathered Wing Notches -->
+    <path d="M-8 -94 L2 -80 L-2 -74 L12 -64 L6 -56 L18 -44" fill="none" stroke="#1ca7ff" stroke-opacity="0.4" stroke-width="2.5"/>
+  </g>
+</svg>

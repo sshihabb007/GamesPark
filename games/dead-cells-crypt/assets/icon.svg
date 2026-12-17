@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#123a4f"/>
+      <stop offset="55%" stop-color="#1b1438"/>
+      <stop offset="100%" stop-color="#0b0617"/>
+    </linearGradient>
+    <radialGradient id="flame" cx="50%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#fff4b0"/>
+      <stop offset="45%" stop-color="#ff8c24"/>
+      <stop offset="80%" stop-color="#c92338"/>
+      <stop offset="100%" stop-color="#3b0c2e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cell" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#d4ffff"/>
+      <stop offset="50%" stop-color="#38e8ff"/>
+      <stop offset="100%" stop-color="#0e5b8a"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <!-- Moonlit Cyan Pillars -->
+  <rect x="26" y="18" width="24" height="220" fill="#2ee5f7" opacity="0.14"/>
+  <rect x="202" y="18" width="28" height="220" fill="#2ee5f7" opacity="0.12"/>
+  <!-- Glowing Slash Arc -->
+  <path d="M36 184 Q130 92 224 68 Q154 134 52 204 Z" fill="#ff3b5c" opacity="0.85"/>
+  <path d="M54 186 Q134 106 218 76 Q152 132 68 194 Z" fill="#fff0c2" opacity="0.9"/>
+  <!-- Prisoner Silhouette & Crimson Scarf -->
+  <path d="M74 148 Q126 124 188 140 Q158 166 96 172 Z" fill="#d9263e"/>
+  <path d="M98 134 L148 134 L162 214 L84 214 Z" fill="#201536" stroke="#533d82" stroke-width="4"/>
+  <path d="M108 144 L138 144 L144 204 L102 204 Z" fill="#ebe3d5"/>
+  <path d="M90 132 Q124 148 160 130 L156 154 Q124 166 92 152 Z" fill="#e62e46"/>
+  <!-- Homunculus Blazing Flame Head -->
+  <path d="M124 38 C144 64 156 84 148 112 C142 128 106 128 100 112 C92 86 106 66 124 38 Z" fill="url(#flame)"/>
+  <circle cx="128" cy="100" r="11" fill="#fff6bf"/>
+  <circle cx="131" cy="100" r="5" fill="#180a1f"/>
+  <!-- Glowing Blue Cell -->
+  <circle cx="196" cy="188" r="24" fill="url(#cell)"/>
+  <circle cx="189" cy="180" r="7" fill="#ffffff" opacity="0.85"/>
+</svg>
