@@ -667,6 +667,13 @@ btnPauseReset.addEventListener('click', () => resetToReady());
 btnEndRestart.addEventListener('click', () => startRun(S.status === 'victory' ? 0 : S.stageIndex));
 btnEndMenu.addEventListener('click', () => resetToReady());
 
+// Isolate developer watermark pointer/touch events so clicking opens portfolio cleanly
+document.querySelectorAll('.dev-watermark').forEach((el) => {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    el.addEventListener(evt, (e) => e.stopPropagation());
+  });
+});
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && uiPhase === 'playing') setUiPhase('paused');
 });

@@ -749,4 +749,100 @@ body {
     padding: 8px 14px;
     font-size: 13px;
   }
+
+  .dev-credit {
+    margin-top: 8px;
+    padding-top: 6px;
+    font-size: 10.5px;
+  }
+}
+
+/* ================= DEVELOPER WATERMARK & READY CREDIT ================= */
+.dev-watermark {
+  position: absolute;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 20, 15, 0.82);
+  border: 1px solid rgba(218, 163, 68, 0.45);
+  color: var(--text-main);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  opacity: 0.72;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: opacity 0.16s ease, transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.dev-watermark:hover,
+.dev-watermark:focus-visible {
+  opacity: 1;
+  border-color: var(--brass-light);
+  box-shadow: 0 4px 16px rgba(246, 205, 99, 0.3);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.dev-wm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brass-light);
+  box-shadow: 0 0 6px rgba(246, 205, 99, 0.85);
+  flex-shrink: 0;
+}
+
+body.touch-open .dev-watermark {
+  top: calc(max(8px, env(safe-area-inset-top)) + 46px);
+  right: max(10px, env(safe-area-inset-right));
+  bottom: auto;
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  .dev-watermark {
+    top: calc(max(8px, env(safe-area-inset-top)) + 46px);
+    right: max(10px, env(safe-area-inset-right));
+    bottom: auto;
+    font-size: 10px;
+    padding: 3px 9px;
+    gap: 5px;
+  }
+}
+
+.dev-credit {
+  margin-top: 11px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(218, 163, 68, 0.2);
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.dev-credit a {
+  color: var(--brass-light);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(246, 205, 99, 0.45);
+  touch-action: manipulation;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.dev-credit a:hover,
+.dev-credit a:focus-visible {
+  color: #fff8e2;
+  border-bottom-color: #fff8e2;
+  outline: none;
 }

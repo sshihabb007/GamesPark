@@ -336,6 +336,7 @@
       if (touchControlsEl) {
         var shouldShow = touchVisible && engine.state.status === 'playing';
         touchControlsEl.classList.toggle('is-hidden', !shouldShow);
+        appEl.classList.toggle('has-touch-controls', shouldShow);
       }
     }
 
@@ -576,6 +577,16 @@
         e.stopPropagation();
         userTouchOverride = !touchVisible;
         updateTouchVisibility();
+      });
+    }
+
+    // Isolate developer watermark pointer/touch events so tapping opens portfolio without flapping
+    var devWatermark = document.querySelector('.dev-watermark');
+    if (devWatermark) {
+      ['pointerdown', 'mousedown', 'touchstart'].forEach(function (evt) {
+        devWatermark.addEventListener(evt, function (e) {
+          e.stopPropagation();
+        });
       });
     }
 

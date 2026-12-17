@@ -337,6 +337,7 @@ function detectTouchOrCompact() {
 let touchVisible = detectTouchOrCompact();
 function applyTouchVisibility() {
   touchControls.classList.toggle('is-visible', touchVisible);
+  worldEl.classList.toggle('has-touch-controls', touchVisible);
   btnTouchToggle.setAttribute('aria-pressed', String(touchVisible));
 }
 
@@ -364,6 +365,16 @@ btnResume.addEventListener('click', () => { if (uiPhase === 'paused') setUiPhase
 btnPauseRestart.addEventListener('click', () => startRun());
 btnEndRestart.addEventListener('click', () => startRun());
 btnEndTitle.addEventListener('click', () => resetToReady());
+
+// Isolate developer watermark pointer/touch events so tapping opens portfolio without jumping
+const devWatermark = document.querySelector('.dev-watermark');
+if (devWatermark) {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    devWatermark.addEventListener(evt, (e) => {
+      e.stopPropagation();
+    });
+  });
+}
 
 // Direct 1-finger tap/hold anywhere on canvas
 canvas.addEventListener('pointerdown', (e) => {

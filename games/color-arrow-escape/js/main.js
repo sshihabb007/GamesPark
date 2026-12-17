@@ -51,7 +51,16 @@ const hudCombo = document.getElementById('hud-combo');
 const hudProgressBar = document.getElementById('hud-progress-bar');
 const hudProgressFill = document.getElementById('hud-progress-fill');
 const toastBanner = document.getElementById('toast-banner');
+const devWatermark = document.querySelector('.dev-watermark');
 const srStatus = document.getElementById('sr-status');
+
+document.querySelectorAll('.dev-watermark, .dev-credit a').forEach((link) => {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    link.addEventListener(evt, (e) => {
+      e.stopPropagation();
+    });
+  });
+});
 const metaThemeColor = document.getElementById('meta-theme-color');
 
 const btnMenu = document.getElementById('btn-menu');
@@ -360,6 +369,10 @@ function resizeCanvas() {
   const botRect = hudBottom.getBoundingClientRect();
   const topInset = Math.max(66, Math.ceil(topRect.bottom + 8));
   const bottomInset = Math.max(74, Math.ceil(h - botRect.top + 8));
+  if (devWatermark && topRect.height > 0) {
+    const clearTop = Math.max(58, Math.ceil(topRect.bottom + 8));
+    devWatermark.style.setProperty('--wm-top', `${clearTop}px`);
+  }
   renderer.resize(w, h, topInset, bottomInset);
 }
 

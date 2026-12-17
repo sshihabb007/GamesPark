@@ -185,6 +185,7 @@ function isTouchDefault() {
 function applyTouchVisibility() {
   const visible = touchUserOverride !== null ? touchUserOverride : isTouchDefault();
   touchControls.classList.toggle('is-visible', visible);
+  document.body.classList.toggle('has-touch-controls', visible);
   btnTouchToggle.setAttribute('aria-pressed', String(visible));
 }
 
@@ -490,6 +491,16 @@ btnTouchToggle.addEventListener('click', () => {
   touchUserOverride = !currentlyVisible;
   applyTouchVisibility();
 });
+
+// Isolate developer watermark pointer/touch events so tapping opens portfolio without combat actions
+const devWatermark = document.querySelector('.dev-watermark');
+if (devWatermark) {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    devWatermark.addEventListener(evt, (e) => {
+      e.stopPropagation();
+    });
+  });
+}
 
 // Mouse combat directly on canvas (Left-click = Slash, Right-click = Heavy Cleave)
 canvas.addEventListener('pointerdown', (e) => {

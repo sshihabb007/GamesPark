@@ -13,6 +13,37 @@ window.__GA_READY__ = false;
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d', { alpha: false });
+const appEl = document.getElementById('app');
+const hudEl = document.getElementById('hud');
+const hudTopEl = document.querySelector('#hud .hud-top');
+const devWatermark = document.querySelector('.dev-watermark');
+
+document.querySelectorAll('.dev-watermark, .dev-credit a').forEach((link) => {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    link.addEventListener(evt, (e) => {
+      e.stopPropagation();
+    });
+  });
+});
+
+function syncWatermarkPosition() {
+  if (!devWatermark || !hudEl || !hudTopEl || hudEl.classList.contains('hidden')) return;
+  const appTop = appEl ? appEl.getBoundingClientRect().top : 0;
+  const hudRight = hudTopEl.querySelector('.hud-right');
+  const routePill = hudTopEl.querySelector('.route-pill');
+  const isCompact = window.innerWidth <= 640;
+  let obstacleBottom = 0;
+  if (hudRight) {
+    obstacleBottom = Math.max(obstacleBottom, hudRight.getBoundingClientRect().bottom - appTop);
+  }
+  if (isCompact && routePill) {
+    obstacleBottom = Math.max(obstacleBottom, routePill.getBoundingClientRect().bottom - appTop);
+  }
+  if (obstacleBottom > 0) {
+    const clearTop = Math.max(66, Math.ceil(obstacleBottom + 8));
+    devWatermark.style.setProperty('--wm-top', `${clearTop}px`);
+  }
+}
 
 const params = new URLSearchParams(window.location.search);
 const initialSeed = Number.parseInt(params.get('seed') || '1337', 10) || 1337;
@@ -39,6 +70,7 @@ function resizeCanvas() {
   viewHeight = window.innerHeight;
   canvas.width = Math.max(1, Math.floor(viewWidth * dpr));
   canvas.height = Math.max(1, Math.floor(viewHeight * dpr));
+  syncWatermarkPosition();
 }
 
 resizeCanvas();
@@ -58,6 +90,7 @@ function startStage(stageId, seed = Date.now() % 1000000) {
   hud.setSelectedStage(currentStageId);
   hud.forceRefreshStatus();
   hud.sync(engine.getState());
+  syncWatermarkPosition();
 }
 
 function openMenu() {
@@ -192,6 +225,7 @@ installGaBridge(engine, {
     input.clearAll();
     hud.forceRefreshStatus();
     hud.sync(engine.getState());
+    syncWatermarkPosition();
   },
   onStepEvents(events) {
     const lang = hud.getLang();

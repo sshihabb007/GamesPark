@@ -809,3 +809,120 @@ html, body {
     margin-bottom: 6px;
   }
 }
+
+/* ============================================================================
+   Developer Watermark & Ready Modal Credit
+   ============================================================================ */
+.dev-watermark {
+  position: absolute;
+  right: max(12px, var(--safe-right));
+  bottom: max(10px, var(--safe-bottom));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(11, 21, 36, 0.74);
+  border: 1px solid rgba(230, 184, 115, 0.34);
+  color: #edf5ff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0.72;
+  pointer-events: auto;
+  touch-action: manipulation;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+  transition: opacity 0.18s ease, transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.dev-watermark:hover,
+.dev-watermark:focus-visible {
+  opacity: 1;
+  background: rgba(18, 34, 58, 0.94);
+  border-color: rgba(230, 184, 115, 0.75);
+  color: #ffffff;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.dev-wm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue-core);
+  box-shadow: 0 0 8px rgba(30, 184, 255, 0.85);
+  flex-shrink: 0;
+}
+
+.touch-controls.is-visible ~ .dev-watermark {
+  top: calc(52px + var(--safe-top));
+  right: max(10px, var(--safe-right));
+  bottom: auto;
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  .dev-watermark {
+    top: calc(52px + var(--safe-top));
+    right: max(10px, var(--safe-right));
+    bottom: auto;
+    font-size: 10px;
+    padding: 3px 9px;
+  }
+}
+
+@media (max-width: 780px) {
+  .dev-watermark,
+  .touch-controls.is-visible ~ .dev-watermark {
+    top: calc(46px + var(--safe-top));
+    right: max(8px, var(--safe-right));
+  }
+}
+
+@media (max-height: 460px) {
+  .dev-watermark,
+  .touch-controls.is-visible ~ .dev-watermark {
+    top: calc(42px + var(--safe-top));
+    right: max(10px, var(--safe-right));
+    bottom: auto;
+    font-size: 10px;
+    padding: 3px 9px;
+  }
+}
+
+.dev-credit {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(164, 195, 232, 0.16);
+  font-size: 11px;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+
+.dev-credit a {
+  color: var(--copper-gold);
+  font-weight: 700;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: color 0.15s ease;
+}
+
+.dev-credit a:hover,
+.dev-credit a:focus-visible {
+  color: #ffffff;
+  text-decoration: underline;
+  outline: none;
+}
+
+@media (max-height: 460px) {
+  .dev-credit {
+    margin-top: 6px;
+    padding-top: 5px;
+    font-size: 10px;
+  }
+}

@@ -936,4 +936,127 @@ body {
   .touch-pad-sub {
     font-size: 7.5px;
   }
+
+  .dev-credit {
+    margin-top: 5px;
+    font-size: 10px;
+  }
+}
+
+/* =========================================================
+   DEVELOPER WATERMARK & TITLE CREDIT (Noir Slate & Azure Glow)
+   ========================================================= */
+.dev-watermark {
+  position: absolute;
+  bottom: calc(10px + var(--safe-bottom));
+  right: calc(12px + var(--safe-right));
+  top: auto;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  color: var(--text-main);
+  text-decoration: none;
+  white-space: nowrap;
+  background: rgba(11, 14, 20, 0.72);
+  border: 1px solid rgba(226, 236, 248, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  opacity: 0.72;
+  pointer-events: auto;
+  transition: opacity 0.18s ease, transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dev-watermark:hover,
+.dev-watermark:focus-visible {
+  opacity: 1;
+  transform: translateY(-1px);
+  border-color: rgba(90, 208, 255, 0.78);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 12px rgba(28, 167, 255, 0.3);
+  outline: none;
+}
+
+.dev-wm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--azure-bright);
+  box-shadow: 0 0 8px rgba(28, 167, 255, 0.85);
+}
+
+.dev-credit {
+  margin-top: 9px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.dev-credit a {
+  color: var(--azure-bright);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(90, 208, 255, 0.36);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.dev-credit a:hover,
+.dev-credit a:focus-visible {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+  outline: none;
+}
+
+.game-app.has-touch-controls .dev-watermark {
+  top: calc(50px + var(--safe-top));
+  right: calc(10px + var(--safe-right));
+  bottom: auto;
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  .dev-watermark {
+    top: calc(50px + var(--safe-top));
+    right: calc(10px + var(--safe-right));
+    bottom: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .dev-watermark,
+  .game-app.has-touch-controls .dev-watermark {
+    top: calc(46px + var(--safe-top));
+    right: calc(8px + var(--safe-right));
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .dev-watermark,
+  .game-app.has-touch-controls .dev-watermark {
+    top: calc(74px + var(--safe-top));
+    right: calc(8px + var(--safe-right));
+    bottom: auto;
+  }
+
+  .zone-banner {
+    top: calc(104px + var(--safe-top));
+  }
+}
+
+@media (max-height: 460px) {
+  .dev-watermark,
+  .game-app.has-touch-controls .dev-watermark {
+    top: calc(44px + var(--safe-top));
+    right: calc(10px + var(--safe-right));
+    bottom: auto;
+    font-size: 10px;
+    padding: 3px 8px;
+  }
 }

@@ -171,6 +171,7 @@ function init() {
   function syncTouchVisibility() {
     const show = touchOverride !== null ? touchOverride : isTouchEnvironment();
     touchControls.classList.toggle('is-visible', show);
+    document.body.classList.toggle('touch-open', show);
     btnTouchToggle.setAttribute('aria-pressed', String(show));
   }
 
@@ -449,6 +450,13 @@ function init() {
     const current = touchOverride !== null ? touchOverride : isTouchEnvironment();
     touchOverride = !current;
     syncTouchVisibility();
+  });
+
+  // Isolate developer watermark pointer/touch events so clicking opens portfolio cleanly
+  document.querySelectorAll('.dev-watermark').forEach((el) => {
+    ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+      el.addEventListener(evt, (e) => e.stopPropagation());
+    });
   });
 
   // ==================== INPUT STATE ====================

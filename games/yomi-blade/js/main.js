@@ -419,6 +419,13 @@ btnMute.addEventListener('click', () => {
   iconSndOff.hidden = !nextMuted;
 });
 
+// Isolate developer watermark pointer/touch events so clicking opens portfolio cleanly
+document.querySelectorAll('.dev-watermark').forEach((el) => {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    el.addEventListener(evt, (e) => e.stopPropagation());
+  });
+});
+
 // ==========================================================================
 // Keyboard Controls
 // ==========================================================================

@@ -102,6 +102,7 @@
     function applyTouchVisibility() {
       touchVisible = manualTouchOverride !== null ? manualTouchOverride : isTouchEnvironment();
       if (touchControls) touchControls.hidden = !touchVisible;
+      document.body.classList.toggle('touch-open', touchVisible);
       if (btnTouchToggle) btnTouchToggle.classList.toggle('active', touchVisible);
     }
 
@@ -440,6 +441,15 @@
       btnRestart.addEventListener('click', () => {
         engine.restartRun();
         renderer.render();
+      });
+    }
+
+    // Isolate developer watermark pointer/touch events so clicking opens portfolio cleanly
+    const devWatermarks = document.querySelectorAll('.dev-watermark');
+    for (let i = 0; i < devWatermarks.length; i++) {
+      const wm = devWatermarks[i];
+      ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+        wm.addEventListener(evt, (e) => e.stopPropagation());
       });
     }
 

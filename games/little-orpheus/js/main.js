@@ -606,6 +606,13 @@ btnPauseMenu.addEventListener('click', resetToMenu);
 btnEndRestart.addEventListener('click', () => startExpedition(S.actIndex));
 btnEndMenu.addEventListener('click', resetToMenu);
 
+// Isolate developer watermark pointer/touch events so clicking opens portfolio cleanly
+document.querySelectorAll('.dev-watermark').forEach((el) => {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    el.addEventListener(evt, (e) => e.stopPropagation());
+  });
+});
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     keys.left = keys.right = keys.jump = keys.glide = keys.action = false;

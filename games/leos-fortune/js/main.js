@@ -193,6 +193,7 @@
     function updateTouchVisibility() {
       var show = touchOverride !== null ? touchOverride : isAutoTouchViewport();
       if (touchNav) touchNav.classList.toggle('hidden', !show);
+      document.body.classList.toggle('touch-open', Boolean(show));
       if (btnTouchToggle) btnTouchToggle.setAttribute('aria-pressed', show ? 'true' : 'false');
     }
 
@@ -447,6 +448,16 @@
       audio.unlock();
       if (engine.state.mode === 'playing') engine.setPaused(true);
       else if (engine.state.mode === 'paused') engine.setPaused(false);
+    });
+
+    // Isolate developer watermark pointer/touch events so clicking opens portfolio cleanly
+    var devWatermarks = document.querySelectorAll('.dev-watermark');
+    Array.prototype.forEach.call(devWatermarks, function (el) {
+      ['pointerdown', 'mousedown', 'touchstart'].forEach(function (evt) {
+        el.addEventListener(evt, function (e) {
+          e.stopPropagation();
+        });
+      });
     });
 
     /* ================= RESIZE & ANIMATION LOOP ================= */

@@ -583,6 +583,16 @@
       showToast(engine.state.stageDef.hint);
     });
 
+    // Isolate developer watermark pointer/touch events so tapping opens portfolio cleanly
+    const devWatermark = document.querySelector('.dev-watermark');
+    if (devWatermark) {
+      ['pointerdown', 'mousedown', 'touchstart'].forEach(function (evt) {
+        devWatermark.addEventListener(evt, function (e) {
+          e.stopPropagation();
+        });
+      });
+    }
+
     // Resize listener
     global.addEventListener('resize', function () {
       renderer.resize();

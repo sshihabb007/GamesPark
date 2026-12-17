@@ -794,3 +794,122 @@ html, body {
     font-size: 14px;
   }
 }
+
+/* ==========================================================================
+   Developer Watermark & Ready Modal Credit (Warm Parchment Storybook Theme)
+   ========================================================================== */
+.dev-watermark {
+  position: absolute;
+  right: max(12px, var(--safe-right));
+  bottom: max(10px, var(--safe-bottom));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(251, 243, 224, 0.86);
+  border: 1px solid rgba(133, 98, 57, 0.44);
+  color: var(--ink-dark);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0.72;
+  pointer-events: auto;
+  touch-action: manipulation;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(21, 48, 54, 0.16);
+  transition: opacity 0.18s ease, transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.dev-watermark:hover,
+.dev-watermark:focus-visible {
+  opacity: 1;
+  background: rgba(255, 251, 240, 0.98);
+  border-color: rgba(44, 122, 136, 0.72);
+  color: #1c140e;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.dev-wm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2c7a88;
+  box-shadow: 0 0 7px rgba(44, 122, 136, 0.65);
+  flex-shrink: 0;
+}
+
+.touch-controls.is-visible ~ .dev-watermark {
+  top: calc(54px + var(--safe-top));
+  right: max(12px, var(--safe-right));
+  bottom: auto;
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  .dev-watermark,
+  .touch-controls.is-visible ~ .dev-watermark {
+    top: calc(102px + var(--safe-top));
+    right: max(10px, var(--safe-right));
+    bottom: auto;
+    font-size: 10px;
+    padding: 3px 9px;
+  }
+}
+
+@media (max-width: 700px) {
+  .dev-watermark,
+  .touch-controls.is-visible ~ .dev-watermark {
+    top: calc(92px + var(--safe-top));
+    right: max(10px, var(--safe-right));
+  }
+}
+
+@media (max-height: 460px) {
+  .dev-watermark,
+  .touch-controls.is-visible ~ .dev-watermark {
+    top: calc(80px + var(--safe-top));
+    right: max(10px, var(--safe-right));
+    bottom: auto;
+    font-size: 10px;
+    padding: 3px 9px;
+  }
+}
+
+.dev-credit {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(133, 98, 57, 0.22);
+  font-size: 11px;
+  color: #6a5646;
+  letter-spacing: 0.02em;
+}
+
+.dev-credit a {
+  color: #1f5c69;
+  font-weight: 700;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: color 0.15s ease;
+}
+
+.dev-credit a:hover,
+.dev-credit a:focus-visible {
+  color: #133942;
+  text-decoration: underline;
+  outline: none;
+}
+
+@media (max-height: 460px) {
+  .dev-credit {
+    margin-top: 6px;
+    padding-top: 5px;
+    font-size: 10px;
+  }
+}

@@ -3,7 +3,7 @@
 // Never intercepts localStorage, IndexedDB, POST requests, cross-origin URLs, or .apk downloads.
 
 const CACHE_PREFIX = 'gamespark-hub-static-';
-const CACHE_NAME = `${CACHE_PREFIX}v2.0.0`;
+const CACHE_NAME = `${CACHE_PREFIX}v2.1.0`;
 
 const CORE_SHELL_ASSETS = [
   './',

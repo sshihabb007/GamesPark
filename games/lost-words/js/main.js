@@ -921,6 +921,15 @@ if (btnEndChapters) {
   btnEndChapters.addEventListener('click', () => setUiPhase('ready'));
 }
 
+const devWatermark = document.querySelector('.dev-watermark');
+if (devWatermark) {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evtName) => {
+    devWatermark.addEventListener(evtName, (e) => {
+      e.stopPropagation();
+    });
+  });
+}
+
 // ==========================================================================
 // Resize & DPR Handling
 // ==========================================================================

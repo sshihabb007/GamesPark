@@ -61,6 +61,26 @@ const btnPauseRetryStage = document.getElementById('btn-pause-retry-stage');
 const btnEndRestart = document.getElementById('btn-end-restart');
 const btnEndMap = document.getElementById('btn-end-map');
 const touchControls = document.getElementById('touch-controls');
+const hudTopEl = document.querySelector('.hud-top');
+const devWatermark = document.querySelector('.dev-watermark');
+
+document.querySelectorAll('.dev-watermark, .dev-credit a').forEach((link) => {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    link.addEventListener(evt, (e) => {
+      e.stopPropagation();
+    });
+  });
+});
+
+function syncWatermarkPosition() {
+  if (!devWatermark || !hudTopEl) return;
+  const stageTop = worldEl ? worldEl.getBoundingClientRect().top : 0;
+  const hudRect = hudTopEl.getBoundingClientRect();
+  if (hudRect.height > 0) {
+    const clearTop = Math.max(56, Math.ceil(hudRect.bottom - stageTop + 8));
+    devWatermark.style.setProperty('--wm-top', `${clearTop}px`);
+  }
+}
 
 const renderer = new PrismRenderer(canvas);
 const audio = new RetroAudio();
@@ -262,6 +282,7 @@ function setUiPhase(next) {
   } else if (next === 'ended') {
     audio.stopBgm();
   }
+  syncWatermarkPosition();
 }
 
 function syncHud() {
@@ -385,6 +406,7 @@ function resetToReady() {
 function setTouchVisible(v) {
   document.body.classList.toggle('touch-open', Boolean(v));
   btnTouchToggle.setAttribute('aria-pressed', String(Boolean(v)));
+  syncWatermarkPosition();
 }
 
 function detectTouchDevice() {
@@ -538,6 +560,7 @@ storage.attachLifecycleFlush(() => {
 function resize() {
   const rect = worldEl.getBoundingClientRect();
   renderer.resize(rect.width || window.innerWidth, rect.height || window.innerHeight);
+  syncWatermarkPosition();
 }
 window.addEventListener('resize', resize);
 

@@ -469,6 +469,15 @@ btnResume.addEventListener('click', () => { if (uiPhase === 'paused') setUiPhase
 btnPauseRestart.addEventListener('click', () => startRun({ newSeed: true, stageIdx: 0 }));
 btnEndRestart.addEventListener('click', () => startRun({ newSeed: true, stageIdx: 0 }));
 
+const devWatermark = document.querySelector('.dev-watermark');
+if (devWatermark) {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evtName) => {
+    devWatermark.addEventListener(evtName, (e) => {
+      e.stopPropagation();
+    });
+  });
+}
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && uiPhase === 'playing') {
     setUiPhase('paused');

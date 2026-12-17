@@ -744,3 +744,85 @@ body.keypad-open .touch-keypad {
     padding: 6px 10px calc(env(safe-area-inset-bottom, 0px) + 8px);
   }
 }
+
+/* ==========================================================================
+   Developer Watermark & Ready-Screen Credit
+   ========================================================================== */
+.dev-watermark {
+  position: absolute;
+  top: var(--wm-top, calc(env(safe-area-inset-top, 0px) + 78px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(8, 13, 24, 0.74);
+  border: 1px solid rgba(78, 242, 255, 0.24);
+  color: rgba(244, 248, 255, 0.92);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0.74;
+  pointer-events: auto;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+  transition: opacity 160ms ease, transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.dev-watermark:hover,
+.dev-watermark:focus-visible {
+  opacity: 1;
+  background: rgba(14, 23, 42, 0.94);
+  border-color: rgba(78, 242, 255, 0.65);
+  color: #ffffff;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.dev-wm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px rgba(78, 242, 255, 0.85);
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .dev-watermark {
+    top: var(--wm-top, calc(env(safe-area-inset-top, 0px) + 80px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+    font-size: 10px;
+    padding: 3px 9px;
+  }
+}
+
+.dev-credit {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(180, 212, 255, 0.14);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.dev-credit a {
+  color: var(--cyan);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.dev-credit a:hover,
+.dev-credit a:focus-visible {
+  color: #b4f9ff;
+  text-decoration: underline;
+  outline: none;
+}

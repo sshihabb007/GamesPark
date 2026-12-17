@@ -75,6 +75,26 @@ const endBest = document.getElementById('end-best');
 const endKills = document.getElementById('end-kills');
 const endStreak = document.getElementById('end-streak');
 const keypadEl = document.getElementById('touch-keypad');
+const hudRightGroup = document.querySelector('.hud-right-group');
+const devWatermark = document.querySelector('.dev-watermark');
+
+document.querySelectorAll('.dev-watermark, .dev-credit a').forEach((link) => {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    link.addEventListener(evt, (e) => {
+      e.stopPropagation();
+    });
+  });
+});
+
+function syncWatermarkPosition() {
+  if (!devWatermark || !hudRightGroup || !worldEl) return;
+  const stageTop = worldEl.getBoundingClientRect().top;
+  const rightRect = hudRightGroup.getBoundingClientRect();
+  if (rightRect.height > 0) {
+    const clearTop = Math.max(56, Math.ceil(rightRect.bottom - stageTop + 8));
+    devWatermark.style.setProperty('--wm-top', `${clearTop}px`);
+  }
+}
 
 // Game subsystems
 const renderer = new SpaceRenderer(canvas);
@@ -324,6 +344,7 @@ function setKeypadVisible(visible) {
 function resizeWorld() {
   const rect = worldEl.getBoundingClientRect();
   renderer.resize(rect.width || window.innerWidth, rect.height || window.innerHeight);
+  syncWatermarkPosition();
 }
 
 function setUiPhase(next) {
@@ -340,6 +361,7 @@ function setUiPhase(next) {
     syncProgressFromState({ inProgress: true, touch: true });
     persistSave();
   }
+  syncWatermarkPosition();
 }
 
 function showWaveToast(wave) {

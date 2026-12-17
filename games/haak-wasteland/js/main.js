@@ -185,6 +185,7 @@ function isTouchEnvironment() {
 function updateTouchVisibility() {
   const show = touchOverride !== null ? touchOverride : isTouchEnvironment();
   touchControlsEl.classList.toggle('is-visible', show);
+  document.body.classList.toggle('has-touch-controls', show);
   btnTouchToggle.setAttribute('aria-pressed', show ? 'true' : 'false');
 }
 
@@ -602,6 +603,16 @@ btnTouchToggle.addEventListener('click', () => {
   touchOverride = !currentlyVisible;
   updateTouchVisibility();
 });
+
+// Isolate developer watermark pointer/touch events so tapping opens portfolio without slash/hook
+const devWatermark = document.querySelector('.dev-watermark');
+if (devWatermark) {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    devWatermark.addEventListener(evt, (e) => {
+      e.stopPropagation();
+    });
+  });
+}
 
 // ==========================================================================
 // Input Assembly & Main Fixed-Timestep Loop

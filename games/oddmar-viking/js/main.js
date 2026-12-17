@@ -281,6 +281,7 @@ function updateTouchVisibility() {
       ? touchOverride
       : detectTouchDevice() || window.innerWidth <= 960;
   touchControls.classList.toggle('is-visible', show && uiPhase === 'playing');
+  document.body.classList.toggle('touch-open', Boolean(show));
   btnTouchToggle.setAttribute('aria-pressed', String(show));
 }
 
@@ -728,6 +729,13 @@ btnPauseRetry.addEventListener('click', () => startRun(S.stageIndex));
 btnPauseMenu.addEventListener('click', resetToTitle);
 btnEndRestart.addEventListener('click', () => startRun(S.status === 'victory' ? 0 : S.stageIndex));
 btnEndMenu.addEventListener('click', resetToTitle);
+
+// Isolate developer watermark pointer/touch events so clicking opens portfolio cleanly
+document.querySelectorAll('.dev-watermark').forEach((el) => {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    el.addEventListener(evt, (e) => e.stopPropagation());
+  });
+});
 
 // Resize Handling
 function resize() {

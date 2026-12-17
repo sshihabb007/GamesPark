@@ -138,6 +138,25 @@ const boardCanvas = document.getElementById('board-canvas');
 const dragCanvas = document.getElementById('drag-canvas');
 const statusToast = document.getElementById('status-toast');
 const srStatus = document.getElementById('sr-status');
+const hudBar = document.querySelector('.bb-hud');
+const devWatermark = document.querySelector('.dev-watermark');
+
+document.querySelectorAll('.dev-watermark, .dev-credit a').forEach((link) => {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    link.addEventListener(evt, (e) => {
+      e.stopPropagation();
+    });
+  });
+});
+
+function syncWatermarkPosition() {
+  if (!devWatermark || !hudBar) return;
+  const hudRect = hudBar.getBoundingClientRect();
+  if (hudRect.height > 0) {
+    const clearTop = Math.max(56, Math.ceil(hudRect.bottom + 6));
+    devWatermark.style.setProperty('--wm-top', `${clearTop}px`);
+  }
+}
 
 // HUD
 const btnMenu = document.getElementById('btn-menu');
@@ -369,6 +388,7 @@ function resizeStage() {
 
   renderer.resizeBoard(boardSize, S.mode);
   renderAllTraySlots();
+  syncWatermarkPosition();
 }
 
 // ==========================================================================

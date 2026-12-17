@@ -596,3 +596,121 @@ body.touch-open .touch-controls {
     padding: 7px 9px;
   }
 }
+
+/* ==========================================================================
+   Developer Watermark & Ready Modal Credit
+   ========================================================================== */
+.dev-watermark {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(11, 8, 24, 0.72);
+  border: 1px solid rgba(62, 242, 255, 0.34);
+  color: #e6faff;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0.72;
+  pointer-events: auto;
+  touch-action: manipulation;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+  transition: opacity 0.18s ease, transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.dev-watermark:hover,
+.dev-watermark:focus-visible {
+  opacity: 1;
+  background: rgba(20, 14, 42, 0.94);
+  border-color: rgba(62, 242, 255, 0.75);
+  color: #ffffff;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.dev-wm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px rgba(62, 242, 255, 0.85);
+  flex-shrink: 0;
+}
+
+body.touch-open .dev-watermark {
+  top: calc(52px + env(safe-area-inset-top, 0px));
+  right: max(10px, env(safe-area-inset-right, 0px));
+  bottom: auto;
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  .dev-watermark {
+    top: calc(52px + env(safe-area-inset-top, 0px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+    bottom: auto;
+    font-size: 10px;
+    padding: 3px 9px;
+  }
+}
+
+@media (max-width: 520px) {
+  .dev-watermark,
+  body.touch-open .dev-watermark {
+    top: calc(46px + env(safe-area-inset-top, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (max-height: 460px) {
+  .dev-watermark,
+  body.touch-open .dev-watermark {
+    top: calc(46px + env(safe-area-inset-top, 0px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+    bottom: auto;
+    font-size: 10px;
+    padding: 3px 9px;
+  }
+}
+
+.dev-credit {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(62, 242, 255, 0.16);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.dev-credit a {
+  color: #7ef6ff;
+  font-weight: 700;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: color 0.15s ease;
+}
+
+.dev-credit a:hover,
+.dev-credit a:focus-visible {
+  color: #ffffff;
+  text-decoration: underline;
+  outline: none;
+}
+
+@media (max-height: 460px) {
+  .dev-credit {
+    margin-top: 6px;
+    padding-top: 5px;
+    font-size: 10px;
+  }
+}

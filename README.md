@@ -1,89 +1,280 @@
-# MHS Arcade · GamesPark — Unified 30-Game Hub Dashboard
+<p align="center">
+  <a href="https://sshihabb007.github.io/GamesPark/">
+    <img src="assets/hub-icon.png" alt="MHS Arcade · GamesPark Logo" width="128" />
+  </a>
+</p>
 
-A single, standalone HTML5/CSS3/Tailwind/JS Game Hub Dashboard unifying **30 playable web games** across Action, Platformer, Metroidvania, Puzzle, Endless & Flight, Arcade Math, and Driving — complete with a responsive Desktop/Tablet/Mobile interface, horizontally scrollable 30-title Featured Spotlight, embedded Fullscreen Play Theatre, live high-score telemetry, dark/light themes, favorites, search/filtering, and offline signed Android APK downloads.
+<h1 align="center">MHS Arcade · GamesPark</h1>
 
-## Included 30 Games & Android APKs
+<p align="center">
+  <strong>A unified, zero-build HTML5 / Tailwind / Canvas Game Hub featuring 30 playable high-graphics browser games, a built-in Fullscreen Play Theatre, 4-layer durable offline persistence, and v2-signed offline Android APKs — tuned for Desktop, Tablet, and Mobile.</strong>
+</p>
 
-| # | Game | Category | Genre | Web Bundle | Signed Offline Android APK |
-| :-: | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Super Mario: Prism Kingdom** | `platformer` | Platformer (8 Worlds + Boss) | `games/super-mario/` | `downloads/SuperMario-v1.0.0.apk` (2.57 MB) |
-| 2 | **SpaceShootMath** | `arcade` | Orbital Arcade Math | `games/space-shoot-math/` | `downloads/SpaceShootMath-v1.0.0.apk` (2.67 MB) |
-| 3 | **Dhaka 999: N3 Ambulance Rush** | `driving` | Top-Down Emergency Driving (EN / বাংলা) | `games/dhaka-999/` | `downloads/Dhaka999-AmbulanceRush.apk` (0.17 MB) |
-| 4 | **Block Buster: Hex & Square** | `puzzle` | Geometric Block Puzzle (Square + Hex) | `games/block-buster/` | Instant Web Play |
-| 5 | **Color Arrow Escape** | `puzzle` | Untangling Arrow Maze Puzzle | `games/color-arrow-escape/` | Instant Web Play |
-| 6 | **Lost Crown: Sands of Time** | `metroidvania` | Persian Dual-Scimitar Metroidvania | `games/lost-crown/` | Instant Web Play |
-| 7 | **Cannoli Fury 2** | `action` | 1940s Comic Gangster 360° Shooter | `games/cannoli-fury/` | Instant Web Play |
-| 8 | **Neon Rage 4** | `action` | 2.5D Neon-Noir Belt-Scroller Brawler | `games/neon-rage/` | Instant Web Play |
-| 9 | **Yomi Blade** | `action` | Kurosawa Monochrome Samurai Duel | `games/yomi-blade/` | Instant Web Play |
-| 10 | **Shank Fury 2** | `action` | Comic-Noir Aerial Juggle Brawler | `games/shank-fury/` | Instant Web Play |
-| 11 | **Little Orpheus: Core Quest** | `platformer` | Technicolor Cosmonaut Jungle Platformer | `games/little-orpheus/` | Instant Web Play |
-| 12 | **Unruly Heroes: Jade Path** | `action` | Chinese Mythology Kung-Fu Platformer | `games/unruly-heroes/` | Instant Web Play |
-| 13 | **Oddmar: Viking Forest** | `platformer` | Hand-Painted Nordic Mushroom Platformer | `games/oddmar-viking/` | Instant Web Play |
-| 14 | **Huntdown: Neon Bounty** | `action` | 16-Bit Cyberpunk Cover Run-and-Gun | `games/huntdown-cyber/` | Instant Web Play |
-| 15 | **Leo's Fortune: Gold Trail** | `platformer` | Inflate-Float Physics Slope Platformer | `games/leos-fortune/` | Instant Web Play |
-| 16 | **Dead Cells: Crypt Run** | `metroidvania` | Torchlit Dungeon Roguelite Action | `games/dead-cells-crypt/` | Instant Web Play |
-| 17 | **Teslagrad: Polarity Tower** | `puzzle` | Steampunk Electromagnetic Polarity Puzzle | `games/teslagrad-spark/` | Instant Web Play |
-| 18 | **GRIS: Watercolor Bloom** | `platformer` | Watercolor Color-Restoration Platformer | `games/gris-bloom/` | Instant Web Play |
-| 19 | **Never Alone: Spirit Fox** | `platformer` | Arctic Tundra & Spirit Fox Platformer | `games/never-alone/` | Instant Web Play |
-| 20 | **Lost Words: Living Journal** | `puzzle` | Interactive Storybook Word Platformer | `games/lost-words/` | Instant Web Play |
-| 21 | **Dead Rain 2: Storm Outbreak** | `action` | Rain-Lashed Zombie Combat Platformer | `games/dead-rain/` | Instant Web Play |
-| 22 | **Ebenezer: Phantom London** | `metroidvania` | Victorian Gothic Ghost-Ally Metroidvania | `games/ebenezer-ghosts/` | Instant Web Play |
-| 23 | **NyxQuest: Wings of Sun** | `platformer` | Greek Desert Flight & Telekinesis | `games/nyxquest-wings/` | Instant Web Play |
-| 24 | **Little Nightmares: Lantern Run** | `puzzle` | Dynamic-Lantern Stealth Horror Platformer | `games/little-nightmares/` | Instant Web Play |
-| 25 | **Ninja Arashi: Shadow Blade** | `action` | Silhouette Shinobi Dash-Slash Action | `games/ninja-arashi/` | Instant Web Play |
-| 26 | **Alto's Adventure: Alpine Rush** | `endless` | Alpine Snowboarding Endless Runner | `games/altos-adventure/` | Instant Web Play |
-| 27 | **Grimvalor: Dark Citadel** | `metroidvania` | Dark-Fantasy Souls-Like Hack-and-Slash | `games/grimvalor-souls/` | Instant Web Play |
-| 28 | **Typoman: Living Letters** | `puzzle` | Ink-Silhouette Letter-Block Word Puzzle | `games/typoman-words/` | Instant Web Play |
-| 29 | **HAAK: Hook of Ruins** | `metroidvania` | Neon-Cyber Energy Grapple Metroidvania | `games/haak-wasteland/` | Instant Web Play |
-| 30 | **Grayland: Noir Wings** | `endless` | Silhouetted Noir Bird Flight Adventure | `games/grayland-flight/` | Instant Web Play |
+<p align="center">
+  <a href="https://sshihabb007.github.io/GamesPark/">
+    <img src="https://img.shields.io/badge/Live_Arcade-GamesPark-06b6d4?style=flat-square&logo=googlechrome&logoColor=white" alt="Live Arcade" />
+  </a>
+  <img src="https://img.shields.io/badge/Playable_Games-30_Titles-22c55e?style=flat-square" alt="30 Playable Games" />
+  <img src="https://img.shields.io/badge/Stack-HTML5_%7C_Tailwind_%7C_Canvas-3b82f6?style=flat-square" alt="HTML5 Tailwind Canvas" />
+  <img src="https://img.shields.io/badge/Devices-Desktop_%7C_Tablet_%7C_Mobile-f59e0b?style=flat-square" alt="Mobile and Tablet Ready" />
+  <img src="https://img.shields.io/badge/Persistence-4--Layer_Offline_Cache-8b5cf6?style=flat-square" alt="4-Layer Offline Cache" />
+  <a href="https://github.com/sshihabb007/GamesPark/releases">
+    <img src="https://img.shields.io/badge/Version-v2.0.0-e11d48?style=flat-square" alt="Version v2.0.0" />
+  </a>
+  <img src="https://img.shields.io/badge/License-MIT-a855f7?style=flat-square" alt="MIT License" />
+</p>
 
-## Dashboard Features
+<p align="center">
+  <a href="https://sshihabb007.github.io/GamesPark/">
+    <img src="https://img.shields.io/badge/%E2%96%B6%20PLAY%20LIVE%20NOW-sshihabb007.github.io%2FGamesPark-00b4d8?style=for-the-badge" alt="Play Live Now on GamesPark" />
+  </a>
+</p>
 
-- **Featured Spotlight Hero** with a sleek horizontally scrollable 30-title snap switcher, prev/next buttons, touch-swipe navigation, live `1 / 30` indicator, a live cached progress strip (`Current Stage`, `Best Score`, `Plays`, `Cleared`), and one-click Play / Continue / Full Tab / APK actions.
-- **Built-In Play Theatre** — launch any game inside an embedded stage (full-bleed `100dvh` on tablets and mobile phones) with a toggleable Controls drawer, Restart, Fullscreen, live `GAMESPARK_STATS_UPDATE` telemetry sync, and automatic audio/loop teardown on exit.
-- **Durable Multi-Layer Caching & Save Vault (`💾 Saves`)** — mirrors Hub preferences (`theme`, `favorites`, `recents`) and all 30 games' save slots across `localStorage`, **IndexedDB (`gamespark_cache_v1` / `saves`)**, and optional native **Android APK WebView bridges** (`window.GamesParkStorage` / `window.AndroidStorage`). Automatically hydrates cleared or stale browser storage on load/resume, shows cached current stage & `▶ Continue` buttons across Hero, Cards, and Details, and includes one-click **Export Backup (`.json`)** and non-destructive **Import Backup (`.json`)**.
-- **Offline-First Service Worker (`sw.js`)** — caches static Hub and same-origin game assets with Cache-First / Stale-While-Revalidate strategies on `https:` and `localhost` (safely skipped on `file://` and restricted WebViews) without interfering with `localStorage` or IndexedDB saves.
-- **Live Telemetry Strip & Multi-Tab Sync** — aggregates playable count (30 titles), ready APKs, combined high scores, and favorites; updates instantaneously across Play Theatre (`postMessage`), Full Tabs (`storage` events), and WebView resumes (`focus` / `visibilitychange`).
-- **Search, Filter & Sort** — press `/` to search by title, genre, or tag; filter across `All Games`, `Action`, `Platformer`, `Metroidvania`, `Puzzle`, `Endless & Flight`, `Arcade Math`, `Driving`, `Favorites ♥`, and `Recently Played` with live badge counts and horizontal touch scrolling on mobile/tablet; sort by Featured, Title (A–Z), or Your Best Score.
-- **Desktop, Tablet & Mobile Responsive** — fluid 3 / 2 / 1-column grids, landscape phone layout tuning, and touch-friendly `>=44px` controls throughout.
-- **Dark & Light Themes** — persisted durably across Browser + IndexedDB + APK Bridge.
-- **Offline Android APK Center** — direct download buttons for all 3 v2-signed offline APKs (Android 7.0+ / API 24–35).
+<p align="center">
+  <a href="#visual-gameplay-showcase">Visual Showcase</a> &bull;
+  <a href="#complete-30-game-library">30-Game Library</a> &bull;
+  <a href="#key-features">Key Features</a> &bull;
+  <a href="#offline-signed-android-apks">Android APKs</a> &bull;
+  <a href="#quick-start--self-hosting">Quick Start</a> &bull;
+  <a href="#developer--author">Developer</a>
+</p>
 
-## Quick Start
+---
 
-### Option 1 — XAMPP (Apache)
-Start Apache in XAMPP and open:
-```text
-http://localhost/REA/GamesPark/
-```
+## Visual Gameplay Showcase
 
-### Option 2 — Local Static Server (Node or Python)
+All screenshots below are real `960×540` live gameplay captures from the hub. Click any screenshot or **Play Online** link to jump straight into the game in your browser.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://sshihabb007.github.io/GamesPark/games/super-mario/">
+        <img src="assets/covers/super-mario.jpg" alt="Super Mario: Prism Kingdom gameplay" width="100%" />
+      </a>
+      <br />
+      <strong>Super Mario: Prism Kingdom</strong><br />
+      <sub>Platformer &bull; 8 Worlds + Boss &bull; Android APK</sub><br />
+      <a href="https://sshihabb007.github.io/GamesPark/games/super-mario/"><strong>&#9654; Play Online</strong></a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://sshihabb007.github.io/GamesPark/games/block-buster/">
+        <img src="assets/covers/block-buster.jpg" alt="Block Buster: Hex &amp; Square gameplay" width="100%" />
+      </a>
+      <br />
+      <strong>Block Buster: Hex &amp; Square</strong><br />
+      <sub>Puzzle &bull; 10&times;10 Square &amp; 61-Cell Hex</sub><br />
+      <a href="https://sshihabb007.github.io/GamesPark/games/block-buster/"><strong>&#9654; Play Online</strong></a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://sshihabb007.github.io/GamesPark/games/color-arrow-escape/">
+        <img src="assets/covers/color-arrow-escape.jpg" alt="Color Arrow Escape gameplay" width="100%" />
+      </a>
+      <br />
+      <strong>Color Arrow Escape</strong><br />
+      <sub>Puzzle &bull; 100% Solvable Arrow Mazes</sub><br />
+      <a href="https://sshihabb007.github.io/GamesPark/games/color-arrow-escape/"><strong>&#9654; Play Online</strong></a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://sshihabb007.github.io/GamesPark/games/leos-fortune/">
+        <img src="assets/covers/leos-fortune.jpg" alt="Leo's Fortune: Gold Trail gameplay" width="100%" />
+      </a>
+      <br />
+      <strong>Leo's Fortune: Gold Trail</strong><br />
+      <sub>Platformer &bull; Inflate-Float Slope Physics</sub><br />
+      <a href="https://sshihabb007.github.io/GamesPark/games/leos-fortune/"><strong>&#9654; Play Online</strong></a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://sshihabb007.github.io/GamesPark/games/gris-bloom/">
+        <img src="assets/covers/gris-bloom.jpg" alt="GRIS: Watercolor Bloom gameplay" width="100%" />
+      </a>
+      <br />
+      <strong>GRIS: Watercolor Bloom</strong><br />
+      <sub>Platformer &bull; Watercolor Color Restoration</sub><br />
+      <a href="https://sshihabb007.github.io/GamesPark/games/gris-bloom/"><strong>&#9654; Play Online</strong></a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://sshihabb007.github.io/GamesPark/games/altos-adventure/">
+        <img src="assets/covers/altos-adventure.jpg" alt="Alto's Adventure: Alpine Rush gameplay" width="100%" />
+      </a>
+      <br />
+      <strong>Alto's Adventure: Alpine Rush</strong><br />
+      <sub>Endless &bull; Backflips &amp; Day-Night Skies</sub><br />
+      <a href="https://sshihabb007.github.io/GamesPark/games/altos-adventure/"><strong>&#9654; Play Online</strong></a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://sshihabb007.github.io/GamesPark/games/lost-crown/">
+        <img src="assets/covers/lost-crown.jpg" alt="Lost Crown: Sands of Time gameplay" width="100%" />
+      </a>
+      <br />
+      <strong>Lost Crown: Sands of Time</strong><br />
+      <sub>Metroidvania &bull; Dual Scimitars &amp; Parry</sub><br />
+      <a href="https://sshihabb007.github.io/GamesPark/games/lost-crown/"><strong>&#9654; Play Online</strong></a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://sshihabb007.github.io/GamesPark/games/yomi-blade/">
+        <img src="assets/covers/yomi-blade.jpg" alt="Yomi Blade gameplay" width="100%" />
+      </a>
+      <br />
+      <strong>Yomi Blade</strong><br />
+      <sub>Action &bull; Kurosawa Monochrome Duels</sub><br />
+      <a href="https://sshihabb007.github.io/GamesPark/games/yomi-blade/"><strong>&#9654; Play Online</strong></a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://sshihabb007.github.io/GamesPark/games/ninja-arashi/">
+        <img src="assets/covers/ninja-arashi.jpg" alt="Ninja Arashi: Shadow Blade gameplay" width="100%" />
+      </a>
+      <br />
+      <strong>Ninja Arashi: Shadow Blade</strong><br />
+      <sub>Action &bull; Silhouette Shinobi Dash-Slash</sub><br />
+      <a href="https://sshihabb007.github.io/GamesPark/games/ninja-arashi/"><strong>&#9654; Play Online</strong></a>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Complete 30-Game Library
+
+Every title runs immediately in modern Desktop, Tablet, and Mobile browsers via the [**GamesPark Hub**](https://sshihabb007.github.io/GamesPark/) or its direct standalone URL below — complete with automatic progress caching, touch controls, and keyboard/mouse bindings.
+
+### Originals & Arcade *(3 Titles — Signed Offline Android APKs Included)*
+
+| # | Game | Genre | Highlight | Play Live | Android APK |
+| :-: | :--- | :--- | :--- | :-: | :--- |
+| 1 | **Super Mario: Prism Kingdom** | Platformer | 8 themed parallax worlds, Secret Sapphire Coin Vault, Fire Flower &amp; Star power-ups, wall-jump, and King Magma Bowser boss fight | [▶ Play](https://sshihabb007.github.io/GamesPark/games/super-mario/) | [`SuperMario-v1.0.0.apk`](downloads/SuperMario-v1.0.0.apk) *(2.57 MB)* |
+| 2 | **SpaceShootMath** | Arcade Math | High-velocity orbital mental-math shooter with 5 Campaign waves + Endless mode, ×8 combos, golden plasma meteors, and mobile 4×3 keypad | [▶ Play](https://sshihabb007.github.io/GamesPark/games/space-shoot-math/) | [`SpaceShootMath-v1.0.0.apk`](downloads/SpaceShootMath-v1.0.0.apk) *(2.67 MB)* |
+| 3 | **Dhaka 999: N3 Ambulance Rush** | Driving *(EN / বাংলা)* | Cel-shaded Dhaka–Mymensingh N3 highway rush from Banani to Joydebpur with traffic-parting 999 siren boost &amp; live EN/বাংলা switching | [▶ Play](https://sshihabb007.github.io/GamesPark/games/dhaka-999/) | [`Dhaka999-AmbulanceRush.apk`](downloads/Dhaka999-AmbulanceRush.apk) *(0.17 MB)* |
+
+### Puzzle *(6 Titles)*
+
+| # | Game | Genre | Highlight | Play Live |
+| :-: | :--- | :--- | :--- | :-: |
+| 4 | **Block Buster: Hex &amp; Square** | Puzzle | Dual 10×10 Square &amp; 61-cell 3-axis Honeycomb Hexagon boards, 90°/60° piece rotation, frosted Ice Blocks, Blast Bombs &amp; 6 procedural skins | [▶ Play](https://sshihabb007.github.io/GamesPark/games/block-buster/) |
+| 5 | **Color Arrow Escape** | Puzzle | 100% DAG-verified solvable colored arrow mazes up to 24×28 Viral Master grids with path-following slither exits, zoom/pan &amp; smart Hints | [▶ Play](https://sshihabb007.github.io/GamesPark/games/color-arrow-escape/) |
+| 6 | **Teslagrad: Polarity Tower** | Puzzle | Hand-painted European steampunk Tesla Tower with Red (+)/Blue (−) electromagnetic attract/repel cloak &amp; electric blink-dash | [▶ Play](https://sshihabb007.github.io/GamesPark/games/teslagrad-spark/) |
+| 7 | **Lost Words: Living Journal** | Puzzle | Playable open watercolor diary where dragging `RISE`, `BREAK`, `BRIGHT` &amp; `REPAIR` reshapes handwritten ink obstacles | [▶ Play](https://sshihabb007.github.io/GamesPark/games/lost-words/) |
+| 8 | **Little Nightmares: Lantern Run** | Puzzle | Shadowed ship corridors in a yellow raincoat with a flickering radial brass lighter, table-hiding stealth, crates &amp; searchlights | [▶ Play](https://sshihabb007.github.io/GamesPark/games/little-nightmares/) |
+| 9 | **Typoman: Living Letters** | Puzzle | Foggy ink-silhouette industrial ruins where pushing and swapping physical 3D Letter Blocks spells `ON`, `UP`, `OPEN`, `RISE` &amp; `BRIDGE` | [▶ Play](https://sshihabb007.github.io/GamesPark/games/typoman-words/) |
+
+### Action & Brawlers *(8 Titles)*
+
+| # | Game | Genre | Highlight | Play Live |
+| :-: | :--- | :--- | :--- | :-: |
+| 10 | **Cannoli Fury 2** | Action | Hand-inked 1940s gangster warehouses with 360° aim, Tommy Gun, Shotgun, grenades, flying brass shells &amp; explosive barrel chains | [▶ Play](https://sshihabb007.github.io/GamesPark/games/cannoli-fury/) |
+| 11 | **Neon Rage 4** | Action | 2.5D neon-noir belt-scroller street brawler with depth-lane movement, punch-kick chains, flying jump-kicks &amp; Electric Guitar AoE | [▶ Play](https://sshihabb007.github.io/GamesPark/games/neon-rage/) |
+| 12 | **Yomi Blade** | Action | Rain-swept Kurosawa monochrome katana duels with subtle film grain, tactical stamina &amp; last-instant directional parry staggers | [▶ Play](https://sshihabb007.github.io/GamesPark/games/yomi-blade/) |
+| 13 | **Shank Fury 2** | Action | Gritty comic-noir scrapyard brawler chaining dual knives, heavy machete swings, chain-whip aerial `JUGGLE`s &amp; flashing red `!` counters | [▶ Play](https://sshihabb007.github.io/GamesPark/games/shank-fury/) |
+| 14 | **Unruly Heroes: Jade Path** | Action | Painterly misty Chinese mountain pagodas with golden Monkey King staff combos, whirlwind air-spins &amp; mythical guardian boss | [▶ Play](https://sshihabb007.github.io/GamesPark/games/unruly-heroes/) |
+| 15 | **Huntdown: Neon Bounty** | Action | 16-bit rain-soaked cyberpunk bounty run-and-gun with tactical crate cover ducking, shotgun/plasma drops &amp; sector boss fights | [▶ Play](https://sshihabb007.github.io/GamesPark/games/huntdown-cyber/) |
+| 16 | **Dead Rain 2: Storm Outbreak** | Action | Lightning-lit urban storm platformer fighting tree-infected zombies with pipe-blade melee combos, pump-shotgun blasts &amp; jump-kicks | [▶ Play](https://sshihabb007.github.io/GamesPark/games/dead-rain/) |
+| 17 | **Ninja Arashi: Shadow Blade** | Action | High-contrast crimson moonlit pagoda silhouette shinobi action with wall-slides, razor shurikens &amp; lightning dash-slash cleaves | [▶ Play](https://sshihabb007.github.io/GamesPark/games/ninja-arashi/) |
+
+### Platformers & Adventures *(6 Titles)*
+
+| # | Game | Genre | Highlight | Play Live |
+| :-: | :--- | :--- | :--- | :-: |
+| 18 | **Little Orpheus: Core Quest** | Platformer | Retro-Soviet technicolor subterranean dino-jungle expedition with hold-to-open parachute gliding, vine swings &amp; rolling boulders | [▶ Play](https://sshihabb007.github.io/GamesPark/games/little-orpheus/) |
+| 19 | **Oddmar: Viking Forest** | Platformer | Hand-painted Nordic pine canopy with bioluminescent giant mushroom super-bounces, heavy Viking shield-slams &amp; battle-axe slashes | [▶ Play](https://sshihabb007.github.io/GamesPark/games/oddmar-viking/) |
+| 20 | **Leo's Fortune: Gold Trail** | Platformer | Mossy steampunk physics platformer with inflate-to-float balloon gliding &amp; heavy-drop curved slope momentum | [▶ Play](https://sshihabb007.github.io/GamesPark/games/leos-fortune/) |
+| 21 | **GRIS: Watercolor Bloom** | Platformer | Ethereal watercolor bloom restoring Monochrome &rarr; Crimson &rarr; Emerald &rarr; Azure &rarr; Gold with Heavy Stone Block &amp; star-wings | [▶ Play](https://sshihabb007.github.io/GamesPark/games/gris-bloom/) |
+| 22 | **Never Alone: Spirit Fox** | Platformer | Aurora-lit Arctic tundra alongside a luminous Spirit Fox that reveals spirit platforms, blizzard crouch-bracing &amp; ice-breaking bola | [▶ Play](https://sshihabb007.github.io/GamesPark/games/never-alone/) |
+| 23 | **NyxQuest: Wings of Sun** | Platformer | Sun-drenched Greek desert wing-gliding on warm updraft thermals plus golden Zeus Telekinesis to shift marble pillars &amp; redirect fireballs | [▶ Play](https://sshihabb007.github.io/GamesPark/games/nyxquest-wings/) |
+
+### Metroidvania & Gothic *(5 Titles)*
+
+| # | Game | Genre | Highlight | Play Live |
+| :-: | :--- | :--- | :--- | :-: |
+| 24 | **Lost Crown: Sands of Time** | Metroidvania | Sunlit Persian sandstone temple ruins with glowing cyan dual-scimitar slash arcs, wall-jumps, air-dashes &amp; timed golden parries | [▶ Play](https://sshihabb007.github.io/GamesPark/games/lost-crown/) |
+| 25 | **Dead Cells: Crypt Run** | Metroidvania | Torchlit stone crypt roguelite run with i-frame dodge-roll, sword/bow/grenade loadout, blue Cell drops &amp; Elite Warden boss | [▶ Play](https://sshihabb007.github.io/GamesPark/games/dead-cells-crypt/) |
+| 26 | **Ebenezer: Phantom London** | Metroidvania | Snowy gas-lit Victorian London beneath Big Ben with enchanted cane slashes, summonable Spectral Ghost ally &amp; iron-gate phase-dash | [▶ Play](https://sshihabb007.github.io/GamesPark/games/ebenezer-ghosts/) |
+| 27 | **Grimvalor: Dark Citadel** | Metroidvania | Dark-fantasy souls-like citadel with 3-hit greatsword combos, charge-cleaves, perfect shadow-dodges, Soul Flasks &amp; Guardian Knight | [▶ Play](https://sshihabb007.github.io/GamesPark/games/grimvalor-souls/) |
+| 28 | **HAAK: Hook of Ruins** | Metroidvania | Post-apocalyptic neon-cyber wasteland with overhead Energy Grappling Claw swings, switch pulls, air-dashes &amp; plasma blade combat | [▶ Play](https://sshihabb007.github.io/GamesPark/games/haak-wasteland/) |
+
+### Endless & Flight *(2 Titles)*
+
+| # | Game | Genre | Highlight | Play Live |
+| :-: | :--- | :--- | :--- | :-: |
+| 29 | **Alto's Adventure: Alpine Rush** | Endless &amp; Flight | Smooth Bezier alpine snow slopes with one-touch jump &amp; backflip speed boosts, bunting-rope grinds, llamas &amp; dynamic day-to-night weather | [▶ Play](https://sshihabb007.github.io/GamesPark/games/altos-adventure/) |
+| 30 | **Grayland: Noir Wings** | Endless &amp; Flight | Silhouetted rainy twilight bird flight past swaying cranes, sweeping factory lasers &amp; shadow-crows across 4 atmospheric noir zones | [▶ Play](https://sshihabb007.github.io/GamesPark/games/grayland-flight/) |
+
+---
+
+## Key Features
+
+### Built-In Fullscreen Play Theatre & Responsive Design
+- **Embedded Fullscreen Play Theatre:** Launch any of the 30 titles inside the Hub without leaving the dashboard (full-bleed `100dvh` on tablets and phones), complete with a slide-out **Controls** reference drawer, instant **Restart**, true **Fullscreen**, **Open Full Tab**, and clean audio/loop teardown on exit.
+- **Desktop, Tablet & Mobile Ready:** Fluid 3 / 2 / 1-column library grids, HiDPI `<canvas>` scaling across all 30 games, landscape phone layout tuning, and dedicated multi-touch virtual gamepads / numeric keypads / drag-to-play controls (`≥44px` touch targets).
+- **Rich Discovery & Personalization:** Horizontally scrollable `1 / 30` Featured Spotlight with prev/next arrows and touch swipe, **10 live-counted category filter pills** (`All Games`, `Action`, `Platformer`, `Metroidvania`, `Puzzle`, `Endless & Flight`, `Arcade Math`, `Driving`, `Favorites ♥`, `Recently Played`), instant `/` search, 3 sort modes (`Featured`, `Title A–Z`, `Your Best Score`), and persisted **Dark & Light Hub themes**.
+
+### 4-Layer Browser & Android APK Persistence + Save Vault (`💾 Saves`)
+Every single standalone game ships with a self-contained storage layer backed by the Hub's **Save Vault**:
+1. **Synchronous `localStorage`:** Instant zero-latency reads/writes for current stage, high score, play count, unlocks, and mid-board puzzle state (`Block Buster` & `Color Arrow Escape`).
+2. **Durable IndexedDB Mirror (`gamespark_cache_v1`):** Automatically mirrors Hub preferences and all 30 game save slots so cleared or stale browser `localStorage` auto-hydrates on load or resume.
+3. **Optional Native Android APK WebView Bridge (`window.AndroidStorage` / `window.GamesParkStorage`):** Seamlessly persists saves inside offline Android WebView wrappers.
+4. **Live Iframe & Multi-Tab Sync (`GAMESPARK_STATS_UPDATE` + `storage` events):** Updates Hub telemetry, combined high scores, and `▶ Continue · Stage X` badges in real time while playing in the Theatre or full tabs — plus automatic lifecycle flushes on pause, `visibilitychange`, `pagehide`, and `beforeunload`.
+- **Save Vault Backup & Offline Service Worker (`sw.js`):** Open **`💾 Saves`** in the topbar to inspect per-game saves, export a portable `.json` backup, or non-destructively import & merge saves across devices. An offline-first **Service Worker (`sw.js`)** caches static Hub and game assets (`Cache-First` for media, `Stale-While-Revalidate` for code) without interfering with `localStorage`, IndexedDB, or `.apk` downloads.
+
+---
+
+## Offline Signed Android APKs
+
+Three flagship hub originals also ship as standalone, **v2-signed offline Android `.apk`** packages (Android 7.0+ / API 24–35) with touch controls and haptics — zero internet required after install:
+
+| Game | Package ID | APK File | Size |
+| :--- | :--- | :--- | :-: |
+| **Super Mario: Prism Kingdom** | `com.supermario.prism` | [`downloads/SuperMario-v1.0.0.apk`](downloads/SuperMario-v1.0.0.apk) | `2.57 MB` |
+| **SpaceShootMath** | `com.spaceshootmath.game` | [`downloads/SpaceShootMath-v1.0.0.apk`](downloads/SpaceShootMath-v1.0.0.apk) | `2.67 MB` |
+| **Dhaka 999: N3 Ambulance Rush** | `com.carambu.dhaka999` | [`downloads/Dhaka999-AmbulanceRush.apk`](downloads/Dhaka999-AmbulanceRush.apk) | `0.17 MB` |
+
+---
+
+## Quick Start & Self-Hosting
+
+### Option 1 — Play Online Immediately *(Recommended)*
+No download or installation required — launch all 30 games directly on GitHub Pages:
+
+> **Live Arcade Hub:** [**https://sshihabb007.github.io/GamesPark/**](https://sshihabb007.github.io/GamesPark/)
+
+### Option 2 — Run Locally (Node, Python, or XAMPP)
 ```bash
-# Using Node
+git clone https://github.com/sshihabb007/GamesPark.git
+cd GamesPark
+
+# Using Node.js
 npx serve .
 
 # Or using Python 3
 python -m http.server 8080
 ```
-Then visit `http://localhost:8080/`.
+Then open `http://localhost:8080/` (or place the folder under XAMPP `htdocs` and visit `http://localhost/GamesPark/`).
 
-### Option 3 — Deploy Anywhere
-Upload the entire `GamesPark/` folder to GitHub Pages, Netlify, Cloudflare Pages, or any static host — zero build step required, and every game includes complete self-contained offline fallback styles.
+### Option 3 — Deploy to GitHub Pages / Static Hosting
+Upload the `GamesPark/` directory to **GitHub Pages**, **Netlify**, or **Cloudflare Pages** — **zero build step** required (`.nojekyll` is already included, and every game under `games/<slug>/` is a self-contained static bundle).
 
-## Syncing Updates from Original Android Source Projects
+### Maintainer Notes & Documentation
+- **Syncing Android-backed originals:** `node scripts/sync-games.mjs` (preview first with `--dry-run`).
+- **Architecture & adding new games:** See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [`js/catalog.js`](js/catalog.js).
+- **Release history:** See [CHANGELOG.md](CHANGELOG.md).
 
-After updating any of the 3 Android-backed originals (`../SuperMario`, `../SpaceShootMath`, or `../CarAmbu`), run:
+---
 
-```bash
-node scripts/sync-games.mjs
-```
+## Developer & Author
 
-Use `--dry-run` to preview what would be synced without modifying files:
+- **Name:** **Mehedi Hasan Shihab** (`@sshihabb007`)
+- **Role:** Software & Systems Engineer
+- **Portfolio:** [sshihabb007.github.io](https://sshihabb007.github.io/)
+- **Live GamesPark Hub:** [sshihabb007.github.io/GamesPark](https://sshihabb007.github.io/GamesPark/)
+- **GitHub:** [github.com/sshihabb007](https://github.com/sshihabb007)
+- **Releases:** [github.com/sshihabb007/GamesPark/releases](https://github.com/sshihabb007/GamesPark/releases)
+- **LinkedIn:** [linkedin.com/in/mehedi-hasan-shihab](https://www.linkedin.com/in/mehedi-hasan-shihab)
+- **Email:** `sshihabb007@gmail.com`
 
-```bash
-node scripts/sync-games.mjs --dry-run
-```
+---
 
-## Architecture & Adding More Games
+## License
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the folder layout, shared `localStorage` telemetry design across all 30 games, and how to add new games to `js/catalog.js`.
+Licensed under the **MIT License**.

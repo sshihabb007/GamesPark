@@ -596,6 +596,15 @@ btnTouchToggle.addEventListener('click', () => {
   setTouchVisible(next);
 });
 
+const devWatermark = document.querySelector('.dev-watermark');
+if (devWatermark) {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evtName) => {
+    devWatermark.addEventListener(evtName, (e) => {
+      e.stopPropagation();
+    });
+  });
+}
+
 function handleResize() {
   renderer.resize();
   if (manualTouchOverride === null) setTouchVisible(isTouchViewport());

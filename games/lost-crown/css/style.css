@@ -687,4 +687,96 @@ body.touch-open .touch-controls {
   .touch-controls { padding-bottom: 8px; }
   .modal-card { padding: 14px 16px; }
   .modal-sub { margin-bottom: 8px; font-size: 0.78rem; }
+  .dev-credit { margin-top: 8px; padding-top: 6px; font-size: 0.68rem; }
+}
+
+/* ==========================================================================
+   Developer Watermark & Ready Modal Attribution (Persian Citadel Theme)
+   ========================================================================== */
+.dev-watermark {
+  position: absolute;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(28, 16, 10, 0.76);
+  border: 1px solid rgba(247, 194, 84, 0.38);
+  color: #fff7e8;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+  opacity: 0.72;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: opacity 160ms ease, transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.dev-watermark:hover,
+.dev-watermark:focus-visible {
+  opacity: 1;
+  border-color: var(--gold);
+  box-shadow: 0 4px 18px rgba(247, 194, 84, 0.28);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.dev-wm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 6px rgba(247, 194, 84, 0.85);
+  flex-shrink: 0;
+}
+
+body.touch-open .dev-watermark {
+  top: calc(env(safe-area-inset-top, 0px) + 56px);
+  right: max(10px, env(safe-area-inset-right));
+  bottom: auto;
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  .dev-watermark {
+    top: calc(env(safe-area-inset-top, 0px) + 56px);
+    right: max(10px, env(safe-area-inset-right));
+    bottom: auto;
+    font-size: 10px;
+    padding: 3px 9px;
+    gap: 5px;
+  }
+}
+
+.dev-credit {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(247, 194, 84, 0.16);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+
+.dev-credit a {
+  color: var(--gold);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(247, 194, 84, 0.42);
+  touch-action: manipulation;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.dev-credit a:hover,
+.dev-credit a:focus-visible {
+  color: #fff6e4;
+  border-bottom-color: #fff6e4;
+  outline: none;
 }
