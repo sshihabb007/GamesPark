@@ -41,16 +41,19 @@ const endScrolls = document.getElementById('end-scrolls');
 
 const btnStart = document.getElementById('btn-start');
 const btnNewGame = document.getElementById('btn-new-game');
+const btnHub = document.getElementById('btn-hub');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
 const iconSndOn = document.getElementById('icon-snd-on');
 const iconSndOff = document.getElementById('icon-snd-off');
+const btnRestart = document.getElementById('btn-restart');
 const btnPause = document.getElementById('btn-pause');
 const btnResume = document.getElementById('btn-resume');
 const btnRestartStage = document.getElementById('btn-restart-stage');
 const btnEndRestart = document.getElementById('btn-end-restart');
 const btnEndNew = document.getElementById('btn-end-new');
 const touchControls = document.getElementById('touch-controls');
+const touchBtnDash = document.getElementById('touch-btn-dash');
 
 const renderer = new ShinobiRenderer(canvas);
 const audio = new ShinobiAudio();
@@ -192,12 +195,30 @@ function currentStageNum() {
   return clampStage(S.realm ? S.realm.id : (S.realmIndex || 0) + 1);
 }
 
+function isEmbeddedInFrame() {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+if (btnHub) btnHub.hidden = isEmbeddedInFrame();
+
+function haptic(ms = 12) {
+  try {
+    if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms);
+    else navigator.vibrate?.(ms);
+  } catch {
+    // ignore
+  }
+}
+
 function clearInputs() {
   for (const k of Object.keys(keys)) keys[k] = false;
   for (const k of Object.keys(touches)) touches[k] = false;
   pointerMap.clear();
-  touchControls.querySelectorAll('[data-touch].is-active').forEach((btn) => {
-    btn.classList.remove('is-active');
+  touchControls.querySelectorAll('[data-touch]').forEach((btn) => {
+    btn.classList.remove('is-active', 'pressed');
   });
 }
 
@@ -269,12 +290,16 @@ function tickMidStageFlush(dt) {
 }
 
 function isTouchViewport() {
-  return 'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 960;
+  const coarse = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+  return 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0 || coarse || window.innerWidth <= 960;
 }
 
 function setTouchVisible(visible) {
-  touchControls.classList.toggle('is-visible', !!visible);
-  btnTouchToggle.setAttribute('aria-pressed', String(!!visible));
+  const vis = !!visible;
+  touchControls.classList.toggle('is-visible', vis);
+  document.body.classList.toggle('touch-open', vis);
+  document.body.classList.toggle('touch-closed', !vis && manualTouchOverride === false);
+  btnTouchToggle.setAttribute('aria-pressed', String(vis));
 }
 
 function showBanner(msg) {
@@ -302,9 +327,12 @@ function renderReadyStats() {
 function setUiPhase(phase) {
   const prevPhase = uiPhase;
   uiPhase = phase;
+  document.body.classList.toggle('modal-open', phase !== 'playing');
   overlayReady.hidden = phase !== 'ready';
   overlayPause.hidden = phase !== 'paused';
   overlayEnd.hidden = phase !== 'ended';
+  btnPause.hidden = phase !== 'playing' && phase !== 'paused';
+  if (btnRestart) btnRestart.hidden = phase !== 'playing' && phase !== 'paused';
   if (phase === 'ready') {
     renderReadyStats();
   }
@@ -324,6 +352,7 @@ function syncHud() {
   const cooling = S.player.dashCd > 0.05;
   hudDash.classList.toggle('is-cooling', cooling);
   hudDash.textContent = cooling ? `⚡ ${S.player.dashCd.toFixed(1)}s` : '⚡ DASH READY';
+  if (touchBtnDash) touchBtnDash.classList.toggle('is-cooling', cooling);
   hudStage.textContent = `${S.realm.id}/${TOTAL_STAGES} · ${S.realm.name}`;
   hudScore.textContent = String(S.score).padStart(6, '0');
 }
@@ -487,6 +516,7 @@ window.addEventListener('keyup', (e) => {
 });
 
 window.addEventListener('blur', clearInputs);
+window.addEventListener('pagehide', clearInputs);
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -512,24 +542,47 @@ canvas.addEventListener('pointerup', (e) => {
 });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
+function syncTouchButtons() {
+  for (const k of Object.keys(touches)) touches[k] = false;
+  for (const act of pointerMap.values()) {
+    if (act in touches) touches[act] = true;
+  }
+  touchControls.querySelectorAll('[data-touch]').forEach((btn) => {
+    const active = Boolean(touches[btn.dataset.touch]);
+    btn.classList.toggle('is-active', active);
+    btn.classList.toggle('pressed', active);
+  });
+}
+
+const releaseTouchGlobal = (e) => {
+  if (!pointerMap.has(e.pointerId)) return;
+  pointerMap.delete(e.pointerId);
+  syncTouchButtons();
+};
+
 touchControls.querySelectorAll('[data-touch]').forEach((btn) => {
   const act = btn.dataset.touch;
-  const rel = (e) => {
-    if (pointerMap.get(e.pointerId) === act) pointerMap.delete(e.pointerId);
-    touches[act] = Array.from(pointerMap.values()).includes(act);
-    btn.classList.toggle('is-active', touches[act]);
-  };
   btn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     audio.ensure();
     try { btn.setPointerCapture(e.pointerId); } catch {}
     pointerMap.set(e.pointerId, act);
-    touches[act] = true;
-    btn.classList.add('is-active');
+    syncTouchButtons();
+    haptic(12);
   });
-  btn.addEventListener('pointerup', rel);
-  btn.addEventListener('pointercancel', rel);
+  btn.addEventListener('pointerup', releaseTouchGlobal);
+  btn.addEventListener('pointercancel', releaseTouchGlobal);
+  btn.addEventListener('lostpointercapture', releaseTouchGlobal);
 });
+
+window.addEventListener('pointerup', releaseTouchGlobal);
+window.addEventListener('pointercancel', releaseTouchGlobal);
+
+const unlockAudioOnce = () => {
+  try { audio.ensure(); } catch {}
+};
+window.addEventListener('pointerdown', unlockAudioOnce, { passive: true, once: true });
+window.addEventListener('touchstart', unlockAudioOnce, { passive: true, once: true });
 
 function toggleMute() {
   const next = !audio.muted;
@@ -543,6 +596,7 @@ btnStart.addEventListener('click', () => startRun());
 if (btnNewGame) btnNewGame.addEventListener('click', startNewGame);
 btnResume.addEventListener('click', () => setUiPhase('playing'));
 btnRestartStage.addEventListener('click', resetRun);
+if (btnRestart) btnRestart.addEventListener('click', () => launchStage(S.realmIndex || 0));
 btnEndRestart.addEventListener('click', () => launchStage(endRetryStageIndex));
 if (btnEndNew) btnEndNew.addEventListener('click', startNewGame);
 btnPause.addEventListener('click', () => {
@@ -570,6 +624,7 @@ function handleResize() {
   if (manualTouchOverride === null) setTouchVisible(isTouchViewport());
 }
 window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', handleResize);
 
 storage.attachLifecycleFlush(buildFlushSnapshot);
 

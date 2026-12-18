@@ -28,14 +28,18 @@ body {
   margin: 0;
   padding: 0;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   max-width: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--bg-void);
   color: var(--text-main);
   font-family: var(--font-ui);
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
 }
 
 [hidden] {
@@ -45,9 +49,11 @@ body {
 .app-shell {
   position: relative;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   max-width: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   background: radial-gradient(circle at 50% 42%, #2b150c 0%, #0d0604 82%);
 }
 
@@ -96,6 +102,7 @@ body {
 
 .hud-left {
   flex: 0 1 auto;
+  gap: 6px;
 }
 
 .hud-center {
@@ -108,6 +115,7 @@ body {
 .hud-right {
   flex: 0 0 auto;
   gap: 6px;
+  margin-left: auto;
 }
 
 /* Ornate HP + Energy + Resource Plate (inspired by reference screenshots) */
@@ -344,16 +352,31 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
-  border-radius: 7px;
+  border-radius: 9px;
   border: 1px solid var(--border-gothic);
-  background: rgba(20, 10, 6, 0.8);
+  background: rgba(20, 10, 6, 0.84);
   color: var(--text-main);
   cursor: pointer;
   pointer-events: auto;
+  touch-action: manipulation;
+  text-decoration: none;
+  flex-shrink: 0;
   transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.hud-btn--hub {
+  width: auto;
+  padding: 0 11px;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 
 .hud-btn:hover {
@@ -489,6 +512,12 @@ body {
   display: flex;
 }
 
+@media (hover: none), (pointer: coarse) {
+  body:not([data-touch-override="off"]) .touch-controls {
+    display: flex;
+  }
+}
+
 .pad-group {
   display: flex;
   pointer-events: none;
@@ -584,6 +613,7 @@ body {
 }
 
 .pad-btn.is-pressed,
+.pad-btn.pressed,
 .pad-btn:active {
   transform: scale(0.92);
   border-color: #ffe39e;
@@ -792,8 +822,27 @@ body {
    ========================================================================= */
 @media (max-width: 720px) {
   .hud-top {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left));
+  }
+
+  .hud-btn--hub {
+    order: 1;
+    width: auto;
+    padding: 0 10px;
+  }
+
+  .hud-right {
+    order: 2;
+    margin-left: auto;
     gap: 5px;
-    padding: max(6px, env(safe-area-inset-top)) 6px 4px;
+  }
+
+  .hud-left {
+    order: 3;
+    flex: 1 0 100%;
+    gap: 6px;
   }
 
   .hud-center {
@@ -801,8 +850,8 @@ body {
   }
 
   .vital-plate {
-    min-width: 146px;
-    max-width: 192px;
+    min-width: 160px;
+    max-width: 220px;
     padding: 4px 6px;
   }
 
@@ -825,7 +874,7 @@ body {
   }
 
   .hud-pill--score {
-    padding: 4px 7px;
+    padding: 4px 8px;
   }
 
   .score-label {
@@ -837,8 +886,19 @@ body {
   }
 
   .hud-btn {
-    width: 30px;
-    height: 30px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .hud-btn--hub {
+    width: auto;
+    padding: 0 10px;
+  }
+
+  .boss-hud {
+    top: calc(max(6px, env(safe-area-inset-top)) + 114px);
   }
 
   .controls-grid {
@@ -859,6 +919,36 @@ body {
   }
 
   .pad-btn {
+    width: 52px;
+    height: 52px;
+  }
+
+  .pad-btn--dodge {
+    width: 54px;
+    height: 54px;
+  }
+
+  .pad-btn--attack {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+@media (max-width: 410px) {
+  .vital-plate {
+    min-width: 150px;
+    max-width: 200px;
+  }
+
+  .hud-right {
+    gap: 4px;
+  }
+
+  .hud-actions {
+    gap: 4px;
+  }
+
+  .pad-btn {
     width: 50px;
     height: 50px;
   }
@@ -874,44 +964,10 @@ body {
   }
 }
 
-@media (max-width: 410px) {
-  .vital-plate {
-    min-width: 134px;
-    max-width: 168px;
-  }
-
-  .hud-right {
-    gap: 4px;
-  }
-
-  .hud-actions {
-    gap: 3px;
-  }
-
-  .hud-btn {
-    width: 28px;
-    height: 28px;
-  }
-
-  .pad-btn {
-    width: 48px;
-    height: 48px;
-  }
-
-  .pad-btn--dodge {
-    width: 50px;
-    height: 50px;
-  }
-
-  .pad-btn--attack {
-    width: 56px;
-    height: 56px;
-  }
-}
-
 @media (max-height: 460px) {
   .hud-top {
-    padding: 5px 8px 3px;
+    flex-wrap: nowrap;
+    padding: max(5px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 3px max(10px, env(safe-area-inset-left));
   }
 
   .vital-plate {
@@ -919,8 +975,20 @@ body {
     gap: 2px;
   }
 
+  .hud-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .hud-btn--hub {
+    width: auto;
+    padding: 0 10px;
+  }
+
   .boss-hud {
-    top: 52px;
+    top: calc(max(5px, env(safe-area-inset-top)) + 64px);
     padding: 4px 10px 5px;
   }
 
@@ -963,7 +1031,7 @@ body {
   }
 
   .touch-controls {
-    padding: 0 10px 8px;
+    padding: 0 max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
 
   .pad-btn {
@@ -1058,14 +1126,14 @@ body {
 }
 
 body.has-touch-controls .dev-watermark {
-  top: max(50px, calc(env(safe-area-inset-top) + 46px));
+  top: max(60px, calc(env(safe-area-inset-top) + 56px));
   right: max(10px, env(safe-area-inset-right));
   bottom: auto;
 }
 
 @media (max-width: 960px), (pointer: coarse) {
   .dev-watermark {
-    top: max(50px, calc(env(safe-area-inset-top) + 46px));
+    top: max(60px, calc(env(safe-area-inset-top) + 56px));
     right: max(10px, env(safe-area-inset-right));
     bottom: auto;
   }
@@ -1074,7 +1142,7 @@ body.has-touch-controls .dev-watermark {
 @media (max-width: 720px) {
   .dev-watermark,
   body.has-touch-controls .dev-watermark {
-    top: max(44px, calc(env(safe-area-inset-top) + 40px));
+    top: max(106px, calc(env(safe-area-inset-top) + 102px));
     right: max(8px, env(safe-area-inset-right));
     font-size: 10px;
     padding: 3px 8px;
@@ -1084,7 +1152,7 @@ body.has-touch-controls .dev-watermark {
 @media (max-height: 460px) {
   .dev-watermark,
   body.has-touch-controls .dev-watermark {
-    top: max(45px, calc(env(safe-area-inset-top) + 42px));
+    top: max(56px, calc(env(safe-area-inset-top) + 54px));
     right: max(10px, env(safe-area-inset-right));
     bottom: auto;
     font-size: 10px;

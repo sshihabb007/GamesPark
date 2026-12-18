@@ -166,6 +166,13 @@ export function createHudController(callbacks) {
     boostBtn: document.getElementById('ctrl-boost'),
     cruiseToggle: document.getElementById('ctrl-cruise-toggle'),
     cruiseLabel: document.getElementById('hud-cruise-label'),
+    ctrlLeftLabel: document.getElementById('ctrl-left-label'),
+    ctrlRightLabel: document.getElementById('ctrl-right-label'),
+    ctrlBrakeLabel: document.getElementById('ctrl-brake-label'),
+    ctrlGasLabel: document.getElementById('ctrl-gas-label'),
+    ctrlBoostLabel: document.getElementById('ctrl-boost-label'),
+    hubLabel: document.getElementById('hub-label'),
+    btnRestart: document.getElementById('btn-restart'),
     btnMute: document.getElementById('btn-mute'),
     btnLangHud: document.getElementById('btn-lang-hud'),
     btnPause: document.getElementById('btn-pause'),
@@ -340,6 +347,12 @@ export function createHudController(callbacks) {
     el.sirenLabel.textContent = t(lang, 'sirenLabel');
     el.boostLabel.textContent = t(lang, 'boostLabel');
     el.cruiseLabel.textContent = t(lang, 'autoGas');
+    if (el.ctrlLeftLabel) el.ctrlLeftLabel.textContent = lang === 'bn' ? 'বামে' : 'LEFT';
+    if (el.ctrlRightLabel) el.ctrlRightLabel.textContent = lang === 'bn' ? 'ডানে' : 'RIGHT';
+    if (el.ctrlBrakeLabel) el.ctrlBrakeLabel.textContent = t(lang, 'brake').toUpperCase();
+    if (el.ctrlGasLabel) el.ctrlGasLabel.textContent = t(lang, 'accelerate').toUpperCase();
+    if (el.ctrlBoostLabel) el.ctrlBoostLabel.textContent = t(lang, 'emergencyCode');
+    if (el.hubLabel) el.hubLabel.textContent = lang === 'bn' ? 'হাব' : 'Hub';
 
     el.pauseTitle.textContent = t(lang, 'pausedTitle');
     el.btnResume.textContent = t(lang, 'resume');
@@ -638,6 +651,7 @@ export function createHudController(callbacks) {
   }
 
   // Bind UI button events
+  if (el.btnRestart) el.btnRestart.addEventListener('click', () => callbacks.onRestart && callbacks.onRestart());
   el.btnLangHud.addEventListener('click', toggleLanguage);
   el.btnLangMenu.addEventListener('click', toggleLanguage);
   el.btnMute.addEventListener('click', toggleMute);

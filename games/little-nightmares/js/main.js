@@ -41,8 +41,25 @@ const endLanterns = document.getElementById('end-lanterns');
 
 const btnStart = document.getElementById('btn-start');
 const btnNewGame = document.getElementById('btn-new-game');
+const btnRestart = document.getElementById('btn-restart');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
+
+// Hide standalone Hub links when embedded inside Hub Play Theatre iframe
+(function syncStandaloneHubLinks() {
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  document.querySelectorAll('.standalone-hub-link').forEach((el) => {
+    el.hidden = inIframe;
+  });
+})();
+
+function haptic(ms = 10) {
+  try {
+    if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms);
+    else if (navigator.vibrate) navigator.vibrate(ms);
+  } catch {}
+}
 const iconSndOn = document.getElementById('icon-snd-on');
 const iconSndOff = document.getElementById('icon-snd-off');
 const btnPause = document.getElementById('btn-pause');
@@ -269,11 +286,17 @@ function tickMidStageFlush(dt) {
 }
 
 function isTouchViewport() {
-  return 'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 960;
+  return (
+    'ontouchstart' in window ||
+    navigator.maxTouchPoints > 0 ||
+    (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches)) ||
+    window.innerWidth <= 960
+  );
 }
 
-function setTouchVisible(visible) {
+function setTouchVisible(visible, isManual = false) {
   touchControls.classList.toggle('is-visible', !!visible);
+  if (isManual) touchControls.classList.toggle('is-forced-off', !visible);
   btnTouchToggle.setAttribute('aria-pressed', String(!!visible));
 }
 
@@ -305,6 +328,8 @@ function setUiPhase(phase) {
   overlayReady.hidden = phase !== 'ready';
   overlayPause.hidden = phase !== 'paused';
   overlayEnd.hidden = phase !== 'ended';
+  if (btnRestart) btnRestart.hidden = phase !== 'playing';
+  if (btnPause) btnPause.hidden = phase !== 'playing';
   if (phase === 'ready') {
     renderReadyStats();
   }
@@ -512,6 +537,7 @@ touchControls.querySelectorAll('[data-touch]').forEach((btn) => {
   btn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     audio.ensure();
+    haptic(10);
     try { btn.setPointerCapture(e.pointerId); } catch {}
     pointerMap.set(e.pointerId, act);
     touches[act] = true;
@@ -519,7 +545,11 @@ touchControls.querySelectorAll('[data-touch]').forEach((btn) => {
   });
   btn.addEventListener('pointerup', rel);
   btn.addEventListener('pointercancel', rel);
+  btn.addEventListener('lostpointercapture', rel);
 });
+
+window.addEventListener('pointerdown', () => audio.ensure(), { once: true, passive: true });
+window.addEventListener('touchstart', () => audio.ensure(), { once: true, passive: true });
 
 function toggleMute() {
   const next = !audio.muted;
@@ -531,6 +561,7 @@ function toggleMute() {
 
 btnStart.addEventListener('click', () => startRun());
 if (btnNewGame) btnNewGame.addEventListener('click', startNewGame);
+if (btnRestart) btnRestart.addEventListener('click', () => { haptic(12); launchStage(S.deckIndex); });
 btnResume.addEventListener('click', () => setUiPhase('playing'));
 btnRestartStage.addEventListener('click', resetRun);
 btnEndRestart.addEventListener('click', () => launchStage(endRetryStageIndex));
@@ -543,7 +574,7 @@ btnMute.addEventListener('click', toggleMute);
 btnTouchToggle.addEventListener('click', () => {
   const next = !touchControls.classList.contains('is-visible');
   manualTouchOverride = next;
-  setTouchVisible(next);
+  setTouchVisible(next, true);
 });
 
 const devWatermark = document.querySelector('.dev-watermark');

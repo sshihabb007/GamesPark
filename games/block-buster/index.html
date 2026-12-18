@@ -25,8 +25,11 @@
 
     <!-- Top Arcade HUD Bar -->
     <header class="bb-hud flex items-center justify-between gap-2 w-full" data-ga-hud>
-      <!-- Left: Menu/Mode Switcher + Crown Best -->
+      <!-- Left: Hub + Menu/Mode Switcher + Crown Best -->
       <div class="bb-hud-left flex items-center gap-2">
+        <a id="btn-hub" href="../../index.html" class="bb-hud-pill bb-btn-hub standalone-hub-link" aria-label="Back to GamesPark Hub" title="Back to Hub">
+          <span aria-hidden="true">←</span><span class="bb-hub-text">Hub</span>
+        </a>
         <button type="button" id="btn-menu" class="bb-hud-pill bb-btn-menu" title="Menu &amp; Mode Switch (Esc)" aria-label="Open menu and mode switcher">
           <svg class="bb-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="4" y1="7" x2="20" y2="7"/>
@@ -57,7 +60,7 @@
         </div>
       </div>
 
-      <!-- Right: Skins, Bomb, Sound, Help -->
+      <!-- Right: Skins, Bomb, Restart, Sound, Help -->
       <div class="bb-hud-right flex items-center gap-1.5">
         <button type="button" id="btn-skins" class="bb-icon-btn bb-btn-skins" title="Pick Your Skin" aria-label="Open skins gallery">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -76,6 +79,13 @@
             <circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/>
           </svg>
           <span id="hud-bombs" class="bb-bomb-badge bb-tabular">3</span>
+        </button>
+
+        <button type="button" id="btn-restart" class="bb-icon-btn" title="Restart Current Mode" aria-label="Restart game">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
         </button>
 
         <button type="button" id="btn-mute" class="bb-icon-btn" title="Toggle Sound (M)" aria-label="Toggle sound" aria-pressed="false">
@@ -102,7 +112,7 @@
     </header>
 
     <!-- Main Playfield Stage -->
-    <main id="stage-main" class="bb-stage-main flex flex-col items-center justify-center w-full">
+    <main id="stage-main" class="bb-stage-main flex items-center justify-center w-full">
       <!-- Non-blocking Floating Status Toast (Level Up / Skin Unlock / Tight Spot Bomb Prompt) -->
       <div id="status-toast" class="bb-toast" role="status" aria-live="polite" hidden></div>
 
@@ -112,7 +122,7 @@
       </div>
 
       <!-- Bottom 3-Piece Tray / Armed Bomb Bar -->
-      <section class="bb-tray-wrap w-full" aria-label="Piece tray">
+      <section class="bb-tray-wrap" aria-label="Piece tray">
         <!-- Standard 3-Piece Tray -->
         <div id="piece-tray" class="bb-tray-grid">
           <div class="bb-slot" data-slot-wrap="0">
@@ -198,9 +208,12 @@
          ================================================================ -->
     <section id="overlay-ready" class="bb-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
       <div class="bb-modal-card bb-modal-card--ready">
-        <div class="bb-logo-wrap">
-          <img src="./assets/icon.svg" alt="" width="64" height="64" class="bb-logo-img">
+        <div class="bb-ready-topbar">
+          <a href="../../index.html" class="bb-hud-pill bb-btn-hub standalone-hub-link" aria-label="Back to GamesPark Hub" title="Back to Hub">← Hub</a>
           <div class="bb-brand-pill">HEX &amp; SQUARE ARCADE PUZZLE</div>
+        </div>
+        <div class="bb-logo-wrap">
+          <img src="./assets/icon.svg" alt="" width="56" height="56" class="bb-logo-img">
         </div>
 
         <h1 id="ready-title" class="bb-title" data-ga-copy="title">Block Buster: Hex &amp; Square</h1>

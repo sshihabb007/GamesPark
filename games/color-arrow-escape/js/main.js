@@ -503,8 +503,19 @@ function setUiPhase(phase) {
       persistSave();
     }
     syncMenuUI();
+    const card = overlayReady.querySelector('.modal-card');
+    if (card) card.scrollTop = 0;
   }
 }
+
+// Hide standalone Hub links when embedded inside Hub Play Theatre iframe
+(function syncStandaloneHubLinks() {
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  document.querySelectorAll('.standalone-hub-link').forEach((el) => {
+    el.hidden = inIframe;
+  });
+})();
 
 // ==========================================================================
 // Board Lifecycle & Events
@@ -753,7 +764,11 @@ canvas.addEventListener('pointerdown', (e) => {
   if (uiPhase !== 'playing') return;
   if (e.button !== 0 && e.pointerType === 'mouse') return;
 
-  canvas.setPointerCapture(e.pointerId);
+  try {
+    canvas.setPointerCapture(e.pointerId);
+  } catch {
+    // ignore synthetic or cancelled pointer capture failures
+  }
   const pt = getCanvasPoint(e);
   activePointers.set(e.pointerId, pt);
 
@@ -855,12 +870,28 @@ function finishPointer(e, isCancel) {
   }
 }
 
+function resetAllPointers() {
+  activePointers.clear();
+  singleDrag = null;
+  didPinch = false;
+  prevPinchDist = 0;
+  prevPinchMid = null;
+  canvas.classList.remove('is-dragging');
+}
+
 canvas.addEventListener('pointerup', (e) => finishPointer(e, false));
 canvas.addEventListener('pointercancel', (e) => finishPointer(e, true));
+canvas.addEventListener('lostpointercapture', (e) => finishPointer(e, true));
 canvas.addEventListener('pointerleave', () => {
   renderer.setHoveredArrow(null);
   canvas.classList.remove('is-hover-arrow');
 });
+window.addEventListener('blur', resetAllPointers);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) resetAllPointers();
+});
+window.addEventListener('pointerdown', () => audio.unlock(), { once: true, passive: true });
+window.addEventListener('touchstart', () => audio.unlock(), { once: true, passive: true });
 
 canvas.addEventListener(
   'wheel',

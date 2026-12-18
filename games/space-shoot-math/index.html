@@ -23,8 +23,13 @@
       <!-- Minimalist Top HUD (Wave Progress Bar + 4-Segment Shields + Utility Icons) -->
       <header class="hud-top" data-ga-hud>
         <div class="hud-left-meta" aria-live="polite">
-          <span class="hud-chip" id="hud-wave">WAVE 1 / 5</span>
-          <span class="hud-chip hud-chip--score" id="hud-score" data-ga-meter="score">0</span>
+          <a id="btn-hub" href="../../index.html" class="hud-icon-btn hud-btn--hub" aria-label="Back to GamesPark Hub" title="Back to Hub">
+            <span aria-hidden="true">←</span><span class="hub-label">Hub</span>
+          </a>
+          <div class="hud-chips-wrap">
+            <span class="hud-chip" id="hud-wave">WAVE 1 / 5</span>
+            <span class="hud-chip hud-chip--score" id="hud-score" data-ga-meter="score">0</span>
+          </div>
         </div>
 
         <div class="wave-progress-wrap" role="progressbar" aria-label="Wave progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="wave-progress-bar">
@@ -43,6 +48,12 @@
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="16" rx="2"/>
                 <path d="M8 9h.01M12 9h.01M16 9h.01M8 13h.01M12 13h.01M16 13h.01M10 17h4"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-icon-btn" aria-label="Restart mission" title="Restart Mission (R)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
               </svg>
             </button>
             <button type="button" id="btn-mute" class="hud-icon-btn" aria-label="Toggle sound" aria-pressed="false" title="Mute / Unmute (M)">
@@ -100,7 +111,12 @@
       <!-- Title / Ready Overlay -->
       <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
         <div class="modal-card modal-card--ready">
-          <div class="brand-badge">ORBITAL MATH DEFENSE</div>
+          <div class="ready-topbar">
+            <a href="../../index.html" class="hud-icon-btn hud-btn--hub standalone-hub-link" aria-label="Back to GamesPark Hub" title="Back to Hub">
+              <span aria-hidden="true">←</span><span class="hub-label">Hub</span>
+            </a>
+            <div class="brand-badge">ORBITAL MATH DEFENSE</div>
+          </div>
           <h1 id="ready-title" data-ga-copy="title">SpaceShootMath</h1>
           <p class="modal-sub" data-ga-goal>Type the answer to any descending meteor to rotate, lock on, and fire plasma bolts before Earth's shields fail.</p>
 

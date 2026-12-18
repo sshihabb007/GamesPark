@@ -49,7 +49,7 @@ export class SpaceRenderer {
 
   resize(cssWidth, cssHeight) {
     const w = Math.max(320, Math.round(cssWidth));
-    const h = Math.max(420, Math.round(cssHeight));
+    const h = Math.max(180, Math.round(cssHeight));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.width = w;
     this.height = h;

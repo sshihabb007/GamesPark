@@ -52,10 +52,12 @@ const endParries = document.getElementById('end-parries');
 const endFinishers = document.getElementById('end-finishers');
 
 const btnStart = document.getElementById('btn-start');
+const btnHub = document.getElementById('btn-hub');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
 const iconSndOn = document.getElementById('icon-snd-on');
 const iconSndOff = document.getElementById('icon-snd-off');
+const btnRestart = document.getElementById('btn-restart');
 const btnPause = document.getElementById('btn-pause');
 const btnResume = document.getElementById('btn-resume');
 const btnPauseRetry = document.getElementById('btn-pause-retry');
@@ -175,14 +177,32 @@ function maybeMidStageSave() {
 
 // Input state (keyboard + multi-touch)
 const keys = { left: false, right: false, light: false, heavy: false, parry: false, roll: false, turn: false };
-const touches = { left: false, right: false, light: false, heavy: false, parry: false, roll: false };
+const touches = { left: false, right: false, light: false, heavy: false, parry: false, roll: false, turn: false };
 const activePointers = new Map();
+
+function isEmbeddedInFrame() {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+if (btnHub) btnHub.hidden = isEmbeddedInFrame();
+
+function haptic(ms = 12) {
+  try {
+    if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms);
+    else navigator.vibrate?.(ms);
+  } catch {
+    // ignore
+  }
+}
 
 function clearInputs() {
   for (const k of Object.keys(keys)) keys[k] = false;
   for (const k of Object.keys(touches)) touches[k] = false;
   activePointers.clear();
-  touchControls.querySelectorAll('.pad-btn.is-active').forEach((el) => el.classList.remove('is-active'));
+  touchControls.querySelectorAll('.pad-btn').forEach((el) => el.classList.remove('is-active', 'pressed'));
 }
 
 function readMergedInput() {
@@ -193,22 +213,24 @@ function readMergedInput() {
     heavy: keys.heavy || touches.heavy,
     parry: keys.parry || touches.parry,
     roll: keys.roll || touches.roll,
-    turn: keys.turn,
+    turn: keys.turn || touches.turn,
   };
 }
 
 function shouldAutoShowTouch() {
   try {
-    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    return coarse || window.innerWidth <= 960;
+    const coarse = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    return 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0 || coarse || window.innerWidth <= 960;
   } catch {
     return window.innerWidth <= 960;
   }
 }
 
 function setTouchVisible(show) {
-  document.body.classList.toggle('touch-open', Boolean(show));
-  btnTouchToggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+  const vis = Boolean(show);
+  document.body.classList.toggle('touch-open', vis);
+  document.body.classList.toggle('touch-closed', !vis && manualTouchOverride === false);
+  btnTouchToggle.setAttribute('aria-pressed', vis ? 'true' : 'false');
 }
 
 function syncTouchAuto() {
@@ -288,9 +310,12 @@ function syncHud() {
 function setUiPhase(phase) {
   const prevPhase = uiPhase;
   uiPhase = phase;
+  document.body.classList.toggle('modal-open', phase !== 'playing');
   overlayReady.hidden = phase !== 'ready';
   overlayPause.hidden = phase !== 'paused';
   overlayEnd.hidden = phase !== 'ended';
+  btnPause.hidden = phase !== 'playing' && phase !== 'paused';
+  if (btnRestart) btnRestart.hidden = phase !== 'playing' && phase !== 'paused';
 
   if (phase === 'ready') {
     stageBanner.hidden = true;
@@ -392,6 +417,7 @@ actSelectRow.addEventListener('click', (e) => {
 });
 
 btnStart.addEventListener('click', () => startRun(selectedAct));
+if (btnRestart) btnRestart.addEventListener('click', () => restartCurrentAct());
 btnPause.addEventListener('click', () => {
   if (uiPhase === 'playing') setUiPhase('paused');
   else if (uiPhase === 'paused') setUiPhase('playing');
@@ -483,10 +509,14 @@ window.addEventListener('keyup', (e) => {
 window.addEventListener('blur', () => {
   clearInputs();
 });
+window.addEventListener('pagehide', clearInputs);
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && uiPhase === 'playing') {
-    setUiPhase('paused');
+  if (document.hidden) {
+    clearInputs();
+    if (uiPhase === 'playing') {
+      setUiPhase('paused');
+    }
   }
 });
 
@@ -520,9 +550,17 @@ function syncTouchFlags() {
   }
   touchControls.querySelectorAll('.pad-btn').forEach((btn) => {
     const act = btn.dataset.touch;
-    btn.classList.toggle('is-active', Boolean(touches[act]));
+    const active = Boolean(touches[act]);
+    btn.classList.toggle('is-active', active);
+    btn.classList.toggle('pressed', active);
   });
 }
+
+const releaseTouchGlobal = (e) => {
+  if (!activePointers.has(e.pointerId)) return;
+  activePointers.delete(e.pointerId);
+  syncTouchFlags();
+};
 
 touchControls.querySelectorAll('.pad-btn').forEach((btn) => {
   const action = btn.dataset.touch;
@@ -536,6 +574,7 @@ touchControls.querySelectorAll('.pad-btn').forEach((btn) => {
     }
     activePointers.set(e.pointerId, action);
     syncTouchFlags();
+    haptic(12);
   });
 
   const release = (e) => {
@@ -550,6 +589,15 @@ touchControls.querySelectorAll('.pad-btn').forEach((btn) => {
   btn.addEventListener('lostpointercapture', release);
 });
 
+window.addEventListener('pointerup', releaseTouchGlobal);
+window.addEventListener('pointercancel', releaseTouchGlobal);
+
+const unlockAudioOnce = () => {
+  try { audio.unlock(); } catch {}
+};
+window.addEventListener('pointerdown', unlockAudioOnce, { passive: true, once: true });
+window.addEventListener('touchstart', unlockAudioOnce, { passive: true, once: true });
+
 // ==========================================================================
 // Resize Handling
 // ==========================================================================
@@ -560,6 +608,7 @@ function resize() {
   renderer.render(S);
 }
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', resize);
 
 // ==========================================================================
 // Game-Anything v1 API (window.__GA__)

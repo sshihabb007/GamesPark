@@ -3,6 +3,7 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 :root {
@@ -25,8 +26,10 @@ body {
   margin: 0;
   padding: 0;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background-color: var(--bg-deep);
   color: var(--text-main);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -34,13 +37,16 @@ body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .app-shell {
   position: relative;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background: radial-gradient(circle at 50% 35%, #232a1b 0%, #0b120c 100%);
 }
 
@@ -84,6 +90,7 @@ body {
 .hud-actions {
   pointer-events: auto;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .hud-pill {
@@ -175,20 +182,35 @@ body {
 }
 
 .hud-btn {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 10px;
   border: 1px solid rgba(218, 163, 68, 0.45);
-  background: rgba(18, 24, 18, 0.82);
+  background: rgba(18, 24, 18, 0.84);
   color: var(--brass-light);
   cursor: pointer;
+  pointer-events: auto;
+  text-decoration: none;
+  flex-shrink: 0;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
   transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
   touch-action: manipulation;
+}
+
+.hud-btn--hub {
+  width: auto;
+  padding: 0 11px;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 
 .hud-btn:hover {
@@ -241,6 +263,12 @@ body {
   justify-content: space-between;
   pointer-events: none;
   gap: 12px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  body:not([data-touch-override="off"]) .touch-controls.hidden {
+    display: flex !important;
+  }
 }
 
 .touch-cluster {
@@ -594,18 +622,33 @@ body {
 /* ================= RESPONSIVE BREAKPOINTS ================= */
 @media (max-width: 640px) {
   .hud {
-    gap: 4px;
-    padding: max(6px, env(safe-area-inset-top)) 6px 4px 6px;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left));
   }
 
-  .hud-left,
+  .hud-btn--hub {
+    order: 1;
+    width: auto;
+    padding: 0 10px;
+  }
+
   .hud-actions {
-    gap: 4px;
+    order: 2;
+    margin-left: auto;
+    gap: 5px;
+  }
+
+  .hud-left {
+    order: 3;
+    flex: 1 0 100%;
+    gap: 5px;
+    flex-wrap: wrap;
   }
 
   .hud-pill {
     height: 30px;
-    padding: 0 7px;
+    padding: 0 8px;
     font-size: 11.5px;
     gap: 4px;
   }
@@ -619,14 +662,25 @@ body {
   }
 
   .hud-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 10px;
+  }
+
+  .hud-btn--hub {
+    width: auto;
+    padding: 0 11px;
   }
 
   .hud-btn svg {
-    width: 15px;
-    height: 15px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .hud-toast {
+    top: calc(max(6px, env(safe-area-inset-top)) + 92px);
   }
 
   .life-pip {
@@ -665,22 +719,30 @@ body {
 /* Mobile Landscape (e.g. 844x390) */
 @media (max-height: 460px) {
   .hud {
-    padding: 5px max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left));
+    flex-wrap: nowrap;
+    padding: max(5px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left));
   }
 
   .hud-pill {
-    height: 28px;
+    height: 30px;
     padding: 0 8px;
     font-size: 11.5px;
   }
 
   .hud-btn {
-    width: 30px;
-    height: 30px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .hud-btn--hub {
+    width: auto;
+    padding: 0 10px;
   }
 
   .touch-controls {
-    bottom: max(8px, env(safe-area-inset-bottom));
+    bottom: max(10px, env(safe-area-inset-bottom));
   }
 
   .touch-btn {
@@ -805,19 +867,27 @@ body {
 }
 
 body.touch-open .dev-watermark {
-  top: calc(max(8px, env(safe-area-inset-top)) + 46px);
+  top: calc(max(8px, env(safe-area-inset-top)) + 56px);
   right: max(10px, env(safe-area-inset-right));
   bottom: auto;
 }
 
 @media (max-width: 960px), (pointer: coarse) {
   .dev-watermark {
-    top: calc(max(8px, env(safe-area-inset-top)) + 46px);
+    top: calc(max(8px, env(safe-area-inset-top)) + 56px);
     right: max(10px, env(safe-area-inset-right));
     bottom: auto;
     font-size: 10px;
     padding: 3px 9px;
     gap: 5px;
+  }
+}
+
+@media (max-width: 640px) {
+  .dev-watermark,
+  body.touch-open .dev-watermark {
+    top: calc(max(6px, env(safe-area-inset-top)) + 92px);
+    right: max(8px, env(safe-area-inset-right));
   }
 }
 

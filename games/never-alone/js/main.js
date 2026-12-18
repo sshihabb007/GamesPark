@@ -54,6 +54,7 @@ const endScore = document.getElementById('end-score');
 const endBest = document.getElementById('end-best');
 const endWisps = document.getElementById('end-wisps');
 
+const btnHub = document.getElementById('btn-hub');
 const btnStart = document.getElementById('btn-start');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
@@ -245,9 +246,18 @@ function clearInputs() {
   for (const k of Object.keys(keys)) keys[k] = false;
   for (const k of Object.keys(touches)) touches[k] = false;
   for (const entry of activePointers.values()) {
-    entry.btn.classList.remove('is-active');
+    entry.btn.classList.remove('is-active', 'pressed');
   }
   activePointers.clear();
+}
+
+function haptic(ms = 12) {
+  try {
+    if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms);
+    else if (navigator.vibrate) navigator.vibrate(ms);
+  } catch {
+    // ignore unsupported haptics
+  }
 }
 
 function readMergedInput() {
@@ -268,7 +278,7 @@ function readMergedInput() {
 function shouldAutoShowTouch() {
   try {
     if (window.innerWidth <= 960) return true;
-    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+    if (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches)) return true;
     if ('ontouchstart' in window) return true;
     if ((navigator.maxTouchPoints || 0) > 0) return true;
   } catch {
@@ -280,6 +290,11 @@ function shouldAutoShowTouch() {
 function setTouchVisible(visible) {
   touchVisible = Boolean(visible);
   touchControls.classList.toggle('is-visible', touchVisible);
+  if (manualTouchPref !== null) {
+    document.body.dataset.touchOverride = touchVisible ? 'on' : 'off';
+  } else {
+    delete document.body.dataset.touchOverride;
+  }
   btnTouchToggle.setAttribute('aria-pressed', String(touchVisible));
 }
 
@@ -426,10 +441,11 @@ function syncHud() {
   blizzardBanner.classList.remove('is-telegraph', 'is-headwind', 'is-tailwind');
 
   if (uiPhase === 'playing' && b.phase === 'telegraph') {
+    const braceCue = touchVisible ? 'HOLD BRACE ↓' : 'HOLD ↓ / S TO BRACE';
     hudWind.textContent = b.dir < 0 ? 'GALE ◀' : 'TAIL ▶';
     hudWind.classList.add('is-telegraph');
     blizzardBanner.textContent = b.dir < 0
-      ? '◀ BLIZZARD GUST BUILDING — HOLD ↓ / S TO BRACE'
+      ? `◀ BLIZZARD GUST BUILDING — ${braceCue}`
       : 'TAILWIND BUILDING ▶ — JUMP WITH THE GALE TO SOAR!';
     blizzardBanner.classList.add('is-telegraph');
     blizzardBanner.hidden = false;
@@ -439,7 +455,7 @@ function syncHud() {
       hudWind.classList.add('is-headwind');
       blizzardBanner.textContent = S.player.bracing
         ? '◀ BRACED FIRM AGAINST THE ARCTIC GALE'
-        : '◀ HOWLING HEADWIND — BRACE (↓ / S)!';
+        : (touchVisible ? '◀ HOWLING HEADWIND — HOLD BRACE ↓!' : '◀ HOWLING HEADWIND — BRACE (↓ / S)!');
       blizzardBanner.classList.add('is-headwind');
     } else {
       hudWind.textContent = 'TAIL ▶';
@@ -685,22 +701,30 @@ padButtons.forEach((btn) => {
   const action = btn.dataset.touch;
   btn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    e.stopPropagation();
     audio.unlock();
+    haptic(12);
     try {
       btn.setPointerCapture(e.pointerId);
     } catch {
       // ignore if capture unsupported
     }
     activePointers.set(e.pointerId, { action, btn });
-    btn.classList.add('is-active');
+    btn.classList.add('is-active', 'pressed');
     recomputeTouchFlags();
   });
 
   const releasePointer = (e) => {
     const entry = activePointers.get(e.pointerId);
     if (!entry) return;
-    entry.btn.classList.remove('is-active');
     activePointers.delete(e.pointerId);
+    let stillHeld = false;
+    for (const other of activePointers.values()) {
+      if (other.btn === entry.btn) { stillHeld = true; break; }
+    }
+    if (!stillHeld) {
+      entry.btn.classList.remove('is-active', 'pressed');
+    }
     try {
       if (btn.hasPointerCapture && btn.hasPointerCapture(e.pointerId)) {
         btn.releasePointerCapture(e.pointerId);
@@ -714,7 +738,23 @@ padButtons.forEach((btn) => {
   btn.addEventListener('pointerup', releasePointer);
   btn.addEventListener('pointercancel', releasePointer);
   btn.addEventListener('lostpointercapture', releasePointer);
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
 });
+
+// Global iOS Safari first-gesture WebAudio unlock
+const unlockAudioOnce = () => { try { audio.unlock(); } catch {} };
+window.addEventListener('pointerdown', unlockAudioOnce, { once: true, passive: true });
+window.addEventListener('touchstart', unlockAudioOnce, { once: true, passive: true });
+
+// Hide standalone Hub button when inside Hub Play Theatre iframe
+if (btnHub) {
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  btnHub.hidden = inIframe;
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    btnHub.addEventListener(evt, (e) => e.stopPropagation());
+  });
+}
 
 // ==========================================================================
 // HUD & Modal Button Wiring
@@ -765,10 +805,14 @@ if (devWatermark) {
 }
 
 window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', () => setTimeout(handleResize, 60));
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && uiPhase === 'playing') {
-    setUiPhase('paused');
+  if (document.hidden) {
+    clearInputs();
+    if (uiPhase === 'playing') {
+      setUiPhase('paused');
+    }
   }
 });
 

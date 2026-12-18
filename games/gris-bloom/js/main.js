@@ -51,11 +51,13 @@ const endScore = document.getElementById('end-score');
 const endBest = document.getElementById('end-best');
 const endOrbs = document.getElementById('end-orbs');
 
+const btnHub = document.getElementById('btn-hub');
 const btnStart = document.getElementById('btn-start');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
 const iconSndOn = document.getElementById('icon-snd-on');
 const iconSndOff = document.getElementById('icon-snd-off');
+const btnRestart = document.getElementById('btn-restart');
 const btnPause = document.getElementById('btn-pause');
 const btnResume = document.getElementById('btn-resume');
 const btnPauseRestartChapter = document.getElementById('btn-pause-restart-chapter');
@@ -298,6 +300,7 @@ function clearLiveInputs() {
   for (const k of Object.keys(touches)) touches[k] = false;
   for (const entry of activePointers.values()) {
     entry.btn.classList.remove('is-active');
+    entry.btn.classList.remove('pressed');
   }
   activePointers.clear();
 }
@@ -373,10 +376,12 @@ function syncHud() {
 
   // Windstorm telegraph / active badge
   if (uiPhase === 'playing' && ch.hasWindstorms && (S.wind.phase === 'warn' || S.wind.phase === 'active')) {
+    const touchOn = touchControls.classList.contains('is-visible');
+    const heavyCue = touchOn ? 'HOLD HEAVY ◆' : 'HOLD HEAVY (S / ↓)';
     windAlert.hidden = false;
     windAlertText.textContent = S.wind.phase === 'warn'
-      ? 'INK WINDSTORM APPROACHING · HOLD HEAVY (S / ↓)'
-      : (S.player.isHeavy ? 'ANCHORED AS HEAVY STONE BLOCK ◆' : 'WINDSTORM ACTIVE · HOLD HEAVY (S / ↓)');
+      ? `INK WINDSTORM APPROACHING · ${heavyCue}`
+      : (S.player.isHeavy ? 'ANCHORED AS HEAVY STONE BLOCK ◆' : `WINDSTORM ACTIVE · ${heavyCue}`);
   } else {
     windAlert.hidden = true;
   }
@@ -520,12 +525,21 @@ function resetRun(opts = {}) {
 }
 
 // ==================== Multi-Touch & Responsive Controls ====================
+function haptic(ms = 12) {
+  try {
+    if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms);
+    else if (navigator.vibrate) navigator.vibrate(ms);
+  } catch {
+    // ignore unsupported haptics
+  }
+}
+
 function isTouchCapable() {
   try {
     return (
       'ontouchstart' in window ||
       (navigator.maxTouchPoints || 0) > 0 ||
-      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+      (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches))
     );
   } catch {
     return false;
@@ -536,6 +550,11 @@ function applyTouchVisibility() {
   const autoShow = isTouchCapable() || window.innerWidth <= 960;
   const visible = touchManualOverride !== null ? touchManualOverride : autoShow;
   touchControls.classList.toggle('is-visible', visible);
+  if (touchManualOverride !== null) {
+    document.body.dataset.touchOverride = visible ? 'on' : 'off';
+  } else {
+    delete document.body.dataset.touchOverride;
+  }
   btnTouchToggle.setAttribute('aria-pressed', String(visible));
 }
 
@@ -556,22 +575,30 @@ function bindTouchControls() {
     const action = btn.dataset.touch;
     btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      e.stopPropagation();
       audio.unlock();
+      haptic(12);
       try {
         btn.setPointerCapture(e.pointerId);
       } catch {
         // ignore if unsupported
       }
       activePointers.set(e.pointerId, { action, btn });
-      btn.classList.add('is-active');
+      btn.classList.add('is-active', 'pressed');
       syncTouchesFromPointers();
     });
 
     const release = (e) => {
       const entry = activePointers.get(e.pointerId);
       if (entry) {
-        entry.btn.classList.remove('is-active');
         activePointers.delete(e.pointerId);
+        let stillHeld = false;
+        for (const other of activePointers.values()) {
+          if (other.btn === entry.btn) { stillHeld = true; break; }
+        }
+        if (!stillHeld) {
+          entry.btn.classList.remove('is-active', 'pressed');
+        }
         syncTouchesFromPointers();
       }
     };
@@ -579,6 +606,22 @@ function bindTouchControls() {
     btn.addEventListener('pointerup', release);
     btn.addEventListener('pointercancel', release);
     btn.addEventListener('lostpointercapture', release);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+}
+
+// Global iOS Safari first-gesture WebAudio unlock
+const unlockAudioOnce = () => { audio.unlock(); };
+window.addEventListener('pointerdown', unlockAudioOnce, { once: true, passive: true });
+window.addEventListener('touchstart', unlockAudioOnce, { once: true, passive: true });
+
+// Hide standalone Hub link when inside Hub Play Theatre iframe
+if (btnHub) {
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  btnHub.hidden = inIframe;
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    btnHub.addEventListener(evt, (e) => e.stopPropagation());
   });
 }
 
@@ -652,8 +695,12 @@ window.addEventListener('blur', () => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && uiPhase === 'playing') {
-    setUiPhase('paused');
+  if (document.hidden) {
+    clearLiveInputs();
+    audio.silenceWind();
+    if (uiPhase === 'playing') {
+      setUiPhase('paused');
+    }
   }
 });
 
@@ -668,6 +715,22 @@ function toggleMuteUi() {
 }
 
 btnStart.addEventListener('click', () => startRun({ forceReload: true }));
+if (btnRestart) {
+  btnRestart.addEventListener('click', () => {
+    audio.unlock();
+    clearLiveInputs();
+    if (uiPhase === 'ready') {
+      startRun({ forceReload: true });
+    } else {
+      loadChapterIntoState(S, S.chapterIndex, { resetScore: false });
+      S.titleShowcase = false;
+      S.status = 'playing';
+      setUiPhase('playing');
+      showBanner(`Chapter ${S.chapter.roman} · ${S.chapter.name}`);
+      renderer.render(S);
+    }
+  });
+}
 btnPause.addEventListener('click', () => {
   if (uiPhase === 'playing') setUiPhase('paused');
 });
@@ -733,6 +796,7 @@ function resize() {
 }
 
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 60));
 
 // ==================== window.__GA__ Contract (v1) ====================
 function getPublicState() {

@@ -51,6 +51,8 @@ const overlayEnd = document.getElementById('overlay-end');
 
 const btnContinue = document.getElementById('btn-continue');
 const btnStart = document.getElementById('btn-start');
+const btnHub = document.getElementById('btn-hub');
+const btnRestart = document.getElementById('btn-restart');
 const btnPause = document.getElementById('btn-pause');
 const btnResume = document.getElementById('btn-resume');
 const btnPauseRestart = document.getElementById('btn-pause-restart');
@@ -62,6 +64,16 @@ const btnMute = document.getElementById('btn-mute');
 const btnKeypad = document.getElementById('btn-keypad');
 const iconSoundOn = document.getElementById('icon-sound-on');
 const iconSoundOff = document.getElementById('icon-sound-off');
+
+// Hide standalone Hub links when embedded inside Hub Play Theatre iframe
+(function syncStandaloneHubLink() {
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  if (btnHub) btnHub.hidden = inIframe;
+  document.querySelectorAll('.standalone-hub-link').forEach((el) => {
+    el.hidden = inIframe;
+  });
+})();
 
 const readyBestScore = document.getElementById('ready-best-score');
 const readyCurrentWave = document.getElementById('ready-current-wave');
@@ -329,21 +341,25 @@ function haptic(kind) {
 }
 
 function detectTouchDefault() {
-  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const coarse = window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches);
+  const touchCapable = 'ontouchstart' in window || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
   const narrow = window.innerWidth <= 720;
   const androidApp = Boolean(window.AndroidHaptics);
-  return coarse || narrow || androidApp;
+  return coarse || touchCapable || narrow || androidApp;
 }
 
-function setKeypadVisible(visible) {
-  document.body.classList.toggle('keypad-open', Boolean(visible));
-  btnKeypad.setAttribute('aria-pressed', String(Boolean(visible)));
+function setKeypadVisible(visible, isManual = false) {
+  const show = Boolean(visible);
+  document.body.classList.toggle('keypad-open', show);
+  if (isManual) document.body.classList.toggle('keypad-forced-off', !show);
+  btnKeypad.setAttribute('aria-pressed', String(show));
   requestAnimationFrame(() => resizeWorld());
 }
 
 function resizeWorld() {
   const rect = worldEl.getBoundingClientRect();
   renderer.resize(rect.width || window.innerWidth, rect.height || window.innerHeight);
+  renderer.render(S, 0);
   syncWatermarkPosition();
 }
 
@@ -355,6 +371,7 @@ function setUiPhase(next) {
   overlayPause.hidden = next !== 'paused';
   overlayEnd.hidden = next !== 'ended';
   btnPause.hidden = next !== 'playing';
+  if (btnRestart) btnRestart.hidden = next !== 'playing';
   if (next === 'ready') {
     refreshReadyUi();
   } else if (next === 'paused' && prev === 'playing') {
@@ -362,6 +379,7 @@ function setUiPhase(next) {
     persistSave();
   }
   syncWatermarkPosition();
+  requestAnimationFrame(() => resizeWorld());
 }
 
 function showWaveToast(wave) {
@@ -650,18 +668,44 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+// Unlock Web Audio on first user touch/pointer gesture (iOS Safari)
+window.addEventListener('pointerdown', () => sound.unlock(), { once: true, passive: true });
+window.addEventListener('touchstart', () => sound.unlock(), { once: true, passive: true });
+
+const activeKeypadPointers = new Map();
+function clearKeypadPressed() {
+  activeKeypadPointers.clear();
+  keypadEl.querySelectorAll('.kp-btn.is-pressed').forEach((b) => b.classList.remove('is-pressed'));
+}
+
 keypadEl.addEventListener('pointerdown', (e) => {
   const btn = e.target.closest('[data-key]');
   if (!btn) return;
   e.preventDefault();
   sound.unlock();
+  try { btn.setPointerCapture?.(e.pointerId); } catch {}
+  activeKeypadPointers.set(e.pointerId, btn);
   btn.classList.add('is-pressed');
-  setTimeout(() => btn.classList.remove('is-pressed'), 90);
   const k = btn.getAttribute('data-key');
   if (k === 'backspace') backspaceDigit();
   else if (k === 'clear') clearDigits();
   else if (k >= '0' && k <= '9') pushDigit(k);
 });
+
+const releaseKeypadPointer = (e) => {
+  const btn = activeKeypadPointers.get(e.pointerId);
+  if (!btn) return;
+  activeKeypadPointers.delete(e.pointerId);
+  btn.classList.remove('is-pressed');
+};
+keypadEl.addEventListener('pointerup', releaseKeypadPointer);
+keypadEl.addEventListener('pointercancel', releaseKeypadPointer);
+keypadEl.querySelectorAll('[data-key]').forEach((btn) => {
+  btn.addEventListener('lostpointercapture', releaseKeypadPointer);
+});
+window.addEventListener('pointerup', releaseKeypadPointer);
+window.addEventListener('pointercancel', releaseKeypadPointer);
+window.addEventListener('blur', clearKeypadPressed);
 
 // Option pills on Ready overlay
 function bindOptionGroup(selector, attr, key) {
@@ -690,6 +734,9 @@ if (btnContinue) {
   btnContinue.addEventListener('click', () => startNewRun({ startWave: getContinueWave() }));
 }
 btnStart.addEventListener('click', () => startNewRun({ startWave: 1 }));
+if (btnRestart) {
+  btnRestart.addEventListener('click', () => startNewRun({ startWave: 1 }));
+}
 btnPause.addEventListener('click', () => {
   if (uiPhase === 'playing') setUiPhase('paused');
 });
@@ -709,10 +756,10 @@ btnEndMenu.addEventListener('click', () => {
 });
 btnMute.addEventListener('click', toggleMute);
 btnKeypad.addEventListener('click', () => {
-  setKeypadVisible(!document.body.classList.contains('keypad-open'));
+  setKeypadVisible(!document.body.classList.contains('keypad-open'), true);
 });
 answerBox.addEventListener('click', () => {
-  if (!document.body.classList.contains('keypad-open')) setKeypadVisible(true);
+  if (!document.body.classList.contains('keypad-open')) setKeypadVisible(true, true);
 });
 
 // Android Hardware Back Button Bridge (called by MainActivity.java)
@@ -734,8 +781,11 @@ window.__SSM_ANDROID_BACK__ = () => {
 
 // Auto-pause if browser tab or Android app goes into background
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && uiPhase === 'playing') {
-    setUiPhase('paused');
+  if (document.hidden) {
+    clearKeypadPressed();
+    if (uiPhase === 'playing') {
+      setUiPhase('paused');
+    }
   }
 });
 

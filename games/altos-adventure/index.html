@@ -25,6 +25,9 @@
       <header class="hud-top" data-ga-hud>
         <div class="hud-left">
           <div class="hud-stats-row">
+            <a id="btn-hub" href="../../index.html" class="hud-btn hud-btn--hub standalone-hub-link" aria-label="Back to GamesPark Hub" title="Back to Hub">
+              <span aria-hidden="true">←</span><span>Hub</span>
+            </a>
             <span class="hud-pill hud-pill--coin" id="hud-coins" title="Coins">● 0</span>
             <span class="hud-pill hud-pill--llama" id="hud-llamas" title="Llamas Rescued">🦙 0</span>
             <span class="hud-pill hud-pill--phase" id="hud-phase">NOON</span>
@@ -44,10 +47,15 @@
             <div class="hud-trick" id="hud-trick" hidden></div>
           </div>
           <div class="hud-actions">
-            <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Toggle Touch Controls">
+            <button type="button" id="btn-touch-toggle" class="hud-btn hud-btn--touch-toggle" aria-label="Toggle touch controls" aria-pressed="false" title="Toggle Touch Controls">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="2" y="6" width="20" height="12" rx="4"/>
                 <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart descent" title="Restart Run (R)">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
               </svg>
             </button>
             <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
@@ -84,7 +92,10 @@
       <!-- Ready / Title Overlay -->
       <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
         <div class="modal-card">
-          <div class="modal-eyebrow">ENDLESS ALPINE ODYSSEY</div>
+          <div class="ready-topbar">
+            <a href="../../index.html" class="hud-btn hud-btn--hub standalone-hub-link" aria-label="Back to GamesPark Hub" title="Back to Hub">← Hub</a>
+            <div class="modal-eyebrow">ENDLESS ALPINE ODYSSEY</div>
+          </div>
           <h1 id="ready-title" class="modal-title" data-ga-copy="title">Alto's Adventure: Alpine Rush</h1>
           <p class="modal-sub" data-ga-goal>Carve across procedural snow peaks, hold mid-air to land golden backflip boosts, grind village rooftops &amp; bunting ropes, leap chasms, and rescue runaway llamas through dawn, starry nights, and snowstorms.</p>
 

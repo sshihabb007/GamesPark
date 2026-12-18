@@ -46,15 +46,19 @@ const endCells = document.getElementById('end-cells');
 
 const btnStart = document.getElementById('btn-start');
 const btnNewRun = document.getElementById('btn-new-run');
+const btnHub = document.getElementById('btn-hub');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
 const iconSndOn = document.getElementById('icon-snd-on');
 const iconSndOff = document.getElementById('icon-snd-off');
+const btnRestart = document.getElementById('btn-restart');
 const btnPause = document.getElementById('btn-pause');
 const btnResume = document.getElementById('btn-resume');
 const btnPauseRestart = document.getElementById('btn-pause-restart');
 const btnEndRestart = document.getElementById('btn-end-restart');
 const touchControls = document.getElementById('touch-controls');
+const touchBtnBow = document.getElementById('touch-btn-bow');
+const touchBtnGrenade = document.getElementById('touch-btn-grenade');
 
 const renderer = new CryptRenderer(canvas);
 const audio = new CryptAudio();
@@ -222,6 +226,33 @@ const keys = { left: false, right: false, down: false, jump: false, slash: false
 const touches = { left: false, right: false, down: false, jump: false, slash: false, bow: false, grenade: false, roll: false };
 const activePointers = new Map();
 
+function isEmbeddedInFrame() {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+if (btnHub) btnHub.hidden = isEmbeddedInFrame();
+
+function haptic(ms = 12) {
+  try {
+    if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms);
+    else navigator.vibrate?.(ms);
+  } catch {
+    // ignore
+  }
+}
+
+function clearAllInputs() {
+  for (const k of Object.keys(keys)) keys[k] = false;
+  for (const k of Object.keys(touches)) touches[k] = false;
+  activePointers.clear();
+  touchControls.querySelectorAll('.pad-btn').forEach((btn) => {
+    btn.classList.remove('is-active', 'pressed');
+  });
+}
+
 function showBanner(text) {
   stageBanner.textContent = text;
   stageBanner.hidden = false;
@@ -249,6 +280,8 @@ function syncHud() {
 
   cdBow.classList.toggle('is-cooling', p.bowCd > 0);
   cdGrenade.classList.toggle('is-cooling', p.grenadeCd > 0);
+  if (touchBtnBow) touchBtnBow.classList.toggle('is-cooling', p.bowCd > 0);
+  if (touchBtnGrenade) touchBtnGrenade.classList.toggle('is-cooling', p.grenadeCd > 0);
   readyBest.textContent = saveData.bestScore.toLocaleString();
   if (readyCurrent) {
     readyCurrent.textContent = `Depth ${saveData.currentStage}`;
@@ -269,15 +302,17 @@ function syncHud() {
 function setUiPhase(phase) {
   const prevPhase = uiPhase;
   uiPhase = phase;
+  document.body.classList.toggle('modal-open', phase !== 'playing');
   overlayReady.hidden = phase !== 'ready';
   overlayPause.hidden = phase !== 'paused';
   overlayEnd.hidden = phase !== 'ended';
+  btnPause.hidden = phase !== 'playing' && phase !== 'paused';
+  if (btnRestart) btnRestart.hidden = phase !== 'playing' && phase !== 'paused';
   if (phase === 'paused' && prevPhase === 'playing') {
     flushSaveNow({ inProgress: true, force: true });
   }
   if (phase !== 'playing') {
-    for (const k of Object.keys(touches)) touches[k] = false;
-    activePointers.clear();
+    clearAllInputs();
   }
 }
 
@@ -404,15 +439,20 @@ window.addEventListener('keyup', (e) => {
   setKeyState(e.code, false);
 });
 
+window.addEventListener('blur', clearAllInputs);
+window.addEventListener('pagehide', clearAllInputs);
+
 function detectTouchNeeded() {
   if (manualTouchOverride !== null) return manualTouchOverride;
-  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  return 'ontouchstart' in window || navigator.maxTouchPoints > 0 || coarse || window.innerWidth <= 960;
+  const coarse = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+  return 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0 || coarse || window.innerWidth <= 960;
 }
 
 function setTouchVisible(show) {
-  document.body.classList.toggle('touch-open', show);
-  btnTouchToggle.setAttribute('aria-pressed', String(show));
+  const vis = Boolean(show);
+  document.body.classList.toggle('touch-open', vis);
+  document.body.classList.toggle('touch-closed', !vis && manualTouchOverride === false);
+  btnTouchToggle.setAttribute('aria-pressed', String(vis));
 }
 
 function refreshTouchControls() {
@@ -422,9 +462,17 @@ function refreshTouchControls() {
   }
   touchControls.querySelectorAll('.pad-btn').forEach((btn) => {
     const act = btn.dataset.touch;
-    btn.classList.toggle('is-active', Boolean(touches[act]));
+    const active = Boolean(touches[act]);
+    btn.classList.toggle('is-active', active);
+    btn.classList.toggle('pressed', active);
   });
 }
+
+const releaseTouchGlobal = (e) => {
+  if (!activePointers.has(e.pointerId)) return;
+  activePointers.delete(e.pointerId);
+  refreshTouchControls();
+};
 
 touchControls.querySelectorAll('.pad-btn').forEach((btn) => {
   const action = btn.dataset.touch;
@@ -434,17 +482,21 @@ touchControls.querySelectorAll('.pad-btn').forEach((btn) => {
     try { btn.setPointerCapture(e.pointerId); } catch {}
     activePointers.set(e.pointerId, action);
     refreshTouchControls();
+    haptic(12);
   });
-  const release = (e) => {
-    if (activePointers.has(e.pointerId)) {
-      activePointers.delete(e.pointerId);
-      refreshTouchControls();
-    }
-  };
-  btn.addEventListener('pointerup', release);
-  btn.addEventListener('pointercancel', release);
-  btn.addEventListener('lostpointercapture', release);
+  btn.addEventListener('pointerup', releaseTouchGlobal);
+  btn.addEventListener('pointercancel', releaseTouchGlobal);
+  btn.addEventListener('lostpointercapture', releaseTouchGlobal);
 });
+
+window.addEventListener('pointerup', releaseTouchGlobal);
+window.addEventListener('pointercancel', releaseTouchGlobal);
+
+const unlockAudioOnce = () => {
+  try { audio.unlock(); } catch {}
+};
+window.addEventListener('pointerdown', unlockAudioOnce, { passive: true, once: true });
+window.addEventListener('touchstart', unlockAudioOnce, { passive: true, once: true });
 
 function toggleMute() {
   const next = !audio.muted;
@@ -464,7 +516,11 @@ btnTouchToggle.addEventListener('click', () => {
   setTouchVisible(next);
 });
 btnMute.addEventListener('click', toggleMute);
-btnPause.addEventListener('click', () => { if (uiPhase === 'playing') setUiPhase('paused'); });
+if (btnRestart) btnRestart.addEventListener('click', () => startRun({ newSeed: true, stageIdx: S.stageIdx }));
+btnPause.addEventListener('click', () => {
+  if (uiPhase === 'playing') setUiPhase('paused');
+  else if (uiPhase === 'paused') setUiPhase('playing');
+});
 btnResume.addEventListener('click', () => { if (uiPhase === 'paused') setUiPhase('playing'); });
 btnPauseRestart.addEventListener('click', () => startRun({ newSeed: true, stageIdx: 0 }));
 btnEndRestart.addEventListener('click', () => startRun({ newSeed: true, stageIdx: 0 }));
@@ -479,8 +535,11 @@ if (devWatermark) {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && uiPhase === 'playing') {
-    setUiPhase('paused');
+  if (document.hidden) {
+    clearAllInputs();
+    if (uiPhase === 'playing') {
+      setUiPhase('paused');
+    }
   }
 });
 
@@ -492,6 +551,7 @@ function resize() {
   setTouchVisible(detectTouchNeeded());
 }
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', resize);
 
 function readMergedInput() {
   return {

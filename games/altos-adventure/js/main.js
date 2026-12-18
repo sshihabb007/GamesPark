@@ -48,8 +48,25 @@ const endBest = document.getElementById('end-best');
 const endLlamas = document.getElementById('end-llamas');
 
 const btnStart = document.getElementById('btn-start');
+const btnRestart = document.getElementById('btn-restart');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
+
+// Hide standalone Hub links when embedded inside Hub Play Theatre iframe
+(function syncStandaloneHubLinks() {
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  document.querySelectorAll('.standalone-hub-link').forEach((el) => {
+    el.hidden = inIframe;
+  });
+})();
+
+function haptic(ms = 10) {
+  try {
+    if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms);
+    else if (navigator.vibrate) navigator.vibrate(ms);
+  } catch {}
+}
 const iconSndOn = document.getElementById('icon-snd-on');
 const iconSndOff = document.getElementById('icon-snd-off');
 const btnPause = document.getElementById('btn-pause');
@@ -226,6 +243,8 @@ function setUiPhase(next) {
   overlayReady.hidden = next !== 'ready';
   overlayPause.hidden = next !== 'paused';
   overlayEnd.hidden = next !== 'ended';
+  if (btnRestart) btnRestart.hidden = next !== 'playing';
+  if (btnPause) btnPause.hidden = next !== 'playing';
 
   if (next === 'ready') {
     syncReadyMeta();
@@ -291,18 +310,19 @@ function resetToReady() {
 
 function handleEvents(events) {
   for (const ev of events) {
-    if (ev.type === 'jump') audio.playJump(ev.fromGrind);
-    else if (ev.type === 'flip_complete') audio.playFlipComplete(ev.count);
-    else if (ev.type === 'boost_land') audio.playBoostLand(ev.comboSize);
+    if (ev.type === 'jump') { audio.playJump(ev.fromGrind); haptic(10); }
+    else if (ev.type === 'flip_complete') { audio.playFlipComplete(ev.count); haptic(16); }
+    else if (ev.type === 'boost_land') { audio.playBoostLand(ev.comboSize); haptic(22); }
     else if (ev.type === 'coin') audio.playCoin(ev.streak);
     else if (ev.type === 'grind_tick') audio.playGrindTick(ev.isBunting);
-    else if (ev.type === 'llama') audio.playLlama();
-    else if (ev.type === 'rock_smash') audio.playRockSmash();
+    else if (ev.type === 'llama') { audio.playLlama(); haptic(18); }
+    else if (ev.type === 'rock_smash') { audio.playRockSmash(); haptic(24); }
     else if (ev.type === 'cycle_complete') {
       flushRunSave({ inProgress: true });
       showBanner(`CYCLE ${ev.stage} REACHED · +500 BONUS!`, 2.6);
     } else if (ev.type === 'wipeout') {
       audio.playWipeout();
+      haptic(45);
       flushRunSave({ inProgress: false });
       setUiPhase('ended');
     }
@@ -330,21 +350,29 @@ function syncHud() {
 
 // Touch Controls Visibility (auto on touch devices or <= 960px, toggleable anytime)
 function detectTouchOrCompact() {
-  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const coarse = window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches);
   return coarse || 'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 960;
 }
 
 let touchVisible = detectTouchOrCompact();
-function applyTouchVisibility() {
+function applyTouchVisibility(isManual = false) {
   touchControls.classList.toggle('is-visible', touchVisible);
+  if (isManual) touchControls.classList.toggle('is-forced-off', !touchVisible);
   worldEl.classList.toggle('has-touch-controls', touchVisible);
   btnTouchToggle.setAttribute('aria-pressed', String(touchVisible));
 }
 
 btnTouchToggle.addEventListener('click', () => {
   touchVisible = !touchVisible;
-  applyTouchVisibility();
+  applyTouchVisibility(true);
 });
+
+if (btnRestart) {
+  btnRestart.addEventListener('click', () => {
+    haptic(12);
+    startRun();
+  });
+}
 
 btnMute.addEventListener('click', () => {
   audio.unlock();
@@ -396,10 +424,14 @@ touchJumpBtn.addEventListener('pointerdown', (e) => {
   e.stopPropagation();
   if (uiPhase !== 'playing') return;
   audio.unlock();
+  haptic(10);
   activeButtonPointers.add(e.pointerId);
   touchJumpBtn.classList.add('is-active');
   try { touchJumpBtn.setPointerCapture(e.pointerId); } catch {}
 });
+
+window.addEventListener('pointerdown', () => audio.unlock(), { once: true, passive: true });
+window.addEventListener('touchstart', () => audio.unlock(), { once: true, passive: true });
 const releaseBtnPtr = (e) => {
   activeButtonPointers.delete(e.pointerId);
   if (activeButtonPointers.size === 0) touchJumpBtn.classList.remove('is-active');

@@ -23,6 +23,7 @@
 
       <!-- Monochrome Ink Glass HUD -->
       <header class="hud-top" data-ga-hud>
+        <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
         <div class="hud-group hud-group--left">
           <div class="hud-vitals" aria-label="Samurai vitality and stamina">
             <div class="hp-row" id="hud-hp" aria-label="Health">
@@ -64,7 +65,12 @@
               <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
             </svg>
           </button>
-          <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause" title="Pause (Esc)">
+          <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart act" title="Restart Act (R)" hidden>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause" title="Pause (Esc)" hidden>
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
               <line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/>
             </svg>
@@ -81,12 +87,17 @@
       <!-- Multi-Touch Virtual Controls (Auto on coarse pointer or <=960px, toggleable via HUD) -->
       <div id="touch-controls" class="touch-controls" aria-label="Touch samurai duel controls">
         <div class="move-cluster">
-          <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">
-            <span>◀</span><small>LEFT</small>
+          <button type="button" class="pad-btn pad-btn--turn" data-touch="turn" aria-label="Turn Around">
+            <span>⇄</span><small>TURN</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">
-            <span>▶</span><small>RIGHT</small>
-          </button>
+          <div class="move-row">
+            <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">
+              <span>◀</span><small>LEFT</small>
+            </button>
+            <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">
+              <span>▶</span><small>RIGHT</small>
+            </button>
+          </div>
         </div>
 
         <div class="combat-cluster">

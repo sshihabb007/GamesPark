@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: lost-crown
 const CACHE_PREFIX = 'gamespark-pwa-lost-crown-';
-const CACHE_NAME = 'gamespark-pwa-lost-crown-v1';
+const CACHE_NAME = 'gamespark-pwa-lost-crown-v2';
 
 const PRECACHE_ASSETS = [
   './',

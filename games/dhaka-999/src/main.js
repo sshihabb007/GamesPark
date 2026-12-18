@@ -17,6 +17,16 @@ const appEl = document.getElementById('app');
 const hudEl = document.getElementById('hud');
 const hudTopEl = document.querySelector('#hud .hud-top');
 const devWatermark = document.querySelector('.dev-watermark');
+const btnHub = document.getElementById('btn-hub');
+
+// Hide standalone Hub link when embedded inside Hub Play Theatre iframe
+(function syncStandaloneHubLink() {
+  if (!btnHub) return;
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  btnHub.hidden = inIframe;
+  document.body.classList.toggle('has-hub-btn', !inIframe);
+})();
 
 document.querySelectorAll('.dev-watermark, .dev-credit a').forEach((link) => {
   ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {

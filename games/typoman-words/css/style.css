@@ -21,6 +21,8 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 
 html,
@@ -29,14 +31,19 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background-color: var(--bg-void);
   color: var(--ink-light);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
+  touch-action: none;
 }
 
 .tm-app,
@@ -154,8 +161,10 @@ body {
 
 .tm-goal-pill {
   cursor: pointer;
+  min-height: 44px;
   max-width: 100%;
   overflow: hidden;
+  touch-action: manipulation;
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 
@@ -209,10 +218,12 @@ body {
 }
 
 .tm-icon-btn {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid var(--border-steel);
   background: var(--bg-glass);
   color: var(--ink-light);
@@ -220,10 +231,37 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
+  text-decoration: none;
+  pointer-events: auto;
+  touch-action: manipulation;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.tm-btn-hub {
+  width: auto;
+  min-width: 44px;
+  padding: 0 11px;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.tm-ready-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.tm-ready-topbar .tm-modal-eyebrow {
+  margin-bottom: 0;
 }
 
 .tm-icon-btn:hover,
@@ -343,15 +381,18 @@ body {
 }
 
 .tm-mini-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
   border: 1px solid var(--border-steel);
   background: rgba(255, 255, 255, 0.06);
   color: var(--ink-light);
   cursor: pointer;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1;
+  touch-action: manipulation;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -726,7 +767,7 @@ body {
 }
 
 .tm-btn {
-  min-height: 42px;
+  min-height: 44px;
   padding: 9px 20px;
   border-radius: 10px;
   font-family: var(--font-serif);
@@ -788,7 +829,7 @@ body {
   .tm-hud {
     flex-wrap: wrap;
     row-gap: 5px;
-    padding: 6px 8px;
+    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
   }
 
   .tm-hud-left {
@@ -808,9 +849,9 @@ body {
 
   .tm-goal-pill {
     width: 100%;
-    min-height: 28px;
-    padding: 3px 10px;
-    font-size: 11.5px;
+    min-height: 44px;
+    padding: 4px 12px;
+    font-size: 12px;
   }
 
   .tm-stage-name {
@@ -818,15 +859,30 @@ body {
   }
 
   .tm-toast {
-    top: 78px;
+    top: 102px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tm-btn-touch-toggle {
+    display: none;
+  }
+  .tm-score-pill {
+    display: none;
   }
 }
 
 @media (max-width: 480px) {
   .tm-pill {
-    min-height: 28px;
+    min-height: 30px;
     padding: 3px 8px;
     font-size: 11px;
+  }
+
+  .tm-pill.tm-goal-pill {
+    min-height: 44px;
+    padding: 4px 12px;
+    font-size: 12px;
   }
 
   .tm-stage-name {
@@ -838,9 +894,16 @@ body {
   }
 
   .tm-icon-btn {
-    width: 30px;
-    height: 30px;
-    font-size: 11px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .tm-icon-btn.tm-btn-hub {
+    width: auto;
+    padding: 0 11px;
   }
 
   .tm-scrambler {
@@ -852,19 +915,19 @@ body {
   }
 
   .tm-scrambler-tile {
-    min-width: 40px;
-    height: 40px;
+    min-width: 44px;
+    height: 44px;
     font-size: 19px;
   }
 
   .tm-touch-btn {
-    width: 52px;
-    height: 52px;
+    width: 54px;
+    height: 54px;
   }
 
   .tm-touch-btn.tm-touch-primary {
-    width: 56px;
-    height: 56px;
+    width: 58px;
+    height: 58px;
   }
 
   .tm-modal {
@@ -880,7 +943,7 @@ body {
 @media (max-height: 460px) {
   .tm-hud {
     flex-wrap: nowrap;
-    padding: 4px 8px;
+    padding: max(4px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left));
     gap: 6px;
   }
 
@@ -903,20 +966,35 @@ body {
     display: none;
   }
 
+  .tm-btn-touch-toggle {
+    display: none;
+  }
+
   .tm-pill {
-    min-height: 26px;
+    min-height: 32px;
     padding: 2px 8px;
     font-size: 11px;
   }
 
+  .tm-goal-pill {
+    min-height: 44px;
+  }
+
   .tm-icon-btn {
-    width: 28px;
-    height: 28px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .tm-icon-btn.tm-btn-hub {
+    width: auto;
+    padding: 0 11px;
   }
 
   .tm-modal {
     padding: 12px 16px;
-    max-height: calc(100dvh - 20px);
+    max-height: calc(100dvh - 16px);
   }
 
   .tm-title-main {
@@ -937,14 +1015,7 @@ body {
   }
 
   .tm-controls-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-    margin-bottom: 10px;
-  }
-
-  .tm-ctrl-item {
-    padding: 4px 6px;
-    font-size: 10.5px;
+    display: none;
   }
 
   .tm-touch-btn {
@@ -953,8 +1024,8 @@ body {
   }
 
   .tm-touch-btn.tm-touch-primary {
-    width: 50px;
-    height: 50px;
+    width: 52px;
+    height: 52px;
   }
 
   .tm-app.has-touch-controls .tm-scrambler {
@@ -975,9 +1046,9 @@ body {
   }
 
   .tm-scrambler-tile {
-    min-width: 36px;
-    height: 34px;
-    font-size: 16px;
+    min-width: 44px;
+    height: 44px;
+    font-size: 17px;
   }
 
   .dev-credit {
@@ -1073,7 +1144,7 @@ body {
 @media (max-width: 900px) {
   .dev-watermark,
   .tm-app.has-touch-controls .dev-watermark {
-    top: max(78px, calc(env(safe-area-inset-top) + 74px));
+    top: max(108px, calc(env(safe-area-inset-top) + 104px));
     right: max(10px, env(safe-area-inset-right));
     bottom: auto;
   }
@@ -1082,7 +1153,7 @@ body {
 @media (max-width: 480px) {
   .dev-watermark,
   .tm-app.has-touch-controls .dev-watermark {
-    top: max(74px, calc(env(safe-area-inset-top) + 70px));
+    top: max(108px, calc(env(safe-area-inset-top) + 104px));
     right: max(8px, env(safe-area-inset-right));
     font-size: 10px;
     padding: 3px 8px;

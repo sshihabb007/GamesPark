@@ -26,6 +26,9 @@
       <!-- Compact non-overlapping Top HUD -->
       <header id="hud" class="tm-hud" data-ga-hud aria-label="Game status and controls">
         <div class="tm-hud-left">
+          <a id="btn-hub" href="../../index.html" class="tm-icon-btn tm-btn-hub standalone-hub-link" aria-label="Back to GamesPark Hub" title="Back to Hub">
+            <span aria-hidden="true">←</span><span>Hub</span>
+          </a>
           <div class="tm-pill tm-stage-pill" title="Current Stage">
             <span id="hud-stage-num" class="tm-stage-num">1/5</span>
             <span id="hud-stage-name" class="tm-stage-name">The Dark Gate</span>
@@ -49,7 +52,7 @@
             <button id="btn-scrambler-toggle" type="button" class="tm-icon-btn" title="Toggle Word Scrambler (Tab)" aria-label="Toggle Word Scrambler" aria-pressed="false">
               <span class="tm-btn-glyph">AZ</span>
             </button>
-            <button id="btn-touch-toggle" type="button" class="tm-icon-btn" title="Toggle Touch Controls" aria-label="Toggle Touch Controls" aria-pressed="false">
+            <button id="btn-touch-toggle" type="button" class="tm-icon-btn tm-btn-touch-toggle" title="Toggle Touch Controls" aria-label="Toggle Touch Controls" aria-pressed="false">
               <span class="tm-btn-glyph" aria-hidden="true">&#x2328;</span>
             </button>
             <button id="btn-mute" type="button" class="tm-icon-btn" title="Mute Audio (M)" aria-label="Mute Audio" aria-pressed="false">
@@ -114,7 +117,10 @@
       <!-- Start / Ready Overlay -->
       <section id="overlay-start" class="tm-overlay" data-ga-run-ready role="dialog" aria-modal="true" aria-labelledby="title-heading">
         <div class="tm-modal tm-modal-start">
-          <div class="tm-modal-eyebrow">INDUSTRIAL WORD-PUZZLE PLATFORMER</div>
+          <div class="tm-ready-topbar">
+            <a href="../../index.html" class="tm-icon-btn tm-btn-hub standalone-hub-link" aria-label="Back to GamesPark Hub" title="Back to Hub">← Hub</a>
+            <div class="tm-modal-eyebrow">INDUSTRIAL WORD-PUZZLE PLATFORMER</div>
+          </div>
           <h1 id="title-heading" class="tm-title" data-ga-copy="title">
             <span class="tm-title-main">TYPOMAN</span>
             <span class="tm-title-sub">Living Letters</span>

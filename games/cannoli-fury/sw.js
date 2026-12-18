@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: cannoli-fury
 const CACHE_PREFIX = 'gamespark-pwa-cannoli-fury-';
-const CACHE_NAME = 'gamespark-pwa-cannoli-fury-v1';
+const CACHE_NAME = 'gamespark-pwa-cannoli-fury-v2';
 
 const PRECACHE_ASSETS = [
   './',

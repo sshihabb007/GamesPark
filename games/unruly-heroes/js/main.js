@@ -91,9 +91,26 @@ function isTouchEnvironment() {
   return (
     'ontouchstart' in window ||
     (navigator.maxTouchPoints || 0) > 0 ||
-    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+    (window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches) ||
     window.innerWidth <= 960
   );
+}
+
+function isEmbeddedInFrame() {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+function haptic(ms = 12) {
+  try {
+    if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms);
+    else navigator.vibrate?.(ms);
+  } catch {
+    // ignore
+  }
 }
 
 function init() {
@@ -112,11 +129,15 @@ function init() {
   const bossBarFill = document.getElementById('boss-bar-fill');
   const stageBanner = document.getElementById('stage-banner');
 
+  const btnHub = document.getElementById('btn-hub');
   const btnTouchToggle = document.getElementById('btn-touch-toggle');
   const btnMute = document.getElementById('btn-mute');
   const iconSndOn = document.getElementById('icon-snd-on');
   const iconSndOff = document.getElementById('icon-snd-off');
+  const btnRestart = document.getElementById('btn-restart');
   const btnPause = document.getElementById('btn-pause');
+
+  if (btnHub) btnHub.hidden = isEmbeddedInFrame();
 
   const touchControls = document.getElementById('touch-controls');
   const overlayReady = document.getElementById('overlay-ready');
@@ -172,6 +193,7 @@ function init() {
     const show = touchOverride !== null ? touchOverride : isTouchEnvironment();
     touchControls.classList.toggle('is-visible', show);
     document.body.classList.toggle('touch-open', show);
+    document.body.classList.toggle('touch-closed', !show && touchOverride === false);
     btnTouchToggle.setAttribute('aria-pressed', String(show));
   }
 
@@ -279,10 +301,12 @@ function init() {
 
   function syncOverlays() {
     const st = engine.status;
+    document.body.classList.toggle('modal-open', st !== 'playing');
     overlayReady.hidden = st !== 'ready';
     overlayPause.hidden = st !== 'paused';
     overlayEnd.hidden = st !== 'victory' && st !== 'defeat';
     btnPause.hidden = st !== 'playing' && st !== 'paused';
+    if (btnRestart) btnRestart.hidden = st !== 'playing' && st !== 'paused';
 
     if (st === 'ready') {
       updateReadyMeta();
@@ -418,6 +442,10 @@ function init() {
 
   btnStart.addEventListener('click', () => startRun(selectedStage));
 
+  if (btnRestart) {
+    btnRestart.addEventListener('click', () => startRun(engine.stageIndex));
+  }
+
   btnPause.addEventListener('click', () => {
     if (engine.status === 'playing') {
       setPausedWithFlush(true);
@@ -545,10 +573,11 @@ function init() {
     engine.input.left = false;
     engine.input.right = false;
     engine.releaseJump();
-    touchButtons.forEach((btn) => btn.classList.remove('is-active'));
+    touchButtons.forEach((btn) => btn.classList.remove('is-active', 'pressed'));
   }
 
   window.addEventListener('blur', clearAllInputs);
+  window.addEventListener('pagehide', clearAllInputs);
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -571,9 +600,21 @@ function init() {
     syncDirectionalKeys();
     touchButtons.forEach((btn) => {
       const act = btn.dataset.touch;
-      btn.classList.toggle('is-active', activeTouchActions.has(act));
+      const active = activeTouchActions.has(act);
+      btn.classList.toggle('is-active', active);
+      btn.classList.toggle('pressed', active);
     });
   }
+
+  const releasePointerGlobal = (ev) => {
+    const prevAct = pointerToAction.get(ev.pointerId);
+    if (!prevAct) return;
+    pointerToAction.delete(ev.pointerId);
+    recomputeTouchActions();
+    if (prevAct === 'jump' && !activeTouchActions.has('jump')) {
+      engine.releaseJump();
+    }
+  };
 
   for (const btn of touchButtons) {
     const action = btn.dataset.touch;
@@ -590,6 +631,7 @@ function init() {
       }
       pointerToAction.set(ev.pointerId, action);
       recomputeTouchActions();
+      haptic(12);
 
       if (engine.status === 'playing') {
         if (action === 'jump') engine.queueJump();
@@ -598,20 +640,19 @@ function init() {
       }
     });
 
-    const releasePointer = (ev) => {
-      const prevAct = pointerToAction.get(ev.pointerId);
-      if (!prevAct) return;
-      pointerToAction.delete(ev.pointerId);
-      recomputeTouchActions();
-      if (prevAct === 'jump' && !activeTouchActions.has('jump')) {
-        engine.releaseJump();
-      }
-    };
-
-    btn.addEventListener('pointerup', releasePointer);
-    btn.addEventListener('pointercancel', releasePointer);
-    btn.addEventListener('lostpointercapture', releasePointer);
+    btn.addEventListener('pointerup', releasePointerGlobal);
+    btn.addEventListener('pointercancel', releasePointerGlobal);
+    btn.addEventListener('lostpointercapture', releasePointerGlobal);
   }
+
+  window.addEventListener('pointerup', releasePointerGlobal);
+  window.addEventListener('pointercancel', releasePointerGlobal);
+
+  const unlockAudioOnce = () => {
+    try { sound.unlock(); } catch {}
+  };
+  window.addEventListener('pointerdown', unlockAudioOnce, { passive: true, once: true });
+  window.addEventListener('touchstart', unlockAudioOnce, { passive: true, once: true });
 
   // ==================== RESIZE & GAME LOOP ====================
   function handleResize() {

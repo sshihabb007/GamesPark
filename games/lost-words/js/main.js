@@ -54,8 +54,25 @@ const endFireflies = document.getElementById('end-fireflies');
 
 const btnStart = document.getElementById('btn-start');
 const btnChapters = document.getElementById('btn-chapters');
+const btnRestart = document.getElementById('btn-restart');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
+
+// Hide standalone Hub links when embedded inside Hub Play Theatre iframe
+(function syncStandaloneHubLinks() {
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  document.querySelectorAll('.standalone-hub-link').forEach((el) => {
+    el.hidden = inIframe;
+  });
+})();
+
+function haptic(ms = 10) {
+  try {
+    if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms);
+    else if (navigator.vibrate) navigator.vibrate(ms);
+  } catch {}
+}
 const iconSndOn = document.getElementById('icon-snd-on');
 const iconSndOff = document.getElementById('icon-snd-off');
 const btnPause = document.getElementById('btn-pause');
@@ -414,6 +431,7 @@ function setUiPhase(next) {
   if (overlayPause) overlayPause.hidden = next !== 'paused';
   if (overlayEnd) overlayEnd.hidden = next !== 'ended';
   if (btnPause) btnPause.hidden = next !== 'playing';
+  if (btnRestart) btnRestart.hidden = next !== 'playing';
 
   if (next === 'ready') {
     S.status = 'ready';
@@ -550,13 +568,14 @@ function detectTouchOrCompact() {
   const hasTouch =
     'ontouchstart' in window ||
     (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
-    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches));
   return Boolean(hasTouch || window.innerWidth <= 960);
 }
 
-function setTouchVisible(visible) {
+function setTouchVisible(visible, isManual = false) {
   if (!touchControls) return;
   touchControls.classList.toggle('is-visible', Boolean(visible));
+  if (isManual) touchControls.classList.toggle('is-forced-off', !visible);
   if (btnTouchToggle) {
     btnTouchToggle.setAttribute('aria-pressed', visible ? 'true' : 'false');
   }
@@ -600,6 +619,7 @@ padButtons.forEach((btn) => {
     } catch {
       // ignore
     }
+    haptic(act === 'cast' ? 14 : 10);
     btn.classList.add('is-active');
     if (act === 'cast') {
       if (uiPhase === 'playing') {
@@ -755,6 +775,7 @@ function finishWordDrag(e) {
 
 canvas.addEventListener('pointerup', finishWordDrag);
 canvas.addEventListener('pointercancel', () => resetDrag());
+canvas.addEventListener('lostpointercapture', () => resetDrag());
 
 // ==========================================================================
 // Desktop Keyboard Controls
@@ -842,7 +863,14 @@ window.addEventListener('blur', () => {
   keys.left = false;
   keys.right = false;
   keys.jump = false;
+  padActivePointers.clear();
+  syncTouchFlags();
+  padButtons.forEach((b) => b.classList.remove('is-active'));
+  resetDrag();
 });
+
+window.addEventListener('pointerdown', () => { try { audio.unlock(); } catch {} }, { once: true, passive: true });
+window.addEventListener('touchstart', () => { try { audio.unlock(); } catch {} }, { once: true, passive: true });
 
 // ==========================================================================
 // UI Buttons
@@ -871,7 +899,18 @@ if (btnTouchToggle) {
   btnTouchToggle.addEventListener('click', () => {
     const currentlyVisible = touchControls.classList.contains('is-visible');
     touchManualOverride = !currentlyVisible;
-    setTouchVisible(touchManualOverride);
+    setTouchVisible(touchManualOverride, true);
+  });
+}
+
+if (btnRestart) {
+  btnRestart.addEventListener('click', () => {
+    haptic(12);
+    loadChapterIntoState(S, S.chapterIndex, { keepScore: false });
+    S.status = 'playing';
+    setUiPhase('playing');
+    syncHud();
+    showChapterBanner(`Restarted Page ${S.chapter.roman}`);
   });
 }
 
@@ -943,8 +982,15 @@ window.addEventListener('resize', handleResize);
 window.addEventListener('orientationchange', () => setTimeout(handleResize, 80));
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && uiPhase === 'playing') {
-    setUiPhase('paused');
+  if (document.hidden) {
+    keys.left = keys.right = keys.jump = false;
+    padActivePointers.clear();
+    syncTouchFlags();
+    padButtons.forEach((b) => b.classList.remove('is-active'));
+    resetDrag();
+    if (uiPhase === 'playing') {
+      setUiPhase('paused');
+    }
   }
 });
 

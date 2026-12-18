@@ -22,6 +22,7 @@
 *::after {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 
 [hidden] {
@@ -33,14 +34,17 @@ body {
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   min-height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--sepia-bg);
   color: var(--paper-cream);
   font-family: var(--font-ui);
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   touch-action: none;
 }
 
@@ -49,8 +53,10 @@ body {
   position: fixed;
   inset: 0;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--sepia-bg);
 }
 
@@ -69,12 +75,17 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 14;
+  z-index: 42;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 12px) 0 calc(env(safe-area-inset-left, 0px) + 12px);
+  pointer-events: none;
+}
+
+body.modal-open .hud-left {
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -251,9 +262,11 @@ body {
 }
 
 .hud-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
   border: 2.5px solid var(--ink-black);
   background: rgba(24, 14, 10, 0.86);
   color: var(--paper-cream);
@@ -261,8 +274,22 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  flex-shrink: 0;
   box-shadow: 2.5px 2.5px 0 var(--ink-black);
   transition: transform 80ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.hud-hub-btn {
+  width: auto;
+  padding: 0 11px;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+  color: var(--amber-hot);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .hud-btn:hover {
@@ -330,6 +357,12 @@ body {
 
 body.touch-open .touch-controls {
   display: flex;
+}
+
+@media (hover: none), (pointer: coarse) {
+  body:not(.touch-closed) .touch-controls {
+    display: flex;
+  }
 }
 
 .dpad-cluster {
@@ -422,7 +455,9 @@ body.touch-open .touch-controls {
   color: #fff6dc;
 }
 
-.pad-btn.is-active {
+.pad-btn.is-active,
+.pad-btn.pressed,
+.pad-btn:active {
   transform: translateY(2px) scale(0.92);
   filter: brightness(1.22);
 }
@@ -433,23 +468,30 @@ body.touch-open .touch-controls {
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  z-index: 30;
+  z-index: 35;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 56px)
+    calc(env(safe-area-inset-right, 0px) + 12px)
+    calc(env(safe-area-inset-bottom, 0px) + 12px)
+    calc(env(safe-area-inset-left, 0px) + 12px);
   background: radial-gradient(circle at 50% 42%, rgba(42, 22, 12, 0.62), rgba(10, 6, 5, 0.86));
   backdrop-filter: blur(4px);
 }
 
 .modal-card {
   width: 100%;
-  max-height: calc(100dvh - 24px);
+  max-height: 100%;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   background: var(--card-bg);
   border: 3.5px solid var(--ink-black);
   box-shadow: 7px 7px 0 var(--ink-black), inset 0 0 0 2px rgba(242, 183, 73, 0.25);
-  padding: 20px 22px;
+  padding: 18px 20px;
   text-align: center;
   color: var(--paper-cream);
 }
@@ -716,7 +758,30 @@ body.touch-open .touch-controls {
    ========================================================================== */
 @media (max-width: 640px) {
   .hud-top {
-    padding: calc(env(safe-area-inset-top, 0px) + 6px) 8px 0 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) calc(env(safe-area-inset-right, 0px) + 8px) 0 calc(env(safe-area-inset-left, 0px) + 8px);
+  }
+
+  .hud-hub-btn {
+    order: 1;
+  }
+
+  .hud-right {
+    order: 2;
+    margin-left: auto;
+    gap: 5px;
+  }
+
+  .hud-left {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: 100%;
+  }
+
+  body.modal-open .hud-left {
+    display: none;
   }
 
   .hud-zone-inline {
@@ -728,18 +793,13 @@ body.touch-open .touch-controls {
     height: 18px;
   }
 
-  .hud-btn {
-    width: 34px;
-    height: 34px;
-  }
-
   .counter-alert-pill {
     padding: 4px 7px;
     font-size: 0.72rem;
   }
 
   .touch-controls {
-    padding: 0 10px calc(env(safe-area-inset-bottom, 0px) + 10px) 10px;
+    padding: 0 calc(env(safe-area-inset-right, 0px) + 10px) calc(env(safe-area-inset-bottom, 0px) + 10px) calc(env(safe-area-inset-left, 0px) + 10px);
   }
 
   .dpad-cluster {
@@ -787,7 +847,15 @@ body.touch-open .touch-controls {
 
 @media (max-height: 460px) {
   .hud-top {
-    padding: 5px 10px 0 10px;
+    padding: calc(env(safe-area-inset-top, 0px) + 5px) calc(env(safe-area-inset-right, 0px) + 10px) 0 calc(env(safe-area-inset-left, 0px) + 10px);
+  }
+
+  .modal-backdrop {
+    padding:
+      calc(env(safe-area-inset-top, 0px) + 52px)
+      calc(env(safe-area-inset-right, 0px) + 10px)
+      calc(env(safe-area-inset-bottom, 0px) + 8px)
+      calc(env(safe-area-inset-left, 0px) + 10px);
   }
 
   .hp-frame {
@@ -795,7 +863,11 @@ body.touch-open .touch-controls {
   }
 
   .touch-controls {
-    padding: 0 12px 8px 12px;
+    padding: 0 calc(env(safe-area-inset-right, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + 8px) calc(env(safe-area-inset-left, 0px) + 12px);
+  }
+
+  .controls-strip {
+    display: none;
   }
 
   .action-grid {
@@ -854,7 +926,7 @@ body.touch-open .touch-controls {
   position: absolute;
   bottom: max(10px, env(safe-area-inset-bottom));
   right: max(12px, env(safe-area-inset-right));
-  z-index: 45;
+  z-index: 25;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -898,19 +970,27 @@ body.touch-open .touch-controls {
 }
 
 body.touch-open .dev-watermark {
-  top: calc(env(safe-area-inset-top, 0px) + 56px);
+  top: calc(env(safe-area-inset-top, 0px) + 60px);
   right: max(10px, env(safe-area-inset-right));
   bottom: auto;
 }
 
 @media (max-width: 960px), (pointer: coarse) {
   .dev-watermark {
-    top: calc(env(safe-area-inset-top, 0px) + 56px);
+    top: calc(env(safe-area-inset-top, 0px) + 60px);
     right: max(10px, env(safe-area-inset-right));
     bottom: auto;
     font-size: 10px;
     padding: 3px 9px;
     gap: 5px;
+  }
+}
+
+@media (max-width: 640px) {
+  body.touch-open .dev-watermark,
+  .dev-watermark {
+    top: calc(env(safe-area-inset-top, 0px) + 116px);
+    right: max(8px, env(safe-area-inset-right));
   }
 }
 

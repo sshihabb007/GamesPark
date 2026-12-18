@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: grayland-flight
 const CACHE_PREFIX = 'gamespark-pwa-grayland-flight-';
-const CACHE_NAME = 'gamespark-pwa-grayland-flight-v1';
+const CACHE_NAME = 'gamespark-pwa-grayland-flight-v2';
 
 const PRECACHE_ASSETS = [
   './',

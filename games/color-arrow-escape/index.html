@@ -24,6 +24,9 @@
       <!-- Top HUD -->
       <header class="hud-top" id="hud-top" data-ga-hud>
         <div class="hud-group hud-group--left">
+          <a id="btn-hub" href="../../index.html" class="hud-icon-btn hud-btn--hub standalone-hub-link" aria-label="Back to GamesPark Hub" title="Back to Hub">
+            <span aria-hidden="true">←</span><span class="hub-label">Hub</span>
+          </a>
           <button type="button" id="btn-menu" class="hud-icon-btn" aria-label="Open menu and levels" title="Menu & Levels (Esc)">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="4" y1="7" x2="20" y2="7"/>
@@ -155,7 +158,10 @@
       <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
         <div class="modal-card modal-card--ready">
           <div class="modal-top-bar">
-            <span class="brand-badge">UNTANGLE PUZZLE</span>
+            <div class="modal-top-left">
+              <a href="../../index.html" class="hud-icon-btn hud-btn--hub standalone-hub-link" aria-label="Back to GamesPark Hub" title="Back to Hub">← Hub</a>
+              <span class="brand-badge">UNTANGLE PUZZLE</span>
+            </div>
             <button type="button" id="btn-ready-close" class="modal-close-btn" aria-label="Resume current board" hidden>✕</button>
           </div>
 

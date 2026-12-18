@@ -152,10 +152,10 @@ export class JournalRenderer {
     const gap = isNarrow ? 6 : 10;
     const maxRibbonW = Math.min(this.width - 20, isNarrow ? 372 : 492);
     const slotW = Math.floor((maxRibbonW - gap * (count - 1)) / count);
-    const slotH = isShort ? 32 : isNarrow ? 36 : 40;
+    const slotH = isShort ? 38 : isNarrow ? 44 : 44;
     const totalW = slotW * count + gap * (count - 1);
     const startX = Math.round((this.width - totalW) * 0.5);
-    const topY = isShort ? 38 : isNarrow ? 44 : 52;
+    const topY = isShort ? 56 : isNarrow ? 94 : 60;
 
     this.wordSlots = MAGIC_WORDS.map((word, idx) => ({
       wordId: word.id,

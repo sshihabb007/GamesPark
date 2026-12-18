@@ -41,12 +41,14 @@ const endScore = document.getElementById('end-score');
 const endBest = document.getElementById('end-best');
 const endKills = document.getElementById('end-kills');
 
+const btnHub = document.getElementById('btn-hub');
 const btnStart = document.getElementById('btn-start');
 const btnNewGame = document.getElementById('btn-new-game');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
 const iconSndOn = document.getElementById('icon-snd-on');
 const iconSndOff = document.getElementById('icon-snd-off');
+const btnRestart = document.getElementById('btn-restart');
 const btnPause = document.getElementById('btn-pause');
 const btnResume = document.getElementById('btn-resume');
 const btnRestartStage = document.getElementById('btn-restart-stage');
@@ -194,12 +196,21 @@ function currentStageNum() {
   return clampStage(S.chapter ? S.chapter.id : (S.chapterIndex || 0) + 1);
 }
 
+function haptic(ms = 12) {
+  try {
+    if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms);
+    else if (navigator.vibrate) navigator.vibrate(ms);
+  } catch {
+    // ignore
+  }
+}
+
 function clearInputs() {
   for (const k of Object.keys(keys)) keys[k] = false;
   for (const k of Object.keys(touches)) touches[k] = false;
   pointerMap.clear();
-  touchControls.querySelectorAll('[data-touch].is-active').forEach((btn) => {
-    btn.classList.remove('is-active');
+  touchControls.querySelectorAll('[data-touch]').forEach((btn) => {
+    btn.classList.remove('is-active', 'pressed');
   });
 }
 
@@ -271,12 +282,19 @@ function tickMidStageFlush(dt) {
 }
 
 function isTouchViewport() {
-  return 'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 960;
+  const coarse = typeof window.matchMedia === 'function' && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches);
+  return 'ontouchstart' in window || navigator.maxTouchPoints > 0 || coarse || window.innerWidth <= 960;
 }
 
 function setTouchVisible(visible) {
-  touchControls.classList.toggle('is-visible', !!visible);
-  btnTouchToggle.setAttribute('aria-pressed', String(!!visible));
+  const show = !!visible;
+  touchControls.classList.toggle('is-visible', show);
+  if (manualTouchOverride !== null) {
+    document.body.dataset.touchOverride = show ? 'on' : 'off';
+  } else {
+    delete document.body.dataset.touchOverride;
+  }
+  btnTouchToggle.setAttribute('aria-pressed', String(show));
 }
 
 function showBanner(msg) {
@@ -524,18 +542,38 @@ touchControls.querySelectorAll('[data-touch]').forEach((btn) => {
     if (pointerMap.get(e.pointerId) === act) pointerMap.delete(e.pointerId);
     touches[act] = Array.from(pointerMap.values()).includes(act);
     btn.classList.toggle('is-active', touches[act]);
+    btn.classList.toggle('pressed', touches[act]);
   };
   btn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    e.stopPropagation();
     audio.ensure();
+    haptic(12);
     try { btn.setPointerCapture(e.pointerId); } catch {}
     pointerMap.set(e.pointerId, act);
     touches[act] = true;
-    btn.classList.add('is-active');
+    btn.classList.add('is-active', 'pressed');
   });
   btn.addEventListener('pointerup', rel);
   btn.addEventListener('pointercancel', rel);
+  btn.addEventListener('lostpointercapture', rel);
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
 });
+
+// Global iOS Safari first-gesture WebAudio unlock
+const unlockAudioOnce = () => { audio.ensure(); };
+window.addEventListener('pointerdown', unlockAudioOnce, { once: true, passive: true });
+window.addEventListener('touchstart', unlockAudioOnce, { once: true, passive: true });
+
+// Hide standalone Hub button when embedded inside Hub Play Theatre iframe
+if (btnHub) {
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  btnHub.hidden = inIframe;
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    btnHub.addEventListener(evt, (e) => e.stopPropagation());
+  });
+}
 
 function toggleMute() {
   const next = !audio.muted;
@@ -556,6 +594,12 @@ btnPause.addEventListener('click', () => {
   else if (uiPhase === 'paused') setUiPhase('playing');
 });
 btnMute.addEventListener('click', toggleMute);
+if (btnRestart) {
+  btnRestart.addEventListener('click', () => {
+    audio.ensure();
+    launchStage(uiPhase === 'ready' ? (canResumeRun() ? getResumeStageIndex() : 0) : S.chapterIndex);
+  });
+}
 btnTouchToggle.addEventListener('click', () => {
   const next = !touchControls.classList.contains('is-visible');
   manualTouchOverride = next;
@@ -576,6 +620,7 @@ function handleResize() {
   if (manualTouchOverride === null) setTouchVisible(isTouchViewport());
 }
 window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', () => setTimeout(handleResize, 60));
 
 storage.attachLifecycleFlush(buildFlushSnapshot);
 

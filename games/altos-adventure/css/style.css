@@ -4,6 +4,7 @@
   margin: 0;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 
 [hidden] {
@@ -12,13 +13,17 @@
 
 html, body {
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background: #22384f;
   color: #f4f8fc;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
 }
 
 .app-shell {
@@ -183,19 +188,47 @@ html, body {
 }
 
 .hud-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  background: rgba(15, 29, 46, 0.46);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 29, 46, 0.56);
   color: #f3f9ff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  pointer-events: auto;
+  text-decoration: none;
+  touch-action: manipulation;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.hud-btn--hub {
+  width: auto;
+  min-width: 44px;
+  padding: 0 11px;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ready-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.ready-topbar .modal-eyebrow {
+  margin-bottom: 0;
 }
 
 .hud-btn:hover { background: rgba(24, 46, 72, 0.68); }
@@ -244,6 +277,12 @@ html, body {
   display: flex;
 }
 
+@media (hover: none), (pointer: coarse) {
+  .touch-controls:not(.is-forced-off) {
+    display: flex;
+  }
+}
+
 .touch-hint {
   font-size: 12px;
   font-weight: 600;
@@ -277,10 +316,12 @@ html, body {
   transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
 }
 
-.touch-action-btn.is-active {
+.touch-action-btn.is-active,
+.touch-action-btn:active {
   transform: scale(0.94);
   border-color: #fde047;
   background: linear-gradient(160deg, rgba(56, 189, 248, 0.72), rgba(29, 78, 128, 0.88));
+  box-shadow: 0 0 22px rgba(253, 224, 71, 0.45), 0 8px 24px rgba(8, 20, 34, 0.45);
 }
 
 .touch-btn-main {
@@ -486,12 +527,17 @@ html, body {
 }
 
 @media (max-width: 640px) {
-  .hud-top { padding: 8px 8px 6px; gap: 6px; }
-  .hud-pill { padding: 3px 8px; font-size: 11.5px; }
-  .boost-meter-track { width: 96px; height: 6px; }
-  .hud-btn { width: 34px; height: 34px; border-radius: 9px; }
-  .hud-actions { gap: 4px; }
-  .stage-banner { top: 96px; font-size: 11px; padding: 5px 12px; max-width: calc(100% - 24px); white-space: normal; text-align: center; }
+  .hud-top { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left)); gap: 6px; }
+  .hud-pill { padding: 3px 8px; font-size: 11px; }
+  .hud-pill--phase { display: none; }
+  .boost-meter-track { width: 88px; height: 6px; }
+  .hud-btn--touch-toggle { display: none; }
+  .hud-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 11px; }
+  .hud-btn.hud-btn--hub { width: auto; padding: 0 11px; }
+  .hud-actions { gap: 5px; }
+  .hud-right { flex-direction: column-reverse; align-items: flex-end; gap: 4px; }
+  .hud-distance { font-size: 18px; }
+  .stage-banner { top: 108px; font-size: 11px; padding: 5px 12px; max-width: calc(100% - 24px); white-space: normal; text-align: center; }
   .tips-grid { grid-template-columns: 1fr; gap: 6px; }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .modal-card { padding: 18px 16px 14px; }
@@ -505,10 +551,10 @@ html, body {
   .modal-sub { font-size: 12.5px; margin-bottom: 10px; }
   .tips-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
   .tip-chip { padding: 6px 8px; }
-  .btn-primary, .btn-secondary { padding: 9px 18px; min-height: 40px; font-size: 14px; }
+  .btn-primary, .btn-secondary { padding: 9px 18px; min-height: 44px; font-size: 14px; }
   .best-strip { margin-top: 8px; }
   .dev-credit { margin-top: 6px; font-size: 10.5px; }
-  .touch-action-btn { min-width: 82px; min-height: 60px; padding: 8px 14px; }
+  .touch-action-btn { min-width: 86px; min-height: 60px; padding: 8px 14px; }
 }
 
 /* Developer Watermark & Title Credit */
@@ -596,14 +642,14 @@ html, body {
 @media (max-width: 640px) {
   .dev-watermark,
   .world-stage.has-touch-controls .dev-watermark {
-    top: max(62px, calc(env(safe-area-inset-top) + 56px));
+    top: max(98px, calc(env(safe-area-inset-top) + 94px));
     right: max(8px, env(safe-area-inset-right));
     font-size: 10px;
     padding: 3px 8px;
   }
 
   .stage-banner {
-    top: 96px;
+    top: 122px;
   }
 }
 

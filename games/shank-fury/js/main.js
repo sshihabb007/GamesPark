@@ -54,10 +54,12 @@ const endCombo = document.getElementById('end-combo');
 const endCounters = document.getElementById('end-counters');
 
 const btnStart = document.getElementById('btn-start');
+const btnHub = document.getElementById('btn-hub');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
 const iconSndOn = document.getElementById('icon-snd-on');
 const iconSndOff = document.getElementById('icon-snd-off');
+const btnRestart = document.getElementById('btn-restart');
 const btnPause = document.getElementById('btn-pause');
 const btnResume = document.getElementById('btn-resume');
 const btnPauseRetry = document.getElementById('btn-pause-retry');
@@ -189,21 +191,41 @@ function readMergedInput() {
   };
 }
 
+function isEmbeddedInFrame() {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+if (btnHub) btnHub.hidden = isEmbeddedInFrame();
+
+function haptic(ms = 12) {
+  try {
+    if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms);
+    else navigator.vibrate?.(ms);
+  } catch {
+    // ignore
+  }
+}
+
 function clearInputs() {
   for (const k of Object.keys(keys)) keys[k] = false;
   for (const k of Object.keys(touches)) touches[k] = false;
   activePointers.clear();
-  document.querySelectorAll('.pad-btn.is-active').forEach((el) => el.classList.remove('is-active'));
+  document.querySelectorAll('.pad-btn').forEach((el) => el.classList.remove('is-active', 'pressed'));
 }
 
 function detectTouchViewport() {
-  const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
-  return coarse || window.innerWidth <= 960;
+  const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+  return 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0 || coarse || window.innerWidth <= 960;
 }
 
 function setTouchVisible(show) {
-  document.body.classList.toggle('touch-open', Boolean(show));
-  btnTouchToggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+  const vis = Boolean(show);
+  document.body.classList.toggle('touch-open', vis);
+  document.body.classList.toggle('touch-closed', !vis && manualTouchOverride === false);
+  btnTouchToggle.setAttribute('aria-pressed', vis ? 'true' : 'false');
 }
 
 function showBanner(text) {
@@ -285,10 +307,12 @@ function setUiPhase(next) {
   const prevPhase = uiPhase;
   uiPhase = next;
   document.documentElement.dataset.gaState = next;
+  document.body.classList.toggle('modal-open', next !== 'playing');
   overlayReady.hidden = next !== 'ready';
   overlayPause.hidden = next !== 'paused';
   overlayEnd.hidden = next !== 'ended';
-  btnPause.hidden = next !== 'playing';
+  btnPause.hidden = next !== 'playing' && next !== 'paused';
+  if (btnRestart) btnRestart.hidden = next !== 'playing' && next !== 'paused';
 
   if (next !== 'playing') clearInputs();
 
@@ -516,6 +540,7 @@ window.addEventListener('keyup', (e) => {
 });
 
 window.addEventListener('blur', () => clearInputs());
+window.addEventListener('pagehide', () => clearInputs());
 
 // ==========================================================================
 // Multi-Touch Virtual Controls (with setPointerCapture for simultaneous combos!)
@@ -525,7 +550,18 @@ function recomputeTouchState() {
   for (const act of activePointers.values()) {
     if (act in touches) touches[act] = true;
   }
+  touchControls.querySelectorAll('[data-touch]').forEach((btn) => {
+    const active = Boolean(touches[btn.dataset.touch]);
+    btn.classList.toggle('is-active', active);
+    btn.classList.toggle('pressed', active);
+  });
 }
+
+const releaseTouchGlobal = (e) => {
+  if (!activePointers.has(e.pointerId)) return;
+  activePointers.delete(e.pointerId);
+  recomputeTouchState();
+};
 
 touchControls.querySelectorAll('[data-touch]').forEach((btn) => {
   const act = btn.dataset.touch;
@@ -538,23 +574,23 @@ touchControls.querySelectorAll('[data-touch]').forEach((btn) => {
       // ignore synthetic events
     }
     activePointers.set(e.pointerId, act);
-    btn.classList.add('is-active');
     recomputeTouchState();
+    haptic(12);
   });
 
-  const release = (e) => {
-    if (activePointers.has(e.pointerId)) {
-      activePointers.delete(e.pointerId);
-      recomputeTouchState();
-    }
-    const stillHeld = Array.from(activePointers.values()).includes(act);
-    if (!stillHeld) btn.classList.remove('is-active');
-  };
-
-  btn.addEventListener('pointerup', release);
-  btn.addEventListener('pointercancel', release);
-  btn.addEventListener('lostpointercapture', release);
+  btn.addEventListener('pointerup', releaseTouchGlobal);
+  btn.addEventListener('pointercancel', releaseTouchGlobal);
+  btn.addEventListener('lostpointercapture', releaseTouchGlobal);
 });
+
+window.addEventListener('pointerup', releaseTouchGlobal);
+window.addEventListener('pointercancel', releaseTouchGlobal);
+
+const unlockAudioOnce = () => {
+  try { audio.unlock(); } catch {}
+};
+window.addEventListener('pointerdown', unlockAudioOnce, { passive: true, once: true });
+window.addEventListener('touchstart', unlockAudioOnce, { passive: true, once: true });
 
 // ==========================================================================
 // HUD & Overlay Buttons
@@ -572,8 +608,10 @@ function toggleMute() {
 }
 
 btnStart.addEventListener('click', () => startRun(selectedZone));
+if (btnRestart) btnRestart.addEventListener('click', () => startRun(S.zoneIndex));
 btnPause.addEventListener('click', () => {
   if (uiPhase === 'playing') setUiPhase('paused');
+  else if (uiPhase === 'paused') setUiPhase('playing');
 });
 btnResume.addEventListener('click', () => {
   if (uiPhase === 'paused') setUiPhase('playing');
@@ -597,7 +635,10 @@ document.querySelectorAll('.dev-watermark').forEach((el) => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && uiPhase === 'playing') setUiPhase('paused');
+  if (document.hidden) {
+    clearInputs();
+    if (uiPhase === 'playing') setUiPhase('paused');
+  }
 });
 
 storage.attachLifecycleFlush(() => {
@@ -629,6 +670,7 @@ function resize() {
   renderer.render(S);
 }
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', resize);
 
 // ==========================================================================
 // Game-Anything v1 API (window.__GA__)

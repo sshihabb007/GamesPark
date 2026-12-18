@@ -27,7 +27,7 @@ import { createGameStorage } from './storage.js';
 window.__GA_READY__ = false;
 
 const SAVE_KEY = 'blockbuster_hexsq_save_v1';
-const TOUCH_DRAG_Y_OFFSET = 72;
+const TOUCH_DRAG_Y_OFFSET = 92;
 const DRAG_THRESHOLD_PX = 8;
 
 // ==========================================================================
@@ -209,6 +209,16 @@ const btnContinue = document.getElementById('btn-continue');
 const btnContinueLabel = document.getElementById('btn-continue-label');
 const btnStart = document.getElementById('btn-start');
 const btnReadySkins = document.getElementById('btn-ready-skins');
+const btnRestart = document.getElementById('btn-restart');
+
+// Hide standalone Hub links when embedded inside Hub Play Theatre iframe
+(function syncStandaloneHubLinks() {
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  document.querySelectorAll('.standalone-hub-link').forEach((el) => {
+    el.hidden = inIframe;
+  });
+})();
 
 // Menu modal controls
 const menuModeBtns = Array.from(document.querySelectorAll('[data-menu-mode]'));
@@ -381,10 +391,18 @@ function syncBestAndUnlocks({ forceSave = false, clearResume = false, touch = tr
 // ==========================================================================
 function resizeStage() {
   const stageRect = stageMain.getBoundingClientRect();
-  const trayHeight = Math.max(138, Math.round(window.innerHeight * 0.19));
-  const availW = Math.max(250, stageRect.width - 24);
-  const availH = Math.max(250, stageRect.height - trayHeight - 24);
-  const boardSize = Math.min(476, Math.floor(Math.min(availW, availH)));
+  const isCompactLandscape = window.innerHeight <= 480 && window.innerWidth > window.innerHeight;
+  let boardSize;
+  if (isCompactLandscape) {
+    const availH = Math.max(160, stageRect.height - 28);
+    const availW = Math.max(180, stageRect.width - Math.min(340, stageRect.width * 0.46) - 36);
+    boardSize = Math.min(320, Math.floor(Math.min(availW, availH)));
+  } else {
+    const trayHeight = Math.max(150, Math.round(window.innerHeight * 0.21));
+    const availW = Math.max(220, stageRect.width - 20);
+    const availH = Math.max(220, stageRect.height - trayHeight - 20);
+    boardSize = Math.min(476, Math.floor(Math.min(availW, availH)));
+  }
 
   renderer.resizeBoard(boardSize, S.mode);
   renderAllTraySlots();
@@ -1048,7 +1066,13 @@ bombDragToken.addEventListener('pointerdown', beginBombPointerDown);
 window.addEventListener('pointermove', handleWindowPointerMove, { passive: true });
 window.addEventListener('pointerup', handleWindowPointerUp);
 window.addEventListener('pointercancel', cancelDrag);
+window.addEventListener('lostpointercapture', cancelDrag);
 window.addEventListener('blur', cancelDrag);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) cancelDrag();
+});
+window.addEventListener('pointerdown', () => sound.unlock(), { once: true, passive: true });
+window.addEventListener('touchstart', () => sound.unlock(), { once: true, passive: true });
 
 // ==========================================================================
 // Keyboard Controls (1/2/3, R, B, M, Esc, Enter)
@@ -1156,6 +1180,14 @@ btnMute.addEventListener('click', () => {
   sound.toggleMute();
   syncMuteUi();
 });
+
+if (btnRestart) {
+  btnRestart.addEventListener('click', () => {
+    sound.unlock();
+    haptic(12);
+    startNewRun(S.mode);
+  });
+}
 
 btnHelp.addEventListener('click', () => {
   sound.unlock();

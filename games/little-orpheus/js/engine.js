@@ -781,7 +781,8 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
         const tipY = v.ay + Math.cos(v.angle) * v.len;
         const dx = cx - tipX;
         const dy = cy - tipY;
-        if (dx * dx + dy * dy < 46 * 46) {
+        const grabR = input.action ? 58 : 48;
+        if (dx * dx + dy * dy < grabR * grabR) {
           p.vineId = v.id;
           v.angVel += Math.max(-2.4, Math.min(2.4, p.vx / v.len));
           p.parachuteOpen = false;

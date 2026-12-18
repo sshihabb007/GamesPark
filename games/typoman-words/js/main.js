@@ -69,6 +69,25 @@
 
     const audio = global.TypomanAudio.create();
 
+    // Hide standalone Hub links when embedded inside Hub Play Theatre iframe
+    (function syncStandaloneHubLinks() {
+      let inIframe = false;
+      try { inIframe = global.self !== global.top; } catch (_e) { inIframe = true; }
+      document.querySelectorAll('.standalone-hub-link').forEach(function (el) {
+        el.hidden = inIframe;
+      });
+    })();
+
+    function haptic(ms) {
+      try {
+        if (global.AndroidHaptics) global.AndroidHaptics.vibrate(ms || 10);
+        else if (navigator.vibrate) navigator.vibrate(ms || 10);
+      } catch (_e) {}
+    }
+
+    global.addEventListener('pointerdown', function () { audio.unlock(); }, { once: true, passive: true });
+    global.addEventListener('touchstart', function () { audio.unlock(); }, { once: true, passive: true });
+
     function showToast(message) {
       if (!toastEl || !message) return;
       toastEl.textContent = message;
@@ -110,7 +129,7 @@
 
     function detectTouchDefault() {
       const hasTouch = ('ontouchstart' in global) || (navigator.maxTouchPoints > 0) ||
-        (global.matchMedia && global.matchMedia('(pointer: coarse)').matches);
+        (global.matchMedia && (global.matchMedia('(pointer: coarse)').matches || global.matchMedia('(hover: none)').matches));
       const narrow = (global.innerWidth || 1280) <= 960;
       return Boolean(hasTouch || narrow);
     }
@@ -408,17 +427,20 @@
 
     global.addEventListener('keydown', onKeyDown, { passive: false });
     global.addEventListener('keyup', onKeyUp);
-    global.addEventListener('blur', function () {
+    function clearAllTouchAndKeys() {
       engine.state.input.left = false;
       engine.state.input.right = false;
       engine.state.input.jump = false;
+      activePointers.clear();
+      touchButtons.forEach(function (b) { b.classList.remove('is-pressed'); });
+    }
+    global.addEventListener('blur', function () {
+      clearAllTouchAndKeys();
       engine.flushSave();
     });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
-        engine.state.input.left = false;
-        engine.state.input.right = false;
-        engine.state.input.jump = false;
+        clearAllTouchAndKeys();
         if (engine.state.mode === 'playing') {
           engine.setPaused(true);
         } else {
@@ -467,6 +489,7 @@
 
       btn.addEventListener('pointerdown', function (e) {
         e.preventDefault();
+        haptic(10);
         try {
           btn.setPointerCapture(e.pointerId);
         } catch (_err) {

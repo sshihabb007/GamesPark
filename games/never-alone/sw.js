@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: never-alone
 const CACHE_PREFIX = 'gamespark-pwa-never-alone-';
-const CACHE_NAME = 'gamespark-pwa-never-alone-v1';
+const CACHE_NAME = 'gamespark-pwa-never-alone-v2';
 
 const PRECACHE_ASSETS = [
   './',

@@ -51,10 +51,12 @@ const endBest = document.getElementById('end-best');
 const endKills = document.getElementById('end-kills');
 
 const btnStart = document.getElementById('btn-start');
+const btnHub = document.getElementById('btn-hub');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
 const iconSndOn = document.getElementById('icon-snd-on');
 const iconSndOff = document.getElementById('icon-snd-off');
+const btnRestart = document.getElementById('btn-restart');
 const btnPause = document.getElementById('btn-pause');
 const btnResume = document.getElementById('btn-resume');
 const btnPauseRetry = document.getElementById('btn-pause-retry');
@@ -239,14 +241,38 @@ function showStageBanner(text) {
   }, 2200);
 }
 
+function isEmbeddedInFrame() {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+if (btnHub) btnHub.hidden = isEmbeddedInFrame();
+
+function clearAllInputs() {
+  Object.keys(keys).forEach((k) => { keys[k] = false; });
+  Object.keys(touches).forEach((k) => { touches[k] = false; });
+  mouse.downLeft = false;
+  mouse.downRight = false;
+  activePointers.clear();
+  aimTouchPointerId = null;
+  touchControls.querySelectorAll('[data-touch]').forEach((btn) => {
+    btn.classList.remove('is-down', 'pressed');
+  });
+}
+
 function setUiPhase(next) {
   const prevPhase = uiPhase;
   uiPhase = next;
   document.documentElement.dataset.gaState = next;
+  document.body.classList.toggle('modal-open', next !== 'playing');
   overlayReady.hidden = next !== 'ready';
   overlayPause.hidden = next !== 'paused';
   overlayEnd.hidden = next !== 'ended';
-  btnPause.hidden = next !== 'playing';
+  btnPause.hidden = next !== 'playing' && next !== 'paused';
+  if (btnRestart) btnRestart.hidden = next !== 'playing' && next !== 'paused';
+  if (next !== 'playing') clearAllInputs();
 
   if (next === 'ready') {
     audio.stopBgm();
@@ -419,14 +445,18 @@ function resetToReady(stageIdx = null) {
 function detectTouchDevice() {
   return (
     Boolean(window.AndroidHaptics) ||
-    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+    'ontouchstart' in window ||
+    (navigator.maxTouchPoints || 0) > 0 ||
+    (window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches) ||
     window.innerWidth <= 960
   );
 }
 
 function setTouchVisible(visible) {
-  document.body.classList.toggle('touch-open', Boolean(visible));
-  btnTouchToggle.setAttribute('aria-pressed', String(Boolean(visible)));
+  const show = Boolean(visible);
+  document.body.classList.toggle('touch-open', show);
+  document.body.classList.toggle('touch-closed', !show && manualTouchOverride === false);
+  btnTouchToggle.setAttribute('aria-pressed', String(show));
 }
 
 function toggleMute() {
@@ -537,14 +567,8 @@ window.addEventListener('keyup', (e) => {
   else if (e.key === 'Shift') keys.dash = false;
 });
 
-window.addEventListener('blur', () => {
-  Object.keys(keys).forEach((k) => { keys[k] = false; });
-  Object.keys(touches).forEach((k) => { touches[k] = false; });
-  mouse.downLeft = false;
-  mouse.downRight = false;
-  activePointers.clear();
-  aimTouchPointerId = null;
-});
+window.addEventListener('blur', clearAllInputs);
+window.addEventListener('pagehide', clearAllInputs);
 
 // Mouse 360° aiming & firing on canvas
 canvas.addEventListener('pointermove', (e) => {
@@ -578,11 +602,11 @@ canvas.addEventListener('pointerdown', (e) => {
   } else {
     // Allow aiming directly by dragging on open canvas on touchscreens
     aimTouchPointerId = e.pointerId;
-    canvas.setPointerCapture?.(e.pointerId);
+    try { canvas.setPointerCapture?.(e.pointerId); } catch {}
   }
 });
 
-canvas.addEventListener('pointerup', (e) => {
+const releaseCanvasPointer = (e) => {
   if (e.pointerType === 'mouse') {
     if (e.button === 0) mouse.downLeft = false;
     else if (e.button === 2) mouse.downRight = false;
@@ -590,7 +614,10 @@ canvas.addEventListener('pointerup', (e) => {
     aimTouchPointerId = null;
     S.aimMode = 'auto';
   }
-});
+};
+canvas.addEventListener('pointerup', releaseCanvasPointer);
+canvas.addEventListener('pointercancel', releaseCanvasPointer);
+canvas.addEventListener('lostpointercapture', releaseCanvasPointer);
 
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -611,7 +638,9 @@ function recomputeTouchButtons() {
   }
   touchControls.querySelectorAll('[data-touch]').forEach((btn) => {
     const act = btn.getAttribute('data-touch');
-    btn.classList.toggle('is-down', Boolean(touches[act]));
+    const active = Boolean(touches[act]);
+    btn.classList.toggle('is-down', active);
+    btn.classList.toggle('pressed', active);
   });
 }
 
@@ -620,11 +649,11 @@ touchControls.addEventListener('pointerdown', (e) => {
   if (!btn) return;
   e.preventDefault();
   audio.unlock();
-  S.aimMode = 'auto';
-  btn.setPointerCapture?.(e.pointerId);
+  if (aimTouchPointerId === null) S.aimMode = 'auto';
+  try { btn.setPointerCapture?.(e.pointerId); } catch {}
   activePointers.set(e.pointerId, btn.getAttribute('data-touch'));
   recomputeTouchButtons();
-  haptic(10);
+  haptic(12);
 });
 
 const releaseTouchPointer = (e) => {
@@ -635,8 +664,15 @@ const releaseTouchPointer = (e) => {
 
 touchControls.addEventListener('pointerup', releaseTouchPointer);
 touchControls.addEventListener('pointercancel', releaseTouchPointer);
+touchControls.addEventListener('lostpointercapture', releaseTouchPointer);
 window.addEventListener('pointerup', releaseTouchPointer);
 window.addEventListener('pointercancel', releaseTouchPointer);
+
+const unlockAudioOnce = () => {
+  try { audio.unlock(); } catch {}
+};
+window.addEventListener('pointerdown', unlockAudioOnce, { passive: true, once: true });
+window.addEventListener('touchstart', unlockAudioOnce, { passive: true, once: true });
 
 // ============================================================================
 // UI Buttons & Stage Selection
@@ -660,7 +696,11 @@ btnTouchToggle.addEventListener('click', () => {
   setTouchVisible(next);
 });
 btnMute.addEventListener('click', toggleMute);
-btnPause.addEventListener('click', () => { if (uiPhase === 'playing') setUiPhase('paused'); });
+if (btnRestart) btnRestart.addEventListener('click', () => startRun(S.stageIndex));
+btnPause.addEventListener('click', () => {
+  if (uiPhase === 'playing') setUiPhase('paused');
+  else if (uiPhase === 'paused') setUiPhase('playing');
+});
 btnResume.addEventListener('click', () => { if (uiPhase === 'paused') setUiPhase('playing'); });
 btnPauseRetry.addEventListener('click', () => startRun(S.stageIndex));
 btnPauseReset.addEventListener('click', () => resetToReady());
@@ -675,7 +715,10 @@ document.querySelectorAll('.dev-watermark').forEach((el) => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && uiPhase === 'playing') setUiPhase('paused');
+  if (document.hidden) {
+    clearAllInputs();
+    if (uiPhase === 'playing') setUiPhase('paused');
+  }
 });
 
 storage.attachLifecycleFlush(() => {
@@ -708,6 +751,7 @@ function handleResize() {
   renderer.render(S);
 }
 window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', handleResize);
 
 // ============================================================================
 // Game-Anything v1 Contract (window.__GA__)

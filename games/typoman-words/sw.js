@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: typoman-words
 const CACHE_PREFIX = 'gamespark-pwa-typoman-words-';
-const CACHE_NAME = 'gamespark-pwa-typoman-words-v1';
+const CACHE_NAME = 'gamespark-pwa-typoman-words-v2';
 
 const PRECACHE_ASSETS = [
   './',

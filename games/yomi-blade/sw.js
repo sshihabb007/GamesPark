@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: yomi-blade
 const CACHE_PREFIX = 'gamespark-pwa-yomi-blade-';
-const CACHE_NAME = 'gamespark-pwa-yomi-blade-v1';
+const CACHE_NAME = 'gamespark-pwa-yomi-blade-v2';
 
 const PRECACHE_ASSETS = [
   './',

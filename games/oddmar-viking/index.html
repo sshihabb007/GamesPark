@@ -23,6 +23,10 @@
 
       <!-- Compact Storybook Nordic Top HUD -->
       <header class="hud-top" data-ga-hud>
+        <a id="btn-hub" class="hud-btn hud-btn--hub" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">
+          <span aria-hidden="true">←</span><span class="hub-text">Hub</span>
+        </a>
+
         <div class="hud-group hud-group--left">
           <div class="hud-rune-badge" aria-label="Golden Valhalla Runes">
             <svg class="rune-tri-svg" viewBox="0 0 28 26" width="22" height="20" aria-hidden="true">
@@ -33,13 +37,12 @@
           </div>
           <span id="hud-score" class="hud-pill hud-pill--score" data-ga-meter="score">000000</span>
           <span id="hud-combo" class="hud-pill hud-pill--combo" hidden>2×</span>
+          <div id="hud-hearts" class="hud-hearts" aria-label="Viking Hearts"></div>
         </div>
 
         <div id="hud-stage" class="hud-stage-pill">1/3 · SUNLIT PINE CREEK</div>
 
         <div class="hud-group hud-group--right">
-          <div id="hud-hearts" class="hud-hearts" aria-label="Viking Hearts"></div>
-
           <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Controls">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="2" y="6" width="20" height="12" rx="4"/>
@@ -57,6 +60,13 @@
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
               <line x1="23" y1="9" x2="17" y2="15"/>
               <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+
+          <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart Stage" title="Restart Stage (R)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
             </svg>
           </button>
 

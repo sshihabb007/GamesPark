@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: lost-words
 const CACHE_PREFIX = 'gamespark-pwa-lost-words-';
-const CACHE_NAME = 'gamespark-pwa-lost-words-v1';
+const CACHE_NAME = 'gamespark-pwa-lost-words-v2';
 
 const PRECACHE_ASSETS = [
   './',

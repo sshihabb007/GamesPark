@@ -52,11 +52,21 @@ const endBest = document.getElementById('end-best');
 const endScrolls = document.getElementById('end-scrolls');
 
 const btnStart = document.getElementById('btn-start');
+const btnRestart = document.getElementById('btn-restart');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
 const iconSndOn = document.getElementById('icon-snd-on');
 const iconSndOff = document.getElementById('icon-snd-off');
 const btnPause = document.getElementById('btn-pause');
+
+// Hide standalone Hub links when embedded inside Hub Play Theatre iframe
+(function syncStandaloneHubLinks() {
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  document.querySelectorAll('.standalone-hub-link').forEach((el) => {
+    el.hidden = inIframe;
+  });
+})();
 const btnResume = document.getElementById('btn-resume');
 const btnPauseRetry = document.getElementById('btn-pause-retry');
 const btnPauseMenu = document.getElementById('btn-pause-menu');
@@ -345,6 +355,7 @@ function setUiPhase(next) {
   overlayPause.hidden = next !== 'paused';
   overlayEnd.hidden = next !== 'ended';
   btnPause.hidden = next !== 'playing';
+  if (btnRestart) btnRestart.hidden = next !== 'playing';
 
   if (next === 'ready') {
     audio.stopHum();
@@ -604,7 +615,7 @@ function isTouchCapable() {
   return (
     'ontouchstart' in window ||
     navigator.maxTouchPoints > 0 ||
-    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+    (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches))
   );
 }
 
@@ -612,8 +623,9 @@ function shouldAutoShowTouch() {
   return isTouchCapable() || window.innerWidth <= 960;
 }
 
-function setTouchVisible(visible) {
+function setTouchVisible(visible, isManual = false) {
   touchControls.classList.toggle('is-visible', visible);
+  if (isManual) touchControls.classList.toggle('is-forced-off', !visible);
   btnTouchToggle.setAttribute('aria-pressed', visible ? 'true' : 'false');
 }
 
@@ -643,6 +655,7 @@ document.querySelectorAll('.pad-btn[data-touch]').forEach((btn) => {
   const press = (e) => {
     e.preventDefault();
     audio.unlock();
+    haptic(10);
     try {
       btn.setPointerCapture(e.pointerId);
     } catch {
@@ -679,10 +692,11 @@ function toggleMuteUi() {
 }
 
 btnStart.addEventListener('click', () => startRun(selectedChamber));
+if (btnRestart) btnRestart.addEventListener('click', restartCurrentChamber);
 btnTouchToggle.addEventListener('click', () => {
   const current = touchControls.classList.contains('is-visible');
   manualTouchOverride = !current;
-  setTouchVisible(manualTouchOverride);
+  setTouchVisible(manualTouchOverride, true);
 });
 btnMute.addEventListener('click', toggleMuteUi);
 btnPause.addEventListener('click', () => {
@@ -717,10 +731,16 @@ if (devWatermark) {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && uiPhase === 'playing') {
-    setUiPhase('paused');
+  if (document.hidden) {
+    clearTransientInputs();
+    if (uiPhase === 'playing') {
+      setUiPhase('paused');
+    }
   }
 });
+
+window.addEventListener('pointerdown', () => audio.unlock(), { once: true, passive: true });
+window.addEventListener('touchstart', () => audio.unlock(), { once: true, passive: true });
 
 storage.attachLifecycleFlush(getLifecycleSnapshot);
 

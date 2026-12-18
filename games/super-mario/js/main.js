@@ -49,7 +49,9 @@ const endCoins = document.getElementById('end-coins');
 
 const btnStart = document.getElementById('btn-start');
 const btnStartW1 = document.getElementById('btn-start-w1');
+const btnHub = document.getElementById('btn-hub');
 const btnMap = document.getElementById('btn-map');
+const btnRestart = document.getElementById('btn-restart');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
 const iconSndOn = document.getElementById('icon-snd-on');
@@ -63,6 +65,14 @@ const btnEndMap = document.getElementById('btn-end-map');
 const touchControls = document.getElementById('touch-controls');
 const hudTopEl = document.querySelector('.hud-top');
 const devWatermark = document.querySelector('.dev-watermark');
+
+// Hide standalone Hub link when embedded in Play Theatre iframe
+(function syncStandaloneHubLink() {
+  if (!btnHub) return;
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  btnHub.hidden = inIframe;
+})();
 
 document.querySelectorAll('.dev-watermark, .dev-credit a').forEach((link) => {
   ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
@@ -264,6 +274,7 @@ function setUiPhase(next) {
   overlayPause.hidden = next !== 'paused';
   overlayEnd.hidden = next !== 'ended';
   btnPause.hidden = next !== 'playing';
+  if (btnRestart) btnRestart.hidden = next !== 'playing';
 
   if (next === 'ready') {
     audio.stopBgm();
@@ -403,16 +414,20 @@ function resetToReady() {
   setUiPhase('ready');
 }
 
-function setTouchVisible(v) {
-  document.body.classList.toggle('touch-open', Boolean(v));
-  btnTouchToggle.setAttribute('aria-pressed', String(Boolean(v)));
+function setTouchVisible(v, isManual = false) {
+  const show = Boolean(v);
+  document.body.classList.toggle('touch-open', show);
+  if (isManual) document.body.classList.toggle('touch-forced-off', !show);
+  btnTouchToggle.setAttribute('aria-pressed', String(show));
   syncWatermarkPosition();
 }
 
 function detectTouchDevice() {
   return (
     Boolean(window.AndroidHaptics) ||
-    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+    'ontouchstart' in window ||
+    (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
+    (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches)) ||
     window.innerWidth <= 860
   );
 }
@@ -480,10 +495,17 @@ window.addEventListener('keyup', (e) => {
   else if (e.key === 'Shift' || k === 'x' || k === 'f') { keys.run = false; keys.fire = false; }
 });
 
-window.addEventListener('blur', () => {
+function clearAllInputs() {
   Object.keys(keys).forEach((k) => { keys[k] = false; });
-  Object.keys(touches).forEach((k) => { touches[k] = false; });
-});
+  activePointers.clear();
+  recomputeTouchButtons();
+}
+
+window.addEventListener('blur', clearAllInputs);
+
+// Unlock Web Audio on first user touch/pointer gesture (iOS Safari)
+window.addEventListener('pointerdown', () => audio.unlock(), { once: true, passive: true });
+window.addEventListener('touchstart', () => audio.unlock(), { once: true, passive: true });
 
 // Multi-Touch Virtual Gamepad Pointer Handling
 function recomputeTouchButtons() {
@@ -502,7 +524,7 @@ touchControls.addEventListener('pointerdown', (e) => {
   if (!btn) return;
   e.preventDefault();
   audio.unlock();
-  btn.setPointerCapture?.(e.pointerId);
+  try { btn.setPointerCapture?.(e.pointerId); } catch {}
   activePointers.set(e.pointerId, btn.getAttribute('data-touch'));
   recomputeTouchButtons();
   haptic(10);
@@ -515,7 +537,12 @@ const releasePointer = (e) => {
 };
 touchControls.addEventListener('pointerup', releasePointer);
 touchControls.addEventListener('pointercancel', releasePointer);
+touchControls.addEventListener('lostpointercapture', releasePointer);
+touchControls.querySelectorAll('[data-touch]').forEach((btn) => {
+  btn.addEventListener('lostpointercapture', releasePointer);
+});
 window.addEventListener('pointerup', releasePointer);
+window.addEventListener('pointercancel', releasePointer);
 
 // UI Buttons
 function toggleMute() {
@@ -529,7 +556,8 @@ function toggleMute() {
 btnStart.addEventListener('click', () => startSelectedWorld(selectedWorld));
 if (btnStartW1) btnStartW1.addEventListener('click', () => startSelectedWorld(0));
 btnMap.addEventListener('click', () => resetToReady());
-btnTouchToggle.addEventListener('click', () => setTouchVisible(!document.body.classList.contains('touch-open')));
+if (btnRestart) btnRestart.addEventListener('click', () => startSelectedWorld(S.worldIndex));
+btnTouchToggle.addEventListener('click', () => setTouchVisible(!document.body.classList.contains('touch-open'), true));
 btnMute.addEventListener('click', toggleMute);
 btnPause.addEventListener('click', () => { if (uiPhase === 'playing') setUiPhase('paused'); });
 btnResume.addEventListener('click', () => { if (uiPhase === 'paused') setUiPhase('playing'); });
@@ -547,7 +575,10 @@ window.__SM_ANDROID_BACK__ = () => {
 };
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && uiPhase === 'playing') setUiPhase('paused');
+  if (document.hidden) {
+    clearAllInputs();
+    if (uiPhase === 'playing') setUiPhase('paused');
+  }
 });
 
 storage.attachLifecycleFlush(() => {

@@ -29,6 +29,10 @@
 
     <!-- Compact Non-Overlapping Top HUD -->
     <header id="hud" class="hud" data-ga-hud>
+      <a id="btn-hub" class="hud-icon-btn hud-btn--hub" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">
+        <span aria-hidden="true">←</span><span class="hub-text">Hub</span>
+      </a>
+
       <div class="hud-left">
         <div id="hud-lives" class="hud-lives" aria-label="Feather lives">
           <span class="life-icon is-full" aria-hidden="true"></span>
@@ -42,6 +46,11 @@
           <span class="dash-track" aria-label="Wing-Dash charge">
             <span id="hud-dash-fill" class="dash-fill"></span>
           </span>
+        </div>
+
+        <div class="hud-pill hud-score-pill" title="Score">
+          <span class="score-tag">PTS</span>
+          <span id="hud-score" class="hud-val" data-ga-meter="score">0</span>
         </div>
       </div>
 
@@ -58,11 +67,6 @@
       </div>
 
       <div class="hud-right">
-        <div class="hud-pill hud-score-pill" title="Score">
-          <span class="score-tag">PTS</span>
-          <span id="hud-score" class="hud-val" data-ga-meter="score">0</span>
-        </div>
-
         <div class="hud-actions">
           <button
             id="btn-touch-toggle"
@@ -95,6 +99,19 @@
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
               <line x1="22" y1="9" x2="16" y2="15" />
               <line x1="16" y1="9" x2="22" y2="15" />
+            </svg>
+          </button>
+
+          <button
+            id="btn-restart"
+            type="button"
+            class="hud-icon-btn"
+            aria-label="Restart flight"
+            title="Restart (R)"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
             </svg>
           </button>
 
@@ -153,6 +170,15 @@
 
       <div class="touch-right">
         <button
+          id="btn-touch-dive"
+          type="button"
+          class="touch-pad touch-dive"
+          aria-label="Dive downward swiftly"
+        >
+          <span class="touch-pad-title">DIVE</span>
+          <span class="touch-pad-sub">HOLD ▼</span>
+        </button>
+        <button
           id="btn-touch-dash"
           type="button"
           class="touch-pad touch-dash"
@@ -209,7 +235,7 @@
           </button>
         </div>
 
-        <p class="tap-hint">Tap or hold anywhere on the sky to fly · Esc Pause · M Mute</p>
+        <p class="tap-hint">Tap, hold, or drag sky vertically to fly · S/↓ Dive · Esc Pause · M Mute</p>
         <div class="dev-credit">Developed by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
       </div>
     </section>

@@ -124,6 +124,8 @@
       // Input state
       input: {
         holdingFlap: false,
+        diving: false,
+        dragTargetY: null,
         pace: 0 // -1 slow, 0 normal, +1 surge
       },
 
@@ -358,6 +360,8 @@
       state.reunionActive = false;
       state.reunionTimer = 0;
       state.input.holdingFlap = false;
+      state.input.diving = false;
+      state.input.dragTargetY = null;
       state.input.pace = 0;
 
       state.bird.x = getBaseBirdX();
@@ -412,6 +416,8 @@
       state.reunionActive = false;
       state.reunionTimer = 0;
       state.input.holdingFlap = false;
+      state.input.diving = false;
+      state.input.dragTargetY = null;
       state.input.pace = 0;
 
       state.bird.x = getBaseBirdX();
@@ -458,6 +464,8 @@
       if (state.status !== 'playing') return;
       state.status = 'paused';
       state.input.holdingFlap = false;
+      state.input.diving = false;
+      state.input.dragTargetY = null;
       state.input.pace = 0;
       onEvent('pause', {});
     }
@@ -489,6 +497,14 @@
 
     function setPace(dir) {
       state.input.pace = dir < 0 ? -1 : dir > 0 ? 1 : 0;
+    }
+
+    function setDive(active) {
+      state.input.diving = Boolean(active);
+    }
+
+    function setDragTargetY(worldY) {
+      state.input.dragTargetY = (typeof worldY === 'number' && isFinite(worldY)) ? clamp(worldY, CEILING_Y + 6, GROUND_Y - 26) : null;
     }
 
     function triggerDash() {
@@ -1526,10 +1542,18 @@
         if (wc.x + wc.w < -80) state.windCurrents.splice(w, 1);
       }
 
-      // Wing-Flap & Glide vertical physics
+      // Wing-Flap, Smooth Touch-Drag, Dive & Glide vertical physics
       if (state.dashTimer > 0) {
         state.bird.vy *= Math.pow(0.08, dt);
         state.bird.gliding = false;
+      } else if (state.input.dragTargetY !== null) {
+        var dyDrag = state.input.dragTargetY - state.bird.y;
+        var desiredVy = clamp(dyDrag * 5.6, -340, 390);
+        state.bird.vy = lerp(state.bird.vy, desiredVy, Math.min(1, dt * 13));
+        state.bird.gliding = Math.abs(dyDrag) < 28 && state.bird.vy >= -20;
+      } else if (state.input.diving) {
+        state.bird.gliding = false;
+        state.bird.vy = Math.min(state.bird.vy + GRAVITY * 1.75 * dt, MAX_FALL * 1.45);
       } else if (state.input.holdingFlap && state.bird.vy >= 0) {
         state.bird.gliding = true;
         state.bird.vy = Math.min(state.bird.vy + GLIDE_GRAVITY * dt, GLIDE_MAX_FALL);
@@ -1934,6 +1958,8 @@
       pressFlap: pressFlap,
       releaseFlap: releaseFlap,
       setPace: setPace,
+      setDive: setDive,
+      setDragTargetY: setDragTargetY,
       triggerDash: triggerDash,
       stepSimulation: stepSimulation,
       getProgress: getProgress,

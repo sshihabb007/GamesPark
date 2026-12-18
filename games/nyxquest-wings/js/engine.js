@@ -228,9 +228,9 @@ function burst(state, x, y, color, n, spd = 160) {
   }
 }
 
-export function tryGrabMarble(state, worldX, worldY) {
+export function tryGrabMarble(state, worldX, worldY, pad = 28) {
   for (const m of state.marbles) {
-    if (worldX >= m.x - 24 && worldX <= m.x + m.w + 24 && worldY >= m.y - 24 && worldY <= m.y + m.h + 24) {
+    if (worldX >= m.x - pad && worldX <= m.x + m.w + pad && worldY >= m.y - pad && worldY <= m.y + m.h + pad) {
       state.draggedMarbleId = m.id;
       m.glow = 1;
       return true;

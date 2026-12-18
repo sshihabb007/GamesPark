@@ -30,13 +30,17 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
+  height: 100vh;
+  height: 100dvh;
   min-height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--bg-deep);
   color: var(--ink);
   font-family: var(--font);
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   touch-action: none;
 }
 
@@ -45,6 +49,7 @@ body {
   position: fixed;
   inset: 0;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
 }
@@ -53,6 +58,7 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
 }
 
 /* ==========================================================================
@@ -63,12 +69,13 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 12;
+  z-index: 46;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 12px) 0 calc(env(safe-area-inset-left, 0px) + 12px);
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 10px) 0 calc(env(safe-area-inset-left, 0px) + 10px);
   pointer-events: none;
 }
 
@@ -77,6 +84,15 @@ body {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.hud-group--stats {
+  pointer-events: none;
+}
+
+.hud-group--stats a,
+.hud-group--stats button {
+  pointer-events: auto;
 }
 
 .hud-group--right {
@@ -128,18 +144,35 @@ body {
 }
 
 .hud-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  border: 1.5px solid rgba(255, 255, 255, 0.24);
-  background: rgba(9, 16, 36, 0.76);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.26);
+  background: rgba(9, 16, 36, 0.8);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
   transition: transform 90ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.hud-btn--hub {
+  width: auto;
+  min-width: 44px;
+  padding: 0 12px;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .hud-btn:hover { background: rgba(25, 42, 86, 0.92); border-color: var(--gold); }
@@ -197,6 +230,12 @@ body.touch-open .touch-controls {
   display: flex;
 }
 
+@media (hover: none), (pointer: coarse) {
+  body:not(.touch-forced-off) .touch-controls {
+    display: flex;
+  }
+}
+
 .dpad-cluster,
 .action-cluster {
   display: flex;
@@ -208,6 +247,8 @@ body.touch-open .touch-controls {
 .pad-btn {
   width: 62px;
   height: 62px;
+  min-width: 48px;
+  min-height: 48px;
   border-radius: 50%;
   border: 2.5px solid rgba(255, 255, 255, 0.36);
   background: rgba(12, 22, 48, 0.62);
@@ -221,9 +262,11 @@ body.touch-open .touch-controls {
   line-height: 1;
   cursor: pointer;
   touch-action: none;
+  -webkit-touch-callout: none;
   backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-  transition: transform 60ms ease, background-color 80ms ease;
+  transition: transform 60ms ease, background-color 80ms ease, box-shadow 80ms ease;
 }
 
 .pad-btn small {
@@ -234,8 +277,8 @@ body.touch-open .touch-controls {
 }
 
 .pad-btn--down {
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   font-size: 1.05rem;
 }
 
@@ -253,9 +296,11 @@ body.touch-open .touch-controls {
   border-color: rgba(200, 255, 220, 0.72);
 }
 
-.pad-btn.is-down {
+.pad-btn.is-down,
+.pad-btn:active {
   transform: scale(0.91);
-  filter: brightness(1.22);
+  filter: brightness(1.24);
+  box-shadow: 0 0 22px rgba(78, 242, 255, 0.55), 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 /* ==========================================================================
@@ -456,6 +501,14 @@ body.touch-open .touch-controls {
 
 .modal-actions--stack {
   flex-direction: column;
+  align-items: stretch;
+}
+
+.modal-actions--stack .btn-primary,
+.modal-actions--stack .btn-secondary,
+.modal-actions--stack .btn-ghost {
+  flex: 0 0 auto;
+  width: 100%;
 }
 
 .btn-primary,
@@ -505,13 +558,48 @@ body.touch-open .touch-controls {
 /* Responsive Compact Phone Layout */
 @media (max-width: 720px) {
   .hud-world-pill { display: none; }
-  .hud-pill { font-size: 0.7rem; padding: 4px 8px; }
+  .hud-pill { font-size: 0.68rem; padding: 4px 8px; }
+  .hud-pill--power { display: none; }
+  .hud-btn--touch-toggle { display: none; }
   .world-grid { grid-template-columns: repeat(2, 1fr); }
   .controls-strip { display: none; }
-  .pad-btn { width: 56px; height: 56px; font-size: 1.2rem; }
-  .pad-btn--down { width: 46px; height: 46px; }
+  .touch-controls {
+    padding: 0 calc(env(safe-area-inset-right, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + 14px) calc(env(safe-area-inset-left, 0px) + 12px);
+  }
+  .dpad-cluster,
+  .action-cluster { gap: 8px; }
+  .pad-btn { width: 58px; height: 58px; font-size: 1.2rem; }
+  .pad-btn--down { width: 50px; height: 50px; }
   .pad-btn--jump { width: 66px; height: 66px; }
   .pad-btn--fire { width: 58px; height: 58px; }
+}
+
+@media (max-width: 460px) {
+  .hud-top { gap: 5px 6px; padding: calc(env(safe-area-inset-top, 0px) + 6px) calc(env(safe-area-inset-right, 0px) + 8px) 0 calc(env(safe-area-inset-left, 0px) + 8px); }
+  .hud-group { gap: 5px; }
+  .hud-btn--hub { padding: 0 10px; }
+  .hud-pill--time { order: -1; }
+}
+
+@media (max-height: 460px) {
+  .hud-world-pill { display: none; }
+  .hud-top { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); }
+  .touch-controls {
+    padding: 0 calc(env(safe-area-inset-right, 0px) + 14px) calc(env(safe-area-inset-bottom, 0px) + 8px) calc(env(safe-area-inset-left, 0px) + 14px);
+  }
+  .pad-btn { width: 52px; height: 52px; font-size: 1.1rem; }
+  .pad-btn--down { width: 48px; height: 48px; }
+  .pad-btn--fire { width: 54px; height: 54px; }
+  .pad-btn--jump { width: 60px; height: 60px; }
+  .modal-backdrop { padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom)); }
+  .modal-card { padding: 12px 16px; max-height: calc(100dvh - 16px); border-radius: 16px; }
+  .modal-card h1, .modal-card h2 { font-size: 1.25rem; margin-bottom: 4px; }
+  .modal-sub { font-size: 0.78rem; margin-bottom: 8px; }
+  .world-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .world-tile { padding: 6px; }
+  .controls-strip { display: none; }
+  .modal-actions { gap: 7px; }
+  .btn-primary, .btn-secondary, .btn-ghost { min-height: 44px; padding: 8px 16px; font-size: 0.88rem; }
 }
 
 /* ==========================================================================

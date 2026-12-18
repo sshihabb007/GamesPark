@@ -126,11 +126,13 @@ const endScore = document.getElementById('end-score');
 const endRunes = document.getElementById('end-runes');
 const endBest = document.getElementById('end-best');
 
+const btnHub = document.getElementById('btn-hub');
 const btnStart = document.getElementById('btn-start');
 const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnMute = document.getElementById('btn-mute');
 const iconSndOn = document.getElementById('icon-snd-on');
 const iconSndOff = document.getElementById('icon-snd-off');
+const btnRestart = document.getElementById('btn-restart');
 const btnPause = document.getElementById('btn-pause');
 const btnResume = document.getElementById('btn-resume');
 const btnPauseRetry = document.getElementById('btn-pause-retry');
@@ -271,7 +273,8 @@ function detectTouchDevice() {
   return (
     'ontouchstart' in window ||
     (navigator.maxTouchPoints || 0) > 0 ||
-    window.matchMedia('(pointer: coarse)').matches
+    window.matchMedia('(pointer: coarse)').matches ||
+    window.matchMedia('(hover: none)').matches
   );
 }
 
@@ -282,6 +285,11 @@ function updateTouchVisibility() {
       : detectTouchDevice() || window.innerWidth <= 960;
   touchControls.classList.toggle('is-visible', show && uiPhase === 'playing');
   document.body.classList.toggle('touch-open', Boolean(show));
+  if (touchOverride !== null) {
+    document.body.dataset.touchOverride = show ? 'on' : 'off';
+  } else {
+    delete document.body.dataset.touchOverride;
+  }
   btnTouchToggle.setAttribute('aria-pressed', String(show));
 }
 
@@ -368,6 +376,7 @@ function syncHud() {
 function setUiPhase(nextPhase) {
   const prevPhase = uiPhase;
   uiPhase = nextPhase;
+  document.body.classList.toggle('is-playing', nextPhase === 'playing');
   overlayReady.hidden = nextPhase !== 'ready';
   overlayPause.hidden = nextPhase !== 'paused';
   overlayEnd.hidden = nextPhase !== 'ended';
@@ -396,7 +405,10 @@ function clearAllInputs() {
   for (const k of Object.keys(keys)) keys[k] = false;
   for (const k of Object.keys(touches)) touches[k] = false;
   activePointers.clear();
-  touchControls.querySelectorAll('.pad-btn.is-active').forEach((b) => b.classList.remove('is-active'));
+  touchControls.querySelectorAll('.pad-btn').forEach((b) => {
+    b.classList.remove('is-active');
+    b.classList.remove('pressed');
+  });
 }
 
 function startRun(stageIdx = selectedStageIndex, carryScore = 0, carryRunes = 0, { isStageAdvance = false } = {}) {
@@ -661,7 +673,9 @@ function syncTouchesFromPointers() {
   }
   touchControls.querySelectorAll('.pad-btn').forEach((btn) => {
     const act = btn.dataset.touch;
-    btn.classList.toggle('is-active', Boolean(touches[act]));
+    const active = Boolean(touches[act]);
+    btn.classList.toggle('is-active', active);
+    btn.classList.toggle('pressed', active);
   });
 }
 
@@ -669,7 +683,9 @@ touchControls.querySelectorAll('.pad-btn').forEach((btn) => {
   const action = btn.dataset.touch;
   btn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    e.stopPropagation();
     audio.unlock();
+    haptic(12);
     try {
       btn.setPointerCapture(e.pointerId);
     } catch {
@@ -688,7 +704,25 @@ touchControls.querySelectorAll('.pad-btn').forEach((btn) => {
   btn.addEventListener('pointerup', releasePointer);
   btn.addEventListener('pointercancel', releasePointer);
   btn.addEventListener('lostpointercapture', releasePointer);
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
 });
+
+// Global iOS Safari first-gesture WebAudio unlock
+const unlockAudioOnce = () => {
+  audio.unlock();
+};
+window.addEventListener('pointerdown', unlockAudioOnce, { once: true, passive: true });
+window.addEventListener('touchstart', unlockAudioOnce, { once: true, passive: true });
+
+// Hide standalone Hub link when inside Hub Play Theatre iframe
+if (btnHub) {
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  btnHub.hidden = inIframe;
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    btnHub.addEventListener(evt, (e) => e.stopPropagation());
+  });
+}
 
 // UI Button Handlers
 function toggleMute() {
@@ -721,6 +755,12 @@ btnTouchToggle.addEventListener('click', () => {
   updateTouchVisibility();
 });
 btnMute.addEventListener('click', toggleMute);
+if (btnRestart) {
+  btnRestart.addEventListener('click', () => {
+    audio.unlock();
+    startRun(uiPhase === 'ready' ? selectedStageIndex : S.stageIndex);
+  });
+}
 btnPause.addEventListener('click', () => {
   if (uiPhase === 'playing') setUiPhase('paused');
 });
@@ -745,6 +785,7 @@ function resize() {
   renderer.render(S);
 }
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 60));
 
 // ============================================================================
 // Game-Anything v1 API (window.__GA__)

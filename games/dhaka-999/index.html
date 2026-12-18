@@ -19,6 +19,12 @@
     <!-- Main 60 FPS Top-Down Game Canvas -->
     <canvas id="game-canvas" class="game-canvas" data-ga-world-surface aria-label="Dhaka N3 Highway Ambulance Game Canvas"></canvas>
 
+    <!-- Standalone Back to Hub Pill (automatically hidden inside Hub Play Theatre iframe) -->
+    <a id="btn-hub" href="../../index.html" class="hub-back-pill" aria-label="Back to GamesPark Hub" title="Back to Hub">
+      <span aria-hidden="true">←</span>
+      <span id="hub-label">Hub</span>
+    </a>
+
     <!-- Live In-Game HUD (Screenshot-Faithful Top Pills + Tactile Controls) -->
     <header id="hud" class="hud hidden" aria-live="polite">
       <!-- Top Row: Area Shield | Timer + Route Pill | Action Buttons -->
@@ -79,6 +85,7 @@
             <strong id="hud-score-val" class="score-v">0</strong>
           </div>
           <div class="hud-icon-row">
+            <button id="btn-restart" class="icon-btn" type="button" aria-label="Restart Zone" title="Restart (R)">↺</button>
             <button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle Sound" title="Sound (M)">🔊</button>
             <button id="btn-lang-hud" class="icon-btn lang-btn" type="button" aria-label="Switch Language" title="English / বাংলা">বাং</button>
             <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause Game" title="Pause (P)">❚❚</button>
@@ -90,8 +97,14 @@
       <div class="hud-bottom">
         <!-- Left Touch Cluster: Steer Left / Right -->
         <div class="touch-cluster touch-left">
-          <button id="ctrl-left" class="ctrl-pad steer-btn" type="button" data-ga-action="steer-left" aria-label="Steer Left">◀</button>
-          <button id="ctrl-right" class="ctrl-pad steer-btn" type="button" data-ga-action="steer-right" aria-label="Steer Right">▶</button>
+          <button id="ctrl-left" class="ctrl-pad steer-btn" type="button" data-ga-action="steer-left" aria-label="Steer Left">
+            <span class="ctrl-arrow" aria-hidden="true">◀</span>
+            <span id="ctrl-left-label" class="ctrl-sub">LEFT</span>
+          </button>
+          <button id="ctrl-right" class="ctrl-pad steer-btn" type="button" data-ga-action="steer-right" aria-label="Steer Right">
+            <span class="ctrl-arrow" aria-hidden="true">▶</span>
+            <span id="ctrl-right-label" class="ctrl-sub">RIGHT</span>
+          </button>
         </div>
 
         <!-- Center Telemetry Strip -->
@@ -120,11 +133,15 @@
 
         <!-- Right Touch Cluster: Brake / Gas / Siren Boost -->
         <div class="touch-cluster touch-right">
-          <button id="ctrl-brake" class="ctrl-pad pedal-brake" type="button" data-ga-action="brake" aria-label="Brake">BRAKE</button>
-          <button id="ctrl-gas" class="ctrl-pad pedal-gas" type="button" data-ga-action="accelerate" aria-label="Accelerate">GAS</button>
+          <button id="ctrl-brake" class="ctrl-pad pedal-brake" type="button" data-ga-action="brake" aria-label="Brake">
+            <span id="ctrl-brake-label">BRAKE</span>
+          </button>
+          <button id="ctrl-gas" class="ctrl-pad pedal-gas" type="button" data-ga-action="accelerate" aria-label="Accelerate">
+            <span id="ctrl-gas-label">GAS</span>
+          </button>
           <button id="ctrl-boost" class="ctrl-pad pedal-boost" type="button" data-ga-action="siren-boost" aria-label="Siren Boost">
-            <span class="boost-icon">⚡</span>
-            <span>999</span>
+            <span class="boost-icon" aria-hidden="true">⚡</span>
+            <span id="ctrl-boost-label">999</span>
           </button>
         </div>
       </div>

@@ -50,12 +50,29 @@
     const elEndBest = document.getElementById('end-best');
     const elEndKills = document.getElementById('end-kills');
 
+    const btnHub = document.getElementById('btn-hub');
     const btnTouchToggle = document.getElementById('btn-touch-toggle');
     const btnMute = document.getElementById('btn-mute');
     const iconSoundOn = document.getElementById('icon-sound-on');
     const iconSoundOff = document.getElementById('icon-sound-off');
     const btnPause = document.getElementById('btn-pause');
     const btnRestart = document.getElementById('btn-restart');
+
+    function isEmbeddedInFrame() {
+      try {
+        return global.self !== global.top;
+      } catch (_) {
+        return true;
+      }
+    }
+    if (btnHub) btnHub.hidden = isEmbeddedInFrame();
+
+    function haptic(ms) {
+      try {
+        if (global.AndroidHaptics) global.AndroidHaptics.vibrate(ms);
+        else if (global.navigator && global.navigator.vibrate) global.navigator.vibrate(ms);
+      } catch (_) {}
+    }
 
     const btnStartPlay = document.getElementById('btn-start-play');
     const btnStartNew = document.getElementById('btn-start-new');
@@ -95,7 +112,7 @@
       const hasTouch =
         'ontouchstart' in global ||
         (global.navigator && global.navigator.maxTouchPoints > 0) ||
-        (global.matchMedia && global.matchMedia('(pointer: coarse)').matches);
+        (global.matchMedia && global.matchMedia('(hover: none), (pointer: coarse)').matches);
       return hasTouch || global.innerWidth <= 960;
     }
 
@@ -103,6 +120,7 @@
       touchVisible = manualTouchOverride !== null ? manualTouchOverride : isTouchEnvironment();
       if (touchControls) touchControls.hidden = !touchVisible;
       document.body.classList.toggle('touch-open', touchVisible);
+      document.body.classList.toggle('touch-closed', !touchVisible && manualTouchOverride === false);
       if (btnTouchToggle) btnTouchToggle.classList.toggle('active', touchVisible);
     }
 
@@ -160,10 +178,13 @@
     }
 
     function syncOverlays(mode, state) {
+      document.body.classList.toggle('modal-open', mode !== 'playing');
       if (overlayStart) overlayStart.hidden = mode !== 'start';
       if (overlayPause) overlayPause.hidden = mode !== 'paused';
       if (overlayStageClear) overlayStageClear.hidden = mode !== 'stage_clear';
       if (overlayEnd) overlayEnd.hidden = mode !== 'gameover' && mode !== 'victory';
+      if (btnPause) btnPause.hidden = mode !== 'playing' && mode !== 'paused';
+      if (btnRestart) btnRestart.hidden = mode !== 'playing' && mode !== 'paused';
 
       if (mode === 'start') {
         syncStartStats(state);
@@ -291,6 +312,11 @@
       clearTouchPointers();
       engine.clearInputs();
     });
+    global.addEventListener('pagehide', () => {
+      heldKeys.clear();
+      clearTouchPointers();
+      engine.clearInputs();
+    });
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
@@ -336,6 +362,17 @@
     function bindTouchGamepad() {
       if (!touchControls) return;
       const btns = touchControls.querySelectorAll('.touch-btn[data-action]');
+      const releasePointer = (ev) => {
+        const rec = pointerToAction.get(ev.pointerId);
+        if (!rec) return;
+        pointerToAction.delete(ev.pointerId);
+        touchActionCounts[rec.action] = Math.max(0, (touchActionCounts[rec.action] || 1) - 1);
+        if (touchActionCounts[rec.action] === 0) {
+          rec.btn.classList.remove('pressed');
+        }
+        recalcKeyboardInputs();
+      };
+
       for (let i = 0; i < btns.length; i++) {
         const btn = btns[i];
         const action = btn.getAttribute('data-action');
@@ -353,25 +390,24 @@
             touchActionCounts[action] = (touchActionCounts[action] || 0) + 1;
             btn.classList.add('pressed');
             recalcKeyboardInputs();
+            haptic(12);
           }
         });
-
-        const releasePointer = (ev) => {
-          const rec = pointerToAction.get(ev.pointerId);
-          if (!rec) return;
-          pointerToAction.delete(ev.pointerId);
-          touchActionCounts[rec.action] = Math.max(0, (touchActionCounts[rec.action] || 1) - 1);
-          if (touchActionCounts[rec.action] === 0) {
-            rec.btn.classList.remove('pressed');
-          }
-          recalcKeyboardInputs();
-        };
 
         btn.addEventListener('pointerup', releasePointer);
         btn.addEventListener('pointercancel', releasePointer);
         btn.addEventListener('lostpointercapture', releasePointer);
       }
+
+      global.addEventListener('pointerup', releasePointer);
+      global.addEventListener('pointercancel', releasePointer);
     }
+
+    const unlockAudioOnce = () => {
+      try { audio.unlock(); } catch (_) {}
+    };
+    global.addEventListener('pointerdown', unlockAudioOnce, { passive: true, once: true });
+    global.addEventListener('touchstart', unlockAudioOnce, { passive: true, once: true });
 
     bindTouchGamepad();
 

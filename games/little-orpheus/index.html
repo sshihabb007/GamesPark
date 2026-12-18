@@ -27,7 +27,11 @@
 
       <!-- Compact Technicolor Soviet Expedition HUD -->
       <header class="hud-top" data-ga-hud>
-        <div class="hud-group">
+        <a id="btn-hub" class="hud-btn hud-btn--hub" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">
+          <span aria-hidden="true">←</span><span class="hub-text">Hub</span>
+        </a>
+
+        <div class="hud-group hud-group--stats">
           <span class="hud-pill hud-pill--hp" id="hud-hp" data-ga-meter="hp">♥ 3/3</span>
           <span class="hud-pill hud-pill--score" id="hud-score" data-ga-meter="score">000000</span>
           <span class="hud-pill hud-pill--blossoms" id="hud-blossoms" data-ga-meter="blossoms">✦ 0</span>
@@ -51,6 +55,12 @@
             <svg id="icon-snd-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
               <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart current act" title="Restart Act (R)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
             </svg>
           </button>
           <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause" title="Pause (Esc)">

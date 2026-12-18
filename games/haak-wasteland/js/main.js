@@ -119,10 +119,12 @@ const endScore = document.getElementById('end-score');
 const endBest = document.getElementById('end-best');
 const endCubes = document.getElementById('end-cubes');
 
+const btnHub = document.getElementById('btn-hub');
 const btnContinue = document.getElementById('btn-continue');
 const btnStart = document.getElementById('btn-start');
 const btnResume = document.getElementById('btn-resume');
 const btnRestart = document.getElementById('btn-restart');
+const btnHudRestart = document.getElementById('btn-hud-restart');
 const btnPauseTitle = document.getElementById('btn-pause-title');
 const btnEndRetrySector = document.getElementById('btn-end-retry-sector');
 const btnEndRestart = document.getElementById('btn-end-restart');
@@ -165,19 +167,28 @@ const activeTouchPointers = new Map(); // pointerId -> action
 let mouseAimClient = null;
 let mouseAimAge = 99;
 
+function haptic(ms = 12) {
+  try {
+    if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms);
+    else if (navigator.vibrate) navigator.vibrate(ms);
+  } catch {
+    // ignore unsupported haptics
+  }
+}
+
 function clearAllInputs() {
   keysDown.clear();
   for (const k of Object.keys(touchHeld)) touchHeld[k] = false;
   for (const k of Object.keys(queuedPress)) queuedPress[k] = false;
   activeTouchPointers.clear();
-  for (const btn of touchButtons) btn.classList.remove('is-active');
+  for (const btn of touchButtons) btn.classList.remove('is-active', 'pressed');
 }
 
 // ==========================================================================
 // Responsive HiDPI Canvas & Touch Visibility
 // ==========================================================================
 function isTouchEnvironment() {
-  const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  const coarse = typeof window.matchMedia === 'function' && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches);
   const hasTouch = 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0;
   return coarse || hasTouch || window.innerWidth <= 960;
 }
@@ -186,6 +197,11 @@ function updateTouchVisibility() {
   const show = touchOverride !== null ? touchOverride : isTouchEnvironment();
   touchControlsEl.classList.toggle('is-visible', show);
   document.body.classList.toggle('has-touch-controls', show);
+  if (touchOverride !== null) {
+    document.body.dataset.touchOverride = show ? 'on' : 'off';
+  } else {
+    delete document.body.dataset.touchOverride;
+  }
   btnTouchToggle.setAttribute('aria-pressed', show ? 'true' : 'false');
 }
 
@@ -333,7 +349,7 @@ function syncHud() {
     bossHud.hidden = false;
     bossHpFill.style.width = `${Math.max(0, Math.round((b.hp / b.maxHp) * 100))}%`;
     bossPhaseTag.textContent = b.coreExposed
-      ? 'CORE EXPOSED · PRESS [E] HOOK!'
+      ? (touchControlsEl.classList.contains('is-visible') ? 'CORE EXPOSED · TAP HOOK!' : 'CORE EXPOSED · PRESS [E] HOOK!')
       : b.phase === 'stunned'
         ? 'CORE RUPTURED · SLASH NOW!'
         : b.phase === 'telegraph_sweep' || b.phase === 'sweep'
@@ -522,7 +538,8 @@ canvas.addEventListener('contextmenu', (e) => {
   e.preventDefault();
 });
 
-canvas.addEventListener('mousedown', (e) => {
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse') return;
   if (state.status !== 'playing') return;
   sound.unlock();
   mouseAimClient = { x: e.clientX, y: e.clientY };
@@ -546,7 +563,10 @@ function releaseTouchPointer(pointerId) {
   }
   touchHeld[action] = stillHeld;
   for (const btn of touchButtons) {
-    if (btn.dataset.touch === action) btn.classList.toggle('is-active', stillHeld);
+    if (btn.dataset.touch === action) {
+      btn.classList.toggle('is-active', stillHeld);
+      btn.classList.toggle('pressed', stillHeld);
+    }
   }
 }
 
@@ -556,6 +576,7 @@ for (const btn of touchButtons) {
     e.preventDefault();
     e.stopPropagation();
     sound.unlock();
+    haptic(action === 'hook' || action === 'dash' ? 16 : 12);
     try {
       btn.setPointerCapture(e.pointerId);
     } catch {
@@ -563,7 +584,7 @@ for (const btn of touchButtons) {
     }
     activeTouchPointers.set(e.pointerId, action);
     touchHeld[action] = true;
-    btn.classList.add('is-active');
+    btn.classList.add('is-active', 'pressed');
     if (action === 'jump' || action === 'slash' || action === 'hook' || action === 'dash') {
       queuedPress[action] = true;
     }
@@ -581,6 +602,23 @@ for (const btn of touchButtons) {
   btn.addEventListener('lostpointercapture', (e) => {
     releaseTouchPointer(e.pointerId);
   });
+
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+// Global iOS Safari first-gesture WebAudio unlock
+const unlockAudioOnce = () => { try { sound.unlock(); } catch {} };
+window.addEventListener('pointerdown', unlockAudioOnce, { once: true, passive: true });
+window.addEventListener('touchstart', unlockAudioOnce, { once: true, passive: true });
+
+// Hide standalone Hub link when inside Hub Play Theatre iframe
+if (btnHub) {
+  let inIframe = false;
+  try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+  btnHub.hidden = inIframe;
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((evt) => {
+    btnHub.addEventListener(evt, (e) => e.stopPropagation());
+  });
 }
 
 // Button Event Listeners
@@ -590,6 +628,12 @@ if (btnContinue) {
 }
 btnResume.addEventListener('click', togglePause);
 btnRestart.addEventListener('click', () => restartRun(0));
+if (btnHudRestart) {
+  btnHudRestart.addEventListener('click', () => {
+    sound.unlock();
+    restartRun(state.status === 'ready' ? Math.max(0, saved.currentStage - 1) : state.sectorIndex);
+  });
+}
 if (btnPauseTitle) btnPauseTitle.addEventListener('click', goToTitle);
 if (btnEndRetrySector) {
   btnEndRetrySector.addEventListener('click', () => startRun(state.sectorIndex));
@@ -820,6 +864,7 @@ window.__GA_READY__ = true;
 // Init
 // ==========================================================================
 window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 60));
 resizeCanvas();
 syncOverlays();
 syncHud();

@@ -121,11 +121,18 @@
   function isTouchViewport() {
     var coarse = false;
     try {
-      coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      coarse = window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches);
     } catch (_) {
       coarse = false;
     }
-    return coarse || (navigator.maxTouchPoints || 0) > 0 || window.innerWidth <= 960;
+    return coarse || 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0 || window.innerWidth <= 960;
+  }
+
+  function haptic(ms) {
+    try {
+      if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms || 12);
+      else if (navigator.vibrate) navigator.vibrate(ms || 12);
+    } catch (_) {}
   }
 
   function boot() {
@@ -144,8 +151,10 @@
     var scoreEl = document.getElementById('hud-score');
 
     // HUD buttons
+    var btnHub = document.getElementById('btn-hub');
     var btnTouchToggle = document.getElementById('btn-touch-toggle');
     var btnMute = document.getElementById('btn-mute');
+    var btnRestart = document.getElementById('btn-restart');
     var btnPause = document.getElementById('btn-pause');
     var iconSoundOn = document.getElementById('icon-sound-on');
     var iconSoundOff = document.getElementById('icon-sound-off');
@@ -158,6 +167,7 @@
     // Touch controls
     var touchControlsEl = document.getElementById('touch-controls');
     var btnTouchFlap = document.getElementById('btn-touch-flap');
+    var btnTouchDive = document.getElementById('btn-touch-dive');
     var btnTouchDash = document.getElementById('btn-touch-dash');
     var touchDashSub = document.getElementById('touch-dash-sub');
     var btnTouchSlow = document.getElementById('btn-touch-slow');
@@ -327,11 +337,14 @@
     function updateTouchVisibility() {
       if (userTouchOverride === null) {
         touchVisible = isTouchViewport();
+        document.body.removeAttribute('data-touch-override');
       } else {
         touchVisible = userTouchOverride;
+        document.body.setAttribute('data-touch-override', touchVisible ? 'on' : 'off');
       }
       if (btnTouchToggle) {
         btnTouchToggle.classList.toggle('is-active', touchVisible);
+        btnTouchToggle.setAttribute('aria-pressed', String(Boolean(touchVisible)));
       }
       if (touchControlsEl) {
         var shouldShow = touchVisible && engine.state.status === 'playing';
@@ -341,6 +354,7 @@
     }
 
     function setOverlays(mode) {
+      document.body.classList.toggle('is-playing', mode === 'playing');
       if (overlayStart) overlayStart.classList.toggle('is-hidden', mode !== 'ready');
       if (overlayPause) overlayPause.classList.toggle('is-hidden', mode !== 'paused');
       if (overlayGameover) overlayGameover.classList.toggle('is-hidden', mode !== 'gameover');
@@ -565,6 +579,14 @@
         syncMuteUI();
       });
     }
+    if (btnRestart) {
+      btnRestart.addEventListener('click', function (e) {
+        e.stopPropagation();
+        audio.unlock();
+        clearInputs();
+        startFlight({ zone: engine.state.status === 'ready' ? 1 : (engine.state.zoneIndex + 1) });
+      });
+    }
     if (btnPause) {
       btnPause.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -590,14 +612,37 @@
       });
     }
 
-    // Direct canvas tap/hold to flap & glide (ALWAYS active during flight!)
+    // Hide standalone Hub button when embedded inside Hub Play Theatre iframe
+    if (btnHub) {
+      var inIframe = false;
+      try { inIframe = window.self !== window.top; } catch (_) { inIframe = true; }
+      btnHub.hidden = inIframe;
+      ['pointerdown', 'mousedown', 'touchstart'].forEach(function (evt) {
+        btnHub.addEventListener(evt, function (e) {
+          e.stopPropagation();
+        });
+      });
+    }
+
+    // Global iOS Safari first-gesture WebAudio unlock
+    function unlockAudioOnce() {
+      try { audio.unlock(); } catch (_) {}
+    }
+    window.addEventListener('pointerdown', unlockAudioOnce, { once: true, passive: true });
+    window.addEventListener('touchstart', unlockAudioOnce, { once: true, passive: true });
+
+    // Direct canvas tap/hold to flap & glide, OR drag vertically for smooth flight steering!
     var canvasPointerId = null;
+    var canvasDragStartY = 0;
+    var canvasDragging = false;
     canvas.addEventListener('pointerdown', function (e) {
       if (engine.state.status !== 'playing') return;
       e.preventDefault();
       audio.unlock();
       if (canvasPointerId === null) {
         canvasPointerId = e.pointerId;
+        canvasDragStartY = e.clientY;
+        canvasDragging = false;
         try {
           canvas.setPointerCapture(e.pointerId);
         } catch (_) {
@@ -606,73 +651,106 @@
         engine.pressFlap();
       } else {
         // Second simultaneous finger triggers Wing-Dash effortlessly on mobile
+        haptic(16);
         engine.triggerDash();
       }
     });
 
+    canvas.addEventListener('pointermove', function (e) {
+      if (canvasPointerId === null || e.pointerId !== canvasPointerId) return;
+      if (engine.state.status !== 'playing') return;
+      if (!canvasDragging && Math.abs(e.clientY - canvasDragStartY) > 10) {
+        canvasDragging = true;
+      }
+      if (canvasDragging) {
+        e.preventDefault();
+        var rect = canvas.getBoundingClientRect();
+        var sc = engine.state.scale || 1;
+        var worldY = (e.clientY - rect.top) / sc - (engine.state.bandTop || 0);
+        engine.setDragTargetY(worldY);
+      }
+    });
+
     function releaseCanvasPointer(e) {
-      if (canvasPointerId !== null && e.pointerId === canvasPointerId) {
+      if (canvasPointerId !== null && (!e || e.pointerId === canvasPointerId)) {
         canvasPointerId = null;
+        canvasDragging = false;
+        engine.setDragTargetY(null);
         engine.releaseFlap();
       }
     }
     canvas.addEventListener('pointerup', releaseCanvasPointer);
     canvas.addEventListener('pointercancel', releaseCanvasPointer);
     canvas.addEventListener('lostpointercapture', function () {
-      if (canvasPointerId !== null) {
-        canvasPointerId = null;
-        engine.releaseFlap();
-      }
+      releaseCanvasPointer(null);
     });
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
-    // Dedicated Touch Control Buttons (with setPointerCapture)
-    function bindHoldButton(btn, onDown, onUp) {
+    // Dedicated Touch Control Buttons (with setPointerCapture & clean release-all)
+    var holdResetters = [];
+    function bindHoldButton(btn, onDown, onUp, vibMs) {
       if (!btn) return;
       var activePid = null;
+      function endHold(e) {
+        if (activePid === null) return;
+        if (e && e.pointerId !== undefined && e.pointerId !== activePid) return;
+        activePid = null;
+        btn.classList.remove('is-pressed', 'pressed');
+        if (onUp) onUp();
+      }
+      holdResetters.push(function () {
+        activePid = null;
+        btn.classList.remove('is-pressed', 'pressed');
+      });
       btn.addEventListener('pointerdown', function (e) {
         e.preventDefault();
         e.stopPropagation();
         audio.unlock();
+        haptic(vibMs || 12);
         activePid = e.pointerId;
         try {
           btn.setPointerCapture(e.pointerId);
         } catch (_) {
           /* ignore */
         }
-        btn.classList.add('is-pressed');
+        btn.classList.add('is-pressed', 'pressed');
         onDown();
       });
-      function endHold(e) {
-        if (activePid === null) return;
-        if (e && e.pointerId !== undefined && e.pointerId !== activePid) return;
-        activePid = null;
-        btn.classList.remove('is-pressed');
-        if (onUp) onUp();
-      }
       btn.addEventListener('pointerup', endHold);
       btn.addEventListener('pointercancel', endHold);
       btn.addEventListener('lostpointercapture', endHold);
+      btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     }
 
     bindHoldButton(
       btnTouchFlap,
       function () { engine.pressFlap(); },
-      function () { engine.releaseFlap(); }
+      function () { engine.releaseFlap(); },
+      12
+    );
+    bindHoldButton(
+      btnTouchDive,
+      function () { engine.setDive(true); },
+      function () { engine.setDive(false); },
+      12
     );
     bindHoldButton(
       btnTouchDash,
       function () { engine.triggerDash(); },
-      null
+      null,
+      16
     );
     bindHoldButton(
       btnTouchSlow,
       function () { engine.setPace(-1); },
-      function () { engine.setPace(0); }
+      function () { engine.setPace(0); },
+      10
     );
     bindHoldButton(
       btnTouchSurge,
       function () { engine.setPace(1); },
-      function () { engine.setPace(0); }
+      function () { engine.setPace(0); },
+      10
     );
 
     // Keyboard controls
@@ -735,6 +813,10 @@
         audio.unlock();
         keysDown[code] = true;
         engine.pressFlap();
+      } else if ((code === 'KeyS' || code === 'ArrowDown') && !e.repeat) {
+        audio.unlock();
+        keysDown[code] = true;
+        engine.setDive(true);
       } else if ((code === 'ShiftLeft' || code === 'ShiftRight' || code === 'KeyE') && !e.repeat) {
         audio.unlock();
         engine.triggerDash();
@@ -751,6 +833,10 @@
         if (!keysDown.Space && !keysDown.KeyW && !keysDown.ArrowUp) {
           engine.releaseFlap();
         }
+      } else if (code === 'KeyS' || code === 'ArrowDown') {
+        if (!keysDown.KeyS && !keysDown.ArrowDown) {
+          engine.setDive(false);
+        }
       } else if (code === 'KeyA' || code === 'ArrowLeft' || code === 'KeyD' || code === 'ArrowRight') {
         syncKeyboardPace();
       }
@@ -759,6 +845,12 @@
     function clearInputs() {
       keysDown = {};
       canvasPointerId = null;
+      canvasDragging = false;
+      for (var i = 0; i < holdResetters.length; i++) {
+        holdResetters[i]();
+      }
+      engine.setDragTargetY(null);
+      engine.setDive(false);
       engine.releaseFlap();
       engine.setPace(0);
     }

@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: shank-fury
 const CACHE_PREFIX = 'gamespark-pwa-shank-fury-';
-const CACHE_NAME = 'gamespark-pwa-shank-fury-v1';
+const CACHE_NAME = 'gamespark-pwa-shank-fury-v2';
 
 const PRECACHE_ASSETS = [
   './',

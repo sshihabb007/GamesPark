@@ -8,15 +8,23 @@
   --border: rgba(250, 204, 21, 0.28);
 }
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
 [hidden] { display: none !important; }
 
 html, body {
   margin: 0;
   padding: 0;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--bg);
   color: var(--text);
   font-family: 'Segoe UI', system-ui, sans-serif;
@@ -26,6 +34,7 @@ html, body {
 .app-shell, .world-stage {
   position: relative;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
 }
@@ -46,8 +55,9 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: max(10px, env(safe-area-inset-top)) 12px 6px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
   pointer-events: none;
 }
 
@@ -81,19 +91,45 @@ html, body {
 .hud-pill--score { color: var(--coat); font-variant-numeric: tabular-nums; }
 
 .hud-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  background: rgba(11, 15, 27, 0.84);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: rgba(11, 15, 27, 0.86);
   color: var(--text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, background-color 0.15s ease;
 }
 .hud-btn:hover { background: rgba(30, 41, 59, 0.92); }
+.hud-btn:active { transform: scale(0.93); }
 .hud-btn[aria-pressed="true"] { border-color: var(--coat); color: var(--coat); }
+
+.hud-btn--hub {
+  width: auto;
+  min-width: 44px;
+  padding: 0 11px;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ready-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.ready-topbar .modal-badge { margin-bottom: 0; }
 
 .stage-banner {
   position: absolute;
@@ -114,8 +150,8 @@ html, body {
 
 .touch-controls {
   position: absolute;
-  left: 10px;
-  right: 10px;
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
   bottom: max(12px, env(safe-area-inset-bottom));
   z-index: 15;
   display: none;
@@ -124,6 +160,10 @@ html, body {
   pointer-events: none;
 }
 .touch-controls.is-visible { display: flex; }
+
+@media (hover: none), (pointer: coarse) {
+  .touch-controls:not(.is-forced-off) { display: flex; }
+}
 
 .pad-group { display: flex; gap: 7px; pointer-events: none; }
 
@@ -151,7 +191,12 @@ html, body {
 .pad-btn--lighter { border-color: rgba(250, 204, 21, 0.85); background: rgba(133, 77, 14, 0.74); color: #fef9c3; }
 .pad-btn--act { border-color: rgba(251, 146, 60, 0.8); background: rgba(124, 45, 18, 0.74); color: #ffedd5; }
 .pad-btn--jump { border-color: rgba(226, 232, 240, 0.65); background: rgba(30, 41, 59, 0.78); }
-.pad-btn.is-active { transform: scale(0.92); filter: brightness(1.3); }
+.pad-btn.is-active,
+.pad-btn:active {
+  transform: scale(0.92);
+  filter: brightness(1.3);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.55);
+}
 
 .modal-backdrop {
   position: absolute;
@@ -299,9 +344,26 @@ html, body {
 @media (max-width: 720px) {
   .hud-center { display: none; }
   .hud-pill--lantern { display: none; }
+  .hud-btn--touch-toggle { display: none; }
   .controls-grid { grid-template-columns: 1fr; }
-  .pad-btn { min-width: 48px; min-height: 48px; }
+  .pad-btn { min-width: 48px; min-height: 48px; width: 50px; height: 50px; }
   .pad-group { gap: 5px; }
+}
+
+@media (max-width: 560px) {
+  .hud-right { order: 1; width: 100%; justify-content: flex-end; }
+  .hud-left { order: 2; width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+  .hud-left .hud-btn--hub {
+    position: absolute;
+    top: max(8px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+  }
+  .hud-pill--score { display: none; }
+  .stage-banner { top: calc(102px + env(safe-area-inset-top, 0px)); }
+  .dev-watermark,
+  .touch-controls.is-visible ~ .dev-watermark {
+    top: calc(90px + env(safe-area-inset-top, 0px));
+  }
 }
 
 @media (max-width: 520px) {

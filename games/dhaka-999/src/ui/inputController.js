@@ -20,6 +20,13 @@ export function createInputController({ canvas, elements, onFirstGesture, onTogg
   let canvasDragStartX = 0;
   let canvasDragSteer = 0;
 
+  function haptic(ms = 12) {
+    try {
+      if (window.AndroidHaptics) window.AndroidHaptics.vibrate(ms);
+      else if (navigator.vibrate) navigator.vibrate(ms);
+    } catch {}
+  }
+
   function notifyGesture() {
     if (onFirstGesture) onFirstGesture();
   }
@@ -33,6 +40,7 @@ export function createInputController({ canvas, elements, onFirstGesture, onTogg
     const down = (e) => {
       e.preventDefault();
       notifyGesture();
+      haptic(slot === 'boost' ? 18 : 10);
       pointerButtons[slot].add(e.pointerId ?? 'mouse');
       tapUntil[slot] = performance.now() + 140;
       if (el.setPointerCapture && e.pointerId !== undefined) {
@@ -93,6 +101,7 @@ export function createInputController({ canvas, elements, onFirstGesture, onTogg
     };
     canvas.addEventListener('pointerup', endDrag);
     canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('lostpointercapture', endDrag);
   }
 
   function onKeyDown(e) {
@@ -142,6 +151,11 @@ export function createInputController({ canvas, elements, onFirstGesture, onTogg
   window.addEventListener('keydown', onKeyDown, { passive: false });
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', clearAll);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearAll();
+  });
+  window.addEventListener('pointerdown', notifyGesture, { once: true, passive: true });
+  window.addEventListener('touchstart', notifyGesture, { once: true, passive: true });
 
   function setAutoGas(enabled) {
     autoGas = !!enabled;

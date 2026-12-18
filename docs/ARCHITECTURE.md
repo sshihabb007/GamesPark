@@ -1,139 +1,347 @@
-# MHS Arcade · GamesPark — Architecture & Extension Guide
+# MHS Arcade · GamesPark — System Architecture
 
-## Overview
+> **Related Docs:** [Documentation Index](./README.md) · [Design System & Mobile UX](./DESIGN.md) · [30-Game Behavior Spec](./GAME_BEHAVIOR.md) · [Planning & QA Matrix](./PLANNING.md)
 
-**MHS Arcade (GamesPark)** is a 100% static, zero-build, offline-ready unified Game Hub Dashboard built with vanilla HTML5, CSS3, and ES Modules. It consolidates **30 complete playable web games** (plus 3 v2-signed offline Android APKs) into a single deployable directory (`d:\xampp\htdocs\REA\GamesPark`) that runs identically on XAMPP, local Node/Python static servers, or GitHub Pages across Desktop Tabs, Tablets, and Mobile devices.
+## 1. Executive Overview
 
-## Directory Layout
+**MHS Arcade · GamesPark** is a 100% static, zero-build, offline-first HTML5 Game Hub engineered with vanilla HTML5, CSS3 (`v5 shihabCV` theme tokens), Canvas 2D, Web Audio API, and native ES Modules. It consolidates:
+
+- **30 self-contained playable HTML5 games** spanning 7 genres (`Platformer`, `Action`, `Metroidvania`, `Puzzle`, `Endless & Flight`, `Arcade Math`, `Driving`).
+- **31 independently installable Progressive Web Apps (PWAs)** — 1 Hub shell PWA plus 30 standalone per-game PWAs backed by **93 verified raster PNG icons** (`192×192`, `512×512`, and `512×512` opaque maskable).
+- **A 4-Layer Durable Save Vault** synchronizing Hub preferences and all 30 game save slots across synchronous `localStorage`, IndexedDB (`gamespark_cache_v1`), optional Android WebView native bridges, and real-time iframe/cross-tab messaging.
+- **Built-In Fullscreen Play Theatre** with clean iframe focus/teardown, Controls drawer, and automatic standalone-vs-embedded navigation handling.
+- **3 v2-signed offline Android APKs** (Android 7.0+ / API 24–35) synced from sibling Android repositories via `scripts/sync-games.mjs`.
+
+The entire repository deploys identically with zero compilation on **GitHub Pages** (`.nojekyll` included), **XAMPP**, or any local static HTTP server (`npx serve .`, `python -m http.server`).
+
+---
+
+## 2. High-Level System Architecture
+
+```mermaid
+flowchart TD
+  USER["Player Device\n(Desktop · Tablet · iPhone · Android)"]
+
+  subgraph HUB["GamesPark Hub Shell (Scope: ./)"]
+    HTML["index.html + css/style.css\n(v5 shihabCV Dark & Light UI)"]
+    APP["js/app.js\n(Spotlight, 10 Filters, Search, Modals, Theatre)"]
+    CAT["js/catalog.js\n(30-Game Registry & Progress Readers)"]
+    VAULT["js/save-vault.js\n(Merge Engine, Backup Export/Import)"]
+    PWAJS["js/pwa-install.js\n(Shared SW Registrar & Install Modal)"]
+    HUBSW["sw.js\n(gamespark-hub-static-v3.0.0)\nBypasses ./games/* & .apk"]
+  end
+
+  subgraph GAMES["30 Standalone Game PWAs (Scope: ./games/{slug}/)"]
+    IFRAME["#theatre-iframe OR Direct Full Tab / Home-Screen PWA"]
+    GENGINE["games/{slug}/js/engine.js + renderer.js + audio.js\n(60 Hz Fixed-Step Canvas2D + Multi-Touch)"]
+    GSTORE["games/{slug}/js/storage.js\n(4-Layer Persistence Helper)"]
+    GSW["games/{slug}/sw.js\n(gamespark-pwa-{slug}-v2)"]
+  end
+
+  subgraph PERSIST["4-Layer Persistence Backends"]
+    LS["Layer 1: localStorage\n(Sync instant reads/writes)"]
+    IDB["Layer 2: IndexedDB\n(gamespark_cache_v1 / saves)"]
+    APKBRIDGE["Layer 3: Native Android Bridge\n(GamesParkStorage / AndroidStorage)"]
+    MSG["Layer 4: Live Sync Bus\n(postMessage GAMESPARK_STATS_UPDATE + storage)"]
+  end
+
+  USER --> HTML
+  HTML --> APP
+  APP --> CAT
+  APP --> VAULT
+  HTML --> PWAJS
+  PWAJS --> HUBSW
+
+  APP -- "Launch ./games/{slug}/index.html" --> IFRAME
+  IFRAME --> GENGINE
+  GENGINE --> GSTORE
+  IFRAME --> PWAJS
+  PWAJS --> GSW
+
+  VAULT <--> LS
+  VAULT <--> IDB
+  VAULT <--> APKBRIDGE
+  GSTORE <--> LS
+  GSTORE <--> IDB
+  GSTORE <--> APKBRIDGE
+  GSTORE -- "postMessage()" --> MSG
+  MSG -- "Real-time dashboard refresh" --> APP
+```
+
+---
+
+## 3. Repository Directory Topology
+
+Every file listed below corresponds directly to the live workspace under `GamesPark/`:
 
 ```text
 GamesPark/
-├── index.html                  # Semantic 30-game dashboard shell, Play Theatre, Details & Save Vault modal
-├── manifest.webmanifest        # PWA metadata & icon registration (30 games + offline caching)
-├── sw.js                       # Offline-first static asset Service Worker (Cache-First / SWR)
+├── .nojekyll                         # Prevents GitHub Pages Jekyll filtering
+├── .github/
+│   └── workflows/
+│       └── release.yml               # Tag-triggered CI: syntax/manifest check, web zip, SHA-256, GitHub Release
+├── index.html                        # Semantic 30-game Hub dashboard, Play Theatre, Details & Save Vault modals
+├── manifest.webmanifest              # Hub PWA manifest (window-controls-overlay, 3 PNG icons, 3 game shortcuts)
+├── sw.js                             # Hub offline Service Worker (gamespark-hub-static-v3.0.0, 43 precache assets)
+├── README.md                         # Player-facing showcase, 30-game tables & self-hosting guide
+├── CHANGELOG.md                      # Chronological release notes (v1.0.0, v2.0.0, ...)
 ├── css/
-│   └── style.css               # Dark & Light theme tokens, responsive 3/2/1-col grids, progress pills, Save Vault
+│   └── style.css                     # v5 shihabCV Dark & Warm Light tokens, responsive 3/2/1-col grids, modals
 ├── js/
-│   ├── catalog.js              # Single source of truth for all 30 games, saveKey metadata & rich progress readers
-│   ├── save-vault.js           # Dual-layer Browser + IndexedDB + Android APK bridge cache, hydration & JSON backup
-│   └── app.js                  # Search, 10-pill filter, sort, spotlight, live multi-tab/iframe sync, Vault & Theatre
+│   ├── catalog.js                    # Single source of truth for all 30 games, saveKey allowlist & progress readers
+│   ├── save-vault.js                 # 4-layer cache reconciliation, non-destructive merge engine & JSON backup
+│   ├── app.js                        # Dashboard state, spotlight swipe, 10 filter pills, Theatre, Vault & live sync
+│   └── pwa-install.js                # Zero-dependency cross-game PWA SW registrar, floating pill & Install Guide
 ├── assets/
-│   ├── hub-icon.svg            # Vector hub emblem
-│   ├── hub-icon.png            # 512x512 app & favicon emblem
-│   └── covers/                 # Real 960x540 live gameplay JPEG captures for all 30 titles (<slug>.jpg)
-├── games/                      # 30 standalone, self-contained HTML5 game bundles (zero ../ path leaks)
-│   ├── super-mario/            # 1.  Super Mario: Prism Kingdom
-│   ├── space-shoot-math/       # 2.  SpaceShootMath
-│   ├── dhaka-999/              # 3.  Dhaka 999: N3 Ambulance Rush
-│   ├── block-buster/           # 4.  Block Buster: Hex & Square
-│   ├── color-arrow-escape/     # 5.  Color Arrow Escape
-│   ├── lost-crown/             # 6.  Lost Crown: Sands of Time
-│   ├── cannoli-fury/           # 7.  Cannoli Fury 2
-│   ├── neon-rage/              # 8.  Neon Rage 4
-│   ├── yomi-blade/             # 9.  Yomi Blade
-│   ├── shank-fury/             # 10. Shank Fury 2
-│   ├── little-orpheus/         # 11. Little Orpheus: Core Quest
-│   ├── unruly-heroes/          # 12. Unruly Heroes: Jade Path
-│   ├── oddmar-viking/          # 13. Oddmar: Viking Forest
-│   ├── huntdown-cyber/         # 14. Huntdown: Neon Bounty
-│   ├── leos-fortune/           # 15. Leo's Fortune: Gold Trail
-│   ├── dead-cells-crypt/       # 16. Dead Cells: Crypt Run
-│   ├── teslagrad-spark/        # 17. Teslagrad: Polarity Tower
-│   ├── gris-bloom/             # 18. GRIS: Watercolor Bloom
-│   ├── never-alone/            # 19. Never Alone: Spirit Fox
-│   ├── lost-words/             # 20. Lost Words: Living Journal
-│   ├── dead-rain/              # 21. Dead Rain 2: Storm Outbreak
-│   ├── ebenezer-ghosts/        # 22. Ebenezer: Phantom London
-│   ├── nyxquest-wings/         # 23. NyxQuest: Wings of Sun
-│   ├── little-nightmares/      # 24. Little Nightmares: Lantern Run
-│   ├── ninja-arashi/           # 25. Ninja Arashi: Shadow Blade
-│   ├── altos-adventure/        # 26. Alto's Adventure: Alpine Rush
-│   ├── grimvalor-souls/        # 27. Grimvalor: Dark Citadel
-│   ├── typoman-words/          # 28. Typoman: Living Letters
-│   ├── haak-wasteland/         # 29. HAAK: Hook of Ruins
-│   └── grayland-flight/        # 30. Grayland: Noir Wings
-├── downloads/                  # Signed offline Android APKs (API 24–35)
-│   ├── SuperMario-v1.0.0.apk
-│   ├── SpaceShootMath-v1.0.0.apk
-│   └── Dhaka999-AmbulanceRush.apk
+│   ├── hub-icon.svg                  # Vector source emblem
+│   ├── hub-icon.png                  # Legacy 512×512 PNG emblem
+│   ├── hub-icon-192.png              # Hub PWA 192×192 PNG icon (purpose: any)
+│   ├── hub-icon-512.png              # Hub PWA 512×512 PNG icon (purpose: any)
+│   ├── hub-icon-maskable-512.png     # Hub PWA 512×512 opaque maskable PNG (~14% safe-zone on #070B14)
+│   └── covers/                       # 30 live 960×540 16:9 gameplay JPEG captures (<slug>.jpg)
+├── games/                            # 30 standalone HTML5 game bundles & PWAs
+│   ├── <standard-game-slug>/         # 29 games follow this clean modular layout:
+│   │   ├── index.html                #   PWA head, viewport-fit=cover, canvas, HUD, touch pad, ../../js/pwa-install.js
+│   │   ├── manifest.webmanifest      #   Per-game standalone PWA manifest (scope "./", 3 PNG icons)
+│   │   ├── sw.js                     #   Per-game offline SW (gamespark-pwa-<slug>-v2)
+│   │   ├── assets/                   #   icon.svg + icon-192.png, icon-512.png, icon-maskable-512.png
+│   │   ├── css/style.css             #   100dvh layout, safe-area insets, touch-action: none, responsive overlays
+│   │   └── js/                       #   engine.js (or rules.js), renderer.js, audio.js, storage.js, main.js (+ helpers)
+│   └── dhaka-999/                    # Modular subfolder layout synced from sibling CarAmbu Android project:
+│       ├── index.html, manifest.webmanifest, sw.js, assets/icon-*.png
+│       ├── styles/main.css
+│       └── src/                      #   main.js, config/{constants,i18n,stages}.js, core/{engine,gaBridge,rng,storage}.js,
+│                                     #   render/{world,vehicle,effects}Renderer.js, ui/{hud,input}Controller.js, audio/soundEngine.js
+├── downloads/                        # Signed offline Android APKs (v2-signed, API 24–35)
+│   ├── SuperMario-v1.0.0.apk         #   2.57 MB (2,690,302 B) · com.supermario.prism
+│   ├── SpaceShootMath-v1.0.0.apk     #   2.67 MB (2,797,486 B) · com.spaceshootmath.game
+│   └── Dhaka999-AmbulanceRush.apk    #   0.17 MB (178,583 B)   · com.carambu.dhaka999
 ├── scripts/
-│   └── sync-games.mjs          # One-command re-sync from sibling Android source projects
+│   ├── sync-games.mjs                # Syncs 3 Android-backed originals + APKs from sibling repos (strips keys/.git)
+│   └── verify-pwa.mjs                # Static verifier for Hub manifest, PNG icons, SW syntax & 43 precache paths
 └── docs/
-    └── ARCHITECTURE.md
+    ├── README.md                     # Documentation index & reading map
+    ├── ARCHITECTURE.md               # This system architecture specification
+    ├── DESIGN.md                     # v5 shihabCV design tokens & mobile touch UX guidelines
+    ├── GAME_BEHAVIOR.md              # Complete 30-game rules, physics, scoring & control manual
+    └── PLANNING.md                   # Release history, roadmap, QA matrix & Game #31+ onboarding runbook
 ```
 
-## Key Architectural Choices
+> **Path Isolation Rule:** Each game bundle under `games/<slug>/` is self-contained for all gameplay code, styles, and icons. The **only** sanctioned parent-relative references are:
+> 1. `../../js/pwa-install.js` — shared zero-dependency PWA install runtime (explicitly precached by every game's `sw.js`).
+> 2. `../../index.html` — standalone `← Hub` navigation back-link (automatically hidden when embedded inside the Hub Play Theatre iframe).
 
-### 1. Dual-Layer Browser + IndexedDB + APK Bridge Caching (`js/save-vault.js`)
-Every Hub preference (`mhs_arcade_theme_v1`, `mhs_arcade_favs_v1`, `mhs_arcade_recent_v1`) and all 30 game save keys are mirrored across three layers by `js/save-vault.js`:
-1. **Browser `localStorage`** — fast synchronous reads for instant initial paint and same-origin game access.
-2. **IndexedDB (`gamespark_cache_v1`, object store `saves`)** — durable backup storage resilient against routine browser cache cleanup.
-3. **Optional Native Android APK Bridge (`window.GamesParkStorage` / `window.AndroidStorage`)** — when running inside an Android APK WebView shell, reads and mirrors saves directly to native Android storage.
+---
 
-**Hydration, Live Sync & Save Vault Backup/Restore:**
-- On Hub boot, tab `focus`, and `visibilitychange` (e.g. returning from a Full Tab or resuming an Android APK WebView), `hydrateAllFromCache()` reconciles `localStorage`, IndexedDB, and any APK bridge using non-destructive merging (preserving high-water scores, unlocked stages/skins/levels, and latest `currentStage`/`stageLabel`), then live re-renders the Hero Spotlight, telemetry strip, cards, Details modal, and Save Vault.
-- Inside Play Theatre, `app.js` listens for same-origin `window.message` events with `{ type: 'GAMESPARK_STATS_UPDATE', ... }` plus cross-tab `window.storage` events to mirror progress immediately and refresh the dashboard live.
-- The topbar **`💾 Saves`** button opens the **Save Vault Modal**, displaying overall cached stats (`Games Played / 30`, `Total Plays`, `Combined High Score`, active Cache Layers), a per-game list of cached stage/score entries, and one-click **Export Backup (`MHS-Arcade-Saves-YYYY-MM-DD.json`)** and validated, non-destructive **Import Backup (`.json`)** that merges safely into both `localStorage` and IndexedDB.
+## 4. Dual-Scope 31-PWA Architecture
 
-### 2. Same-Origin Rich Progress Telemetry (All 30 Games)
-Every catalog entry in `js/catalog.js` declares its exact `saveKey` (and optional `legacySaveKey`) as the single source of truth, and its `readProgress()` method returns a unified object:
-`{ bestScore, currentStage, stageLabel, plays, cleared, clearedText, summary, hasProgress, inProgress, lastPlayed }`.
+GamesPark lets players install either the **entire 30-game Hub** (`./index.html`) or **any single game individually** (`./games/<slug>/index.html?install=1`) as an independent full-screen Home Screen app on Android, iOS Safari, or Desktop Chromium.
 
-**Core 5 Originals:**
-- **Super Mario: Prism Kingdom** → `supermario_prism_save_v1` (`bestScore`, `cleared[]`, `currentStage` → `World 1-1`..`World 6-1`)
-- **SpaceShootMath** → `gamespark_space_shoot_math_save_v1` with fallback to legacy `spaceshootmath_best_v1` (`bestScore`, `wave`/`currentStage` → `Wave N`)
-- **Dhaka 999: N3 Ambulance Rush** → `dhaka999_n3_save_v1` (`bestScores{}`, `stars{}`, `endlessBest` → `Zone N · <Name>`)
-- **Block Buster: Hex & Square** → `blockbuster_hexsq_save_v1` (`bestScore`, `bestSquare`, `bestHex`, `level`, `gamesPlayed` → `Hex/Square · Lv.N`)
-- **Color Arrow Escape** → `colorarrow_escape_save_v1` (`bestScore`, `clearedLevels[]`, `maxLevel` → `Level N`)
+### 4.1 Scope Isolation Strategy (Zero Hijacking)
 
-**25 GamesPark Expansion Titles (`{ bestScore, stage, currentStage, stageLabel, plays, cleared }`):**
-- `lost-crown` → `gamespark_lost_crown_save_v1`
-- `cannoli-fury` → `gamespark_cannoli_fury_save_v1`
-- `neon-rage` → `gamespark_neon_rage_save_v1`
-- `yomi-blade` → `gamespark_yomi_blade_save_v1`
-- `shank-fury` → `gamespark_shank_fury_save_v1`
-- `little-orpheus` → `gamespark_little_orpheus_save_v1`
-- `unruly-heroes` → `gamespark_unruly_heroes_save_v1`
-- `oddmar-viking` → `gamespark_oddmar_viking_save_v1`
-- `huntdown-cyber` → `gamespark_huntdown_cyber_save_v1`
-- `leos-fortune` → `gamespark_leos_fortune_save_v1`
-- `dead-cells-crypt` → `gamespark_dead_cells_crypt_save_v1`
-- `teslagrad-spark` → `gamespark_teslagrad_spark_save_v1`
-- `gris-bloom` → `gamespark_gris_bloom_save_v1`
-- `never-alone` → `gamespark_never_alone_save_v1`
-- `lost-words` → `gamespark_lost_words_save_v1`
-- `dead-rain` → `gamespark_dead_rain_save_v1`
-- `ebenezer-ghosts` → `gamespark_ebenezer_ghosts_save_v1`
-- `nyxquest-wings` → `gamespark_nyxquest_wings_save_v1`
-- `little-nightmares` → `gamespark_little_nightmares_save_v1`
-- `ninja-arashi` → `gamespark_ninja_arashi_save_v1`
-- `altos-adventure` → `gamespark_altos_adventure_save_v1`
-- `grimvalor-souls` → `gamespark_grimvalor_souls_save_v1`
-- `typoman-words` → `gamespark_typoman_words_save_v1`
-- `haak-wasteland` → `gamespark_haak_wasteland_save_v1`
-- `grayland-flight` → `gamespark_grayland_flight_save_v1`
+Browsers resolve Service Worker control by longest matching scope prefix. To guarantee that the root Hub Service Worker never intercepts or serves stale caches for individual game PWAs:
 
-Closing the Play Theatre (`closeTheatre()`) mirrors the played game's save slot to IndexedDB / APK Bridge and calls `refreshDashboard()`, immediately updating card `▶ Continue` badges, Hero `#hero-progress`, Details `#details-progress`, Save Vault stats, and the Combined High Score telemetry tile.
+1. **Hub Service Worker (`sw.js`, scope `./`):**
+   - Cache name: `gamespark-hub-static-v3.0.0` (`CACHE_PREFIX = 'gamespark-hub-static-'`).
+   - Precaches **43 verified Hub assets**: `./`, `./index.html`, `./manifest.webmanifest`, `./css/style.css`, `./js/{app,catalog,save-vault,pwa-install}.js`, all 5 Hub icon files, and all 30 `assets/covers/<slug>.jpg` captures.
+   - **Strict fetch bypasses** (lines 180–183 of `sw.js`):
+     - `relPath.startsWith('games/')` → bypassed (delegated to each game's own scoped SW).
+     - `relPath === 'sw.js' || relPath.endsWith('/sw.js')` → bypassed (prevents SW self-caching).
+     - `url.pathname.toLowerCase().endsWith('.apk')` → bypassed (prevents caching multi-MB binaries in Cache Storage).
+     - Cross-origin requests & non-`GET` methods → bypassed.
+   - **Caching strategies for Hub assets:**
+     - HTML navigations (`mode === 'navigate'` / `destination === 'document'`): **Network-First** with `ignoreSearch` cache fallback → `./index.html` → `./` → `503` offline text response.
+     - Media (`png|jpg|jpeg|webp|gif|svg|ico|woff2?|ttf|mp3|ogg|wav`): **Cache-First** with network fill.
+     - JS/CSS/JSON: **Stale-While-Revalidate (SWR)** with `event.waitUntil()` background refresh.
 
-### 3. Offline-First Service Worker (`sw.js`)
-`js/app.js` registers `./sw.js` **only** when `'serviceWorker' in navigator` and the page runs over `https:`, `localhost`, or `127.0.0.1` — ensuring `file://` launches and restricted WebViews never throw registration errors. `sw.js` caches same-origin media via Cache-First and Hub/game code assets via Stale-While-Revalidate, skips `.apk` binaries, and never interferes with `localStorage` or IndexedDB.
+2. **Per-Game Service Workers (`games/<slug>/sw.js`, scope `./games/<slug>/`):**
+   - Each of the 30 games maintains its own versioned cache (`CACHE_PREFIX = 'gamespark-pwa-<slug>-'`, `CACHE_NAME = 'gamespark-pwa-<slug>-v2'` following the v3.0 mobile UX overhaul).
+   - Precaches `./`, `./index.html`, `./manifest.webmanifest`, `../../js/pwa-install.js`, all 3 raster PNG icons (`assets/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`), plus every CSS/JS/i18n asset in that game directory (zero duplicates, zero missing paths, never caches `sw.js`).
+   - Uses **Network-First** for navigations with `caches.match(request, { ignoreSearch: true })` so standalone `?install=1` deep-links still boot offline!
+   - Uses **Stale-While-Revalidate** for all static game assets and cleans up older `CACHE_PREFIX` versions on `activate` with `skipWaiting()` + `clients.claim()`.
 
-### 4. Responsive 30-Title UX (Desktop, Tablet & Mobile)
-- **Horizontally Scrollable Hero Spotlight Switcher:** All 30 featured thumbnails live inside a single-row CSS scroll-snap strip with prev/next step controls and horizontal touch-swipe gestures on `.hero-media`, preventing vertical hero bloat as the catalog grows.
-- **10-Category Filter Bar:** Category pills (`All Games`, `Action`, `Platformer`, `Metroidvania`, `Puzzle`, `Endless & Flight`, `Arcade Math`, `Driving`, `Favorites ♥`, `Recently Played`) show live count badges and transition into a touch-scrollable horizontal pill rail on tablets and mobile phones with zero horizontal page overflow.
-- **Full-Bleed Mobile & Tablet Play Theatre:** Below `1024px`, `#theatre-shell` expands to `100vw × 100dvh` with safe-area insets and a compact single-row action bar so embedded canvases use nearly the full screen in both portrait and landscape orientations.
+### 4.2 Shared Zero-Dependency Install Runtime (`js/pwa-install.js`)
 
-### 5. Built-In Fullscreen Play Theatre & Game Contract
-Launching any title loads `./games/<id>/index.html` inside `#theatre-iframe` (`allow="fullscreen; autoplay; gamepad"`) with:
-- Automatic `iframe.contentWindow.focus()` on load so keyboard controls work immediately without an extra click.
-- Slide-over Controls drawer populated from `catalog.js`.
-- One-click **Restart**, **Fullscreen**, **Tab ↗**, and **APK ⬇** controls.
-- Clean teardown (`iframe.src = 'about:blank'`) on exit so game audio and `requestAnimationFrame` loops halt immediately with zero background CPU usage.
+Loaded with `defer` by both `index.html` (`data-pwa-hub="true"`) and all 30 `games/<slug>/index.html` files (`data-pwa-app="<Game Title>"`), `js/pwa-install.js` provides:
 
-Every expansion game under `games/<slug>/` is completely standalone (zero `../` path leaks), renders on a responsive `100dvh` HiDPI `<canvas>` with multi-touch virtual controls, includes `data-ga-*` hooks, and exposes `window.__GA__ = { version: 1, getState(), start(), reset() }` for deterministic testing and automated live cover capture.
+- **Safe SW Registration:** Registers `./sw.js` (`scope: './'`) only on `https:` or `http:` localhost (`localhost`, `127.0.0.1`, `[::1]`, `*.localhost`); silently skips `file://` and restricted WebViews.
+- **Context Detection:**
+  - `isStandalone()`: Checks `navigator.standalone === true`, `(display-mode: standalone | window-controls-overlay | fullscreen)`, and `android-app://` referrer.
+  - `inIframe`: Checks `window.self !== window.top`. Inside the Hub Play Theatre iframe, **floating install banners are 100% suppressed** so gameplay is never obscured.
+  - `?install=1` query flag: Linked from every Hub card's `Install` button, Hero Spotlight, Details modal, and Play Theatre bar (`./games/<slug>/index.html?install=1`). Forces the compact floating install pill to display even if dismissed earlier in the session.
+- **Native + Fallback Install UX:**
+  - Stashes `beforeinstallprompt` (`e.preventDefault()`) and invokes `deferredPrompt.prompt()` on `[data-pwa-install]` click.
+  - On browsers without `beforeinstallprompt` (iOS Safari, Firefox, or dismissed desktop prompts), opens `#gp-pwa-modal` — a self-styled, `v5 shihabCV` Dark/Light adaptive modal with platform tabs (`Android`, `iOS Safari`, `Desktop`) and exact step-by-step instructions.
+  - Exposes `window.GamesParkPWA = { promptInstall, openGuide, closeGuide, isStandalone, canNativePrompt }`.
 
-## Adding Another Game (3 Steps)
+```mermaid
+sequenceDiagram
+  actor Player
+  participant Hub as Hub Card / Details / Theatre
+  participant Game as games/{slug}/index.html?install=1
+  participant PWA as js/pwa-install.js
+  participant SW as games/{slug}/sw.js
 
-1. Place the standalone web build under `games/<new-id>/index.html` (and optional signed APK under `downloads/<NewGame>.apk`).
-2. Capture a 960×540 16:9 live gameplay cover under `assets/covers/<new-id>.jpg`.
-3. Append one metadata object to `GAME_CATALOG` in `js/catalog.js` with its `saveKey` and `makeSaveReader('gamespark_<slug>_save_v1', ..., stageUnit, totalStages)`. The hero switcher, Save Vault mirror/backup allowlist, telemetry strip, category pill counts, game card grid, Details modal, Play Theatre, and APK list update automatically.
+  Player->>Hub: Clicks "Install" / "Install Shortcut"
+  Hub->>Game: Opens new tab (window.self === window.top)
+  Game->>PWA: Loads deferred script (data-pwa-app="{Title}")
+  PWA->>SW: navigator.serviceWorker.register('./sw.js', { scope: './' })
+  SW-->>PWA: Precaches game bundle + ../../js/pwa-install.js
+  PWA-->>Player: Mounts floating bottom install pill (respects safe-area-inset-bottom)
+  Player->>PWA: Taps "Install" button
+  alt Chromium Android / Desktop (beforeinstallprompt available)
+    PWA->>Player: Triggers native OS install sheet (deferredPrompt.prompt)
+    Player-->>PWA: Accepts -> appinstalled toast & standalone Home Screen icon
+  else iOS Safari / Unsupported browser
+    PWA->>Player: Opens v5-themed Install Guide modal (auto-selects iOS Safari tab)
+  end
+```
+
+---
+
+## 5. Hub Play Theatre Iframe Protocol & Standalone Game Contract
+
+### 5.1 Play Theatre Lifecycle (`js/app.js`)
+
+Launching any game from the Hero Spotlight, Game Grid, Details modal, or Save Vault opens `#theatre-modal`:
+
+1. **Setup:** Records the game in `mhs_arcade_recent_v1` (capped at 16 entries), populates title/genre/Install Shortcut/Tab/APK toolbar links, builds the slide-out Controls drawer directly from `GAME_CATALOG[i].controls`, and assigns `theatreIframe.src = g.playUrl` (`allow="fullscreen; autoplay; gamepad"`).
+2. **Focus Handoff:** On `iframe.onload`, calls `theatreIframe.contentWindow?.focus()` so keyboard bindings work immediately without an extra click.
+3. **Body & Watermark Hygiene:** Locks body scroll (`document.body.style.overflow = 'hidden'`), and CSS `body:has(#theatre-modal:not([hidden])) .hub-dev-watermark { display: none !important; }` hides the Hub corner watermark so the embedded game owns the viewport.
+4. **Responsive Full-Bleed:** Below `1024px`, `.theatre-shell` expands to `100vw × 100dvh` with `env(safe-area-inset-top/left/right)` on `.theatre-bar`.
+5. **Clean Teardown (`closeTheatre()`):** Exits Document Fullscreen if active, resets `theatreIframe.src = 'about:blank'` (immediately halting game `requestAnimationFrame` loops and Web Audio contexts for zero background CPU), mirrors the game's `saveKey` (and optional `legacySaveKey`) to IndexedDB & Android Bridge, and calls `refreshDashboard()`.
+
+### 5.2 Standalone vs. Embedded Navigation Contract
+
+Every game inspects `window.self === window.top` on boot:
+- **Standalone / Direct Tab / Installed PWA (`window.self === window.top`):** Renders a crisp `← Hub` navigation anchor linking to `../../index.html` in the top HUD so players can effortlessly return to the 30-game catalog.
+- **Embedded in Hub Play Theatre (`window.self !== window.top`):** Automatically hides the in-game `← Hub` link because the Play Theatre top bar already provides `#theatre-close` (`← Hub`), eliminating duplicate navigation controls.
+
+### 5.3 Deterministic Verification Contract (`window.__GA__`)
+
+All 30 games implement a standardized runtime inspection & automation interface:
+- `window.__GA__` (`version: 1`): Exposes `getState()` (and alias `state`), `start(...)`, `reset(...)`, and `status` (plus optional `step(...)` / `progress()` on compatible engines) for headless simulation checks, Playwright QA sweeps, and deterministic `960×540` live cover capture.
+- Semantic `data-ga-*` DOM hooks (`data-ga-ui="start|pause|resume|restart|reset"`, `data-ga-score`, `data-ga-title`, etc.) allow QA automation to drive UI state transitions reliably without brittle CSS selector assumptions.
+
+```mermaid
+sequenceDiagram
+  actor Player
+  participant App as Hub (js/app.js)
+  participant Vault as js/save-vault.js
+  participant Iframe as #theatre-iframe (Game)
+  participant GStore as Game storage.js
+
+  Player->>App: Clicks Play / Continue on Game Card
+  App->>App: recordRecent(id) + set iframe.src + lock scroll
+  Iframe-->>App: iframe.onload -> contentWindow.focus()
+  loop Active Gameplay
+    Player->>Iframe: Keyboard / Mouse / Multi-Touch input
+    Iframe->>GStore: Save stage, score, plays (on stage clear / pause / throttle)
+    GStore->>GStore: Write Layer 1 (localStorage) + Layer 2 (IDB) + Layer 3 (APK Bridge)
+    GStore->>App: window.parent.postMessage({ type: 'GAMESPARK_STATS_UPDATE', gameId, saveKey, data })
+    App->>Vault: syncLiveUpdate(saveKey, payload)
+    App->>App: refreshDashboard() (live score, Continue badge, metrics)
+  end
+  Player->>App: Clicks "← Hub" or presses Esc
+  App->>Iframe: iframe.src = 'about:blank' (stops rAF + audio)
+  App->>Vault: mirrorKeyToCache(saveKey)
+  App->>App: refreshDashboard()
+```
+
+---
+
+## 6. 4-Layer Save Vault Persistence Architecture
+
+Both the Hub (`js/save-vault.js`) and every standalone game (`games/<slug>/js/storage.js`, or `src/core/storage.js` in `dhaka-999`) share a unified 4-layer persistence protocol:
+
+| Layer | Mechanism | Store / Identifier | Role & Failure Resilience |
+| :--- | :--- | :--- | :--- |
+| **Layer 1** | Synchronous `localStorage` | 3 Hub pref keys + 31 game/legacy keys | Zero-latency synchronous boot paint and same-origin game state reads. |
+| **Layer 2** | Asynchronous IndexedDB | DB `gamespark_cache_v1` (v1), object store `saves` | Durable mirror that automatically restores wiped or stale `localStorage` on boot/resume. |
+| **Layer 3** | Native Android WebView Bridge *(optional)* | `window.GamesParkStorage` or `window.AndroidStorage` (`getItem`/`setItem`, `get`/`set`, `load`/`save`) | Persists progress directly to native Android SharedPreferences / files inside offline APK wrappers. |
+| **Layer 4** | Live Cross-Context Event Bus | `window.postMessage('GAMESPARK_STATS_UPDATE')` + `window.storage` + `focus`/`visibilitychange` (80 ms debounce) | Real-time Hub updates during Play Theatre sessions, full-tab returns, and mobile app resume. |
+
+### 6.1 Non-Destructive Reconciliation & Backup Engine (`js/save-vault.js`)
+
+When hydrating on boot/resume (`hydrateAllFromCache()`) or importing a backup (`importAllSaves()`), `reconcileKeyValues()` and `mergeGameObjects()` never clobber higher progress:
+
+- **Monotonic High-Water Marks (`Math.max`):** `bestScore`, `highScore`, `bestSquare`, `bestHex`, `endlessBest`, `level`, `maxLevel`, `stage`, `bestStage`, `bestWave`, `plays`, `gamesPlayed`, `totalArrows`, `bestStreak`, `lastPlayed`, `updatedAt`.
+- **Set-Union Collections:**
+  - Numeric unions: `cleared[]`, `clearedLevels[]`, `clearedPages[]`, `clearedStages[]`.
+  - String unions: `unlockedSkins[]`, `mhs_arcade_favs_v1`, `mhs_arcade_recent_v1` (capped at 16).
+  - Map max-merges: `bestScores{}`, `stars{}` (used by `dhaka-999`).
+- **Backup Format (`mhs-arcade-saves-v1`):** The topbar **`Saves`** modal exports `MHS-Arcade-Saves-YYYY-MM-DD.json` containing `{ schema, app, exportedAt, hub, games, raw }` and imports either structured backups or flat key-value JSON strictly filtered against the `ALL_MANAGED_KEYS_SET` allowlist.
+
+### 6.2 Canonical Storage Key Registry (3 Hub Keys + 30 Games)
+
+**Hub Preferences (`HUB_PREF_KEYS`):**
+- `mhs_arcade_theme_v1` — `'dark'` | `'light'`
+- `mhs_arcade_favs_v1` — JSON array of favorite game slugs
+- `mhs_arcade_recent_v1` — JSON array of up to 16 recently launched game slugs
+
+**All 30 Game Save Keys (`js/catalog.js`):**
+
+| # | Slug | Save Key | Legacy / Special Fields | Progress Unit |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | `super-mario` | `supermario_prism_save_v1` | `cleared[]` (0..7), `worldIndex`, `bestScore` | `World 1-1`..`World 6-1` (8 Worlds) |
+| 2 | `space-shoot-math` | `gamespark_space_shoot_math_save_v1` | Legacy `spaceshootmath_best_v1`, `mode`, `wave` | `Wave N` / `Endless · Wave N` |
+| 3 | `dhaka-999` | `dhaka999_n3_save_v1` | `bestScores{}`, `stars{}`, `endlessBest`, `currentStageId` | `Zone 1..7` / `Endless N3 Rush` |
+| 4 | `block-buster` | `blockbuster_hexsq_save_v1` | `bestSquare`, `bestHex`, `unlockedSkins[]`, live mid-board snapshot | `Square/Hex · Lv.N` |
+| 5 | `color-arrow-escape` | `colorarrow_escape_save_v1` | `clearedLevels[]`, `maxLevel`, `totalArrows`, live mid-board snapshot | `Level N` (50+ Mazes) |
+| 6 | `lost-crown` | `gamespark_lost_crown_save_v1` | `makeSaveReader` unified schema | `Stage 1/3`..`3/3` |
+| 7 | `cannoli-fury` | `gamespark_cannoli_fury_save_v1` | `makeSaveReader` unified schema | `Stage 1/3`..`3/3` |
+| 8 | `neon-rage` | `gamespark_neon_rage_save_v1` | `makeSaveReader` unified schema | `Stage 1/3`..`3/3` |
+| 9 | `yomi-blade` | `gamespark_yomi_blade_save_v1` | `makeSaveReader` unified schema | `Act 1/3`..`3/3` |
+| 10 | `shank-fury` | `gamespark_shank_fury_save_v1` | `makeSaveReader` unified schema | `Stage 1/3`..`3/3` |
+| 11 | `little-orpheus` | `gamespark_little_orpheus_save_v1` | `makeSaveReader` unified schema | `Act 1/3`..`3/3` |
+| 12 | `unruly-heroes` | `gamespark_unruly_heroes_save_v1` | `makeSaveReader` unified schema | `Stage 1/3`..`3/3` |
+| 13 | `oddmar-viking` | `gamespark_oddmar_viking_save_v1` | `makeSaveReader` unified schema | `Stage 1/3`..`3/3` |
+| 14 | `huntdown-cyber` | `gamespark_huntdown_cyber_save_v1` | `makeSaveReader` unified schema | `Sector 1/3`..`3/3` |
+| 15 | `leos-fortune` | `gamespark_leos_fortune_save_v1` | `makeSaveReader` unified schema | `Stage 1/3`..`3/3` |
+| 16 | `dead-cells-crypt` | `gamespark_dead_cells_crypt_save_v1` | `makeSaveReader` unified schema | `Biome 1/4`..`4/4` |
+| 17 | `teslagrad-spark` | `gamespark_teslagrad_spark_save_v1` | `makeSaveReader` unified schema | `Floor 1/4`..`4/4` |
+| 18 | `gris-bloom` | `gamespark_gris_bloom_save_v1` | `makeSaveReader` unified schema | `Chapter 1/4`..`4/4` |
+| 19 | `never-alone` | `gamespark_never_alone_save_v1` | `makeSaveReader` unified schema | `Chapter 1/4`..`4/4` |
+| 20 | `lost-words` | `gamespark_lost_words_save_v1` | `makeSaveReader` unified schema | `Page 1/4`..`4/4` |
+| 21 | `dead-rain` | `gamespark_dead_rain_save_v1` | `makeSaveReader` unified schema | `Stage 1/3`..`3/3` |
+| 22 | `ebenezer-ghosts` | `gamespark_ebenezer_ghosts_save_v1` | `makeSaveReader` unified schema | `District 1/3`..`3/3` |
+| 23 | `nyxquest-wings` | `gamespark_nyxquest_wings_save_v1` | `makeSaveReader` unified schema | `Temple 1/3`..`3/3` |
+| 24 | `little-nightmares` | `gamespark_little_nightmares_save_v1` | `makeSaveReader` unified schema | `Deck 1/3`..`3/3` |
+| 25 | `ninja-arashi` | `gamespark_ninja_arashi_save_v1` | `makeSaveReader` unified schema | `Stage 1/3`..`3/3` |
+| 26 | `altos-adventure` | `gamespark_altos_adventure_save_v1` | `makeSaveReader` unified schema | `Cycle N` (Endless) |
+| 27 | `grimvalor-souls` | `gamespark_grimvalor_souls_save_v1` | `makeSaveReader` unified schema | `Act 1/3`..`3/3` |
+| 28 | `typoman-words` | `gamespark_typoman_words_save_v1` | `makeSaveReader` unified schema | `Puzzle 1/5`..`5/5` |
+| 29 | `haak-wasteland` | `gamespark_haak_wasteland_save_v1` | `makeSaveReader` unified schema | `Zone 1/3`..`3/3` |
+| 30 | `grayland-flight` | `gamespark_grayland_flight_save_v1` | `makeSaveReader` unified schema | `Zone 1/4`..`4/4` |
+
+---
+
+## 7. Mobile Touch & Game Engine Architecture
+
+Every game under `games/<slug>/` runs a deterministic fixed-timestep (`FIXED_DT = 1 / 60`) Canvas 2D loop decoupled from DOM/input handling:
+
+- **HiDPI Responsive Viewport:** Uses `100dvh` (with `100vh` fallback), `viewport-fit=cover`, and `window.devicePixelRatio` clamped (`≤ 2`) for crisp retina rendering without mobile GPU memory spikes.
+- **Unified Pointer Event Multi-Touch Pipeline:** Virtual gamepad and direct-touch controls bind `pointerdown`, `pointerup`, `pointercancel`, and `lostpointercapture` with `setPointerCapture(e.pointerId)` or per-`pointerId` tracking maps so left-thumb movement and right-thumb combat/jump/ability inputs operate simultaneously with zero dropped releases.
+- **Stuck-Key & Lifecycle Safety:** Global `window` `blur`, `visibilitychange`, and `pagehide` listeners flush active input maps and persist saves immediately.
+- **iOS Safari & Android Chrome Hardening:** Enforces `overscroll-behavior: none`, `touch-action: none` on game surfaces/controls, `-webkit-touch-callout: none` + `user-select: none` to block long-press text menus, `env(safe-area-inset-*)` padding for Dynamic Island/home bar clearance, and first-gesture Web Audio `AudioContext.resume()` unlocking.
+
+*(See [DESIGN.md](./DESIGN.md) for exact touch sizing, thumb-zone schematics, and Pointer Capture state diagrams.)*
+
+---
+
+## 8. Android APK Sync & CI Release Pipeline
+
+### 8.1 Sibling Android Repository Sync (`scripts/sync-games.mjs`)
+
+Three flagship titles (`super-mario`, `space-shoot-math`, `dhaka-999`) have companion native Android WebView wrapper projects in sibling directories (`../SuperMario`, `../SpaceShootMath`, `../CarAmbu`). Running `node scripts/sync-games.mjs` (or `--dry-run`) copies their `game/` web bundles into `games/<slug>/` and their v2-signed APKs into `downloads/`, while strictly filtering out `.git`, `node_modules`, `.DS_Store`, `Thumbs.db`, and all signing secret extensions (`.jks`, `.keystore`, `.p12`, `.pem`, `.key`).
+
+> **Caution:** Because `sync-games.mjs` replaces `games/<slug>/` from sibling repos, re-apply or preserve GamesPark's per-game `manifest.webmanifest`, `sw.js`, PNG icons, and mobile enhancements after running a full sync.
+
+### 8.2 Automated GitHub Release Workflow (`.github/workflows/release.yml`)
+
+Pushing a semver tag (`vX.Y.Z`) or triggering `workflow_dispatch` runs `verify-and-release` on `ubuntu-latest` (Node.js 20):
+
+1. **Tag Format Gate:** Enforces `^v[0-9]+\.[0-9]+\.[0-9]+$`.
+2. **Static Syntax & Manifest Verification:** Recursively walks the repository, executes `node --check` on every `.js`/`.mjs` file, and validates `JSON.parse()` on every `.webmanifest` (all 31 manifests).
+3. **Offline Web Hub Archive:** Packages `GamesPark-vX.Y.Z-web.zip` (excluding `.git/*`, `.github/*`, `scripts/*`, `downloads/*.apk`) and computes its `SHA-256` checksum.
+4. **Release Notes & Publish:** Extracts the matching `## [X.Y.Z]` section from `CHANGELOG.md`, appends the SHA-256 digest, and creates or updates the GitHub Release via `gh release`.

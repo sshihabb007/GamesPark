@@ -17,6 +17,7 @@
     var hudLives = document.getElementById('hud-lives');
     var hudToast = document.getElementById('hud-toast');
 
+    var btnHub = document.getElementById('btn-hub');
     var btnTouchToggle = document.getElementById('btn-touch-toggle');
     var btnMute = document.getElementById('btn-mute');
     var iconSoundOn = document.getElementById('icon-sound-on');
@@ -183,10 +184,17 @@
     });
 
     /* ================= MULTI-TOUCH VIRTUAL GAMEPAD ================= */
+    function haptic(ms) {
+      try {
+        if (global.AndroidHaptics) global.AndroidHaptics.vibrate(ms || 12);
+        else if (navigator.vibrate) navigator.vibrate(ms || 12);
+      } catch (_) {}
+    }
+
     function isAutoTouchViewport() {
       var hasTouch = ('ontouchstart' in global) ||
         (navigator.maxTouchPoints > 0) ||
-        (global.matchMedia && global.matchMedia('(pointer: coarse)').matches);
+        (global.matchMedia && (global.matchMedia('(pointer: coarse)').matches || global.matchMedia('(hover: none)').matches));
       return hasTouch || global.innerWidth <= 960;
     }
 
@@ -194,14 +202,23 @@
       var show = touchOverride !== null ? touchOverride : isAutoTouchViewport();
       if (touchNav) touchNav.classList.toggle('hidden', !show);
       document.body.classList.toggle('touch-open', Boolean(show));
+      if (touchOverride !== null) {
+        document.body.setAttribute('data-touch-override', show ? 'on' : 'off');
+      } else {
+        document.body.removeAttribute('data-touch-override');
+      }
       if (btnTouchToggle) btnTouchToggle.setAttribute('aria-pressed', show ? 'true' : 'false');
     }
 
     function releasePointer(pointerId) {
       var entry = pointerActions.get(pointerId);
       if (!entry) return;
-      if (entry.el) entry.el.classList.remove('pressed');
       pointerActions.delete(pointerId);
+      var stillHeld = false;
+      pointerActions.forEach(function (other) {
+        if (other && other.el === entry.el) stillHeld = true;
+      });
+      if (entry.el && !stillHeld) entry.el.classList.remove('pressed');
       recomputeInputs();
     }
 
@@ -209,7 +226,9 @@
       var action = btn.getAttribute('data-action');
       btn.addEventListener('pointerdown', function (e) {
         e.preventDefault();
+        e.stopPropagation();
         audio.unlock();
+        haptic(12);
         try {
           btn.setPointerCapture(e.pointerId);
         } catch (_) {}
@@ -235,6 +254,23 @@
         e.preventDefault();
       });
     });
+
+    // Global iOS Safari first-gesture WebAudio unlock
+    function unlockAudioOnce() {
+      audio.unlock();
+    }
+    global.addEventListener('pointerdown', unlockAudioOnce, { once: true, passive: true });
+    global.addEventListener('touchstart', unlockAudioOnce, { once: true, passive: true });
+
+    // Hide standalone Hub button when embedded inside Hub Play Theatre iframe
+    if (btnHub) {
+      var inIframe = false;
+      try { inIframe = global.self !== global.top; } catch (_) { inIframe = true; }
+      btnHub.hidden = inIframe;
+      ['pointerdown', 'mousedown', 'touchstart'].forEach(function (evt) {
+        btnHub.addEventListener(evt, function (e) { e.stopPropagation(); });
+      });
+    }
 
     /* ================= HUD & MODALS SYNC ================= */
     function showToast(msg) {
