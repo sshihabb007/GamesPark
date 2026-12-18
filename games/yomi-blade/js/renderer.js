@@ -127,6 +127,9 @@ export class YomiRenderer {
   }
 
   computeMetrics(S) {
+    const insets = window.GamesParkLandscape && typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+      ? window.GamesParkLandscape.getSafePlayInsets()
+      : { top: 0, bottom: 0, left: 0, right: 0 };
     const w = this.width;
     const h = this.height;
     const portrait = w < h * 0.92;
@@ -136,8 +139,14 @@ export class YomiRenderer {
       : clamp(h / 540, 0.72, 1.48);
     const zoom = 1 + (S.camera.zoomPulse || 0);
     const scale = baseScale * zoom;
-    const groundY = portrait ? h * 0.66 : shortLandscape ? h * 0.79 : h * 0.77;
-    const barH = shortLandscape ? 0 : portrait ? Math.round(h * 0.025) : Math.round(h * 0.042);
+    const groundY = portrait
+      ? h * 0.66
+      : insets.bottom > 0
+        ? (h <= 520 ? Math.min(h * 0.65, h - insets.bottom * 1.0) : Math.min(h * 0.73, h - insets.bottom * 1.08))
+        : shortLandscape
+          ? h * 0.79
+          : h * 0.77;
+    const barH = shortLandscape || insets.bottom > 0 ? 0 : portrait ? Math.round(h * 0.025) : Math.round(h * 0.042);
     return { w, h, scale, groundY, barH, portrait, shortLandscape };
   }
 

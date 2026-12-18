@@ -1139,18 +1139,47 @@ html.gp-landscape-active #touch-controls .touch-cluster--right .pad-btn--jump {
   grid-row: 2;
 }
 
+html.gp-landscape-active[data-gp-form="phone"] .hud-group--right {
+  gap: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-btn--hub {
+  width: auto;
+  padding: 0 9px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-cluster--right {
+  column-gap: 9px;
+  row-gap: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-cluster--right .pad-btn--chime {
+  margin-right: 16px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-cluster--right .pad-btn--heavy {
+  margin-bottom: 6px;
+}
+
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn {
-  width: 56px;
-  height: 56px;
-  min-width: 56px;
-  min-height: 56px;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--jump {
-  width: 64px;
-  height: 64px;
-  min-width: 64px;
-  min-height: 64px;
+  width: 60px;
+  height: 60px;
+  min-width: 60px;
+  min-height: 60px;
 }
 
 html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-cluster--left {

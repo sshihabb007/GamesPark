@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: unruly-heroes
 const CACHE_PREFIX = 'gamespark-pwa-unruly-heroes-';
-const CACHE_NAME = 'gamespark-pwa-unruly-heroes-v3';
+const CACHE_NAME = 'gamespark-pwa-unruly-heroes-v4';
 
 const PRECACHE_ASSETS = [
   './',

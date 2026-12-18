@@ -35,9 +35,15 @@ export class GothicRenderer {
     const ctx = this.ctx;
     const W = this.viewW;
     const H = this.viewH;
+    const insets = window.GamesParkLandscape && typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+      ? window.GamesParkLandscape.getSafePlayInsets()
+      : { top: 0, bottom: 0, left: 0, right: 0 };
     const scale = Math.max(H / 540, W / 1180);
     const camW = W / scale;
-    const worldOffsetY = H - 540 * scale;
+    const liftY = insets.bottom > 0 ? Math.round(insets.bottom * 0.72) : 0;
+    const worldOffsetY = H - liftY - 540 * scale;
+    const bottomWorldY = (H - worldOffsetY) / scale + 60;
+    const minCamX = insets.left > 0 ? -Math.round(((insets.left + 24) / scale) * 0.65) : 0;
 
     // Sky / Mansion Backdrop
     const bg = ctx.createLinearGradient(0, 0, 0, H);
@@ -53,7 +59,8 @@ export class GothicRenderer {
     ctx.translate(sx, worldOffsetY + sy);
     ctx.scale(scale, scale);
 
-    const camX = Math.max(0, Math.min(Math.max(0, S.chapter.width - camW), S.player.x - camW * 0.36));
+    const camX = Math.max(minCamX, Math.min(Math.max(minCamX, S.chapter.width - camW), S.player.x - camW * 0.36));
+    const minWorldX = Math.min(0, camX) - 60;
 
     if (S.chapter.interior) {
       this._drawVictorianMansion(ctx, camX, camW, S.elapsed);
@@ -68,7 +75,7 @@ export class GothicRenderer {
     // Platforms (Mahogany Trim / Snowy Cobblestones)
     for (const plat of S.chapter.platforms) {
       if (plat.x + plat.w < camX - 60 || plat.x > camX + camW + 60) continue;
-      this._drawPlatform(ctx, plat, S.chapter.interior);
+      this._drawPlatform(ctx, plat, S.chapter.interior, bottomWorldY, minWorldX);
     }
 
     // Spectral Barrier Gates (phase-dash through!)
@@ -317,18 +324,22 @@ export class GothicRenderer {
     }
   }
 
-  _drawPlatform(ctx, plat, interior) {
+  _drawPlatform(ctx, plat, interior, bottomWorldY = 640, minWorldX = 0) {
     if (plat.solid) {
+      const isGround = plat.y >= 440;
+      const drawX = isGround && plat.x <= 0 && minWorldX < plat.x ? minWorldX : plat.x;
+      const drawW = plat.w + (plat.x - drawX);
+      const drawH = isGround ? Math.max(plat.h, bottomWorldY - plat.y) : plat.h;
       ctx.fillStyle = interior ? '#210d10' : '#181d2c';
-      ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+      ctx.fillRect(drawX, plat.y, drawW, drawH);
       ctx.fillStyle = interior ? '#59201d' : '#334155';
-      ctx.fillRect(plat.x, plat.y, plat.w, 12);
+      ctx.fillRect(drawX, plat.y, drawW, 12);
       ctx.fillStyle = interior ? '#b45309' : '#cbd5e1';
-      ctx.fillRect(plat.x, plat.y, plat.w, 3);
+      ctx.fillRect(drawX, plat.y, drawW, 3);
       // Cobblestones or carved mahogany molding
       ctx.strokeStyle = interior ? '#3b1514' : '#0f172a';
       ctx.lineWidth = 2;
-      for (let x = plat.x; x < plat.x + plat.w; x += 36) {
+      for (let x = drawX; x < drawX + drawW; x += 36) {
         ctx.strokeRect(x + 2, plat.y + 14, 32, 18);
       }
     } else {

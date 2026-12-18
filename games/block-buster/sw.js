@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: block-buster
 const CACHE_PREFIX = 'gamespark-pwa-block-buster-';
-const CACHE_NAME = 'gamespark-pwa-block-buster-v3';
+const CACHE_NAME = 'gamespark-pwa-block-buster-v4';
 
 const PRECACHE_ASSETS = [
   './',

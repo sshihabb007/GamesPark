@@ -247,8 +247,14 @@ export class AlpineRenderer {
     const zoom = state.camera.zoom * Math.min(1.12, Math.max(0.72, W / 900));
     const shakeX = state.shakeTimer > 0 ? (Math.random() - 0.5) * state.shakeMag * 2 : 0;
     const shakeY = state.shakeTimer > 0 ? (Math.random() - 0.5) * state.shakeMag * 2 : 0;
+    const insets =
+      typeof window !== 'undefined' &&
+      window.GamesParkLandscape &&
+      typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+        ? window.GamesParkLandscape.getSafePlayInsets()
+        : { top: 0, bottom: 0, left: 0, right: 0 };
     const anchorX = W * 0.28;
-    const anchorY = H * 0.44;
+    const anchorY = insets.bottom > 0 ? H * 0.41 : H * 0.44;
     ctx.translate(anchorX + shakeX, anchorY + shakeY);
     ctx.scale(zoom, zoom);
     ctx.translate(-state.camera.x - 245, -state.camera.y - 145);

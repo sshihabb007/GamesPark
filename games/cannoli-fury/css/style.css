@@ -929,9 +929,15 @@ html.gp-landscape-active[data-gp-form="phone"] .ready-stats {
 }
 
 html.gp-landscape-active #touch-controls .touch-left {
+  display: flex;
   flex-direction: column-reverse;
   align-items: flex-start;
-  gap: 8px;
+  gap: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .sub-row {
+  display: flex;
+  gap: 6px;
 }
 
 html.gp-landscape-active #touch-controls .dpad-row,
@@ -965,31 +971,32 @@ html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--drop {
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--dash,
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--weapon {
-  width: 58px;
+  width: 56px;
   height: 44px;
+  min-width: 52px;
   min-height: 44px;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--grenade {
-  width: 50px;
-  height: 50px;
-  min-width: 50px;
-  min-height: 50px;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--jump {
-  width: 56px;
-  height: 56px;
-  min-width: 56px;
-  min-height: 56px;
+  width: 54px;
+  height: 54px;
+  min-width: 54px;
+  min-height: 54px;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--fire {
-  width: 78px;
-  height: 56px;
-  min-width: 78px;
-  min-height: 56px;
+  width: 74px;
+  height: 54px;
+  min-width: 74px;
+  min-height: 54px;
   border-radius: 20px;
 }
 

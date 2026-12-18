@@ -227,7 +227,9 @@ export function loadWorldIntoState(S, worldIndex, { keepCheckpoint = false, pres
   S.bumps = [];
   S.particles = [];
   S.popups = [];
-  S.cameraX = Math.max(0, spawnX - 240);
+  const minCamX = typeof S.cameraMinX === 'number' ? S.cameraMinX : 0;
+  const anchorX = typeof S.cameraAnchorX === 'number' ? S.cameraAnchorX : 240;
+  S.cameraX = Math.max(minCamX, spawnX - anchorX);
   S.events.push({ kind: 'world_load', worldIndex, code: lvl.code, name: lvl.name });
 }
 
@@ -1340,8 +1342,11 @@ export function stepSimulation(S, input = {}, dt = 1 / 60) {
     }
   }
 
-  // Smooth look-ahead horizontal camera
-  const targetCam = Math.max(0, Math.min(S.level.width * TILE - 920, p.x - 310 + p.facing * 60));
+  const minCamX = typeof S.cameraMinX === 'number' ? S.cameraMinX : 0;
+  const viewSpan = typeof S.viewW === 'number' && S.viewW > 320 ? S.viewW : 920;
+  const anchorX = typeof S.cameraAnchorX === 'number' ? S.cameraAnchorX : 310;
+  const maxCamX = Math.max(0, S.level.width * TILE - viewSpan);
+  const targetCam = Math.max(minCamX, Math.min(maxCamX, p.x - anchorX + p.facing * 60));
   S.cameraX += (targetCam - S.cameraX) * Math.min(1, dt * 8.5);
 
   return S.events;

@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: ninja-arashi
 const CACHE_PREFIX = 'gamespark-pwa-ninja-arashi-';
-const CACHE_NAME = 'gamespark-pwa-ninja-arashi-v3';
+const CACHE_NAME = 'gamespark-pwa-ninja-arashi-v4';
 
 const PRECACHE_ASSETS = [
   './',

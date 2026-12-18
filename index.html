@@ -96,6 +96,20 @@
           <span class="saves-btn-badge" id="saves-btn-badge" hidden>0</span>
         </button>
 
+        <button type="button" id="btn-haptics" class="icon-btn haptics-btn" data-gp-haptics-toggle="hub" aria-label="Vibration: On" aria-pressed="true" title="Toggle Vibration / Haptics">
+          <svg class="gp-haptics-icon-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="4" width="10" height="16" rx="2"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+            <path d="M4 8v8"/><path d="M2 10v4"/>
+            <path d="M20 8v8"/><path d="M22 10v4"/>
+          </svg>
+          <svg class="gp-haptics-icon-off" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <rect x="7" y="4" width="10" height="16" rx="2"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+            <line x1="3" y1="3" x2="21" y2="21"/>
+          </svg>
+        </button>
+
         <button type="button" id="btn-theme" class="icon-btn" aria-label="Switch color theme" title="Toggle Dark / Light Theme">
           <svg id="theme-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"/>
@@ -344,6 +358,19 @@
           >by Mehedi Hasan Shihab ↗</a>
         </div>
         <div class="theatre-right">
+          <button type="button" id="theatre-haptics" class="tbar-btn tbar-btn--haptics" data-gp-haptics-toggle="theatre" aria-label="Vibration: On" aria-pressed="true" title="Toggle Vibration / Haptics">
+            <svg class="gp-haptics-icon-on" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="4" width="10" height="16" rx="2"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+              <path d="M4 8v8"/><path d="M20 8v8"/>
+            </svg>
+            <svg class="gp-haptics-icon-off" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <rect x="7" y="4" width="10" height="16" rx="2"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+              <line x1="3" y1="3" x2="21" y2="21"/>
+            </svg>
+            <span class="tbar-haptics-label" data-gp-haptics-label>Vibe</span>
+          </button>
           <button type="button" id="theatre-controls-btn" class="tbar-btn" aria-expanded="false">Controls</button>
           <button type="button" id="theatre-reload" class="tbar-btn">Restart</button>
           <button type="button" id="theatre-fullscreen" class="tbar-btn tbar-btn--fs">Fullscreen</button>

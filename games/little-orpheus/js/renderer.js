@@ -35,16 +35,28 @@ export class OrpheusRenderer {
     const viewW = W / scale;
     const viewH = H / scale;
 
+    const insets =
+      typeof window !== 'undefined' &&
+      window.GamesParkLandscape &&
+      typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+        ? window.GamesParkLandscape.getSafePlayInsets()
+        : { top: 0, bottom: 0, left: 0, right: 0 };
+    const leftLead = insets.left > 0 ? Math.min(viewW * 0.2, (insets.left * 0.85) / scale) : 0;
+    const bottomLift = insets.bottom > 0 ? (insets.bottom * 0.6) / scale : 0;
+
     const p = S.player;
     const desiredCamX = Math.max(
-      0,
+      -leftLead,
       Math.min(Math.max(0, lvl.worldW - viewW), p.x - viewW * 0.36 + p.facing * 48)
     );
-    if (t < 0.05) this.smoothCamX = desiredCamX;
+    if (t < 0.08) this.smoothCamX = desiredCamX;
     else this.smoothCamX += (desiredCamX - this.smoothCamX) * 0.14;
 
     const camX = this.smoothCamX;
-    const camY = Math.max(-70, Math.min(lvl.worldH - viewH + 20, lvl.worldH - viewH - 28 + S.cameraY * 0.45));
+    const camY = Math.max(
+      -70,
+      Math.min(lvl.worldH - viewH + 20 + bottomLift, lvl.worldH - viewH - 28 + bottomLift + S.cameraY * 0.45)
+    );
 
     const shakeX = S.shake > 0 ? (Math.random() - 0.5) * S.shake : 0;
     const shakeY = S.shake > 0 ? (Math.random() - 0.5) * S.shake : 0;
@@ -114,9 +126,10 @@ export class OrpheusRenderer {
     }
 
     // 8. Mossy Sun-Dappled Stone Platforms & Canopy Ledges
+    const viewBottom = camY + viewH + 80;
     for (const pl of lvl.platforms) {
       if (pl.x + pl.w < camX - 40 || pl.x > camX + viewW + 40) continue;
-      this._drawPlatform(ctx, pl, th);
+      this._drawPlatform(ctx, pl, th, camX, viewBottom);
     }
 
     // 9. Thorny Bioluminescent Brambles
@@ -427,32 +440,37 @@ export class OrpheusRenderer {
     ctx.restore();
   }
 
-  _drawPlatform(ctx, pl, th) {
+  _drawPlatform(ctx, pl, th, camX = 0, viewBottom = 740) {
     ctx.save();
+    const isGround = pl.style !== 'ledge';
+    const drawX = isGround && pl.x <= 8 && camX < 0 ? Math.min(pl.x, camX - 60) : pl.x;
+    const drawW = pl.w + (pl.x - drawX);
+    const drawH = isGround ? Math.max(pl.h, viewBottom - pl.y) : pl.h;
+
     // Stone & earth body with rich layered cavern rock strata
-    const bodyGrad = ctx.createLinearGradient(pl.x, pl.y, pl.x, pl.y + Math.min(pl.h, 190));
+    const bodyGrad = ctx.createLinearGradient(drawX, pl.y, drawX, pl.y + Math.min(drawH, 190));
     bodyGrad.addColorStop(0, th.soilMid);
     bodyGrad.addColorStop(0.42, th.soilDark);
     bodyGrad.addColorStop(1, '#14110b');
     ctx.fillStyle = bodyGrad;
     ctx.beginPath();
-    ctx.roundRect(pl.x, pl.y, pl.w, pl.h, pl.style === 'ledge' ? 12 : [14, 14, 0, 0]);
+    ctx.roundRect(drawX, pl.y, drawW, drawH, pl.style === 'ledge' ? 12 : [14, 14, 0, 0]);
     ctx.fill();
 
     // Sculpted mossy cliff boulders & subterranean masonry strata
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(pl.x, pl.y, pl.w, pl.h, pl.style === 'ledge' ? 12 : [14, 14, 0, 0]);
+    ctx.roundRect(drawX, pl.y, drawW, drawH, pl.style === 'ledge' ? 12 : [14, 14, 0, 0]);
     ctx.clip();
 
     // Warm sunlit flagstone top band (frames 01 & 02 stone floor!)
     ctx.fillStyle = 'rgba(247, 212, 78, 0.16)';
-    ctx.fillRect(pl.x, pl.y + 8, pl.w, 24);
+    ctx.fillRect(drawX, pl.y + 8, drawW, 24);
 
     // Organic embedded rock plates
-    for (let sx = pl.x + 12; sx < pl.x + pl.w - 16; sx += 64) {
-      const rw = 42 + ((sx * 7) % 18);
-      const rh = 24 + ((sx * 11) % 16);
+    for (let sx = drawX + 12; sx < drawX + drawW - 16; sx += 64) {
+      const rw = 42 + ((Math.abs(Math.round(sx)) * 7) % 18);
+      const rh = 24 + ((Math.abs(Math.round(sx)) * 11) % 16);
       ctx.fillStyle = 'rgba(255, 224, 140, 0.08)';
       ctx.beginPath();
       ctx.roundRect(sx, pl.y + 22, rw, rh, 8);
@@ -461,18 +479,18 @@ export class OrpheusRenderer {
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      if (pl.h > 85) {
+      if (drawH > 85) {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
         ctx.beginPath();
-        ctx.roundRect(sx + 14, pl.y + 58 + ((sx * 3) % 24), rw + 8, rh + 12, 10);
+        ctx.roundRect(sx + 14, pl.y + 58 + ((Math.abs(Math.round(sx)) * 3) % 24), rw + 8, rh + 12, 10);
         ctx.fill();
       }
     }
 
     // Hanging moss drapes along top lip
     ctx.fillStyle = 'rgba(72, 152, 26, 0.72)';
-    for (let mx = pl.x + 14; mx < pl.x + pl.w - 18; mx += 38) {
-      const mh = 12 + ((mx * 17) % 18);
+    for (let mx = drawX + 14; mx < drawX + drawW - 18; mx += 38) {
+      const mh = 12 + ((Math.abs(Math.round(mx)) * 17) % 18);
       ctx.beginPath();
       ctx.moveTo(mx, pl.y + 8);
       ctx.quadraticCurveTo(mx + 6, pl.y + 8 + mh, mx + 12, pl.y + 8);
@@ -481,20 +499,20 @@ export class OrpheusRenderer {
     ctx.restore();
 
     // Lush emerald moss cap with sculpted depth
-    const mossGrad = ctx.createLinearGradient(pl.x, pl.y - 4, pl.x, pl.y + 15);
+    const mossGrad = ctx.createLinearGradient(drawX, pl.y - 4, drawX, pl.y + 15);
     mossGrad.addColorStop(0, '#96e636');
     mossGrad.addColorStop(0.55, th.soilTop);
     mossGrad.addColorStop(1, '#316e14');
     ctx.fillStyle = mossGrad;
     ctx.beginPath();
-    ctx.roundRect(pl.x - 2, pl.y - 3, pl.w + 4, 16, [10, 10, 6, 6]);
+    ctx.roundRect(drawX - 2, pl.y - 3, drawW + 4, 16, [10, 10, 6, 6]);
     ctx.fill();
 
     // Bright golden sunlit dapples along moss top
     ctx.fillStyle = th.dappleGold;
     ctx.globalAlpha = 0.78;
-    for (let dx = pl.x + 18; dx < pl.x + pl.w - 30; dx += 62) {
-      const dw = 20 + ((dx * 13) % 26);
+    for (let dx = drawX + 18; dx < drawX + drawW - 30; dx += 62) {
+      const dw = 20 + ((Math.abs(Math.round(dx)) * 13) % 26);
       ctx.beginPath();
       ctx.ellipse(dx + dw * 0.5, pl.y + 2.5, dw * 0.5, 4.2, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -502,9 +520,9 @@ export class OrpheusRenderer {
     ctx.globalAlpha = 1;
 
     // Lush layered ferns & grass blades along top
-    for (let gx = pl.x + 10; gx < pl.x + pl.w - 16; gx += 26) {
-      const hBlade = 7 + ((gx * 5) % 6);
-      ctx.fillStyle = gx % 52 === 0 ? '#a8f042' : '#6cc423';
+    for (let gx = drawX + 10; gx < drawX + drawW - 16; gx += 26) {
+      const hBlade = 7 + ((Math.abs(Math.round(gx)) * 5) % 6);
+      ctx.fillStyle = Math.abs(Math.round(gx)) % 52 === 0 ? '#a8f042' : '#6cc423';
       ctx.beginPath();
       ctx.moveTo(gx, pl.y);
       ctx.lineTo(gx + 3, pl.y - hBlade);

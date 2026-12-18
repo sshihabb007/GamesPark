@@ -39,13 +39,25 @@ export class CitadelRenderer {
     const worldViewW = w / scale;
     const worldViewH = h / scale;
 
+    const insets =
+      typeof window !== 'undefined' &&
+      window.GamesParkLandscape &&
+      typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+        ? window.GamesParkLandscape.getSafePlayInsets()
+        : { top: 0, bottom: 0, left: 0, right: 0 };
+    const leftLead = insets.left > 0 ? Math.min(worldViewW * 0.2, (insets.left * 0.85) / scale) : 0;
+    const bottomLift = insets.bottom > 0 ? (insets.bottom * 0.72) / scale : 0;
+
     // Smooth camera tracking
     const targetCamX = S.player.x + S.player.w / 2 - worldViewW * 0.36;
+    const minCamX = -leftLead;
     const maxCamX = Math.max(0, L.def.width - worldViewW);
-    S.cameraX += (Math.max(0, Math.min(maxCamX, targetCamX)) - S.cameraX) * 0.14;
-    if (S.elapsed < 0.05) S.cameraX = Math.max(0, Math.min(maxCamX, targetCamX));
+    const clampedCamX = Math.max(minCamX, Math.min(maxCamX, targetCamX));
+    S.cameraX += (clampedCamX - S.cameraX) * 0.14;
+    if (S.elapsed < 0.08) S.cameraX = clampedCamX;
 
-    const camY = Math.max(0, L.def.height - worldViewH);
+    const camY = Math.max(0, L.def.height - worldViewH) + bottomLift;
+    const viewBottom = camY + worldViewH + 80;
     const shakeX = S.shake > 0 ? (Math.random() - 0.5) * S.shake * 1.4 : 0;
     const shakeY = S.shake > 0 ? (Math.random() - 0.5) * S.shake * 1.4 : 0;
 
@@ -76,10 +88,10 @@ export class CitadelRenderer {
     ctx.translate(-Math.round(S.cameraX - shakeX), -Math.round(camY - shakeY));
 
     // 2. Parallax Layer 1: Distant Persian Domes & Colonnade Silhouettes
-    this._drawFarSilhouettes(ctx, S, worldViewW, pal);
+    this._drawFarSilhouettes(ctx, S, worldViewW, pal, viewBottom);
 
     // 3. Parallax Layer 2: Sunlit Sandstone Temple Hall Masonry & Pointed Arches
-    this._drawTempleBackdrop(ctx, S, worldViewW, pal);
+    this._drawTempleBackdrop(ctx, S, worldViewW, pal, viewBottom);
 
     // 4. Hanging Persian Tapestries
     this._drawTapestries(ctx, S);
@@ -100,7 +112,7 @@ export class CitadelRenderer {
     // 8. Solids (Sandstone Floors, Walls, Carved Pillars)
     for (const s of L.solids) {
       if (s.x + s.w < S.cameraX - 80 || s.x > S.cameraX + worldViewW + 80) continue;
-      this._drawSandstoneBlock(ctx, s, pal);
+      this._drawSandstoneBlock(ctx, s, pal, S.cameraX, viewBottom);
     }
 
     // 9. Cyan-Trimmed Scaffold Ledges
@@ -203,25 +215,26 @@ export class CitadelRenderer {
     ctx.restore();
   }
 
-  _drawFarSilhouettes(ctx, S, worldViewW, pal) {
+  _drawFarSilhouettes(ctx, S, worldViewW, pal, viewBottom = 640) {
     const start = Math.floor((S.cameraX * 0.25) / 280) * 280 - 280;
     const end = S.cameraX * 0.25 + worldViewW + 320;
+    const baseLine = Math.max(560, viewBottom);
     ctx.save();
     ctx.translate(S.cameraX * 0.75, 0);
     ctx.fillStyle = 'rgba(54, 27, 15, 0.48)';
     for (let x = start; x < end; x += 280) {
       // Persian palace dome & flanking minarets
       ctx.beginPath();
-      ctx.moveTo(x + 20, 560);
+      ctx.moveTo(x + 20, baseLine);
       ctx.lineTo(x + 20, 290);
       ctx.quadraticCurveTo(x + 110, 175, x + 200, 290);
-      ctx.lineTo(x + 200, 560);
+      ctx.lineTo(x + 200, baseLine);
       ctx.closePath();
       ctx.fill();
       // Spire tip
       ctx.fillRect(x + 107, 198, 6, 36);
       // Minaret tower
-      ctx.fillRect(x + 225, 220, 28, 340);
+      ctx.fillRect(x + 225, 220, 28, baseLine - 220);
       ctx.beginPath();
       ctx.moveTo(x + 220, 222);
       ctx.lineTo(x + 239, 178);
@@ -231,17 +244,18 @@ export class CitadelRenderer {
     ctx.restore();
   }
 
-  _drawTempleBackdrop(ctx, S, worldViewW, pal) {
+  _drawTempleBackdrop(ctx, S, worldViewW, pal, viewBottom = 640) {
     const span = 260;
     const first = Math.floor((S.cameraX * 0.65) / span) * span - span;
     const last = S.cameraX * 0.65 + worldViewW + span * 2;
+    const pierBottom = Math.max(540, viewBottom);
 
     ctx.save();
     ctx.translate(S.cameraX * 0.35, 0);
     for (let x = first; x < last; x += span) {
       // Back wall stone piers framing sunlit pointed Persian archways
       ctx.fillStyle = pal.stoneDark;
-      ctx.fillRect(x, 60, 56, 480);
+      ctx.fillRect(x, 60, 56, pierBottom - 60);
       ctx.fillRect(x, 54, span, 74);
 
       // Decorative stepped cornice & turquoise frieze band
@@ -256,11 +270,11 @@ export class CitadelRenderer {
       ctx.strokeStyle = pal.stoneLight;
       ctx.lineWidth = 7;
       ctx.beginPath();
-      ctx.moveTo(x + 56, 520);
+      ctx.moveTo(x + 56, pierBottom);
       ctx.lineTo(x + 56, 250);
       ctx.quadraticCurveTo(x + 56, 150, x + 56 + (span - 56) * 0.5, 130);
       ctx.quadraticCurveTo(x + span, 150, x + span, 250);
-      ctx.lineTo(x + span, 520);
+      ctx.lineTo(x + span, pierBottom);
       ctx.stroke();
 
       // Subtle carved diamond relief & flickering Persian wall brazier on stone pier
@@ -351,27 +365,32 @@ export class CitadelRenderer {
     ctx.restore();
   }
 
-  _drawSandstoneBlock(ctx, s, pal) {
-    const grad = ctx.createLinearGradient(s.x, s.y, s.x, s.y + Math.min(140, s.h));
+  _drawSandstoneBlock(ctx, s, pal, camX = 0, viewBottom = 680) {
+    const isFloor = s.kind === 'floor';
+    const drawX = isFloor && s.x <= 8 && camX < 0 ? Math.min(s.x, camX - 60) : s.x;
+    const drawW = s.w + (s.x - drawX);
+    const drawH = isFloor ? Math.max(s.h, viewBottom - s.y) : s.h;
+
+    const grad = ctx.createLinearGradient(drawX, s.y, drawX, s.y + Math.min(140, drawH));
     grad.addColorStop(0, pal.stoneLight);
     grad.addColorStop(0.24, pal.stoneMid);
     grad.addColorStop(1, pal.stoneDark);
     ctx.fillStyle = grad;
-    ctx.fillRect(s.x, s.y, s.w, s.h);
+    ctx.fillRect(drawX, s.y, drawW, drawH);
 
     // Carved block mortar seams
     ctx.strokeStyle = 'rgba(32, 16, 8, 0.45)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(s.x + 1, s.y + 1, s.w - 2, s.h - 2);
+    ctx.strokeRect(drawX + 1, s.y + 1, drawW - 2, drawH - 2);
 
-    if (s.kind === 'floor') {
+    if (isFloor) {
       // Sunlit top sandstone lip + turquoise Persian mosaic inlay
       ctx.fillStyle = '#e5b16f';
-      ctx.fillRect(s.x, s.y, s.w, 8);
+      ctx.fillRect(drawX, s.y, drawW, 8);
       ctx.fillStyle = pal.trim;
-      ctx.fillRect(s.x, s.y + 8, s.w, 5);
+      ctx.fillRect(drawX, s.y + 8, drawW, 5);
       // Masonry vertical joints
-      for (let bx = s.x + 48; bx < s.x + s.w; bx += 64) {
+      for (let bx = drawX + 48; bx < drawX + drawW; bx += 64) {
         ctx.beginPath();
         ctx.moveTo(bx, s.y + 14);
         ctx.lineTo(bx, s.y + 52);

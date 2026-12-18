@@ -808,6 +808,32 @@
         pointer-events: none;
         animation: gpPwaSlideUp 180ms ease-out;
       }
+
+      /* Injected Game HUD Haptics Button */
+      .gp-hud-haptics-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      .gp-hud-haptics-btn svg {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        pointer-events: none;
+      }
+
+      .gp-hud-haptics-btn.is-haptics-off {
+        opacity: 0.68;
+      }
+
+      .gp-hud-haptics-btn:focus-visible {
+        outline: 2px solid var(--gp-pwa-accent, #3B82F6);
+        outline-offset: 2px;
+      }
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -1411,10 +1437,363 @@
   }
 
   // =========================================================================
+  // Global Haptics / Vibration Controller (Hub + All 30 Games)
+  // Persists under mhs_arcade_haptics_v1 ('on' | 'off'), gates navigator.vibrate
+  // and window.AndroidHaptics.vibrate with 30ms dedupe throttle, syncs via
+  // storage + postMessage, and injects a matching HUD toggle next to Mute.
+  // =========================================================================
+  const HAPTICS_KEY = 'mhs_arcade_haptics_v1';
+  const HAPTICS_DEDUPE_MS = 30;
+  const hapticsListeners = new Set();
+
+  const HAPTICS_ON_SVG =
+    '<svg class="gp-haptics-icon-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="7" y="4" width="10" height="16" rx="2"/>' +
+    '<line x1="12" y1="17" x2="12.01" y2="17"/>' +
+    '<path d="M4 8v8"/><path d="M2 10v4"/>' +
+    '<path d="M20 8v8"/><path d="M22 10v4"/>' +
+    '</svg>';
+
+  const HAPTICS_OFF_SVG =
+    '<svg class="gp-haptics-icon-off" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>' +
+    '<rect x="7" y="4" width="10" height="16" rx="2"/>' +
+    '<line x1="12" y1="17" x2="12.01" y2="17"/>' +
+    '<line x1="3" y1="3" x2="21" y2="21"/>' +
+    '</svg>';
+
+  function readStoredHaptics() {
+    try {
+      return localStorage.getItem(HAPTICS_KEY) !== 'off';
+    } catch {
+      return true;
+    }
+  }
+
+  let hapticsEnabled = readStoredHaptics();
+  let lastVibrateTs = 0;
+  let rawNavigatorVibrate = null;
+  let rawAndroidVibrate = null;
+
+  function isCancelPattern(pattern) {
+    if (pattern === 0 || pattern === null || pattern === undefined) return true;
+    if (Array.isArray(pattern)) {
+      return pattern.length === 0 || pattern.every((n) => !Number(n));
+    }
+    return false;
+  }
+
+  function invokeGatedVibration(fn, pattern, bypassDedupe) {
+    if (typeof fn !== 'function') return false;
+    if (isCancelPattern(pattern)) {
+      try {
+        return fn(0);
+      } catch {
+        return false;
+      }
+    }
+    if (!hapticsEnabled) return false;
+    const now = Date.now();
+    if (!bypassDedupe && now - lastVibrateTs < HAPTICS_DEDUPE_MS) {
+      return true;
+    }
+    lastVibrateTs = now;
+    try {
+      return fn(pattern);
+    } catch {
+      return false;
+    }
+  }
+
+  function cancelActiveVibration() {
+    if (typeof rawAndroidVibrate === 'function') {
+      try { rawAndroidVibrate(0); } catch {}
+    }
+    if (typeof rawNavigatorVibrate === 'function') {
+      try { rawNavigatorVibrate(0); } catch {}
+    }
+  }
+
+  function installNavigatorVibrateGate() {
+    try {
+      if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+      if (navigator.vibrate.__gpWrapped) return;
+      const orig = navigator.vibrate.bind(navigator);
+      rawNavigatorVibrate = orig;
+      const gated = function gpGatedVibrate(pattern) {
+        return invokeGatedVibration(orig, pattern, false);
+      };
+      gated.__gpWrapped = true;
+      try {
+        Object.defineProperty(navigator, 'vibrate', {
+          value: gated,
+          configurable: true,
+          writable: true,
+        });
+      } catch {
+        navigator.vibrate = gated;
+      }
+    } catch {
+      // Ignore read-only navigator environments
+    }
+  }
+
+  function wrapAndroidHapticsObject(obj) {
+    if (!obj || (typeof obj !== 'object' && typeof obj !== 'function')) return obj;
+    try {
+      if (typeof obj.vibrate !== 'function' || obj.vibrate.__gpWrapped) return obj;
+      const orig = obj.vibrate.bind(obj);
+      rawAndroidVibrate = orig;
+      const gated = function gpGatedAndroidVibrate(ms) {
+        return invokeGatedVibration(orig, ms, false);
+      };
+      gated.__gpWrapped = true;
+      try {
+        Object.defineProperty(obj, 'vibrate', {
+          value: gated,
+          configurable: true,
+          writable: true,
+        });
+      } catch {
+        obj.vibrate = gated;
+      }
+    } catch {
+      // Ignore locked native WebView bridge objects
+    }
+    return obj;
+  }
+
+  function installAndroidHapticsGate() {
+    try {
+      if (window.AndroidHaptics) {
+        wrapAndroidHapticsObject(window.AndroidHaptics);
+        return;
+      }
+      let storedBridge = undefined;
+      Object.defineProperty(window, 'AndroidHaptics', {
+        configurable: true,
+        enumerable: true,
+        get() {
+          return storedBridge;
+        },
+        set(val) {
+          storedBridge = wrapAndroidHapticsObject(val);
+        },
+      });
+    } catch {
+      // Ignore non-configurable global property environments
+    }
+  }
+
+  installNavigatorVibrateGate();
+  installAndroidHapticsGate();
+
+  function broadcastHapticsState(enabled) {
+    const targetOrigin =
+      window.location && window.location.origin && window.location.origin !== 'null'
+        ? window.location.origin
+        : '*';
+    const payload = { type: 'GAMESPARK_HAPTICS_CHANGE', enabled: Boolean(enabled) };
+    try {
+      if (inIframe && window.parent) {
+        window.parent.postMessage(payload, targetOrigin);
+      } else if (isHub) {
+        const frame = document.getElementById('theatre-iframe');
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.postMessage(payload, targetOrigin);
+        }
+      }
+    } catch {
+      // Ignore cross-origin frame messaging errors
+    }
+  }
+
+  function syncHapticsButtons() {
+    const buttons = document.querySelectorAll('[data-gp-haptics-toggle]');
+    for (let i = 0; i < buttons.length; i += 1) {
+      const btn = buttons[i];
+      btn.setAttribute('aria-pressed', String(hapticsEnabled));
+      btn.setAttribute('data-gp-haptics-state', hapticsEnabled ? 'on' : 'off');
+      btn.classList.toggle('is-haptics-off', !hapticsEnabled);
+      btn.classList.toggle('is-off', !hapticsEnabled);
+      btn.setAttribute(
+        'aria-label',
+        hapticsEnabled ? 'Vibration: On (tap to turn off)' : 'Vibration: Off (tap to turn on)'
+      );
+      btn.setAttribute('title', hapticsEnabled ? 'Vibration: On' : 'Vibration: Off');
+
+      const iconOn = btn.querySelector('.gp-haptics-icon-on');
+      const iconOff = btn.querySelector('.gp-haptics-icon-off');
+      if (iconOn) iconOn.toggleAttribute('hidden', !hapticsEnabled);
+      if (iconOff) iconOff.toggleAttribute('hidden', hapticsEnabled);
+
+      const label = btn.querySelector('[data-gp-haptics-label]');
+      if (label) {
+        label.textContent = hapticsEnabled ? 'Vibe' : 'Vibe Off';
+      }
+    }
+  }
+
+  function isHapticsEnabled() {
+    return hapticsEnabled;
+  }
+
+  function setHapticsEnabled(nextBool, opts) {
+    const options = opts && typeof opts === 'object' ? opts : {};
+    const enabled = Boolean(nextBool);
+    const changed = enabled !== hapticsEnabled;
+    hapticsEnabled = enabled;
+
+    if (options.persist !== false) {
+      try {
+        localStorage.setItem(HAPTICS_KEY, enabled ? 'on' : 'off');
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+
+    if (!enabled) {
+      cancelActiveVibration();
+    } else if (options.feedback) {
+      if (typeof rawAndroidVibrate === 'function') {
+        invokeGatedVibration(rawAndroidVibrate, 12, true);
+      } else if (typeof rawNavigatorVibrate === 'function') {
+        invokeGatedVibration(rawNavigatorVibrate, 12, true);
+      }
+    }
+
+    syncHapticsButtons();
+
+    if (options.broadcast !== false) {
+      broadcastHapticsState(enabled);
+    }
+
+    if (changed) {
+      for (const cb of hapticsListeners) {
+        try {
+          cb(enabled);
+        } catch {
+          // Keep other subscribers running
+        }
+      }
+    }
+    return enabled;
+  }
+
+  function toggleHaptics() {
+    return setHapticsEnabled(!hapticsEnabled, { feedback: true, persist: true, broadcast: true });
+  }
+
+  function vibrateHaptics(pattern) {
+    if (isCancelPattern(pattern)) {
+      cancelActiveVibration();
+      return true;
+    }
+    if (!hapticsEnabled) return false;
+    if (typeof rawAndroidVibrate === 'function') {
+      return invokeGatedVibration(rawAndroidVibrate, pattern, false);
+    }
+    if (window.AndroidHaptics && typeof window.AndroidHaptics.vibrate === 'function') {
+      wrapAndroidHapticsObject(window.AndroidHaptics);
+      if (typeof rawAndroidVibrate === 'function') {
+        return invokeGatedVibration(rawAndroidVibrate, pattern, false);
+      }
+    }
+    if (typeof rawNavigatorVibrate === 'function') {
+      return invokeGatedVibration(rawNavigatorVibrate, pattern, false);
+    }
+    return false;
+  }
+
+  function onHapticsChange(cb) {
+    if (typeof cb !== 'function') return () => {};
+    hapticsListeners.add(cb);
+    return () => {
+      hapticsListeners.delete(cb);
+    };
+  }
+
+  function injectGameHapticsButton() {
+    if (isHub) return;
+    if (document.querySelector('[data-gp-haptics-toggle]')) {
+      syncHapticsButtons();
+      return;
+    }
+    const muteBtn = document.querySelector('#btn-mute, #btn-sound, button[id*="mute"]');
+    if (!muteBtn || !muteBtn.parentNode) return;
+
+    ensureStyles();
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btn-haptics';
+    btn.setAttribute('data-gp-haptics-toggle', 'hud');
+
+    const inherited = [];
+    for (let i = 0; i < muteBtn.classList.length; i += 1) {
+      const cls = muteBtn.classList[i];
+      if (!/^(is-muted|muted|active|is-active|is-off|sound-off)$/i.test(cls)) {
+        inherited.push(cls);
+      }
+    }
+    inherited.push('gp-hud-haptics-btn');
+    btn.className = inherited.join(' ');
+    btn.innerHTML = HAPTICS_ON_SVG + HAPTICS_OFF_SVG;
+
+    const stopOnly = (e) => e.stopPropagation();
+    btn.addEventListener('pointerdown', stopOnly);
+    btn.addEventListener('touchstart', stopOnly, { passive: true });
+
+    muteBtn.parentNode.insertBefore(btn, muteBtn);
+    syncHapticsButtons();
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const toggleBtn = target.closest('[data-gp-haptics-toggle]');
+    if (!toggleBtn) return;
+    event.preventDefault();
+    event.stopPropagation();
+    toggleHaptics();
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === HAPTICS_KEY) {
+      setHapticsEnabled(event.newValue !== 'off', {
+        persist: false,
+        broadcast: false,
+        feedback: false,
+      });
+    }
+  });
+
+  window.addEventListener('message', (event) => {
+    if (
+      event.origin &&
+      event.origin !== 'null' &&
+      window.location &&
+      window.location.origin &&
+      window.location.origin !== 'null' &&
+      event.origin !== window.location.origin
+    ) {
+      return;
+    }
+    const msg = event.data;
+    if (!msg || typeof msg !== 'object' || msg.type !== 'GAMESPARK_HAPTICS_CHANGE') return;
+    setHapticsEnabled(Boolean(msg.enabled), {
+      persist: true,
+      broadcast: false,
+      feedback: false,
+    });
+  });
+
+  // =========================================================================
   // Boot Once DOM Is Ready
   // =========================================================================
   function onDomReady() {
     syncInstallButtons();
+    injectGameHapticsButton();
+    syncHapticsButtons();
     mountStandaloneGameBanner();
   }
 
@@ -1433,5 +1812,14 @@
     closeGuide,
     isStandalone,
     canNativePrompt,
+  };
+
+  window.GamesParkHaptics = {
+    KEY: HAPTICS_KEY,
+    isEnabled: isHapticsEnabled,
+    setEnabled: setHapticsEnabled,
+    toggle: toggleHaptics,
+    vibrate: vibrateHaptics,
+    onChange: onHapticsChange,
   };
 })();

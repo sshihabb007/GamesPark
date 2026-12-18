@@ -1205,11 +1205,29 @@ html.gp-landscape-active #touch-controls .touch-dash.pressed {
   transform: translateY(-6px) scale(0.92);
 }
 
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-left {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-right {
+  gap: 10px;
+}
+
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-flap {
-  width: 68px;
-  height: 68px;
-  min-width: 64px;
-  min-height: 64px;
+  width: 114px;
+  height: 46px;
+  min-width: 104px;
+  min-height: 44px;
+  border-radius: 16px;
+  flex-direction: row;
+  gap: 6px;
+  padding: 0 10px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-flap .touch-pad-sub {
+  font-size: 9px;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-nudge {
@@ -1220,17 +1238,17 @@ html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-nudge {
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-dive {
-  width: 58px;
-  height: 58px;
-  min-width: 54px;
-  min-height: 54px;
+  width: 54px;
+  height: 54px;
+  min-width: 52px;
+  min-height: 52px;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-dash {
-  width: 68px;
-  height: 68px;
-  min-width: 64px;
-  min-height: 64px;
+  width: 64px;
+  height: 64px;
+  min-width: 60px;
+  min-height: 60px;
 }
 
 html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-left {

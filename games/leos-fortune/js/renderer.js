@@ -193,8 +193,16 @@
       var scale = Math.min(viewW / targetSpanX, viewH / targetSpanY);
       scale = Math.max(0.48, Math.min(1.65, scale));
 
+      var insets =
+        typeof window !== 'undefined' &&
+        window.GamesParkLandscape &&
+        typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+          ? window.GamesParkLandscape.getSafePlayInsets()
+          : { top: 0, bottom: 0, left: 0, right: 0 };
+      var bottomLift = insets.bottom > 0 ? (insets.bottom * 0.2) / scale : 0;
+
       var camX = state.camera.x + state.camera.shakeX;
-      var camY = state.camera.y + state.camera.shakeY;
+      var camY = state.camera.y + state.camera.shakeY + bottomLift;
 
       // Screen world bounds
       var worldHalfW = (viewW * 0.5) / scale;

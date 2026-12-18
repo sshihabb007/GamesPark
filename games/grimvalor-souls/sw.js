@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: grimvalor-souls
 const CACHE_PREFIX = 'gamespark-pwa-grimvalor-souls-';
-const CACHE_NAME = 'gamespark-pwa-grimvalor-souls-v3';
+const CACHE_NAME = 'gamespark-pwa-grimvalor-souls-v4';
 
 const PRECACHE_ASSETS = [
   './',

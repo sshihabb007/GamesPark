@@ -287,7 +287,7 @@ export function createGameState({ sectorIndex = 0, bestScore = 0, highestStage =
     bannerTimer: 0,
     endReason: '',
     transitionTimer: 0,
-    camera: { x: 0, y: 0, w: 1120, h: 640 },
+    camera: { x: 0, y: 0, w: 1120, h: 640, scale: 1, initialized: false },
     checkpoint: { x: px, y: py },
     player: {
       x: px,
@@ -641,14 +641,40 @@ function updateCape(state, dt) {
   }
 }
 
+function getSafePlayInsets() {
+  const gp = typeof window !== 'undefined' ? window.GamesParkLandscape : null;
+  if (gp && typeof gp.getSafePlayInsets === 'function') {
+    return gp.getSafePlayInsets();
+  }
+  return { top: 0, bottom: 0, left: 0, right: 0 };
+}
+
 function updateCamera(state, alpha = 0.14) {
   const p = state.player;
   const cam = state.camera;
+  const insets = getSafePlayInsets();
+  const scale = cam.scale || 1;
+  const leftLead = insets.left > 0
+    ? Math.max(0, Math.round((insets.left + 32) / scale - 96))
+    : 0;
+  const bottomLift = insets.bottom > 0
+    ? Math.round((insets.bottom * 0.65) / scale)
+    : 0;
   const lookAhead = p.facing * 115;
-  const targetX = clamp(p.x + p.w * 0.5 + lookAhead - cam.w * 0.44, 0, Math.max(0, state.sector.width - cam.w));
-  const targetY = clamp(p.y + p.h * 0.5 - cam.h * 0.56, 0, Math.max(0, WORLD_H - cam.h));
-  cam.x += (targetX - cam.x) * alpha;
-  cam.y += (targetY - cam.y) * alpha;
+  const minX = -leftLead;
+  const maxX = Math.max(0, state.sector.width - cam.w);
+  const targetX = clamp(p.x + p.w * 0.5 + lookAhead - cam.w * 0.44, minX, maxX);
+  const maxY = Math.max(0, WORLD_H - cam.h) + bottomLift;
+  const yBias = insets.bottom > 0 ? 0.44 : 0.56;
+  const targetY = clamp(p.y + p.h * 0.5 - cam.h * yBias, 0, maxY);
+  if (!cam.initialized || alpha >= 1) {
+    cam.x = targetX;
+    cam.y = targetY;
+    cam.initialized = true;
+  } else {
+    cam.x += (targetX - cam.x) * alpha;
+    cam.y += (targetY - cam.y) * alpha;
+  }
 }
 
 export function stepAmbientOnly(state, dt) {

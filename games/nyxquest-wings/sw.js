@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: nyxquest-wings
 const CACHE_PREFIX = 'gamespark-pwa-nyxquest-wings-';
-const CACHE_NAME = 'gamespark-pwa-nyxquest-wings-v3';
+const CACHE_NAME = 'gamespark-pwa-nyxquest-wings-v4';
 
 const PRECACHE_ASSETS = [
   './',

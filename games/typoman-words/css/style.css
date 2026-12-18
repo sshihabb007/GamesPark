@@ -1260,24 +1260,53 @@ html.gp-landscape-active #touch-controls.tm-touch-controls .tm-touch-right [data
   grid-row: 2;
 }
 
+html.gp-landscape-active[data-gp-form="phone"] .tm-hud-right {
+  gap: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .tm-icon-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .tm-icon-btn.tm-btn-hub {
+  width: auto;
+  padding: 0 9px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls.tm-touch-controls .tm-touch-right {
+  column-gap: 8px;
+  row-gap: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls.tm-touch-controls .tm-touch-right [data-control="swap"] {
+  margin-right: 16px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls.tm-touch-controls .tm-touch-right [data-control="grab"] {
+  margin-bottom: 6px;
+}
+
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls.tm-touch-controls .tm-touch-btn {
-  width: 54px;
-  height: 54px;
-  min-width: 54px;
-  min-height: 54px;
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls.tm-touch-controls .tm-touch-btn.tm-touch-primary {
-  width: 62px;
-  height: 62px;
-  min-width: 62px;
-  min-height: 62px;
+  width: 58px;
+  height: 58px;
+  min-width: 58px;
+  min-height: 58px;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #scrambler-bar,
 html.gp-landscape-active[data-gp-form="phone"] .tm-app.has-touch-controls #scrambler-bar {
-  bottom: max(26px, calc(var(--gp-safe-bottom, 0px) + 22px));
-  width: min(calc(100% - 320px), 380px);
+  bottom: max(22px, calc(var(--gp-safe-bottom, 0px) + 18px));
+  width: min(calc(100% - 290px), 380px);
   padding: 5px 8px 7px;
 }
 

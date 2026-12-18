@@ -1015,27 +1015,31 @@ html.gp-landscape-active #touch-controls .pad-btn--dash.pressed {
   transform: translateX(-6px) scale(0.93);
 }
 
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group--actions {
+  gap: 8px;
+}
+
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn {
-  width: 52px;
-  height: 52px;
-  min-width: 50px;
-  min-height: 50px;
-  border-radius: 16px;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 15px;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--dir {
-  width: 58px;
-  height: 58px;
-}
-
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--slash {
   width: 56px;
   height: 56px;
 }
 
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--slash {
+  width: 54px;
+  height: 54px;
+}
+
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--jump {
-  width: 60px;
-  height: 60px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
 }
 

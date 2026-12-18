@@ -57,12 +57,16 @@ export class NeonRageRenderer {
     this.canvas.width = Math.round(this.cssW * this.dpr);
     this.canvas.height = Math.round(this.cssH * this.dpr);
 
+    const insets = window.GamesParkLandscape && typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+      ? window.GamesParkLandscape.getSafePlayInsets()
+      : { top: 0, bottom: 0, left: 0, right: 0 };
+
     if (this.cssW >= this.cssH) {
       // Landscape: anchor 540 logical height cleanly
       this.scale = this.cssH / 540;
       this.viewW = this.cssW / this.scale;
       this.viewH = 540;
-      this.offsetY = 0;
+      this.offsetY = insets.bottom > 0 ? -Math.round((insets.bottom * 0.72) / this.scale) : 0;
     } else {
       // Portrait: frame 620 logical width and show seamless sky above + wet neon asphalt below
       this.scale = this.cssW / 620;
@@ -75,6 +79,13 @@ export class NeonRageRenderer {
   render(S) {
     const ctx = this.ctx;
     S.viewWidth = this.viewW;
+    const insets = window.GamesParkLandscape && typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+      ? window.GamesParkLandscape.getSafePlayInsets()
+      : { top: 0, bottom: 0, left: 0, right: 0 };
+    if (this.cssW >= this.cssH) {
+      this.offsetY = insets.bottom > 0 ? -Math.round((insets.bottom * 0.72) / this.scale) : 0;
+    }
+    const leftLeadWorld = insets.left > 0 ? Math.round(((insets.left + 20) / this.scale) * 0.45) : 0;
 
     ctx.save();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -90,7 +101,7 @@ export class NeonRageRenderer {
     ctx.scale(this.scale, this.scale);
     ctx.translate(shakeX, this.offsetY + shakeY);
 
-    const camX = S.camX;
+    const camX = S.camX - (leftLeadWorld > 0 ? leftLeadWorld * Math.max(0, 1 - Math.max(0, S.camX) / 260) : 0);
     const t = S.elapsedSec;
 
     // 1. Deep Neon-Noir Sky & Distant Skyline (Parallax)

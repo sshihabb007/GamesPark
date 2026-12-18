@@ -656,15 +656,19 @@ html.gp-landscape-active[data-gp-form="phone"] #touch-controls {
   bottom: 0;
   padding:
     0
-    var(--gp-pad-right, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 18px))
-    var(--gp-pad-bottom, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 14px))
-    var(--gp-pad-left, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 18px));
+    var(--gp-pad-right, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 12px))
+    var(--gp-pad-bottom, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 10px))
+    var(--gp-pad-left, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 12px));
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group:first-child {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group:first-child:has(.gp-circle-dpad) {
+  gap: 0;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group:first-child .pad-btn {

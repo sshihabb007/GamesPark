@@ -37,9 +37,15 @@ export class StormRenderer {
     const H = this.viewH;
 
     // Fit 960x540 virtual vertical framing nicely across Desktop, Tablet, and Mobile
+    const insets = window.GamesParkLandscape && typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+      ? window.GamesParkLandscape.getSafePlayInsets()
+      : { top: 0, bottom: 0, left: 0, right: 0 };
     const scale = Math.max(H / 540, W / 1180);
     const camW = W / scale;
-    const worldOffsetY = H - 540 * scale;
+    const liftY = insets.bottom > 0 ? Math.round(insets.bottom * 0.72) : 0;
+    const worldOffsetY = H - liftY - 540 * scale;
+    const bottomWorldY = (H - worldOffsetY) / scale + 60;
+    const minCamX = insets.left > 0 ? -Math.round(((insets.left + 24) / scale) * 0.65) : 0;
 
     // Storm sky
     const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -61,7 +67,8 @@ export class StormRenderer {
     ctx.translate(sx, worldOffsetY + sy);
     ctx.scale(scale, scale);
 
-    const camX = Math.max(0, Math.min(Math.max(0, S.stage.width - camW), S.player.x - camW * 0.36));
+    const camX = Math.max(minCamX, Math.min(Math.max(minCamX, S.stage.width - camW), S.player.x - camW * 0.36));
+    const minWorldX = Math.min(0, camX) - 60;
 
     // Distant ruined skyline (parallax 0.2)
     this._drawParallaxSkyline(ctx, camX, camW, S);
@@ -105,7 +112,7 @@ export class StormRenderer {
     // Platforms, Streetcars, Hanging Ivy & Grass
     for (const plat of S.stage.platforms) {
       if (plat.x + plat.w < camX - 80 || plat.x > camX + camW + 80) continue;
-      this._drawPlatform(ctx, plat, S.elapsed);
+      this._drawPlatform(ctx, plat, S.elapsed, bottomWorldY, minWorldX);
     }
 
     // Extraction Beacon at stage end
@@ -297,16 +304,19 @@ export class StormRenderer {
     ctx.restore();
   }
 
-  _drawPlatform(ctx, plat, t) {
+  _drawPlatform(ctx, plat, t, bottomWorldY = 640, minWorldX = 0) {
     if (plat.kind === 'concrete') {
+      const drawX = plat.x <= 0 && minWorldX < plat.x ? minWorldX : plat.x;
+      const drawW = plat.w + (plat.x - drawX);
+      const drawH = Math.max(plat.h, bottomWorldY - plat.y);
       ctx.fillStyle = '#07111b';
-      ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+      ctx.fillRect(drawX, plat.y, drawW, drawH);
       ctx.fillStyle = '#1b3142';
-      ctx.fillRect(plat.x, plat.y, plat.w, 8);
+      ctx.fillRect(drawX, plat.y, drawW, 8);
       // Tall grass tufts & wet puddle sheen
       ctx.strokeStyle = '#234a3c';
       ctx.lineWidth = 2.2;
-      for (let gx = plat.x + 18; gx < plat.x + plat.w; gx += 46) {
+      for (let gx = drawX + 18; gx < drawX + drawW; gx += 46) {
         const lean = Math.sin(t * 2.8 + gx * 0.05) * 4;
         ctx.beginPath();
         ctx.moveTo(gx, plat.y);

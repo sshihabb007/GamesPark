@@ -29,40 +29,61 @@ export class PrismRenderer {
     this.canvas.height = Math.round(h * dpr);
     this.cssW = w;
     this.cssH = h;
-    // Always preserve exact 600px vertical world scale so physics visibility is consistent across screens!
     this.scale = h / WORLD_H;
     this.viewW = w / this.scale;
     this.viewH = WORLD_H;
+    this.liftWorldY = 0;
+    this.leftLeadWorld = 0;
+  }
+
+  _getSafeInsets() {
+    const gp = window.GamesParkLandscape;
+    if (gp && typeof gp.getSafePlayInsets === 'function') {
+      return gp.getSafePlayInsets();
+    }
+    return { top: 0, bottom: 0, left: 0, right: 0 };
   }
 
   render(S) {
     const ctx = this.ctx;
     const t = S.elapsedSec;
     const theme = S.level.theme;
+    const insets = this._getSafeInsets();
+    const liftPx = insets.bottom > 0 ? Math.min(insets.bottom * 0.72, this.cssH * 0.25) : 0;
+    const liftWorldY = liftPx > 0 ? Math.round(liftPx / this.scale) : 0;
+    const leftLeadWorld = insets.left > 0
+      ? Math.max(0, Math.round((insets.left + 28) / this.scale) - 110)
+      : 0;
+    this.liftWorldY = liftWorldY;
+    this.leftLeadWorld = leftLeadWorld;
+    S.viewW = this.viewW;
+    S.cameraMinX = -leftLeadWorld;
+    S.cameraAnchorX = insets.left > 0
+      ? Math.max(310, Math.round(this.viewW * 0.34))
+      : 310;
 
     ctx.save();
     ctx.scale(this.dpr * this.scale, this.dpr * this.scale);
 
-    // Camera clamp to current aspect ratio viewW
     const maxCam = Math.max(0, S.level.width * TILE - this.viewW);
-    const camX = Math.max(0, Math.min(maxCam, S.cameraX));
+    const minCam = -leftLeadWorld;
+    if (leftLeadWorld > 0 && S.elapsedSec < 0.05 && S.cameraX === 0 && S.player.x <= 180) {
+      S.cameraX = minCam;
+    }
+    const camX = Math.max(minCam, Math.min(maxCam, S.cameraX));
 
-    // Screen shake
     if (S.shake > 0.2) {
       ctx.translate((Math.sin(t * 70) * S.shake) * 0.6, (Math.cos(t * 82) * S.shake) * 0.6);
     }
 
-    // 1. Vibrant 4-Layer Parallax World Backdrop
-    this._drawParallax(ctx, theme, camX, t, S.inBonus);
+    this._drawParallax(ctx, theme, Math.max(0, camX), t, S.inBonus, liftWorldY);
 
     ctx.save();
-    ctx.translate(-Math.round(camX), 0);
+    ctx.translate(-Math.round(camX), -liftWorldY);
 
-    // 2. Landmarks behind foreground (Castle, Flagpole, Checkpoint, Princess Sanctuary, Axe)
     this._drawLandmarks(ctx, S, t);
 
-    // 3. Visible Tile Grid
-    const startCol = Math.max(0, Math.floor(camX / TILE) - 1);
+    const startCol = Math.floor(camX / TILE) - 1;
     const endCol = Math.min(S.level.width - 1, Math.ceil((camX + this.viewW) / TILE) + 1);
     const bumpMap = new Map();
     for (const b of S.bumps) {
@@ -71,11 +92,39 @@ export class PrismRenderer {
 
     for (let ty = 0; ty < VIEW_ROWS; ty++) {
       for (let tx = startCol; tx <= endCol; tx++) {
-        const tile = S.grid[ty][tx];
+        const sampleCol = tx < 0 ? 0 : tx;
+        const tile = S.grid[ty][sampleCol];
         if (tile === T.EMPTY) continue;
-        const offsetY = bumpMap.get(`${tx},${ty}`) || 0;
-        const above = ty > 0 ? S.grid[ty - 1][tx] : T.EMPTY;
+        if (tx < 0 && tile !== T.GROUND && tile !== T.SUBGROUND && tile !== T.ICE) continue;
+        const offsetY = tx >= 0 ? (bumpMap.get(`${tx},${ty}`) || 0) : 0;
+        const above = ty > 0 ? S.grid[ty - 1][sampleCol] : T.EMPTY;
         this._drawTile(ctx, tile, tx * TILE, ty * TILE + offsetY, theme, t, above);
+      }
+    }
+
+    if (liftWorldY > 0) {
+      const extraH = liftWorldY + 48;
+      for (let tx = startCol; tx <= endCol; tx++) {
+        const sampleCol = tx < 0 ? 0 : tx;
+        const bottomTile = S.grid[VIEW_ROWS - 1][sampleCol];
+        if (bottomTile === T.GROUND || bottomTile === T.SUBGROUND || bottomTile === T.ICE || bottomTile === T.HARD) {
+          const x = tx * TILE;
+          ctx.fillStyle = bottomTile === T.ICE ? '#3b9be0' : theme.groundFill;
+          ctx.fillRect(x, WORLD_H, TILE, extraH);
+          if (bottomTile !== T.ICE) {
+            ctx.fillStyle = theme.groundDark;
+            for (let y = WORLD_H + 10; y < WORLD_H + extraH; y += TILE) {
+              ctx.fillRect(x + 6, y, 11, 7);
+              ctx.fillRect(x + 22, y + 16, 12, 7);
+            }
+          }
+        } else if (bottomTile === T.LAVA) {
+          ctx.fillStyle = '#c9230e';
+          ctx.fillRect(tx * TILE, WORLD_H, TILE, extraH);
+        } else if (bottomTile === T.WATER) {
+          ctx.fillStyle = '#11589c';
+          ctx.fillRect(tx * TILE, WORLD_H, TILE, extraH);
+        }
       }
     }
 
@@ -147,21 +196,21 @@ export class PrismRenderer {
     ctx.restore();
   }
 
-  _drawParallax(ctx, theme, camX, t, isBonus) {
+  _drawParallax(ctx, theme, camX, t, isBonus, liftWorldY = 0) {
     const w = this.viewW;
     const h = this.viewH;
+    const baseH = h - liftWorldY;
+    const bottomH = h + liftWorldY + 48;
+    const skyShift = liftWorldY * 0.35;
 
-    // Sky gradient
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    const sky = ctx.createLinearGradient(0, 0, 0, Math.max(240, baseH));
     sky.addColorStop(0, theme.skyTop);
     sky.addColorStop(0.55, theme.skyMid);
     sky.addColorStop(1, theme.skyBot);
     ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, 0, w, bottomH);
 
-    // Sun / Moon / Aurora / Cavern Crystals
     if (theme.id === 'glacier' || theme.id === 'sky') {
-      // Shimmering aurora ribbon
       const aur = ctx.createLinearGradient(0, 30, w, 170);
       aur.addColorStop(0, 'rgba(78, 242, 255, 0)');
       aur.addColorStop(0.35, theme.id === 'sky' ? 'rgba(255, 118, 206, 0.34)' : 'rgba(92, 255, 210, 0.32)');
@@ -169,18 +218,17 @@ export class PrismRenderer {
       aur.addColorStop(1, 'rgba(78, 242, 255, 0)');
       ctx.fillStyle = aur;
       ctx.beginPath();
-      ctx.moveTo(0, 120);
+      ctx.moveTo(0, 120 - skyShift * 0.5);
       for (let x = 0; x <= w; x += 60) {
-        ctx.lineTo(x, 82 + Math.sin(x * 0.008 + t * 1.1) * 26);
+        ctx.lineTo(x, 82 - skyShift * 0.5 + Math.sin(x * 0.008 + t * 1.1) * 26);
       }
-      ctx.lineTo(w, 195);
-      ctx.lineTo(0, 195);
+      ctx.lineTo(w, 195 - skyShift * 0.5);
+      ctx.lineTo(0, 195 - skyShift * 0.5);
       ctx.closePath();
       ctx.fill();
     } else if (theme.id !== 'cavern' && theme.id !== 'fortress') {
-      // Bright cheerful sunlit glow
       const sx = w * 0.82;
-      const sy = 96;
+      const sy = Math.max(44, 96 - skyShift);
       const sun = ctx.createRadialGradient(sx, sy, 14, sx, sy, 130);
       sun.addColorStop(0, 'rgba(255, 252, 224, 0.96)');
       sun.addColorStop(0.32, 'rgba(255, 232, 140, 0.45)');
@@ -191,67 +239,75 @@ export class PrismRenderer {
       ctx.fill();
     }
 
-    // Clouds (outdoor themes)
     if (theme.id !== 'cavern' && theme.id !== 'fortress' && !isBonus) {
       const cloudShift = (camX * 0.14 + t * 12) % 340;
+      const cloudY1 = Math.max(46, 88 - skyShift);
+      const cloudY2 = Math.max(82, 142 - skyShift);
       for (let x = -cloudShift - 120; x < w + 220; x += 340) {
-        this._drawCloud(ctx, x + 70, 88, 1.05, theme.id === 'sky' ? '#ffe0f5' : '#ffffff');
-        this._drawCloud(ctx, x + 235, 142, 0.78, theme.id === 'desert' ? '#fff3d4' : '#ffffff');
+        this._drawCloud(ctx, x + 70, cloudY1, 1.05, theme.id === 'sky' ? '#ffe0f5' : '#ffffff');
+        this._drawCloud(ctx, x + 235, cloudY2, 0.78, theme.id === 'desert' ? '#fff3d4' : '#ffffff');
       }
     }
 
-    // Far Parallax Silhouette (Hills / Pyramids / Glaciers / Volcanoes / Crystals)
     const farSpan = 360;
     const farOff = (camX * 0.22) % farSpan;
     ctx.fillStyle = theme.hillFar;
     for (let x = -farOff - farSpan; x < w + farSpan; x += farSpan) {
       if (theme.id === 'desert') {
-        // Golden Pyramids
+        const apexY = 260 - liftWorldY;
         ctx.beginPath();
-        ctx.moveTo(x, h);
-        ctx.lineTo(x + 170, 260);
-        ctx.lineTo(x + 340, h);
+        ctx.moveTo(x, bottomH);
+        ctx.lineTo(x, baseH);
+        ctx.lineTo(x + 170, apexY);
+        ctx.lineTo(x + 340, baseH);
+        ctx.lineTo(x + 340, bottomH);
         ctx.closePath();
         ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,0.14)';
         ctx.beginPath();
-        ctx.moveTo(x + 170, 260);
-        ctx.lineTo(x + 170, h);
-        ctx.lineTo(x + 340, h);
+        ctx.moveTo(x + 170, apexY);
+        ctx.lineTo(x + 170, bottomH);
+        ctx.lineTo(x + 340, bottomH);
+        ctx.lineTo(x + 340, baseH);
         ctx.closePath();
         ctx.fill();
         ctx.fillStyle = theme.hillFar;
       } else if (theme.id === 'glacier' || theme.id === 'fortress') {
-        // Jagged peaks / volcanic spires
         ctx.beginPath();
-        ctx.moveTo(x, h);
-        ctx.lineTo(x + 110, 250);
-        ctx.lineTo(x + 195, 340);
-        ctx.lineTo(x + 280, 220);
-        ctx.lineTo(x + 360, h);
+        ctx.moveTo(x, bottomH);
+        ctx.lineTo(x, baseH);
+        ctx.lineTo(x + 110, 250 - liftWorldY);
+        ctx.lineTo(x + 195, 340 - liftWorldY);
+        ctx.lineTo(x + 280, 220 - liftWorldY);
+        ctx.lineTo(x + 360, baseH);
+        ctx.lineTo(x + 360, bottomH);
         ctx.closePath();
         ctx.fill();
       } else {
-        // Iconic rounded Mario hills with subtle pastel highlight spots!
         ctx.beginPath();
-        ctx.arc(x + 180, h - 20, 175, Math.PI, 0);
+        ctx.arc(x + 180, baseH - 20, 175, Math.PI, 0);
+        ctx.lineTo(x + 355, bottomH);
+        ctx.lineTo(x + 5, bottomH);
+        ctx.closePath();
         ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,0.12)';
         ctx.beginPath();
-        ctx.ellipse(x + 135, h - 115, 22, 34, -0.2, 0, Math.PI * 2);
-        ctx.ellipse(x + 220, h - 85, 16, 26, 0.15, 0, Math.PI * 2);
+        ctx.ellipse(x + 135, baseH - 115, 22, 34, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(x + 220, baseH - 85, 16, 26, 0.15, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = theme.hillFar;
       }
     }
 
-    // Near Parallax Hills / Bushes / Crystal Spires
     const nearSpan = 260;
     const nearOff = (camX * 0.42) % nearSpan;
     ctx.fillStyle = theme.hillNear;
     for (let x = -nearOff - nearSpan; x < w + nearSpan; x += nearSpan) {
       ctx.beginPath();
-      ctx.arc(x + 110, h + 10, 118, Math.PI, 0);
+      ctx.arc(x + 110, baseH + 10, 118, Math.PI, 0);
+      ctx.lineTo(x + 228, bottomH);
+      ctx.lineTo(x - 8, bottomH);
+      ctx.closePath();
       ctx.fill();
     }
 

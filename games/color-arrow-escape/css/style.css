@@ -1504,3 +1504,9 @@ body {
     bottom: max(8px, env(safe-area-inset-bottom));
   }
 }
+
+@media (max-width: 420px) {
+  .hud-group--right {
+    gap: 4px;
+  }
+}

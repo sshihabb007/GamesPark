@@ -617,25 +617,29 @@ html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group:first-
   min-height: 54px;
 }
 
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group:last-child {
+  gap: 6px 8px;
+}
+
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--zeus {
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   min-width: 48px;
   min-height: 48px;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--fire {
-  width: 54px;
-  height: 54px;
-  min-width: 52px;
-  min-height: 52px;
+  width: 52px;
+  height: 52px;
+  min-width: 50px;
+  min-height: 50px;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--wing {
-  width: 64px;
-  height: 64px;
-  min-width: 60px;
-  min-height: 60px;
+  width: 60px;
+  height: 60px;
+  min-width: 58px;
+  min-height: 58px;
 }
 
 html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-group:first-child {

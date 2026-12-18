@@ -6,13 +6,13 @@
 import { WORLD_H, isCableLive } from './engine.js';
 
 export function computeViewportTransform(state, viewW, viewH) {
-  // Fit world height cleanly while preserving rich horizontal sightlines on wide and tall viewports
   const targetH = viewH < 460 ? 590 : 650;
   const scale = Math.max(viewH / WORLD_H, Math.min(viewH / targetH, viewW / 820));
   const worldW = viewW / scale;
   const worldH = viewH / scale;
   state.camera.w = worldW;
   state.camera.h = worldH;
+  state.camera.scale = scale;
   return { scale, worldW, worldH };
 }
 
@@ -59,6 +59,22 @@ export function renderGame(ctx, state, viewW, viewH) {
   const cam = state.camera;
   const t = state.time;
 
+  const gp = typeof window !== 'undefined' ? window.GamesParkLandscape : null;
+  const insets = gp && typeof gp.getSafePlayInsets === 'function'
+    ? gp.getSafePlayInsets()
+    : { top: 0, bottom: 0, left: 0, right: 0 };
+  if (!cam.initialized) {
+    const p = state.player;
+    const leftLead = insets.left > 0 ? Math.max(0, Math.round((insets.left + 32) / scale - 96)) : 0;
+    const bottomLift = insets.bottom > 0 ? Math.round((insets.bottom * 0.65) / scale) : 0;
+    const maxX = Math.max(0, sec.width - worldW);
+    const maxY = Math.max(0, WORLD_H - worldH) + bottomLift;
+    const yBias = insets.bottom > 0 ? 0.44 : 0.56;
+    cam.x = Math.max(-leftLead, Math.min(maxX, p.x + p.w * 0.5 + p.facing * 115 - worldW * 0.44));
+    cam.y = Math.max(0, Math.min(maxY, p.y + p.h * 0.5 - worldH * yBias));
+    cam.initialized = true;
+  }
+
   // Screen shake offset
   const shakeX = state.shake > 0.2 ? (Math.random() - 0.5) * state.shake * 1.4 : 0;
   const shakeY = state.shake > 0.2 ? (Math.random() - 0.5) * state.shake * 1.1 : 0;
@@ -84,6 +100,23 @@ export function renderGame(ctx, state, viewW, viewH) {
   drawPits(ctx, sec, t);
   drawHangingCables(ctx, sec, t);
   drawPlatforms(ctx, sec, t);
+  const bottomEdge = cam.y + worldH + 64;
+  if (bottomEdge > WORLD_H) {
+    ctx.fillStyle = '#09070b';
+    ctx.fillRect(cam.x - 40, WORLD_H - 4, worldW + 80, bottomEdge - WORLD_H + 12);
+  }
+  if (cam.x < 0 && sec.platforms && sec.platforms.length > 0) {
+    const firstDeck = sec.platforms[0];
+    const deckY = firstDeck ? firstDeck.y : 510;
+    const deckGrad = ctx.createLinearGradient(0, deckY, 0, deckY + 160);
+    deckGrad.addColorStop(0, '#1e161b');
+    deckGrad.addColorStop(0.14, '#130e12');
+    deckGrad.addColorStop(1, '#09070b');
+    ctx.fillStyle = deckGrad;
+    ctx.fillRect(cam.x - 40, deckY, -cam.x + 44, Math.max(WORLD_H, bottomEdge) - deckY);
+    ctx.fillStyle = sec.theme === 'overpass' ? '#494e66' : '#323c58';
+    ctx.fillRect(cam.x - 40, deckY, -cam.x + 44, 3);
+  }
   drawGates(ctx, sec, t);
   drawCheckpoints(ctx, sec, t);
   drawExitPortal(ctx, sec, t);

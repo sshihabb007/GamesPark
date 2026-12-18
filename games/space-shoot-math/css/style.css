@@ -1034,3 +1034,20 @@ html:not([data-ga-state="playing"]) .touch-keypad {
     font-size: 1.38rem;
   }
 }
+
+@media (max-width: 440px) {
+  .hud-top {
+    gap: 5px;
+    padding-left: calc(env(safe-area-inset-left, 0px) + 8px);
+    padding-right: calc(env(safe-area-inset-right, 0px) + 8px);
+  }
+
+  .hud-icon-actions {
+    gap: 4px;
+  }
+
+  .hud-chip {
+    padding: 3px 7px;
+    font-size: 0.68rem;
+  }
+}

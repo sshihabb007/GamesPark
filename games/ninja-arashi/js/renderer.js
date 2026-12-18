@@ -35,9 +35,15 @@ export class ShinobiRenderer {
     const ctx = this.ctx;
     const W = this.viewW;
     const H = this.viewH;
+    const insets = window.GamesParkLandscape && typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+      ? window.GamesParkLandscape.getSafePlayInsets()
+      : { top: 0, bottom: 0, left: 0, right: 0 };
     const scale = Math.max(H / 540, W / 1180);
     const camW = W / scale;
-    const worldOffsetY = H - 540 * scale;
+    const liftY = insets.bottom > 0 ? Math.round(insets.bottom * 0.68) : 0;
+    const worldOffsetY = H - liftY - 540 * scale;
+    const bottomWorldY = (H - worldOffsetY) / scale + 60;
+    const minCamX = insets.left > 0 ? -Math.round(((insets.left + 28) / scale) * 0.72) : 0;
 
     // Dramatic Japanese Crimson / Bamboo Jade / Indigo Moon Sky
     const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -53,7 +59,8 @@ export class ShinobiRenderer {
     ctx.translate(sx, worldOffsetY + sy);
     ctx.scale(scale, scale);
 
-    const camX = Math.max(0, Math.min(Math.max(0, S.realm.width - camW), S.player.x - camW * 0.34));
+    const camX = Math.max(minCamX, Math.min(Math.max(minCamX, S.realm.width - camW), S.player.x - camW * 0.34));
+    const minWorldX = Math.min(0, camX) - 60;
 
     // Dramatic Giant Moon + Parallax Pagodas & Towering Bamboo Grove
     this._drawMoonAndParallax(ctx, camX, camW, S);
@@ -70,7 +77,7 @@ export class ShinobiRenderer {
     // Pure-Black High-Contrast Terrain Cliffs & Grass Blades
     for (const s of S.realm.solids) {
       if (s.x + s.w < camX - 60 || s.x > camX + camW + 60) continue;
-      this._drawSilhouetteCliff(ctx, s);
+      this._drawSilhouetteCliff(ctx, s, bottomWorldY, minWorldX);
     }
 
     // Floor Spikes
@@ -266,13 +273,16 @@ export class ShinobiRenderer {
     }
   }
 
-  _drawSilhouetteCliff(ctx, s) {
+  _drawSilhouetteCliff(ctx, s, bottomWorldY = 600, minWorldX = 0) {
+    const drawX = s.x <= 0 && minWorldX < s.x ? minWorldX : s.x;
+    const drawW = s.w + (s.x - drawX);
+    const drawH = Math.max(s.h, bottomWorldY - s.y);
     ctx.fillStyle = '#050407';
-    ctx.fillRect(s.x, s.y, s.w, s.h);
+    ctx.fillRect(drawX, s.y, drawW, drawH);
     // Razor-sharp grass tufts along cliff rim
     ctx.strokeStyle = '#050407';
     ctx.lineWidth = 2.4;
-    for (let gx = s.x + 8; gx < s.x + s.w - 8; gx += 18) {
+    for (let gx = drawX + 8; gx < drawX + drawW - 8; gx += 18) {
       ctx.beginPath();
       ctx.moveTo(gx, s.y);
       ctx.lineTo(gx - 4, s.y - 9);

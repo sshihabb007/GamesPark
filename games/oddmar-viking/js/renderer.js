@@ -39,10 +39,21 @@ export class OddmarRenderer {
     const worldH = h / scale;
     const verticalOffset = (worldH - VIEW_H) * 0.56;
 
+    const insets =
+      typeof window !== 'undefined' &&
+      window.GamesParkLandscape &&
+      typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+        ? window.GamesParkLandscape.getSafePlayInsets()
+        : { top: 0, bottom: 0, left: 0, right: 0 };
+    const leftLead = insets.left > 0 ? Math.min(worldW * 0.16, (insets.left * 0.8) / scale) : 0;
+    const bottomLift = insets.bottom > 0 ? (insets.bottom * 0.48) / scale : 0;
+    const leadBlend = leftLead > 0 ? Math.max(0, Math.min(1, 1 - S.camera.x / Math.max(1, leftLead * 2.2))) : 0;
+
     const shakeX = S.camera.shake > 0.2 ? (Math.random() - 0.5) * S.camera.shake : 0;
     const shakeY = S.camera.shake > 0.2 ? (Math.random() - 0.5) * S.camera.shake : 0;
-    const camX = S.camera.x + shakeX;
-    const camY = -verticalOffset + shakeY;
+    const camX = S.camera.x - leftLead * leadBlend + shakeX;
+    const camY = -verticalOffset + bottomLift + shakeY;
+    const viewBottom = camY + worldH + 60;
 
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
@@ -88,7 +99,7 @@ export class OddmarRenderer {
     // Terrain Platforms (Piers, Cliffs, Elevated Longship Decks)
     for (const plat of S.stage.platforms) {
       if (plat.x + plat.w < camX - 120 || plat.x > camX + worldW + 120) continue;
-      this._drawPlatform(ctx, plat, theme, t);
+      this._drawPlatform(ctx, plat, theme, t, camX, viewBottom);
     }
 
     // Checkpoint Rune Pillar & Grand Valhalla Portal Stone
@@ -164,10 +175,10 @@ export class OddmarRenderer {
     ctx.restore(); // End world-space camX
 
     // 8. Animated Foaming Aquamarine River Rapids & Mossy Boulders
-    this._drawFoamingRiver(ctx, camX, worldW, worldH, theme, t);
+    this._drawFoamingRiver(ctx, camX, worldW, worldH, theme, t, viewBottom);
 
     // 9. Storybook Foreground Framing (Tilted Fishing Pole + Dangling Fish, Crimson Ferns, Timber Fence)
-    this._drawForegroundStorybook(ctx, camX, worldW, t);
+    this._drawForegroundStorybook(ctx, camX, worldW, t, viewBottom);
 
     // 10. Floating Sunlit Pollen Motes (Screen-space ambiance)
     this._drawParticles(ctx, S.particles, 0, worldW, true);
@@ -463,26 +474,31 @@ export class OddmarRenderer {
     ctx.restore();
   }
 
-  _drawPlatform(ctx, plat, theme, t) {
+  _drawPlatform(ctx, plat, theme, t, camX = 0, viewBottom = VIEW_H + 60) {
     ctx.save();
+    const extendLeft = plat.style !== 'ship' && plat.x <= 40 && camX < 0;
+    const drawX = extendLeft ? Math.min(plat.x, camX - 60) : plat.x;
+    const drawW = plat.w + (plat.x - drawX);
+    const drawH = plat.style !== 'ship' ? Math.max(plat.h, viewBottom - plat.y) : plat.h;
+
     if (plat.style === 'pier') {
       // Dark wooden support pilings extending into river
       ctx.fillStyle = '#4e3019';
       const postGap = 68;
-      for (let px = plat.x + 22; px < plat.x + plat.w - 16; px += postGap) {
-        ctx.fillRect(px - 8, plat.y + 16, 16, plat.h);
+      for (let px = drawX + 22; px < drawX + drawW - 16; px += postGap) {
+        ctx.fillRect(px - 8, plat.y + 16, 16, drawH);
         ctx.fillStyle = '#6f4524';
-        ctx.fillRect(px - 6, plat.y + 16, 5, plat.h);
+        ctx.fillRect(px - 6, plat.y + 16, 5, drawH);
         ctx.fillStyle = '#4e3019';
       }
       // Horizontal timber crossbeam
       ctx.fillStyle = '#5c381c';
-      ctx.fillRect(plat.x + 8, plat.y + 24, plat.w - 16, 16);
+      ctx.fillRect(drawX + 8, plat.y + 24, drawW - 16, 16);
 
       // Bundled round-log Viking pier deck (straight from frame 05!)
       const logW = 18;
-      for (let lx = plat.x; lx < plat.x + plat.w; lx += logW) {
-        const rw = Math.min(logW - 1, plat.x + plat.w - lx);
+      for (let lx = drawX; lx < drawX + drawW; lx += logW) {
+        const rw = Math.min(logW - 1, drawX + drawW - lx);
         const logGrad = ctx.createLinearGradient(lx, plat.y - 2, lx, plat.y + 24);
         logGrad.addColorStop(0, '#e8bc79');
         logGrad.addColorStop(0.45, '#be8746');
@@ -497,7 +513,7 @@ export class OddmarRenderer {
       }
       // Warm sunlit top edge highlight
       ctx.fillStyle = 'rgba(255, 245, 200, 0.35)';
-      ctx.fillRect(plat.x + 4, plat.y, plat.w - 8, 3);
+      ctx.fillRect(drawX + 4, plat.y, drawW - 8, 3);
     } else if (plat.style === 'ship') {
       // Elevated Viking Longship Deck Platform (matching upper-right of frame 06!)
       if (plat.hasMast) {
@@ -509,8 +525,8 @@ export class OddmarRenderer {
 
       // Support beams beneath elevated boat
       ctx.fillStyle = '#2d473e';
-      ctx.fillRect(plat.x + 28, plat.y + 26, 12, 220);
-      ctx.fillRect(plat.x + plat.w - 40, plat.y + 26, 12, 220);
+      ctx.fillRect(plat.x + 28, plat.y + 26, 12, Math.max(220, viewBottom - plat.y));
+      ctx.fillRect(plat.x + plat.w - 40, plat.y + 26, 12, Math.max(220, viewBottom - plat.y));
 
       // Curved golden-lit wooden longship hull
       const hullGrad = ctx.createLinearGradient(plat.x, plat.y, plat.x, plat.y + plat.h + 18);
@@ -540,25 +556,25 @@ export class OddmarRenderer {
       ctx.stroke();
     } else {
       // Mossy Nordic Earthen Cliff Terrace with Timber Curb & Crimson Ferns (frame 06!)
-      const cliffGrad = ctx.createLinearGradient(plat.x, plat.y, plat.x, plat.y + plat.h);
+      const cliffGrad = ctx.createLinearGradient(drawX, plat.y, drawX, plat.y + Math.min(drawH, 220));
       cliffGrad.addColorStop(0, '#785035');
       cliffGrad.addColorStop(0.45, '#523422');
       cliffGrad.addColorStop(1, '#2b1b12');
       ctx.fillStyle = cliffGrad;
       ctx.beginPath();
-      ctx.roundRect(plat.x, plat.y + 8, plat.w, plat.h, [10, 10, 0, 0]);
+      ctx.roundRect(drawX, plat.y + 8, drawW, drawH, [10, 10, 0, 0]);
       ctx.fill();
 
       // Subtle layered cliff strata
       ctx.fillStyle = 'rgba(28, 15, 8, 0.28)';
-      ctx.fillRect(plat.x + 12, plat.y + 38, plat.w - 24, 14);
-      ctx.fillRect(plat.x + 24, plat.y + 72, plat.w - 48, 12);
+      ctx.fillRect(drawX + 12, plat.y + 38, drawW - 24, 14);
+      ctx.fillRect(drawX + 24, plat.y + 72, drawW - 48, 12);
 
       // Bundled wooden curb palisade along top edge (signature frame 06 platform rim!)
       const logW = 16;
-      for (let lx = plat.x; lx < plat.x + plat.w; lx += logW) {
-        const rw = Math.min(logW - 1, plat.x + plat.w - lx);
-        ctx.fillStyle = (Math.floor(lx / logW) % 2 === 0) ? '#d9ab62' : '#be8c45';
+      for (let lx = drawX; lx < drawX + drawW; lx += logW) {
+        const rw = Math.min(logW - 1, drawX + drawW - lx);
+        ctx.fillStyle = (Math.abs(Math.floor(lx / logW)) % 2 === 0) ? '#d9ab62' : '#be8c45';
         ctx.beginPath();
         ctx.roundRect(lx, plat.y - 2, rw, 22, 4);
         ctx.fill();
@@ -569,7 +585,7 @@ export class OddmarRenderer {
 
       // Sunlit chartreuse moss tufts along top lip
       ctx.fillStyle = theme.meadowTop;
-      for (let gx = plat.x + 14; gx < plat.x + plat.w - 18; gx += 46) {
+      for (let gx = drawX + 14; gx < drawX + drawW - 18; gx += 46) {
         ctx.beginPath();
         ctx.ellipse(gx, plat.y + 2, 16, 4.5, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -1569,9 +1585,9 @@ export class OddmarRenderer {
     ctx.restore();
   }
 
-  _drawFoamingRiver(ctx, camX, worldW, worldH, theme, t) {
+  _drawFoamingRiver(ctx, camX, worldW, worldH, theme, t, viewBottom = VIEW_H + 40) {
     ctx.save();
-    const bottomY = Math.max(VIEW_H + 40, worldH + 40);
+    const bottomY = Math.max(VIEW_H + 40, worldH + 40, viewBottom);
 
     // Back undulating aquamarine river layer
     const backGrad = ctx.createLinearGradient(0, WATER_Y - 22, 0, bottomY);
@@ -1636,9 +1652,10 @@ export class OddmarRenderer {
     ctx.restore();
   }
 
-  _drawForegroundStorybook(ctx, camX, worldW, t) {
+  _drawForegroundStorybook(ctx, camX, worldW, t, viewBottom = VIEW_H + 35) {
     ctx.save();
     const fgShift = camX * 1.18;
+    const fgBottom = Math.max(VIEW_H + 35, viewBottom);
 
     // Signature tilted weathered Nordic fishing pole + dangling dark-blue fish silhouette (frames 05 & 06!)
     const poleSpacing = 1480;
@@ -1655,7 +1672,7 @@ export class OddmarRenderer {
       ctx.lineWidth = 9;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(baseX, VIEW_H + 35);
+      ctx.moveTo(baseX + (fgBottom - (VIEW_H + 35)) * 0.26, fgBottom);
       ctx.lineTo(baseX - 92, 224);
       ctx.stroke();
 
@@ -1719,7 +1736,7 @@ export class OddmarRenderer {
         const px = fx + p * 64;
         const py = VIEW_H - 24 - p * 7;
         ctx.fillStyle = '#5e3d21';
-        ctx.fillRect(px, py, 8, 56);
+        ctx.fillRect(px, py, 8, Math.max(56, fgBottom - py));
       }
       ctx.restore();
     }

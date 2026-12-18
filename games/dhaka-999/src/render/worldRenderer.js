@@ -48,7 +48,8 @@ export function createWorldRenderer() {
     }
     smoothCameraX += (targetCamX - smoothCameraX) * 0.11;
 
-    const anchorScreenY = height * (portrait ? 0.67 : 0.70);
+    const shortLandscape = !portrait && height < 460;
+    const anchorScreenY = height * (portrait ? 0.63 : shortLandscape ? 0.60 : 0.68);
     const camY = state.camera ? state.camera.y : state.ambulance.y;
     const shakeX = state.camera ? state.camera.shakeX || 0 : 0;
     const shakeY = state.camera ? state.camera.shakeY || 0 : 0;

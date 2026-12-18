@@ -1070,14 +1070,18 @@ html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--dir {
   font-size: 19px;
 }
 
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .action-cluster {
+  gap: 10px;
+}
+
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--cast {
-  width: 54px;
-  height: 54px;
+  width: 52px;
+  height: 52px;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--jump {
-  width: 62px;
-  height: 62px;
+  width: 60px;
+  height: 60px;
 }
 
 html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .dpad-cluster {

@@ -56,11 +56,15 @@
       this.canvas.width = Math.round(this.cssW * this.dpr);
       this.canvas.height = Math.round(this.cssH * this.dpr);
 
+      const insets = global.GamesParkLandscape && typeof global.GamesParkLandscape.getSafePlayInsets === 'function'
+        ? global.GamesParkLandscape.getSafePlayInsets()
+        : { top: 0, bottom: 0, left: 0, right: 0 };
+
       if (this.cssW >= this.cssH) {
         this.viewH = BASE_H;
         this.scale = this.cssH / BASE_H;
         this.viewW = this.cssW / this.scale;
-        this.worldOffsetY = 0;
+        this.worldOffsetY = insets.bottom > 0 ? -Math.round((insets.bottom * 0.70) / this.scale) : 0;
       } else {
         // Portrait framing: keep hunter & crates large and clear above bottom touch pad
         this.viewW = Math.min(640, Math.max(540, this.cssW * 1.48));
@@ -81,6 +85,14 @@
 
       const t = eng.elapsed + (eng.mode === 'start' ? eng.player.animTime : 0);
       const theme = eng.stageCfg.theme;
+      const insets = global.GamesParkLandscape && typeof global.GamesParkLandscape.getSafePlayInsets === 'function'
+        ? global.GamesParkLandscape.getSafePlayInsets()
+        : { top: 0, bottom: 0, left: 0, right: 0 };
+      if (this.cssW >= this.cssH) {
+        this.worldOffsetY = insets.bottom > 0 ? -Math.round((insets.bottom * 0.70) / this.scale) : 0;
+      }
+      const leftLeadWorld = insets.left > 0 ? Math.round(((insets.left + 20) / this.scale) * 0.55) : 0;
+      const renderCamX = eng.cameraX - (leftLeadWorld > 0 ? leftLeadWorld * Math.max(0, 1 - Math.max(0, eng.cameraX) / 280) : 0);
 
       ctx.save();
       ctx.scale(this.dpr * this.scale, this.dpr * this.scale);
@@ -96,11 +108,11 @@
       }
 
       // 1. Deep Atmospheric Cyber Backdrop (fills full canvas even in portrait)
-      this.drawBackdrop(ctx, theme, eng.cameraX, t);
+      this.drawBackdrop(ctx, theme, renderCamX, t);
 
       // 2. World-space render pass
       ctx.save();
-      ctx.translate(-Math.round(eng.cameraX) + shakeX, this.worldOffsetY + shakeY);
+      ctx.translate(-Math.round(renderCamX) + shakeX, this.worldOffsetY + shakeY);
 
       if (theme === 'alley') {
         this.drawAlleyEnvironment(ctx, eng, t);
@@ -110,7 +122,7 @@
         this.drawPenthouseEnvironment(ctx, eng, t);
       }
 
-      this.drawFloorAndReflections(ctx, eng, theme, t);
+      this.drawFloorAndReflections(ctx, eng, theme, t, renderCamX);
       this.drawPlatforms(ctx, eng, theme);
       this.drawExitGate(ctx, eng, t);
       this.drawCrates(ctx, eng);
@@ -566,9 +578,10 @@
       }
     }
 
-    drawFloorAndReflections(ctx, eng, theme, t) {
-      const startX = Math.max(-100, Math.floor(eng.cameraX) - 100);
-      const width = this.viewW + 260;
+    drawFloorAndReflections(ctx, eng, theme, t, renderCamX = eng.cameraX) {
+      const startX = Math.min(-280, Math.floor(renderCamX) - 120);
+      const width = this.viewW + 480;
+      const underdeckH = Math.max(420, Math.ceil(this.viewH - this.worldOffsetY - GROUND_Y) + 80);
 
       // Wet Street / Rooftop / Subway Floor Deck Top Strip
       const deckTop = theme === 'subway' ? '#256c73' : theme === 'penthouse' ? '#243554' : '#263047';
@@ -599,7 +612,7 @@
 
       // Dark Industrial Underdeck & Support Pillars below floor
       ctx.fillStyle = '#090c14';
-      ctx.fillRect(startX, GROUND_Y + 12, width, 420);
+      ctx.fillRect(startX, GROUND_Y + 12, width, underdeckH);
 
       // Steel Rivet Girder Lip
       ctx.fillStyle = '#1b2436';

@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: neon-rage
 const CACHE_PREFIX = 'gamespark-pwa-neon-rage-';
-const CACHE_NAME = 'gamespark-pwa-neon-rage-v3';
+const CACHE_NAME = 'gamespark-pwa-neon-rage-v4';
 
 const PRECACHE_ASSETS = [
   './',

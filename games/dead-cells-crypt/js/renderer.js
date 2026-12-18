@@ -45,14 +45,24 @@ export class CryptRenderer {
     const viewW = W / scale;
     const viewH = H / scale;
 
-    // Clamp camera to viewport
+    const insets =
+      typeof window !== 'undefined' &&
+      window.GamesParkLandscape &&
+      typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+        ? window.GamesParkLandscape.getSafePlayInsets()
+        : { top: 0, bottom: 0, left: 0, right: 0 };
+
+    const leftLead = insets.left > 0 ? Math.min(viewW * 0.22, (insets.left * 0.72) / scale) : 0;
+    const bottomLift = insets.bottom > 0 ? (insets.bottom * 0.68) / scale : 0;
+    const minCamX = -leftLead;
     const maxCamX = Math.max(0, stage.worldW - viewW);
-    const maxCamY = Math.max(0, stage.worldH - viewH);
+    const maxCamY = Math.max(0, stage.worldH - viewH) + bottomLift;
     const p = S.player;
-    const focusX = Math.min(maxCamX, Math.max(0, p.x + p.facing * 75 - viewW * 0.44));
-    const focusY = Math.min(maxCamY, Math.max(0, p.y - viewH * 0.56));
-    const camX = S.camera.x + (focusX - S.camera.x) * 0.16;
-    const camY = S.camera.y + (focusY - S.camera.y) * 0.16;
+    const yBias = insets.bottom > 0 ? 0.42 : 0.56;
+    const focusX = Math.min(maxCamX, Math.max(minCamX, p.x + p.facing * 75 - viewW * 0.44));
+    const focusY = Math.min(maxCamY, Math.max(0, p.y - viewH * yBias));
+    const camX = t < 0.08 ? focusX : S.camera.x + (focusX - S.camera.x) * 0.16;
+    const camY = t < 0.08 ? focusY : S.camera.y + (focusY - S.camera.y) * 0.16;
     S.camera.x = camX;
     S.camera.y = camY;
 
@@ -74,7 +84,7 @@ export class CryptRenderer {
     this._drawTorches(ctx, stage.torches, t, biome);
 
     // 5. Solid Obsidian Crypt Masonry & Wooden Bridges
-    this._drawSolids(ctx, stage.solids, biome);
+    this._drawSolids(ctx, stage.solids, biome, camX, camY, viewW, viewH, stage.worldH);
     this._drawBridges(ctx, stage.bridges);
     this._drawSpikes(ctx, stage.spikes);
 
@@ -305,15 +315,33 @@ export class CryptRenderer {
     }
   }
 
-  _drawSolids(ctx, solids, biome) {
+  _drawSolids(ctx, solids, biome, camX = 0, camY = 0, viewW = 1280, viewH = 720, worldH = 760) {
+    const viewBottom = camY + viewH + 80;
+    if (viewBottom > worldH - 24) {
+      ctx.fillStyle = biome.stoneDark;
+      ctx.fillRect(camX - 80, worldH - 24, viewW + 160, viewBottom - (worldH - 24));
+    }
+    if (camX < 0) {
+      const wallX = camX - 60;
+      const wallW = -wallX + 2;
+      const wallTop = Math.min(0, camY - 40);
+      const wallH = Math.max(worldH, viewBottom) - wallTop;
+      ctx.fillStyle = biome.stoneDark;
+      ctx.fillRect(wallX, wallTop, wallW, wallH);
+      ctx.fillStyle = biome.stoneMid;
+      ctx.fillRect(-10, wallTop, 10, wallH);
+      ctx.fillStyle = biome.stoneRim;
+      ctx.fillRect(-3, wallTop, 3, wallH);
+    }
     for (const s of solids) {
       if (s.x < -50 || s.w < 10) continue;
+      const drawH = s.y + s.h >= worldH - 28 ? Math.max(s.h, viewBottom - s.y) : s.h;
       ctx.fillStyle = biome.stoneDark;
-      ctx.fillRect(s.x, s.y, s.w, s.h);
+      ctx.fillRect(s.x, s.y, s.w, drawH);
 
       // Textured brick bands near top edge
       ctx.fillStyle = biome.stoneMid;
-      ctx.fillRect(s.x, s.y, s.w, Math.min(26, s.h));
+      ctx.fillRect(s.x, s.y, s.w, Math.min(26, drawH));
 
       // Top rim moonlit highlight
       ctx.fillStyle = biome.stoneRim;

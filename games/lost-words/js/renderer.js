@@ -188,36 +188,47 @@ export class JournalRenderer {
     return null;
   }
 
+  _getSafeInsets() {
+    const gp = typeof window !== 'undefined' ? window.GamesParkLandscape : null;
+    if (gp && typeof gp.getSafePlayInsets === 'function') {
+      return gp.getSafePlayInsets();
+    }
+    return { top: 0, bottom: 0, left: 0, right: 0 };
+  }
+
   _updateCamera(state) {
     const w = this.width;
     const h = this.height;
+    const insets = this._getSafeInsets();
     const scaleByH = h / WORLD_H;
-    const scaleByW = w / 550; // Guarantee at least ~550 world px visible on narrow mobile portrait
+    const scaleByW = w / 550;
     const scale = w < h ? Math.min(scaleByH, Math.max(0.68, scaleByW)) : scaleByH;
     this.viewScale = Math.max(0.45, Math.min(1.45, scale));
 
     const visW = w / this.viewScale;
-    const visH = h / this.viewScale;
+    const leftLeadWorld = insets.left > 0
+      ? Math.max(0, Math.round((insets.left + 32) / this.viewScale - 115))
+      : 0;
+    const minCamX = -leftLeadWorld;
 
-    // Smooth camera tracking around Izzy with subtle forward look-ahead
     const p = state.player;
     const desiredCamX = p.x + p.w * 0.5 + p.facing * 75 - visW * 0.45;
     const maxCamX = Math.max(0, WORLD_W - visW);
-    const clampedTarget = Math.max(0, Math.min(maxCamX, desiredCamX));
+    const clampedTarget = Math.max(minCamX, Math.min(maxCamX, desiredCamX));
 
     if (state.status === 'ready') {
-      state.camera.x = Math.max(0, Math.min(maxCamX, 0));
+      state.camera.x = Math.max(minCamX, Math.min(maxCamX, minCamX));
     } else {
       state.camera.x += (clampedTarget - state.camera.x) * 0.12;
-      state.camera.x = Math.max(0, Math.min(maxCamX, state.camera.x));
+      state.camera.x = Math.max(minCamX, Math.min(maxCamX, state.camera.x));
     }
 
     const shakeAmt = state.camera.shake > 0 ? Math.sin(state.elapsedSec * 72) * state.camera.shake * 14 : 0;
     this.camX = state.camera.x + shakeAmt;
-    // Center world horizontally if wider than WORLD_W, anchor vertically nicely
     this.offsetX = visW > WORLD_W ? (w - WORLD_W * this.viewScale) * 0.5 : -this.camX * this.viewScale;
     const extraH = h - WORLD_H * this.viewScale;
-    this.offsetY = extraH > 0 ? extraH * 0.52 : extraH;
+    const liftPx = insets.bottom > 0 ? Math.min(insets.bottom * 0.65, h * 0.22) : 0;
+    this.offsetY = (extraH > 0 ? extraH * 0.52 : extraH) - liftPx;
   }
 
   worldToScreen(wx, wy) {

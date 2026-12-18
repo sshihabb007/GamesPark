@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: huntdown-cyber
 const CACHE_PREFIX = 'gamespark-pwa-huntdown-cyber-';
-const CACHE_NAME = 'gamespark-pwa-huntdown-cyber-v3';
+const CACHE_NAME = 'gamespark-pwa-huntdown-cyber-v4';
 
 const PRECACHE_ASSETS = [
   './',

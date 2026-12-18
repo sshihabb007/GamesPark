@@ -164,19 +164,42 @@
       readyFlapTimer: 0.4
     };
 
+    function getSafeInsets() {
+      var gp = typeof window !== 'undefined' ? window.GamesParkLandscape : null;
+      if (gp && typeof gp.getSafePlayInsets === 'function') {
+        return gp.getSafePlayInsets();
+      }
+      return { top: 0, bottom: 0, left: 0, right: 0 };
+    }
+
     function getBaseBirdX() {
-      return clamp(state.viewW * 0.255, 132, 265);
+      var insets = getSafeInsets();
+      var base = clamp(state.viewW * 0.255, 132, 265);
+      if (insets.left > 0) {
+        var minSafeX = (insets.left + 44) / Math.max(0.35, state.scale || 1);
+        return clamp(Math.max(base + 65, minSafeX), 180, state.viewW * 0.42);
+      }
+      return base;
     }
 
     function setViewport(cssW, cssH) {
       var w = Math.max(320, cssW || 1280);
       var h = Math.max(300, cssH || 800);
+      var insets = getSafeInsets();
       state.cssW = w;
       state.cssH = h;
-      state.scale = Math.min(w / MIN_WORLD_W, h / WORLD_H);
+      var liftPx = insets.bottom > 0 ? Math.min(insets.bottom * 0.72, h * 0.26) : 0;
+      var availH = Math.max(200, h - liftPx);
+      state.scale = Math.min(w / MIN_WORLD_W, availH / WORLD_H);
       state.viewW = w / state.scale;
       state.viewH = h / state.scale;
-      state.bandTop = (state.viewH - WORLD_H) * 0.5;
+      if (insets.bottom > 0) {
+        var topPadWorld = insets.top > 0 ? Math.min(22, (insets.top * 0.35) / state.scale) : 0;
+        var availWorldH = availH / state.scale;
+        state.bandTop = Math.max(topPadWorld, (availWorldH - WORLD_H) * 0.5);
+      } else {
+        state.bandTop = (state.viewH - WORLD_H) * 0.5;
+      }
       if (state.status === 'ready') {
         state.bird.x = getBaseBirdX();
       }

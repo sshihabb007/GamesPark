@@ -33,9 +33,15 @@ export class LanternRenderer {
     const ctx = this.ctx;
     const W = this.viewW;
     const H = this.viewH;
+    const insets = window.GamesParkLandscape && typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+      ? window.GamesParkLandscape.getSafePlayInsets()
+      : { top: 0, bottom: 0, left: 0, right: 0 };
     const scale = Math.max(H / 540, W / 1180);
     const camW = W / scale;
-    const worldOffsetY = H - 540 * scale;
+    const liftY = insets.bottom > 0 ? Math.round(insets.bottom * 0.74) : 0;
+    const worldOffsetY = H - liftY - 540 * scale;
+    const bottomWorldY = (H - worldOffsetY) / scale + 60;
+    const minCamX = insets.left > 0 ? -Math.round(((insets.left + 24) / scale) * 0.65) : 0;
 
     // Deep atmospheric slate-indigo hull background (matching frame_7_12.png!)
     const bg = ctx.createLinearGradient(0, 0, 0, H);
@@ -51,7 +57,7 @@ export class LanternRenderer {
     ctx.translate(sx, worldOffsetY + sy);
     ctx.scale(scale, scale);
 
-    const camX = Math.max(0, Math.min(Math.max(0, S.deck.width - camW), S.player.x - camW * 0.36));
+    const camX = Math.max(minCamX, Math.min(Math.max(minCamX, S.deck.width - camW), S.player.x - camW * 0.36));
 
     // Towering ship corridor walls, vertical steel pipes & giant pantry shelves
     this._drawCorridorBackdrop(ctx, camX, camW, S);
@@ -60,7 +66,7 @@ export class LanternRenderer {
     ctx.translate(-camX, 0);
 
     // Creaking wooden floorboards
-    this._drawWoodFloor(ctx, camX, camW);
+    this._drawWoodFloor(ctx, camX, camW, bottomWorldY);
 
     // Giant Eye-Carved Escape Door (directly inspired by frame_7_12.png!)
     this._drawEyeDoor(ctx, S.deck.width - 115, 472, S.doorOpen, S.elapsed);
@@ -286,18 +292,20 @@ export class LanternRenderer {
     }
   }
 
-  _drawWoodFloor(ctx, camX, camW) {
+  _drawWoodFloor(ctx, camX, camW, bottomWorldY = 562) {
+    const floorH = Math.max(90, bottomWorldY - 472);
     ctx.fillStyle = '#181c29';
-    ctx.fillRect(camX - 40, 472, camW + 80, 90);
+    ctx.fillRect(camX - 40, 472, camW + 80, floorH);
     ctx.fillStyle = '#2c3448';
     ctx.fillRect(camX - 40, 472, camW + 80, 7);
     ctx.strokeStyle = '#0c0f18';
     ctx.lineWidth = 2;
     const startX = Math.floor(camX / 96) * 96;
+    const plankBottomY = Math.max(540, bottomWorldY);
     for (let x = startX; x < camX + camW + 96; x += 96) {
       ctx.beginPath();
       ctx.moveTo(x, 472);
-      ctx.lineTo(x - 18, 540);
+      ctx.lineTo(x - 18, plankBottomY);
       ctx.stroke();
     }
   }

@@ -499,6 +499,16 @@ body {
   color: var(--primary-color);
 }
 
+.haptics-btn[aria-pressed="true"] {
+  border-color: var(--accent-border);
+  color: var(--blue-fg);
+}
+
+.haptics-btn.is-haptics-off {
+  color: var(--text-muted);
+  opacity: 0.78;
+}
+
 /* ==========================================================================
    Main Container & Compact v5 Intro Strip
    ========================================================================== */
@@ -2096,6 +2106,16 @@ body:has(#theatre-modal:not([hidden])) .hub-dev-watermark {
   color: #FFFFFF;
 }
 
+.tbar-btn--haptics[aria-pressed="true"] {
+  border-color: rgba(59, 130, 246, 0.48);
+  color: #93C5FD;
+}
+
+.tbar-btn--haptics.is-haptics-off {
+  color: #94A3B8;
+  opacity: 0.8;
+}
+
 .tbar-btn--collapse {
   min-width: 34px;
   padding: 6px 9px;
@@ -3113,7 +3133,8 @@ body:has(#theatre-modal:not([hidden])) .hub-dev-watermark {
     font-size: 0.78rem;
   }
 
-  .tbar-install-label {
+  .tbar-install-label,
+  .tbar-haptics-label {
     display: none;
   }
 

@@ -14,9 +14,18 @@ export class ComicRenderer {
     this.cssH = 540;
     this.dpr = 1;
     this.scale = 1;
+    this.offsetX = 0;
     this.offsetY = 0;
     this.viewWidth = 960;
     this.viewHeight = LOGICAL_H;
+  }
+
+  _getSafeInsets() {
+    const gp = window.GamesParkLandscape;
+    if (gp && typeof gp.getSafePlayInsets === 'function') {
+      return gp.getSafePlayInsets();
+    }
+    return { top: 0, bottom: 0, left: 0, right: 0 };
   }
 
   resize(cssW, cssH) {
@@ -26,18 +35,23 @@ export class ComicRenderer {
     this.canvas.width = Math.round(this.cssW * this.dpr);
     this.canvas.height = Math.round(this.cssH * this.dpr);
 
+    const insets = this._getSafeInsets();
     const aspect = this.cssW / this.cssH;
     if (aspect >= 1.15) {
       this.scale = this.cssH / LOGICAL_H;
       this.viewWidth = this.cssW / this.scale;
       this.viewHeight = LOGICAL_H;
-      this.offsetY = 0;
+      const liftPx = insets.bottom > 0 ? Math.min(insets.bottom * 0.70, this.cssH * 0.25) : 0;
+      this.offsetY = liftPx > 0 ? -Math.round(liftPx / this.scale) : 0;
+      this.offsetX = insets.left > 0
+        ? Math.max(0, Math.round((insets.left + 32) / this.scale - 210))
+        : 0;
     } else {
-      // Portrait Tablet / Mobile: keep wide horizontal sightline & frame warehouse cleanly above touch pad
       this.scale = this.cssW / 560;
       this.viewWidth = 560;
       this.viewHeight = this.cssH / this.scale;
       this.offsetY = Math.round((this.viewHeight - LOGICAL_H) * 0.42);
+      this.offsetX = 0;
     }
   }
 
@@ -54,22 +68,29 @@ export class ComicRenderer {
       localX = clientX - rect.left;
       localY = clientY - rect.top;
     }
-    const sx = localX / this.scale;
+    const sx = localX / this.scale - this.offsetX;
     const sy = localY / this.scale - this.offsetY;
     return { x: sx, y: sy };
   }
 
   render(S) {
     S.viewWidth = this.viewWidth;
+    const insets = this._getSafeInsets();
+    if (this.cssW / this.cssH >= 1.15) {
+      const liftPx = insets.bottom > 0 ? Math.min(insets.bottom * 0.70, this.cssH * 0.25) : 0;
+      this.offsetY = liftPx > 0 ? -Math.round(liftPx / this.scale) : 0;
+      this.offsetX = insets.left > 0
+        ? Math.max(0, Math.round((insets.left + 32) / this.scale - 210))
+        : 0;
+    }
     const ctx = this.ctx;
     ctx.save();
     ctx.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, 0, 0);
 
-    // Fill outer extended portrait margins (industrial dark ceiling & basement sub-deck)
     ctx.fillStyle = '#12161f';
     ctx.fillRect(0, 0, this.viewWidth, this.viewHeight);
 
-    ctx.translate(Math.round(S.shakeX), Math.round(this.offsetY + S.shakeY));
+    ctx.translate(Math.round(this.offsetX + S.shakeX), Math.round(this.offsetY + S.shakeY));
 
     const camX = S.cameraX;
     const vw = this.viewWidth;
@@ -96,16 +117,17 @@ export class ComicRenderer {
 
   drawWarehouseBackdrop(ctx, S, camX, vw) {
     const def = S.stage.def;
-    const topY = -this.offsetY - 20;
-    const fullH = this.viewHeight + 40;
+    const topY = Math.min(0, -this.offsetY) - 20;
+    const fullH = this.viewHeight + Math.abs(this.offsetY) + 60;
+    const leftX = -this.offsetX - 24;
+    const fullW = vw + this.offsetX + 48;
 
-    // Deep charcoal-umber brick interior wall
     const wallGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
     wallGrad.addColorStop(0, '#141821');
     wallGrad.addColorStop(0.5, def.wallTint);
     wallGrad.addColorStop(1, '#151922');
     ctx.fillStyle = wallGrad;
-    ctx.fillRect(0, topY, vw, fullH);
+    ctx.fillRect(leftX, topY, fullW, fullH);
 
     // Subtle parallax brick masonry texture
     const brickParallax = camX * 0.45;
@@ -441,27 +463,26 @@ export class ComicRenderer {
   }
 
   drawWarehouseFloor(ctx, S, camX, vw) {
-    const floorH = Math.max(84, this.viewHeight - GROUND_Y + 40);
+    const floorH = Math.max(84, this.viewHeight - this.offsetY - GROUND_Y + 40);
+    const leftX = -this.offsetX - 24;
+    const fullW = vw + this.offsetX + 48;
     ctx.save();
 
-    // Heavy industrial steel deck
     ctx.fillStyle = '#252b36';
-    ctx.fillRect(0, GROUND_Y, vw, floorH);
+    ctx.fillRect(leftX, GROUND_Y, fullW, floorH);
 
-    // Top treadplate lip
     ctx.fillStyle = '#4e586b';
-    ctx.fillRect(0, GROUND_Y, vw, 11);
+    ctx.fillRect(leftX, GROUND_Y, fullW, 11);
 
-    // Hazard stripe band along steel sub-beam
     ctx.fillStyle = '#1a1f28';
-    ctx.fillRect(0, GROUND_Y + 11, vw, 16);
+    ctx.fillRect(leftX, GROUND_Y + 11, fullW, 16);
     ctx.save();
     ctx.beginPath();
-    ctx.rect(0, GROUND_Y + 11, vw, 16);
+    ctx.rect(leftX, GROUND_Y + 11, fullW, 16);
     ctx.clip();
     const stripeShift = -(camX % 36);
     ctx.fillStyle = '#d49a2a';
-    for (let sx = stripeShift - 36; sx < vw + 48; sx += 36) {
+    for (let sx = stripeShift - Math.ceil(this.offsetX / 36) * 36 - 36; sx < vw + 48; sx += 36) {
       ctx.beginPath();
       ctx.moveTo(sx, GROUND_Y + 27);
       ctx.lineTo(sx + 14, GROUND_Y + 11);
@@ -472,20 +493,18 @@ export class ComicRenderer {
     }
     ctx.restore();
 
-    // Comic ink seams & rivets
     ctx.strokeStyle = INK;
     ctx.lineWidth = 3.2;
     ctx.beginPath();
-    ctx.moveTo(0, GROUND_Y);
-    ctx.lineTo(vw, GROUND_Y);
-    ctx.moveTo(0, GROUND_Y + 11);
-    ctx.lineTo(vw, GROUND_Y + 11);
-    ctx.moveTo(0, GROUND_Y + 27);
-    ctx.lineTo(vw, GROUND_Y + 27);
+    ctx.moveTo(leftX, GROUND_Y);
+    ctx.lineTo(leftX + fullW, GROUND_Y);
+    ctx.moveTo(leftX, GROUND_Y + 11);
+    ctx.lineTo(leftX + fullW, GROUND_Y + 11);
+    ctx.moveTo(leftX, GROUND_Y + 27);
+    ctx.lineTo(leftX + fullW, GROUND_Y + 27);
     ctx.stroke();
 
-    // Sub-floor vertical structural panels + riveted X-bracing
-    const panelStart = -(camX % 120);
+    const panelStart = -(camX % 120) - Math.ceil(this.offsetX / 120) * 120;
     ctx.strokeStyle = '#10141c';
     ctx.lineWidth = 2.5;
     for (let px = panelStart; px < vw + 120; px += 120) {

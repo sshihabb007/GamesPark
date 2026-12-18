@@ -113,12 +113,16 @@ export class UnrulyRenderer {
     this.canvas.width = Math.round(this.cssWidth * this.dpr);
     this.canvas.height = Math.round(this.cssHeight * this.dpr);
 
+    const insets = window.GamesParkLandscape && typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+      ? window.GamesParkLandscape.getSafePlayInsets()
+      : { top: 0, bottom: 0, left: 0, right: 0 };
+
     if (this.cssWidth >= this.cssHeight) {
       // Landscape: crisp 540px vertical reference frame
       this.scale = this.cssHeight / 540;
       this.viewW = this.cssWidth / this.scale;
       this.viewH = 540;
-      this.worldOffsetY = 0;
+      this.worldOffsetY = insets.bottom > 0 ? -Math.round((insets.bottom * 0.56) / this.scale) : 0;
     } else {
       // Portrait (e.g. 390x844, 820x1180): keep comfortable horizontal sightline!
       this.scale = Math.min(this.cssHeight / 540, this.cssWidth / 560);
@@ -138,6 +142,14 @@ export class UnrulyRenderer {
     ctx.save();
     ctx.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, 0, 0);
 
+    const insets = window.GamesParkLandscape && typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+      ? window.GamesParkLandscape.getSafePlayInsets()
+      : { top: 0, bottom: 0, left: 0, right: 0 };
+    if (this.cssWidth >= this.cssHeight) {
+      this.worldOffsetY = insets.bottom > 0 ? -Math.round((insets.bottom * 0.56) / this.scale) : 0;
+    }
+    const leftLeadWorld = insets.left > 0 ? Math.round(((insets.left + 20) / this.scale) * 0.55) : 0;
+
     // Responsive camera adjustment for narrow or ultra-wide viewports
     let camX = engine.camera.x;
     if (this.viewW < 920) {
@@ -150,13 +162,18 @@ export class UnrulyRenderer {
         );
       } else {
         const desired = engine.hero.x - this.viewW * 0.34;
-        camX = Math.max(0, Math.min(engine.stage.length - this.viewW, desired));
+        camX = Math.max(-leftLeadWorld, Math.min(engine.stage.length - this.viewW, desired));
       }
-    } else {
+    } else if (engine.bossArenaLocked) {
       camX = Math.max(0, Math.min(Math.max(0, engine.stage.length - this.viewW), camX));
+    } else {
+      const shifted = camX - (leftLeadWorld > 0 ? leftLeadWorld * Math.max(0, 1 - Math.max(0, camX) / 260) : 0);
+      camX = Math.max(-leftLeadWorld, Math.min(Math.max(-leftLeadWorld, engine.stage.length - this.viewW), shifted));
     }
 
     const camY = engine.camera.y - this.worldOffsetY;
+    const bottomWorldY = camY + this.viewH + 80;
+    const minWorldX = Math.min(0, camX) - 60;
     const shakeX = engine.shakeX;
     const shakeY = engine.shakeY;
 
@@ -174,7 +191,7 @@ export class UnrulyRenderer {
     ctx.translate(-camX + shakeX, -camY + shakeY);
 
     this._drawBackgroundProps(ctx, engine, theme, t);
-    this._drawPlatforms(ctx, engine, theme, t);
+    this._drawPlatforms(ctx, engine, theme, t, bottomWorldY, minWorldX);
     this._drawBossBarrier(ctx, engine, t);
     this._drawCheckpoints(ctx, engine, t);
     this._drawShrines(ctx, engine, t);
@@ -612,10 +629,10 @@ export class UnrulyRenderer {
     ctx.restore();
   }
 
-  _drawPlatforms(ctx, engine, theme, t) {
+  _drawPlatforms(ctx, engine, theme, t, bottomWorldY = 660, minWorldX = 0) {
     for (const p of engine.stage.platforms) {
       if (p.type === 'cliff' || p.type === 'shrineFloor') {
-        this._drawCliffPlatform(ctx, p, theme);
+        this._drawCliffPlatform(ctx, p, theme, bottomWorldY, minWorldX);
       } else if (p.type === 'trestle') {
         this._drawBambooTrestle(ctx, p, t);
       } else if (p.type === 'pagoda') {
@@ -626,44 +643,47 @@ export class UnrulyRenderer {
     }
   }
 
-  _drawCliffPlatform(ctx, p, theme) {
+  _drawCliffPlatform(ctx, p, theme, bottomWorldY = 660, minWorldX = 0) {
     ctx.save();
+    const drawX = p.x <= 20 && minWorldX < p.x ? minWorldX : p.x;
+    const drawW = p.w + (p.x - drawX);
+    const drawH = Math.max(p.h, bottomWorldY - p.y);
     // Rugged silhouette rock body
-    const bodyGrad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + 180);
+    const bodyGrad = ctx.createLinearGradient(drawX, p.y, drawX, p.y + Math.max(180, drawH));
     bodyGrad.addColorStop(0, '#4a2114');
     bodyGrad.addColorStop(0.28, theme.cliffBody);
     bodyGrad.addColorStop(1, theme.cliffShade);
     ctx.fillStyle = bodyGrad;
 
     ctx.beginPath();
-    ctx.moveTo(p.x - 4, p.y + 10);
-    ctx.lineTo(p.x + 8, p.y);
-    ctx.lineTo(p.x + p.w - 8, p.y);
-    ctx.lineTo(p.x + p.w + 4, p.y + 12);
-    ctx.lineTo(p.x + p.w - 10, p.y + p.h);
-    ctx.lineTo(p.x + 10, p.y + p.h);
+    ctx.moveTo(drawX - 4, p.y + 10);
+    ctx.lineTo(drawX + 8, p.y);
+    ctx.lineTo(drawX + drawW - 8, p.y);
+    ctx.lineTo(drawX + drawW + 4, p.y + 12);
+    ctx.lineTo(drawX + drawW - 10, p.y + drawH);
+    ctx.lineTo(drawX + 10, p.y + drawH);
     ctx.closePath();
     ctx.fill();
 
     // Sunlit golden-ochre earthen/stone top rim (matching Frames 1 & 2 sunlit cliff crust!)
-    const rimGrad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + 16);
+    const rimGrad = ctx.createLinearGradient(drawX, p.y, drawX, p.y + 16);
     rimGrad.addColorStop(0, theme.cliffTop);
     rimGrad.addColorStop(0.65, '#c46c31');
     rimGrad.addColorStop(1, 'rgba(60, 22, 12, 0)');
     ctx.fillStyle = rimGrad;
-    ctx.fillRect(p.x + 4, p.y, p.w - 8, 15);
+    ctx.fillRect(drawX + 4, p.y, drawW - 8, 15);
 
     // Carved stone inlay for Boss Shrine floor
     if (p.type === 'shrineFloor') {
       ctx.strokeStyle = 'rgba(255, 198, 92, 0.45)';
       ctx.lineWidth = 2;
-      for (let x = p.x + 20; x < p.x + p.w - 20; x += 56) {
+      for (let x = drawX + 20; x < drawX + drawW - 20; x += 56) {
         ctx.strokeRect(x, p.y + 6, 44, 14);
       }
     } else {
       // Painterly timber edge & mossy pebbles along cliff top
       ctx.fillStyle = '#29110a';
-      for (let x = p.x + 16; x < p.x + p.w - 20; x += 48) {
+      for (let x = drawX + 16; x < drawX + drawW - 20; x += 48) {
         ctx.beginPath();
         ctx.ellipse(x, p.y + 4, 8, 3, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -671,7 +691,7 @@ export class UnrulyRenderer {
       // Subtle hanging dark vines/roots off cliff edges
       ctx.strokeStyle = '#1b0b06';
       ctx.lineWidth = 2.4;
-      for (let x = p.x + 28; x < p.x + p.w - 24; x += 92) {
+      for (let x = drawX + 28; x < drawX + drawW - 24; x += 92) {
         ctx.beginPath();
         ctx.moveTo(x, p.y + 10);
         ctx.quadraticCurveTo(x + 6, p.y + 34, x - 3, p.y + 52);

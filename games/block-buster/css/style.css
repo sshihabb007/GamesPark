@@ -1692,3 +1692,9 @@ h1, h2, h3, p {
     min-height: 50px;
   }
 }
+
+@media (max-width: 420px) {
+  .bb-hud-right {
+    gap: 4px;
+  }
+}

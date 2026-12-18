@@ -1163,3 +1163,38 @@ html.gp-landscape-rotated .toast-banner {
   top: 48px;
   max-width: calc(100% - 24px);
 }
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-plate {
+  min-width: 124px;
+  padding: 3px 7px;
+  gap: 2px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-chip {
+  padding: 3px 6px;
+  font-size: 10.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls {
+  padding:
+    0
+    var(--gp-pad-right, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 12px))
+    var(--gp-pad-bottom, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 10px))
+    var(--gp-pad-left, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 12px));
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-left:has(.gp-circle-dpad) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-right {
+  column-gap: 10px;
+  row-gap: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-right .touch-special {
+  margin-right: 16px;
+}

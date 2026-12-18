@@ -89,6 +89,9 @@ export function createRenderer(canvas) {
   }
 
   function getCameraMetrics() {
+    const insets = window.GamesParkLandscape && typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+      ? window.GamesParkLandscape.getSafePlayInsets()
+      : { top: 0, bottom: 0, left: 0, right: 0 };
     const isPortrait = cssH > cssW * 1.15;
     let scale = clamp(cssH / 520, 0.62, 1.32);
     if (isPortrait) {
@@ -96,9 +99,15 @@ export function createRenderer(canvas) {
     } else if (cssW < 680) {
       scale = clamp(Math.min(scale, cssW / 660), 0.58, 1.1);
     }
-    const groundScreenY = isPortrait ? cssH * 0.66 : cssH < 460 ? cssH * 0.74 : cssH * 0.72;
+    const groundScreenY = isPortrait
+      ? cssH * 0.66
+      : insets.bottom > 0
+        ? (cssH <= 520 ? Math.min(cssH * 0.64, cssH - insets.bottom * 1.02) : Math.min(cssH * 0.72, cssH - insets.bottom * 1.08))
+        : cssH < 460
+          ? cssH * 0.74
+          : cssH * 0.72;
     const viewWorldWidth = cssW / scale;
-    return { scale, groundScreenY, viewWorldWidth, isPortrait };
+    return { scale, groundScreenY, viewWorldWidth, isPortrait, insets };
   }
 
   function drawStoneWallAndArchitecture(state, zone, pal, cam, metrics) {
@@ -530,7 +539,8 @@ export function createRenderer(canvas) {
       const cnt = Math.ceil(cssW / bw) + 3;
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
       ctx.lineWidth = 1.2 * scale;
-      for (let r = 0; r < 6; r++) {
+      const subRows = Math.max(6, Math.ceil((cssH - subY) / bh) + 1);
+      for (let r = 0; r < subRows; r++) {
         const y = subY + r * bh;
         if (y > cssH) break;
         const off = (r % 2) * (bw * 0.5);
@@ -1610,7 +1620,12 @@ export function createRenderer(canvas) {
     ctx.fillRect(0, 0, cssW, cssH);
     ctx.translate(shakeX, shakeY);
 
-    const cam = { x: state.cameraX };
+    const leftLeadWorld = metrics.insets && metrics.insets.left > 0
+      ? Math.round((metrics.insets.left * 0.45) / metrics.scale)
+      : 0;
+    const cam = {
+      x: state.cameraX - (leftLeadWorld > 0 ? leftLeadWorld * Math.max(0, 1 - Math.max(0, state.cameraX) / 220) : 0),
+    };
 
     drawStoneWallAndArchitecture(state, zone, pal, cam, metrics);
     drawCheckeredFloor(state, zone, pal, cam, metrics);

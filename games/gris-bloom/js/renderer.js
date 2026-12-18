@@ -248,29 +248,39 @@ export class GrisRenderer {
     const visWorldW = W / scale;
     const visWorldH = H / scale;
 
+    const insets =
+      typeof window !== 'undefined' &&
+      window.GamesParkLandscape &&
+      typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+        ? window.GamesParkLandscape.getSafePlayInsets()
+        : { top: 0, bottom: 0, left: 0, right: 0 };
+    const leftLead = insets.left > 0 ? Math.min(visWorldW * 0.2, (insets.left * 0.85) / scale) : 0;
+    const bottomLift = insets.bottom > 0 ? (insets.bottom * 0.65) / scale : 0;
+
     // Gentle drift showcase pan on ready screen, or smooth player tracking during play
     let camX;
     let camY;
     if (state.titleShowcase && state.status === 'ready') {
-      camX = 65 + Math.sin(t * 0.16) * 55;
-      camY = Math.max(-40, WORLD_HEIGHT - visWorldH - 22);
+      camX = 65 - leftLead * 0.35 + Math.sin(t * 0.16) * 55;
+      camY = Math.max(-40, WORLD_HEIGHT - visWorldH - 22) + bottomLift * 0.6;
       state.cameraX = camX;
       state.cameraY = camY;
     } else {
       const targetX = state.player.x + state.player.w * 0.5 - visWorldW * 0.42 + state.player.facing * 45;
-      const clampedX = Math.max(0, Math.min(Math.max(0, ch.width - visWorldW), targetX));
-      if (Math.abs(clampedX - state.cameraX) > 420) {
+      const clampedX = Math.max(-leftLead, Math.min(Math.max(0, ch.width - visWorldW), targetX));
+      if (t < 0.08 || Math.abs(clampedX - state.cameraX) > 420) {
         state.cameraX = clampedX;
       } else {
         state.cameraX += (clampedX - state.cameraX) * 0.14;
       }
       camX = state.cameraX;
 
-      const desiredY = state.player.y - visWorldH * 0.56;
-      const maxCamY = Math.max(0, WORLD_HEIGHT - visWorldH + 34);
+      const yBias = insets.bottom > 0 ? 0.5 : 0.56;
+      const desiredY = state.player.y - visWorldH * yBias;
+      const maxCamY = Math.max(0, WORLD_HEIGHT - visWorldH + 34) + bottomLift;
       const minCamY = -48;
       const clampedY = Math.max(minCamY, Math.min(maxCamY, desiredY));
-      if (Math.abs(clampedY - state.cameraY) > 260) {
+      if (t < 0.08 || Math.abs(clampedY - state.cameraY) > 260) {
         state.cameraY = clampedY;
       } else {
         state.cameraY += (clampedY - state.cameraY) * 0.12;
@@ -312,7 +322,7 @@ export class GrisRenderer {
     this._drawSanctuaryAltar(ctx, ch.altar, ch.targetBloom, pal, t);
 
     // 10. Playfield Platforms, Organic Ink Terrain & Watercolor Rim-Bleed
-    this._drawPlatforms(ctx, ch.platforms, pal, camX, visWorldW);
+    this._drawPlatforms(ctx, ch.platforms, pal, camX, visWorldW, camY, visWorldH);
 
     // 11. Cracked Stone Floors (smashable with Heavy Stone Block!)
     this._drawCrackedFloors(ctx, ch.crackedFloors, pal, t);
@@ -854,8 +864,9 @@ export class GrisRenderer {
     ctx.restore();
   }
 
-  _drawPlatforms(ctx, platforms, pal, camX, visWorldW) {
+  _drawPlatforms(ctx, platforms, pal, camX, visWorldW, camY = 0, visWorldH = 740) {
     ctx.save();
+    const viewBottom = camY + visWorldH + 100;
     for (const p of platforms) {
       if (p.x + p.w < camX - 120 || p.x > camX + visWorldW + 120) continue;
 
@@ -876,15 +887,20 @@ export class GrisRenderer {
         continue;
       }
 
+      const isGround = p.y + p.h >= WORLD_HEIGHT - 80 && (p.kind === 'terrain' || p.kind === 'sanctuary' || p.kind === 'ruin');
+      const drawX = isGround && p.x <= 8 && camX < 0 ? Math.min(p.x, camX - 60) : p.x;
+      const drawW = p.w + (p.x - drawX);
+      const drawH = isGround ? Math.max(p.h, viewBottom - p.y) : p.h;
+
       // Watercolor pigment rim-bleed along the upper contour (Frame 1)
-      const rim = ctx.createLinearGradient(p.x, p.y - 6, p.x, p.y + 24);
+      const rim = ctx.createLinearGradient(drawX, p.y - 6, drawX, p.y + 24);
       rim.addColorStop(0, rgba(pal.rimBleed, 0.65));
       rim.addColorStop(1, rgba(pal.rimBleed, 0));
       ctx.fillStyle = rim;
-      ctx.fillRect(p.x - 4, p.y - 4, p.w + 8, 22);
+      ctx.fillRect(drawX - 4, p.y - 4, drawW + 8, 22);
 
       // Deep charcoal-ink body
-      const bodyGrad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + Math.min(220, p.h));
+      const bodyGrad = ctx.createLinearGradient(drawX, p.y, drawX, p.y + Math.min(220, drawH));
       bodyGrad.addColorStop(0, rgba(pal.inkDark, 0.96));
       bodyGrad.addColorStop(1, rgba(pal.inkDark, 1));
       ctx.fillStyle = bodyGrad;
@@ -892,16 +908,16 @@ export class GrisRenderer {
       if (p.kind === 'terrain' || p.kind === 'sanctuary') {
         // Gently sculpted organic ink terrain silhouette on top edges
         ctx.beginPath();
-        ctx.moveTo(p.x, p.y + p.h);
-        ctx.lineTo(p.x, p.y + 4);
-        ctx.quadraticCurveTo(p.x + 12, p.y, p.x + 26, p.y);
-        ctx.lineTo(p.x + p.w - 26, p.y);
-        ctx.quadraticCurveTo(p.x + p.w - 12, p.y, p.x + p.w, p.y + 4);
-        ctx.lineTo(p.x + p.w, p.y + p.h);
+        ctx.moveTo(drawX, p.y + drawH);
+        ctx.lineTo(drawX, p.y + 4);
+        ctx.quadraticCurveTo(drawX + 12, p.y, drawX + 26, p.y);
+        ctx.lineTo(drawX + drawW - 26, p.y);
+        ctx.quadraticCurveTo(drawX + drawW - 12, p.y, drawX + drawW, p.y + 4);
+        ctx.lineTo(drawX + drawW, p.y + drawH);
         ctx.closePath();
         ctx.fill();
       } else {
-        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillRect(drawX, p.y, drawW, drawH);
       }
 
       // Fine architectural stone hairline details

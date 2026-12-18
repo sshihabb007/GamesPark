@@ -957,18 +957,42 @@ html.gp-landscape-active #touch-controls .touch-right .touch-slam {
   margin-bottom: 10px;
 }
 
+html.gp-landscape-active[data-gp-form="phone"] .hud-actions {
+  gap: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-btn--hub {
+  width: auto;
+  padding: 0 9px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-right {
+  gap: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-right .touch-slam {
+  margin-bottom: 8px;
+}
+
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-btn {
-  width: 56px;
-  height: 56px;
-  min-width: 56px;
-  min-height: 56px;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-btn.touch-float {
-  width: 66px;
-  height: 66px;
-  min-width: 66px;
-  min-height: 66px;
+  width: 62px;
+  height: 62px;
+  min-width: 62px;
+  min-height: 62px;
 }
 
 html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-left {

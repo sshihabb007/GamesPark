@@ -28,14 +28,14 @@ flowchart TD
     CAT["js/catalog.js\n(30-Game Registry & Progress Readers)"]
     VAULT["js/save-vault.js\n(Merge Engine, Backup Export/Import)"]
     PWAJS["js/pwa-install.js\n(Shared SW Registrar & Install Modal)"]
-    HUBSW["sw.js\n(gamespark-hub-static-v3.2.0)\nBypasses ./games/* & .apk"]
+    HUBSW["sw.js\n(gamespark-hub-static-v3.3.0)\nBypasses ./games/* & .apk"]
   end
 
   subgraph GAMES["30 Standalone Game PWAs (Scope: ./games/{slug}/)"]
     IFRAME["#theatre-iframe OR Direct Full Tab / Home-Screen PWA"]
     GENGINE["games/{slug}/js/engine.js + renderer.js + audio.js\n(60 Hz Fixed-Step Canvas2D + Multi-Touch)"]
     GSTORE["games/{slug}/js/storage.js\n(4-Layer Persistence Helper)"]
-    GSW["games/{slug}/sw.js\n(gamespark-pwa-{slug}-v3)"]
+    GSW["games/{slug}/sw.js\n(gamespark-pwa-{slug}-v4)"]
   end
 
   subgraph PERSIST["4-Layer Persistence Backends"]
@@ -82,18 +82,18 @@ GamesPark/
 │       └── release.yml               # Tag-triggered CI: syntax/manifest check, web zip, SHA-256, GitHub Release
 ├── index.html                        # Semantic 30-game Hub dashboard, Play Theatre, Details & Save Vault modals
 ├── manifest.webmanifest              # Hub PWA manifest (window-controls-overlay, 3 PNG icons, 3 game shortcuts)
-├── sw.js                             # Hub offline Service Worker (gamespark-hub-static-v3.2.0, 45 precache assets)
+├── sw.js                             # Hub offline Service Worker (gamespark-hub-static-v3.3.0, 45 precache assets)
 ├── README.md                         # Player-facing showcase, 30-game tables & self-hosting guide
 ├── CHANGELOG.md                      # Chronological release notes (v1.0.0, v2.0.0, ...)
 ├── css/
 │   ├── style.css                     # v5 shihabCV Dark & Warm Light tokens, responsive 3/2/1-col grids, modals
-│   └── landscape-mode.css            # Shared mobile/tablet landscape rotation stage, compact HUD & thumb-zone CSS
+│   └── landscape-mode.css            # Shared mobile/tablet landscape rotation, phone Circle D-Pad & thumb-zone CSS
 ├── js/
 │   ├── catalog.js                    # Single source of truth for all 30 games, orientation, saveKey allowlist & readers
 │   ├── save-vault.js                 # 4-layer cache reconciliation, non-destructive merge engine & JSON backup
 │   ├── app.js                        # Dashboard state, spotlight swipe, 10 filter pills, Theatre, Vault & live sync
-│   ├── pwa-install.js                # Zero-dependency cross-game PWA SW registrar, floating pill & Install Guide
-│   └── landscape-mode.js             # Shared mobile/tablet horizontal runtime (orientation lock, 90deg fallback, pointer map)
+│   ├── pwa-install.js                # Cross-game PWA SW registrar, Install Guide & global GamesParkHaptics toggle
+│   └── landscape-mode.js             # Shared horizontal runtime (orientation lock, 90deg fallback, Circle D-Pad, insets)
 ├── assets/
 │   ├── hub-icon.svg                  # Vector source emblem
 │   ├── hub-icon.png                  # Legacy 512×512 PNG emblem
@@ -145,7 +145,7 @@ GamesPark lets players install either the **entire 30-game Hub** (`./index.html`
 Browsers resolve Service Worker control by longest matching scope prefix. To guarantee that the root Hub Service Worker never intercepts or serves stale caches for individual game PWAs:
 
 1. **Hub Service Worker (`sw.js`, scope `./`):**
-   - Cache name: `gamespark-hub-static-v3.2.0` (`CACHE_PREFIX = 'gamespark-hub-static-'`).
+   - Cache name: `gamespark-hub-static-v3.3.0` (`CACHE_PREFIX = 'gamespark-hub-static-'`).
    - Precaches **45 verified Hub assets**: `./`, `./index.html`, `./manifest.webmanifest`, `./css/{style,landscape-mode}.css`, `./js/{app,catalog,save-vault,pwa-install,landscape-mode}.js`, all 5 Hub icon files, and all 30 `assets/covers/<slug>.jpg` captures.
    - **Strict fetch bypasses** (lines 180–183 of `sw.js`):
      - `relPath.startsWith('games/')` → bypassed (delegated to each game's own scoped SW).
@@ -279,6 +279,7 @@ When hydrating on boot/resume (`hydrateAllFromCache()`) or importing a backup (`
 
 **Hub Preferences (`HUB_PREF_KEYS`):**
 - `mhs_arcade_theme_v1` — `'dark'` | `'light'`
+- `mhs_arcade_haptics_v1` — `'on'` | `'off'` (global vibration/haptics preference synced live across Hub, Play Theatre, and all 30 games via `window.GamesParkHaptics`)
 - `mhs_arcade_favs_v1` — JSON array of favorite game slugs
 - `mhs_arcade_recent_v1` — JSON array of up to 16 recently launched game slugs
 

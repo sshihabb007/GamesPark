@@ -47,19 +47,30 @@ export class ShankRenderer {
       : Math.max(vw / WORLD_W, vh / WORLD_H);
     const scale = baseScale * S.cameraZoom;
 
-    // Anchor ground cleanly above touch pad on portrait mobile, cinematic lower-third on landscape
-    const desiredGroundScreenY = isPortrait ? vh * 0.72 : vh * 0.84;
+    const insets = window.GamesParkLandscape && typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+      ? window.GamesParkLandscape.getSafePlayInsets()
+      : { top: 0, bottom: 0, left: 0, right: 0 };
+
+    // Anchor ground cleanly above touch pad on portrait mobile, lifted above controls on touch landscape
+    const desiredGroundScreenY = isPortrait
+      ? vh * 0.72
+      : insets.bottom > 0
+        ? (vh <= 520 ? Math.min(vh * 0.66, vh - insets.bottom * 0.96) : Math.min(vh * 0.76, vh - insets.bottom * 1.05))
+        : vh * 0.84;
     const shakeX = S.shakeMag > 0.2 ? (Math.sin(S.elapsedSec * 77) * S.shakeMag) : 0;
     const shakeY = S.shakeMag > 0.2 ? (Math.cos(S.elapsedSec * 93) * S.shakeMag * 0.7) : 0;
 
     // On narrow viewports, focus tightly around player so Shank + advancing thugs stay framed!
     const visibleWorldW = vw / scale;
-    const focusCamX = isPortrait
+    const leftLeadWorld = insets.left > 0 ? Math.round((insets.left * 0.28) / scale) : 0;
+    const baseCamX = isPortrait
       ? Math.max(0, Math.min(S.zone.width - visibleWorldW, S.player.x - visibleWorldW * 0.34))
       : S.cameraX;
+    const focusCamX = baseCamX - (leftLeadWorld > 0 ? leftLeadWorld * Math.max(0, 1 - Math.max(0, baseCamX) / 240) : 0);
 
     const originX = -focusCamX * scale + shakeX;
     const originY = desiredGroundScreenY - GROUND_Y * scale + shakeY;
+    const groundFillH = Math.max(360, Math.ceil((vh - desiredGroundScreenY) / scale) + 80);
 
     // 1. Dusty Sepia-Amber Sunset Sky & Sunburst Rays (full screen)
     this._drawSky(ctx, S, vw, vh);
@@ -75,7 +86,7 @@ export class ShankRenderer {
     ctx.translate(originX, originY);
     ctx.scale(scale, scale);
 
-    this._drawGround(ctx, S, focusCamX, visibleWorldW);
+    this._drawGround(ctx, S, focusCamX, visibleWorldW, groundFillH);
     this._drawSplats(ctx, S);
     this._drawCrates(ctx, S);
     this._drawPickups(ctx, S);
@@ -366,9 +377,9 @@ export class ShankRenderer {
     ctx.restore();
   }
 
-  _drawGround(ctx, S, camX, visibleWorldW) {
-    const startX = Math.max(-200, Math.floor(camX / 120) * 120 - 120);
-    const endX = camX + visibleWorldW + 240;
+  _drawGround(ctx, S, camX, visibleWorldW, groundFillH = 360) {
+    const startX = Math.min(-320, Math.floor(camX / 120) * 120 - 120);
+    const endX = camX + visibleWorldW + 260;
 
     // Dusty sunlit asphalt road surface
     const gGrad = ctx.createLinearGradient(0, GROUND_Y - 10, 0, GROUND_Y + 260);
@@ -377,7 +388,7 @@ export class ShankRenderer {
     gGrad.addColorStop(0.45, S.zone.groundDark);
     gGrad.addColorStop(1, '#0c0705');
     ctx.fillStyle = gGrad;
-    ctx.fillRect(startX, GROUND_Y - 12, endX - startX, 360);
+    ctx.fillRect(startX, GROUND_Y - 12, endX - startX, Math.max(360, groundFillH));
 
     // Bold black comic kerb line separating wall from yard floor
     ctx.fillStyle = INK;

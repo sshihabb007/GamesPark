@@ -34,27 +34,38 @@ export class TeslaRenderer {
     return Math.max(baseScale, Math.min(1.22, minForHeight));
   }
 
-  _updateCamera(S, viewW, viewH) {
+  _updateCamera(S, viewW, viewH, scale) {
     const L = S.level;
     const p = S.player;
+    const insets =
+      typeof window !== 'undefined' &&
+      window.GamesParkLandscape &&
+      typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+        ? window.GamesParkLandscape.getSafePlayInsets()
+        : { top: 0, bottom: 0, left: 0, right: 0 };
+    const leftLead = insets.left > 0 ? Math.min(viewW * 0.2, (insets.left * 0.85) / scale) : 0;
+    const bottomLift = insets.bottom > 0 ? (insets.bottom * 0.68) / scale : 0;
+    const yBias = insets.bottom > 0 ? 0.44 : 0.54;
+
     const lookAhead = p.facing * 95;
     const targetX = p.x + p.w * 0.5 + lookAhead - viewW * 0.44;
-    const targetY = p.y + p.h * 0.5 - viewH * 0.54;
+    const targetY = p.y + p.h * 0.5 - viewH * yBias;
 
+    const minX = -leftLead;
     const maxX = Math.max(0, L.width - viewW);
-    const maxY = Math.max(0, L.height - viewH);
-    const clampedX = Math.max(0, Math.min(maxX, targetX));
+    const maxY = Math.max(0, L.height - viewH) + bottomLift;
+    const clampedX = Math.max(minX, Math.min(maxX, targetX));
     const clampedY = Math.max(0, Math.min(maxY, targetY));
 
     // Smooth camera chase (snappy on initial frame if far away)
-    if (Math.hypot(clampedX - S.camera.x, clampedY - S.camera.y) > 420) {
+    if (S.elapsedSec < 0.08 || Math.hypot(clampedX - S.camera.x, clampedY - S.camera.y) > 420) {
       S.camera.x = clampedX;
       S.camera.y = clampedY;
     } else {
       S.camera.x += (clampedX - S.camera.x) * 0.12;
       S.camera.y += (clampedY - S.camera.y) * 0.11;
     }
-    S.camera.x = Math.max(0, Math.min(maxX, S.camera.x));
+    S.camera.x = Math.max(minX, Math.min(maxX, S.camera.x));
     S.camera.y = Math.max(0, Math.min(maxY, S.camera.y));
   }
 
@@ -68,7 +79,7 @@ export class TeslaRenderer {
     const viewW = this.width / scale;
     const viewH = this.height / scale;
 
-    this._updateCamera(S, viewW, viewH);
+    this._updateCamera(S, viewW, viewH, scale);
 
     // Track plasma wake ribbon points when inside magnetic field
     const pcx = S.player.x + S.player.w * 0.5;
@@ -113,6 +124,17 @@ export class TeslaRenderer {
     this._drawPlasmaWake(ctx, t);
 
     // 6. Solid Masonry, Timber Bridges, Iron Beams & Retracting Doors
+    const viewBottom = S.camera.y + viewH + 80;
+    if (S.camera.x < 0) {
+      const leftX = S.camera.x - 60;
+      const wallH = Math.max(L.height, viewBottom) + 80;
+      this._drawSolid(ctx, { x: leftX, y: -40, w: -leftX + 4, h: wallH, style: 'stone' });
+    }
+    if (viewBottom > L.height - 8) {
+      const subX = Math.min(0, S.camera.x - 60);
+      const subW = Math.max(L.width + 120, S.camera.x + viewW + 120) - subX;
+      this._drawSolid(ctx, { x: subX, y: L.height - 6, w: subW, h: viewBottom - (L.height - 6), style: 'stone' });
+    }
     for (const sol of L.solids) {
       this._drawSolid(ctx, sol);
     }

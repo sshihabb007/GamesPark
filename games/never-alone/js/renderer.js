@@ -94,18 +94,29 @@ export class ArcticRenderer {
     const worldViewW = W / scale;
     const worldViewH = H / scale;
 
+    const insets =
+      typeof window !== 'undefined' &&
+      window.GamesParkLandscape &&
+      typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+        ? window.GamesParkLandscape.getSafePlayInsets()
+        : { top: 0, bottom: 0, left: 0, right: 0 };
+    const leftLead = insets.left > 0 ? Math.min(worldViewW * 0.2, (insets.left * 0.85) / scale) : 0;
+
     const p = S.player;
     const fox = S.fox;
     const lookAhead = p.facing * Math.min(115, worldViewW * 0.16) +
       (fox.mode === 'guide' ? clamp((fox.x - p.x) * 0.25, -80, 110) : 0);
     const maxCamX = Math.max(0, ch.width - worldViewW);
-    const targetCamX = clamp(p.x + p.w * 0.5 + lookAhead - worldViewW * 0.42, 0, maxCamX);
-    const camX = S.camera.x * 0.15 + targetCamX * 0.85;
+    const targetCamX = clamp(p.x + p.w * 0.5 + lookAhead - worldViewW * 0.42, -leftLead, maxCamX);
+    const camX = t < 0.08 ? targetCamX : S.camera.x * 0.15 + targetCamX * 0.85;
     S.camera.x = camX;
 
     // Ground sits comfortably above virtual controls while showing expansive Aurora sky above
-    const groundScreenRatio = H < 460 ? 0.82 : H > W ? 0.72 : 0.78;
+    const groundScreenRatio = insets.bottom > 0
+      ? (H < 460 ? 0.64 : 0.7)
+      : (H < 460 ? 0.82 : H > W ? 0.72 : 0.78);
     const camY = 420 - worldViewH * groundScreenRatio;
+    const viewBottom = camY + worldViewH + 80;
 
     const shakeMag = S.camera.shake > 0 ? S.camera.shake * 14 : 0;
     const shakeX = shakeMag ? Math.sin(t * 68) * shakeMag : 0;
@@ -120,7 +131,7 @@ export class ArcticRenderer {
     ctx.translate(-camX + shakeX, -camY + shakeY);
 
     this._drawGoalShrine(ctx, ch.goal, t, S.status === 'victory' || S.status === 'chapter_clear');
-    this._drawPlatforms(ctx, ch.platforms, meta);
+    this._drawPlatforms(ctx, ch.platforms, meta, camX, viewBottom);
     this._drawFallingBridges(ctx, ch.fallingBridges);
     this._drawTotems(ctx, ch.totems, t);
     this._drawSpiritTether(ctx, fox, ch.spiritPlatforms, t);
@@ -376,14 +387,19 @@ export class ArcticRenderer {
     }
   }
 
-  _drawPlatforms(ctx, platforms, meta) {
+  _drawPlatforms(ctx, platforms, meta, camX = 0, viewBottom = 680) {
     for (let i = 0; i < platforms.length; i++) {
       const p = platforms[i];
       ctx.save();
 
+      const isGround = !p.oneWay && p.h > 60;
+      const drawX = isGround && p.x <= 8 && camX < 0 ? Math.min(p.x, camX - 60) : p.x;
+      const drawW = p.w + (p.x - drawX);
+      const drawH = isGround ? Math.max(p.h, viewBottom - p.y) : p.h;
+
       // Sculpted organic frost-blue snowdrift / glacial rock body
-      const r = Math.min(20, p.h * 0.45, p.w * 0.18);
-      const bodyGrad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + Math.min(p.h, 190));
+      const r = Math.min(20, drawH * 0.45, drawW * 0.18);
+      const bodyGrad = ctx.createLinearGradient(drawX, p.y, drawX, p.y + Math.min(drawH, 190));
       if (p.kind === 'ice') {
         bodyGrad.addColorStop(0, '#c6ecff');
         bodyGrad.addColorStop(0.28, '#6bb0d8');
@@ -408,44 +424,44 @@ export class ArcticRenderer {
       }
 
       ctx.beginPath();
-      ctx.moveTo(p.x + r, p.y);
+      ctx.moveTo(drawX + r, p.y);
       // Soft undulating organic snow crest along the top edge
-      const segs = Math.max(2, Math.floor(p.w / 68));
+      const segs = Math.max(2, Math.floor(drawW / 68));
       for (let s = 1; s <= segs; s++) {
-        const sx = p.x + r + ((p.w - r * 2) * s) / segs;
-        const prevX = p.x + r + ((p.w - r * 2) * (s - 1)) / segs;
+        const sx = drawX + r + ((drawW - r * 2) * s) / segs;
+        const prevX = drawX + r + ((drawW - r * 2) * (s - 1)) / segs;
         const midX = (prevX + sx) * 0.5;
-        const bump = Math.sin(midX * 0.028 + i * 1.7) * (p.h > 40 ? 4.5 : 2.2);
+        const bump = Math.sin(midX * 0.028 + i * 1.7) * (drawH > 40 ? 4.5 : 2.2);
         ctx.quadraticCurveTo(midX, p.y - bump, sx, p.y);
       }
-      ctx.quadraticCurveTo(p.x + p.w, p.y, p.x + p.w, p.y + r);
-      ctx.lineTo(p.x + p.w, p.y + p.h);
-      ctx.lineTo(p.x, p.y + p.h);
-      ctx.lineTo(p.x, p.y + r);
-      ctx.quadraticCurveTo(p.x, p.y, p.x + r, p.y);
+      ctx.quadraticCurveTo(drawX + drawW, p.y, drawX + drawW, p.y + r);
+      ctx.lineTo(drawX + drawW, p.y + drawH);
+      ctx.lineTo(drawX, p.y + drawH);
+      ctx.lineTo(drawX, p.y + r);
+      ctx.quadraticCurveTo(drawX, p.y, drawX + r, p.y);
       ctx.closePath();
       ctx.fillStyle = bodyGrad;
       ctx.fill();
 
       // Luminous sunlit/moonlit frost snow crust along the top ridge
       ctx.strokeStyle = p.kind === 'ice' ? '#e8faff' : '#e4f4ff';
-      ctx.lineWidth = p.h > 40 ? 4 : 3;
+      ctx.lineWidth = drawH > 40 ? 4 : 3;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(p.x + r * 0.7, p.y + 2);
+      ctx.moveTo(drawX + r * 0.7, p.y + 2);
       for (let s = 1; s <= segs; s++) {
-        const sx = p.x + r + ((p.w - r * 2) * s) / segs;
-        const prevX = p.x + r + ((p.w - r * 2) * (s - 1)) / segs;
+        const sx = drawX + r + ((drawW - r * 2) * s) / segs;
+        const prevX = drawX + r + ((drawW - r * 2) * (s - 1)) / segs;
         const midX = (prevX + sx) * 0.5;
-        const bump = Math.sin(midX * 0.028 + i * 1.7) * (p.h > 40 ? 4.5 : 2.2);
+        const bump = Math.sin(midX * 0.028 + i * 1.7) * (drawH > 40 ? 4.5 : 2.2);
         ctx.quadraticCurveTo(midX, p.y - bump + 2, sx, p.y + 2);
       }
       ctx.stroke();
 
       // Subtle sculpted shadow crevices inside deep cliffs
-      if (p.h > 60) {
+      if (drawH > 60) {
         ctx.fillStyle = 'rgba(13, 25, 40, 0.24)';
-        for (let cx = p.x + 28; cx < p.x + p.w - 36; cx += 92) {
+        for (let cx = drawX + 28; cx < drawX + drawW - 36; cx += 92) {
           ctx.beginPath();
           ctx.ellipse(cx + 22, p.y + 52, 34, 14, -0.14, 0, Math.PI * 2);
           ctx.fill();

@@ -53,17 +53,26 @@ export class SolarRenderer {
     };
   }
 
+  _getSafeInsets() {
+    const gp = typeof window !== 'undefined' ? window.GamesParkLandscape : null;
+    if (gp && typeof gp.getSafePlayInsets === 'function') {
+      return gp.getSafePlayInsets();
+    }
+    return { top: 0, bottom: 0, left: 0, right: 0 };
+  }
+
   render(S) {
     const ctx = this.ctx;
     const W = this.viewW;
     const H = this.viewH;
+    const insets = this._getSafeInsets();
     const scale = Math.max(H / 540, W / 1180);
     const camW = W / scale;
-    const worldOffsetY = H - 540 * scale;
+    const liftPx = insets.bottom > 0 ? Math.min(insets.bottom * 0.72, H * 0.25) : 0;
+    const worldOffsetY = H - liftPx - 540 * scale;
     this.scale = scale;
     this.worldOffsetY = worldOffsetY;
 
-    // Iconic Turquoise-to-Golden Sunlit Greek Sky (from videoB NyxQuest frames!)
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, S.temple.skyTop);
     sky.addColorStop(0.54, S.temple.skyMid);
@@ -77,18 +86,20 @@ export class SolarRenderer {
     ctx.translate(sx, worldOffsetY + sy);
     ctx.scale(scale, scale);
 
-    const camX = Math.max(0, Math.min(Math.max(0, S.temple.width - camW), S.player.x - camW * 0.34));
+    const leftLead = insets.left > 0
+      ? Math.max(0, Math.round((insets.left + 32) / scale - 115))
+      : 0;
+    const camX = Math.max(-leftLead, Math.min(Math.max(0, S.temple.width - camW), S.player.x - camW * 0.34));
     this.lastCamX = camX;
 
-    // Radiant Sun & Volumetric Diagonal Sunbeams
-    this._drawSunAndColumns(ctx, camX, camW, S.elapsed);
+    this._drawSunAndColumns(ctx, Math.max(0, camX), camW, S.elapsed);
 
-    // World Space
     ctx.save();
     ctx.translate(-camX, 0);
 
-    // Scorching Desert Sand Floor with Heat Shimmer
-    this._drawScorchingSand(ctx, camX, camW, S.elapsed);
+    const bottomWorldY = Math.ceil((H - worldOffsetY) / scale) + 48;
+    const sandDepth = Math.max(80, bottomWorldY - 492);
+    this._drawScorchingSand(ctx, camX, camW, S.elapsed, sandDepth);
 
     // Rising Desert Updraft Thermals
     for (const th of S.temple.thermals) {
@@ -224,13 +235,14 @@ export class SolarRenderer {
     }
   }
 
-  _drawScorchingSand(ctx, camX, camW, t) {
-    const sandGrad = ctx.createLinearGradient(0, 488, 0, 550);
+  _drawScorchingSand(ctx, camX, camW, t, sandDepth = 80) {
+    const sandGrad = ctx.createLinearGradient(0, 488, 0, 492 + Math.max(80, sandDepth));
     sandGrad.addColorStop(0, '#fde047');
-    sandGrad.addColorStop(0.28, '#f59e0b');
-    sandGrad.addColorStop(1, '#b45309');
+    sandGrad.addColorStop(0.2, '#f59e0b');
+    sandGrad.addColorStop(0.65, '#b45309');
+    sandGrad.addColorStop(1, '#78350f');
     ctx.fillStyle = sandGrad;
-    ctx.fillRect(camX - 60, 492, camW + 120, 80);
+    ctx.fillRect(camX - 60, 492, camW + 120, Math.max(80, sandDepth));
 
     // Rippling molten heat-glint wave on top of scorching sand
     ctx.strokeStyle = 'rgba(255, 251, 235, 0.72)';

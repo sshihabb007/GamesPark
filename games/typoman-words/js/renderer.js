@@ -100,9 +100,17 @@
       }
     }
 
+    let lastMode = '';
+
     function computeCamera(state) {
       const ww = state.stageDef.worldWidth;
       const aspect = cssWidth / cssHeight;
+      const insets =
+        typeof window !== 'undefined' &&
+        window.GamesParkLandscape &&
+        typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
+          ? window.GamesParkLandscape.getSafePlayInsets()
+          : { top: 0, bottom: 0, left: 0, right: 0 };
 
       // Choose logical visible world dimensions that keep typography large & readable on every screen
       let viewW;
@@ -122,29 +130,34 @@
       }
 
       const scale = cssWidth / viewW;
+      const leftLead = insets.left > 0 ? Math.min(viewW * 0.22, (insets.left * 0.92) / scale) : 0;
+      const bottomLift = insets.bottom > 0 ? (insets.bottom * 0.72) / scale : 0;
       const h = state.hero;
       let targetCamX;
       if (state.mode === 'ready') {
-        targetCamX = Math.max(0, Math.min(ww - viewW, 130 + Math.sin(state.time * 0.28) * 95));
+        targetCamX = Math.max(-leftLead * 0.35, Math.min(ww - viewW, 130 + Math.sin(state.time * 0.28) * 95));
       } else {
         const lookAhead = h.facing * 90;
         targetCamX = (h.x + h.w * 0.5 + lookAhead) - viewW * 0.44;
-        targetCamX = Math.max(0, Math.min(Math.max(0, ww - viewW), targetCamX));
+        targetCamX = Math.max(-leftLead, Math.min(Math.max(0, ww - viewW), targetCamX));
       }
 
-      state.cameraX += (targetCamX - state.cameraX) * 0.12;
-      if (Math.abs(targetCamX - state.cameraX) > 400) {
+      const modeSwitched = state.mode !== lastMode;
+      lastMode = state.mode;
+      if (modeSwitched || Math.abs(targetCamX - state.cameraX) > 400) {
         state.cameraX = targetCamX;
+      } else {
+        state.cameraX += (targetCamX - state.cameraX) * 0.12;
       }
 
       // Vertical alignment: keep floor line (y = 580) comfortably in lower third, leaving room for HUD & touch
       const visibleWorldH = cssHeight / scale;
-      let camY = GROUND_Y + 115 - visibleWorldH;
+      let camY = GROUND_Y + 115 + bottomLift - visibleWorldH;
       if (visibleWorldH > WORLD_H) {
         // Tall portrait viewport: keep ground around ~72% down screen so controls sit cleanly underneath
-        camY = GROUND_Y - visibleWorldH * 0.72;
+        camY = GROUND_Y - visibleWorldH * (insets.bottom > 0 ? 0.64 : 0.72);
       } else {
-        camY = Math.max(-40, Math.min(115, camY));
+        camY = Math.max(-40, Math.min(115 + bottomLift, camY));
       }
 
       // Smoothly lift camera slightly when Hero climbs high exit ledges (Stages 2 & 5)
@@ -531,45 +544,52 @@
       }
     }
 
-    function drawPlatformsAndMechanisms(state, theme) {
+    function drawPlatformsAndMechanisms(state, theme, cam) {
       const plats = state.stageDef.platforms;
       const t = state.time;
+      const camX = cam ? cam.camX : 0;
+      const viewBottom = cam ? cam.camY + cam.viewH + 100 : WORLD_H + 80;
 
       // Chasm crimson ambient updraft glow on Stage 3 (and shafts)
       if (state.stageIndex === 2) {
-        const cGrad = ctx.createLinearGradient(0, GROUND_Y - 10, 0, WORLD_H + 60);
+        const chasmBottom = Math.max(WORLD_H + 60, viewBottom);
+        const cGrad = ctx.createLinearGradient(0, GROUND_Y - 10, 0, chasmBottom);
         cGrad.addColorStop(0, 'rgba(218, 52, 68, 0)');
         cGrad.addColorStop(1, theme.chasmGlow);
         ctx.fillStyle = cGrad;
-        ctx.fillRect(586, GROUND_Y - 10, 420, 200);
+        ctx.fillRect(586, GROUND_Y - 10, 420, chasmBottom - (GROUND_Y - 10));
       }
 
       // Solid platforms
       for (let i = 0; i < plats.length; i++) {
         const p = plats[i];
+        const isGround = p.y >= GROUND_Y - 6 && p.h >= 100;
+        const drawX = isGround && p.x <= 8 && camX < 0 ? Math.min(p.x, camX - 80) : p.x;
+        const drawW = p.w + (p.x - drawX);
+        const drawH = isGround ? Math.max(p.h, viewBottom - p.y) : p.h;
         ctx.save();
-        const pGrad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
+        const pGrad = ctx.createLinearGradient(drawX, p.y, drawX, p.y + Math.min(drawH, 160));
         pGrad.addColorStop(0, '#231f25');
         pGrad.addColorStop(0.18, '#151217');
         pGrad.addColorStop(1, '#0b090d');
         ctx.fillStyle = pGrad;
-        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillRect(drawX, p.y, drawW, drawH);
 
         // Crisp metallic top deck rim
         ctx.fillStyle = p.kind === 'catwalk' ? '#5e5362' : '#473e47';
-        ctx.fillRect(p.x, p.y, p.w, 3);
+        ctx.fillRect(drawX, p.y, drawW, 3);
 
         // Subtle steel rivets & seam lines
         ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-        for (let rx = p.x + 24; rx < p.x + p.w - 16; rx += 56) {
+        for (let rx = drawX + 24; rx < drawX + drawW - 16; rx += 56) {
           ctx.fillRect(rx, p.y + 9, 3, 3);
         }
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
         ctx.lineWidth = 1;
-        for (let sx = p.x + 120; sx < p.x + p.w - 20; sx += 160) {
+        for (let sx = drawX + 120; sx < drawX + drawW - 20; sx += 160) {
           ctx.beginPath();
           ctx.moveTo(sx, p.y + 3);
-          ctx.lineTo(sx, p.y + Math.min(p.h, 80));
+          ctx.lineTo(sx, p.y + Math.min(drawH, 80));
           ctx.stroke();
         }
         ctx.restore();
@@ -1301,7 +1321,7 @@
       drawParallaxBackdrop(state, theme, cam);
       drawWorldScenery(state, theme);
       drawWordZonesAndSignboards(state);
-      drawPlatformsAndMechanisms(state, theme);
+      drawPlatformsAndMechanisms(state, theme, cam);
       drawExitPortal(state);
       drawMonsters(state);
       drawLetterBlocks(state);

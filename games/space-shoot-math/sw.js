@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: space-shoot-math
 const CACHE_PREFIX = 'gamespark-pwa-space-shoot-math-';
-const CACHE_NAME = 'gamespark-pwa-space-shoot-math-v3';
+const CACHE_NAME = 'gamespark-pwa-space-shoot-math-v4';
 
 const PRECACHE_ASSETS = [
   './',
