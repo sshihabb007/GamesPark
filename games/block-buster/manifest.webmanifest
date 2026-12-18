@@ -1,18 +1,35 @@
 {
+  "id": "./",
   "name": "Block Buster: Hex & Square",
   "short_name": "Block Buster",
-  "description": "Flagship HTML5 arcade block puzzle featuring 10x10 Square and 61-cell 3-axis Hexagon modes, rotatable pieces, frozen ice blocks, bombs, and 6 unlockable visual skins.",
+  "description": "Drag, rotate, and drop jewel blocks across 10×10 Square and 61-cell Hexagon boards to smash lines, crack ice, and blast bombs.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#121629",
   "theme_color": "#121629",
+  "categories": [
+    "games"
+  ],
   "icons": [
     {
-      "src": "./assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

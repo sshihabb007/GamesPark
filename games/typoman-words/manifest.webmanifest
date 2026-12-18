@@ -1,18 +1,35 @@
 {
+  "id": "./",
   "name": "Typoman: Living Letters",
   "short_name": "Typoman",
-  "description": "Atmospheric monochrome word-puzzle platformer where living letters reshape a shadowed industrial wasteland.",
+  "description": "Guide a hero built of H-E-R-O through misty industrial ruins, pushing and swapping physical Letter Blocks to spell reality-bending words.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#141014",
   "theme_color": "#261a24",
+  "categories": [
+    "games"
+  ],
   "icons": [
     {
-      "src": "assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

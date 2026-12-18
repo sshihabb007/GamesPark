@@ -3,18 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#070b18">
+  <meta name="theme-color" content="#070B14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GamesPark">
   <title>MHS Arcade — GamesPark 30-Game Hub Dashboard</title>
   <meta name="author" content="Mehedi Hasan Shihab">
-  <meta name="description" content="Play 30 curated high-graphics HTML5 games across Action, Platformer, Metroidvania, Puzzle, Endless &amp; Flight, Arcade Math, and Driving directly in your browser on Desktop, Tablet, or Mobile — plus offline signed Android APKs.">
-  <link rel="icon" type="image/png" href="./assets/hub-icon.png">
+  <meta name="description" content="Play 30 curated high-graphics HTML5 games across Action, Platformer, Metroidvania, Puzzle, Endless &amp; Flight, Arcade Math, and Driving directly in your browser on Desktop, Tablet, or Mobile — installable as offline PWAs plus signed Android APKs.">
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/hub-icon-192.png">
+  <link rel="icon" type="image/png" href="./assets/hub-icon.png">
+  <link rel="apple-touch-icon" href="./assets/hub-icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
   <div class="bg-ambient" aria-hidden="true"></div>
 
-  <!-- Top Navigation & Global Search -->
+  <!-- Top Navigation & Global Search (v5 shihabCV Sticky Navbar) -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -23,7 +32,7 @@
         </a>
         <div class="brand-text">
           <a href="./index.html" class="brand-title-link">
-            <strong>MHS Arcade</strong>
+            <strong class="brand-wordmark"><span>MHS</span> Arcade</strong>
             <span class="brand-sub">· GamesPark</span>
           </a>
           <a
@@ -45,7 +54,13 @@
         <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
-        <input id="search-input" type="search" placeholder="Search 30 games, genres, tags… (/)" aria-label="Search games" autocomplete="off">
+        <input id="search-input" type="search" placeholder="Search 30 games, genres, tags…" aria-label="Search games" autocomplete="off" spellcheck="false">
+        <kbd id="search-kbd" class="search-kbd" aria-hidden="true">/</kbd>
+        <button type="button" id="search-clear" class="search-clear" aria-label="Clear search query" hidden>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
       </div>
 
       <div class="topbar-actions">
@@ -53,20 +68,43 @@
           <span class="dot-live" aria-hidden="true"></span>
           <span id="stat-total-games">30 Games</span>
         </div>
+
+        <button
+          type="button"
+          id="btn-install-hub"
+          class="pwa-install-btn"
+          data-pwa-install="hub"
+          aria-label="Install GamesPark App"
+          title="Install GamesPark Hub onto your device home screen for offline play"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+            <line x1="12" y1="18" x2="12.01" y2="18"/>
+            <polyline points="9 10 12 13 15 10"/>
+            <line x1="12" y1="6" x2="12" y2="13"/>
+          </svg>
+          <span class="pwa-install-label" data-pwa-install-label>Install App</span>
+        </button>
+
         <button type="button" id="btn-saves" class="saves-btn" aria-label="Open Save Vault and Backup" title="Cached Progress &amp; Save Backup">
-          <span class="saves-btn-icon" aria-hidden="true">💾</span>
+          <svg class="saves-btn-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
           <span class="saves-btn-label">Saves</span>
           <span class="saves-btn-badge" id="saves-btn-badge" hidden>0</span>
         </button>
+
         <button type="button" id="btn-theme" class="icon-btn" aria-label="Switch color theme" title="Toggle Dark / Light Theme">
-          <svg id="theme-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="theme-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"/>
             <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
             <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
             <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
           </svg>
-          <svg id="theme-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <svg id="theme-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
         </button>
@@ -75,6 +113,29 @@
   </header>
 
   <main class="container">
+    <!-- Compact v5 Portfolio Identity Header Strip -->
+    <section class="hub-intro-bar" aria-label="GamesPark overview">
+      <div class="hub-intro-left">
+        <span class="eyebrow-badge">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="4"/>
+            <line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/>
+            <circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/>
+          </svg>
+          <span>30 HTML5 Games · Offline PWAs &amp; APKs</span>
+        </span>
+        <p class="hub-attribution">
+          Developed by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a>
+          <span class="hub-attr-sep" aria-hidden="true">·</span>
+          <span>Add Hub or any game to Home Screen</span>
+        </p>
+      </div>
+      <div class="hub-intro-links">
+        <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" class="hub-nav-pill">Portfolio ↗</a>
+        <a href="https://sshihabb007.github.io/tools/" target="_blank" rel="noopener noreferrer" class="hub-nav-pill">Tools Suite ↗</a>
+      </div>
+    </section>
+
     <!-- Hero Featured Spotlight -->
     <section class="hero-spotlight" id="hero-spotlight" aria-label="Featured game spotlight">
       <div class="hero-media" id="hero-media">
@@ -83,14 +144,14 @@
         <span class="hero-badge" id="hero-genre">PLATFORMER</span>
         <span class="hero-counter" id="hero-counter" aria-live="polite">1 / 30</span>
         <button type="button" id="hero-play-overlay" class="hero-play-fab" aria-label="Play featured game">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
         </button>
       </div>
 
       <div class="hero-content">
         <div class="hero-kicker">
           <span class="kicker-chip">FEATURED SPOTLIGHT</span>
-          <span class="kicker-meta" id="hero-meta">v1.0.0 · 10–20 min · EN</span>
+          <span class="kicker-meta" id="hero-meta">v1.1.0 · 10–20 min · EN</span>
         </div>
         <h1 id="hero-title">Super Mario: Prism Kingdom</h1>
         <p class="hero-desc" id="hero-desc"></p>
@@ -99,12 +160,28 @@
 
         <div class="hero-actions">
           <button type="button" id="hero-btn-play" class="btn btn-primary">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
             <span id="hero-play-label">Play Now</span>
           </button>
+          <a
+            id="hero-btn-install"
+            href="./games/super-mario/index.html?install=1"
+            target="_blank"
+            rel="noopener"
+            class="btn btn-install"
+            title="Open standalone game to add phone home-screen shortcut"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+              <line x1="12" y1="18" x2="12.01" y2="18"/>
+              <polyline points="9 10 12 13 15 10"/>
+              <line x1="12" y1="6" x2="12" y2="13"/>
+            </svg>
+            <span>Install Shortcut</span>
+          </a>
           <a id="hero-btn-tab" href="./games/super-mario/index.html" target="_blank" rel="noopener" class="btn btn-outline">Open Full Tab</a>
           <a id="hero-btn-apk" href="./downloads/SuperMario-v1.0.0.apk" download class="btn btn-apk">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
             <span id="hero-apk-label">Android APK (2.57 MB)</span>
@@ -123,27 +200,27 @@
       </div>
     </section>
 
-    <!-- Quick Telemetry Strip -->
+    <!-- Quick Telemetry Strip (v5 Stats Banner) -->
     <section class="metrics-strip" aria-label="Arcade overview">
       <div class="metric-card">
+        <strong class="metric-val metric-val--blue" id="metric-count">30</strong>
         <span class="metric-label">Playable Titles</span>
-        <strong class="metric-val" id="metric-count">30</strong>
       </div>
       <div class="metric-card">
-        <span class="metric-label">Signed Android APKs</span>
         <strong class="metric-val metric-val--green" id="metric-apks">3 Ready</strong>
+        <span class="metric-label">Signed Android APKs</span>
       </div>
       <div class="metric-card">
-        <span class="metric-label">Combined High Score</span>
         <strong class="metric-val metric-val--gold" id="metric-score">0</strong>
+        <span class="metric-label">Combined High Score</span>
       </div>
       <div class="metric-card">
-        <span class="metric-label">Favorites</span>
         <strong class="metric-val metric-val--rose" id="metric-favs">0</strong>
+        <span class="metric-label">Favorites</span>
       </div>
     </section>
 
-    <!-- Filter & Sort Bar -->
+    <!-- Filter & Sort Controls Shell -->
     <section class="toolbar" aria-label="Filter and sort games">
       <div class="filter-pills" id="filter-pills" role="group" aria-label="Category filter">
         <button type="button" class="pill is-active" data-filter="all" aria-pressed="true">All Games</button>
@@ -172,23 +249,54 @@
     </section>
 
     <!-- Games Grid -->
-    <section aria-label="Games library">
+    <section class="library-section" aria-label="Games library">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 class="section-title">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            <span>Curated Game Library</span>
+          </h2>
+          <p class="section-subtitle">Launch immediately in Play Theatre, or tap <strong>Install</strong> on any game card to add a standalone offline shortcut to your phone home screen.</p>
+        </div>
+      </div>
+
       <div class="games-grid" id="games-grid"></div>
       <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </div>
         <h3>No matching games found</h3>
         <p>Try clearing your search query or switching back to All Games.</p>
-        <button type="button" id="btn-reset-filters" class="btn btn-outline">Reset Filters</button>
+        <button type="button" id="btn-reset-filters" class="btn btn-primary">Reset Filters</button>
       </div>
     </section>
 
-    <!-- Android APK Download Center -->
-    <section class="apk-banner" aria-label="Android APK Downloads">
+    <!-- Offline Mobile Install & Android APK Download Center -->
+    <section class="apk-banner" aria-label="Mobile PWA &amp; Android APK Downloads">
       <div class="apk-banner-head">
-        <div>
-          <span class="kicker-chip">OFFLINE ANDROID PACKAGES</span>
-          <h2>Install Games on Android</h2>
-          <p>Download standalone, v2-signed offline <code>.apk</code> packages (Android 7.0+ / API 24–35) with touch controls and haptics — zero internet required after install. All 30 titles also run instantly in Desktop, Tablet, and Mobile browsers.</p>
+        <div class="apk-banner-copy">
+          <span class="kicker-chip">OFFLINE PWA &amp; ANDROID PACKAGES</span>
+          <h2>Install Games on Mobile &amp; Android</h2>
+          <p>Install the entire <strong>GamesPark Hub</strong> (or any individual game card via <strong>Install</strong>) directly onto your Android or iOS home screen for offline play, or download standalone v2-signed offline <code>.apk</code> packages (Android 7.0+ / API 24–35) with touch controls and haptics.</p>
         </div>
+        <button
+          type="button"
+          class="btn btn-primary apk-pwa-cta"
+          data-pwa-install="hub"
+          title="Install GamesPark Hub onto your device home screen"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+            <line x1="12" y1="18" x2="12.01" y2="18"/>
+            <polyline points="9 10 12 13 15 10"/>
+            <line x1="12" y1="6" x2="12" y2="13"/>
+          </svg>
+          <span data-pwa-install-label>Install GamesPark App</span>
+        </button>
       </div>
       <div class="apk-row" id="apk-download-list"></div>
     </section>
@@ -197,10 +305,10 @@
   <footer class="footer">
     <div class="footer-inner">
       <div class="footer-brand">
-        <img src="./assets/hub-icon.png" alt="" width="28" height="28" class="footer-icon">
+        <img src="./assets/hub-icon.png" alt="" width="30" height="30" class="footer-icon">
         <div class="footer-brand-text">
-          <strong>MHS Arcade · GamesPark v2.0.0</strong>
-          <p class="footer-sub">30-Title Unified HTML5/CSS3/JS Game Hub &amp; Signed Android APK Suite · Desktop, Tablet &amp; Mobile Ready</p>
+          <strong><span>MHS</span> Arcade · GamesPark v2.0.0</strong>
+          <p class="footer-sub">30-Title Unified HTML5/CSS3/JS Game Hub, Standalone Installable PWAs &amp; Signed Android APK Suite · Desktop, Tablet &amp; Mobile Ready</p>
         </div>
       </div>
 
@@ -211,6 +319,7 @@
         </p>
         <nav class="footer-links" aria-label="Developer and project links">
           <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" class="footer-link">Portfolio ↗</a>
+          <a href="https://sshihabb007.github.io/tools/" target="_blank" rel="noopener noreferrer" class="footer-link">Tools ↗</a>
           <a href="https://sshihabb007.github.io/GamesPark/" target="_blank" rel="noopener noreferrer" class="footer-link">Live Arcade ↗</a>
           <a href="https://github.com/sshihabb007/GamesPark" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub ↗</a>
         </nav>
@@ -238,6 +347,23 @@
           <button type="button" id="theatre-controls-btn" class="tbar-btn" aria-expanded="false">Controls</button>
           <button type="button" id="theatre-reload" class="tbar-btn">Restart</button>
           <button type="button" id="theatre-fullscreen" class="tbar-btn tbar-btn--fs">Fullscreen</button>
+          <a
+            id="theatre-install"
+            href="#"
+            target="_blank"
+            rel="noopener"
+            class="tbar-btn tbar-btn--install"
+            title="Open standalone game to add phone home-screen shortcut"
+            aria-label="Open standalone game to add phone home-screen shortcut"
+          >
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+              <line x1="12" y1="18" x2="12.01" y2="18"/>
+              <polyline points="9 10 12 13 15 10"/>
+              <line x1="12" y1="6" x2="12" y2="13"/>
+            </svg>
+            <span class="tbar-install-label">Install</span>
+          </a>
           <a id="theatre-newtab" href="#" target="_blank" rel="noopener" class="tbar-btn">Tab ↗</a>
           <a id="theatre-apk" href="#" download class="tbar-btn tbar-btn--apk">APK ⬇</a>
         </div>
@@ -284,12 +410,28 @@
             <ul id="details-controls" class="controls-mini"></ul>
           </div>
         </div>
+      </div>
 
-        <div class="details-actions">
-          <button type="button" id="details-play" class="btn btn-primary">▶ Play Here</button>
-          <a id="details-tab" href="#" target="_blank" rel="noopener" class="btn btn-outline">Open Full Tab</a>
-          <a id="details-apk" href="#" download class="btn btn-apk">⬇ Download APK</a>
-        </div>
+      <div class="details-actions">
+        <button type="button" id="details-play" class="btn btn-primary">▶ Play Here</button>
+        <a
+          id="details-install"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          class="btn btn-install"
+          title="Open standalone game to add phone home-screen shortcut"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+            <line x1="12" y1="18" x2="12.01" y2="18"/>
+            <polyline points="9 10 12 13 15 10"/>
+            <line x1="12" y1="6" x2="12" y2="13"/>
+          </svg>
+          <span>Install Shortcut</span>
+        </a>
+        <a id="details-tab" href="#" target="_blank" rel="noopener" class="btn btn-outline">Open Full Tab</a>
+        <a id="details-apk" href="#" download class="btn btn-apk">⬇ Download APK</a>
       </div>
     </div>
   </div>
@@ -367,5 +509,6 @@
   </a>
 
   <script type="module" src="./js/app.js"></script>
+  <script defer src="./js/pwa-install.js" data-pwa-app="GamesPark Hub" data-pwa-hub="true"></script>
 </body>
 </html>

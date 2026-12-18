@@ -15,6 +15,12 @@ import {
 const THEME_KEY = 'mhs_arcade_theme_v1';
 const FAV_KEY = 'mhs_arcade_favs_v1';
 const RECENT_KEY = 'mhs_arcade_recent_v1';
+const TAG_VARIANTS = ['tag-blue', 'tag-purple', 'tag-green', 'tag-orange', 'tag-pink'];
+const INSTALL_ICON_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/><polyline points="9 10 12 13 15 10"/><line x1="12" y1="6" x2="12" y2="13"/></svg>';
+
+function getGameInstallUrl(g) {
+  return `./games/${g.id}/index.html?install=1`;
+}
 
 const ALL_GAME_SAVE_KEYS = getAllGameSaveKeys();
 const ALL_MANAGED_KEYS_SET = new Set([...HUB_PREF_KEYS, ...ALL_GAME_SAVE_KEYS]);
@@ -75,6 +81,8 @@ function formatCacheLayers(health) {
 
 // DOM refs
 const searchInput = document.getElementById('search-input');
+const searchKbd = document.getElementById('search-kbd');
+const searchClear = document.getElementById('search-clear');
 const sortSelect = document.getElementById('sort-select');
 const filterPills = document.getElementById('filter-pills');
 const resultsCount = document.getElementById('results-count');
@@ -95,6 +103,7 @@ const heroProgress = document.getElementById('hero-progress');
 const heroBtnPlay = document.getElementById('hero-btn-play');
 const heroPlayLabel = document.getElementById('hero-play-label');
 const heroPlayOverlay = document.getElementById('hero-play-overlay');
+const heroBtnInstall = document.getElementById('hero-btn-install');
 const heroBtnTab = document.getElementById('hero-btn-tab');
 const heroBtnApk = document.getElementById('hero-btn-apk');
 const heroApkLabel = document.getElementById('hero-apk-label');
@@ -111,6 +120,7 @@ const statTotalGames = document.getElementById('stat-total-games');
 const btnTheme = document.getElementById('btn-theme');
 const themeSun = document.getElementById('theme-sun');
 const themeMoon = document.getElementById('theme-moon');
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 const btnSaves = document.getElementById('btn-saves');
 const savesBtnBadge = document.getElementById('saves-btn-badge');
 
@@ -123,6 +133,7 @@ const theatreIframe = document.getElementById('theatre-iframe');
 const theatreClose = document.getElementById('theatre-close');
 const theatreReload = document.getElementById('theatre-reload');
 const theatreFullscreen = document.getElementById('theatre-fullscreen');
+const theatreInstall = document.getElementById('theatre-install');
 const theatreNewtab = document.getElementById('theatre-newtab');
 const theatreApk = document.getElementById('theatre-apk');
 const theatreControlsBtn = document.getElementById('theatre-controls-btn');
@@ -140,6 +151,7 @@ const detailsProgress = document.getElementById('details-progress');
 const detailsHighlights = document.getElementById('details-highlights');
 const detailsControls = document.getElementById('details-controls');
 const detailsPlay = document.getElementById('details-play');
+const detailsInstall = document.getElementById('details-install');
 const detailsTab = document.getElementById('details-tab');
 const detailsApk = document.getElementById('details-apk');
 const detailsClose = document.getElementById('details-close');
@@ -161,11 +173,23 @@ const vaultList = document.getElementById('vault-list');
 function applyTheme(mode, persist = true) {
   const isLight = mode === 'light';
   document.body.classList.toggle('light-mode', isLight);
+  document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
   themeSun.toggleAttribute('hidden', isLight);
   themeMoon.toggleAttribute('hidden', !isLight);
+  btnTheme?.setAttribute('aria-pressed', String(isLight));
+  btnTheme?.setAttribute('title', isLight ? 'Switch to Dark Theme' : 'Switch to Light Theme');
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', isLight ? '#F2EFE9' : '#070B14');
+  }
   if (persist) {
     persistDurableValue(THEME_KEY, isLight ? 'light' : 'dark');
   }
+}
+
+function syncSearchControls() {
+  const hasQuery = searchInput.value.length > 0;
+  if (searchClear) searchClear.hidden = !hasQuery;
+  if (searchKbd) searchKbd.hidden = hasQuery;
 }
 
 function initTheme() {
@@ -244,6 +268,10 @@ function renderHero(gameId, scrollTabIntoView = false) {
   heroTitle.textContent = g.title;
   heroDesc.textContent = g.description;
   heroBtnTab.href = g.playUrl;
+  if (heroBtnInstall) {
+    heroBtnInstall.href = getGameInstallUrl(g);
+    heroBtnInstall.setAttribute('aria-label', `Install ${g.title} shortcut to phone home screen`);
+  }
 
   if (g.apkUrl) {
     heroBtnApk.hidden = false;
@@ -257,9 +285,9 @@ function renderHero(gameId, scrollTabIntoView = false) {
   }
 
   heroTags.replaceChildren(
-    ...g.tags.map((t) => {
+    ...g.tags.map((t, tagIdx) => {
       const span = document.createElement('span');
-      span.className = 'tag-chip';
+      span.className = `tag ${TAG_VARIANTS[tagIdx % TAG_VARIANTS.length]}`;
       span.textContent = t;
       return span;
     })
@@ -389,13 +417,15 @@ function renderGrid() {
       ? `▶ Continue <span class="btn-stage-pill">${escapeHtml(prog.stageLabel)}</span>`
       : '▶ Play';
 
+    const installUrl = getGameInstallUrl(g);
+
     card.innerHTML = `
       <div class="card-media">
         <button type="button" class="card-thumb" data-play-card="${escapeHtml(g.id)}" aria-label="${canContinue ? 'Continue' : 'Play'} ${escapeHtml(g.title)}">
           <img src="${escapeHtml(g.coverUrl)}" alt="${escapeHtml(g.title)} live gameplay screenshot" decoding="async" width="960" height="540">
           <div class="card-thumb-overlay">
             <span class="card-genre">${escapeHtml(g.genre)}</span>
-            ${g.apkUrl ? `<span class="card-apk-pill">APK · ${escapeHtml(g.apkSize)}</span>` : `<span class="card-web-pill">HTML5 · WEB</span>`}
+            ${g.apkUrl ? `<span class="card-apk-pill">APK · ${escapeHtml(g.apkSize)}</span>` : `<span class="card-web-pill">PWA · HTML5</span>`}
           </div>
         </button>
         <button type="button" class="fav-btn${isFav ? ' is-fav' : ''}" data-fav-id="${escapeHtml(g.id)}" aria-label="${isFav ? 'Remove from favorites' : 'Add to favorites'}" aria-pressed="${isFav}">
@@ -410,11 +440,10 @@ function renderGrid() {
         <p class="card-tagline">${escapeHtml(g.tagline)}</p>
         ${progressMarkup}
         <div class="card-actions">
-          <button type="button" class="btn btn-primary" data-play-id="${escapeHtml(g.id)}" title="${escapeHtml(prog.summary)}">${playBtnMarkup}</button>
-          <button type="button" class="btn btn-outline" data-info-id="${escapeHtml(g.id)}">Info</button>
-          ${g.apkUrl
-            ? `<a href="${escapeHtml(g.apkUrl)}" download="${escapeHtml(g.apkName)}" class="btn btn-apk" title="Download signed Android APK">APK ⬇</a>`
-            : `<a href="${escapeHtml(g.playUrl)}" target="_blank" rel="noopener" class="btn btn-outline" title="Open in new tab">Tab ↗</a>`}
+          <button type="button" class="btn btn-primary card-play-btn" data-play-id="${escapeHtml(g.id)}" title="${escapeHtml(prog.summary)}">${playBtnMarkup}</button>
+          <button type="button" class="btn btn-outline card-info-btn" data-info-id="${escapeHtml(g.id)}">Info</button>
+          <a href="${escapeHtml(installUrl)}" target="_blank" rel="noopener" class="btn btn-install card-install-btn" data-install-id="${escapeHtml(g.id)}" title="Open standalone game to add phone home-screen shortcut" aria-label="Install ${escapeHtml(g.title)} shortcut to phone home screen">${INSTALL_ICON_SVG}<span>Install</span></a>
+          ${g.apkUrl ? `<a href="${escapeHtml(g.apkUrl)}" download="${escapeHtml(g.apkName)}" class="btn btn-apk card-apk-btn" title="Download signed Android APK">APK ⬇</a>` : ''}
         </div>
       </div>
     `;
@@ -582,6 +611,10 @@ function openTheatre(gameId) {
   theatreTitle.textContent = g.title;
   theatreGenre.textContent = g.genre;
   theatreNewtab.href = g.playUrl;
+  if (theatreInstall) {
+    theatreInstall.href = getGameInstallUrl(g);
+    theatreInstall.setAttribute('aria-label', `Open standalone ${g.title} to add phone home-screen shortcut`);
+  }
   if (g.apkUrl) {
     theatreApk.hidden = false;
     theatreApk.href = g.apkUrl;
@@ -646,6 +679,10 @@ function openDetails(gameId) {
   detailsTitle.textContent = g.title;
   detailsDesc.textContent = g.description;
   detailsTab.href = g.playUrl;
+  if (detailsInstall) {
+    detailsInstall.href = getGameInstallUrl(g);
+    detailsInstall.setAttribute('aria-label', `Install ${g.title} shortcut to phone home screen`);
+  }
   if (g.apkUrl) {
     detailsApk.hidden = false;
     detailsApk.href = g.apkUrl;
@@ -847,7 +884,16 @@ vaultImportFile?.addEventListener('change', async () => {
 
 searchInput.addEventListener('input', () => {
   searchQuery = searchInput.value;
+  syncSearchControls();
   renderGrid();
+});
+
+searchClear?.addEventListener('click', () => {
+  searchInput.value = '';
+  searchQuery = '';
+  syncSearchControls();
+  renderGrid();
+  searchInput.focus();
 });
 
 sortSelect.addEventListener('change', () => {
@@ -872,6 +918,7 @@ btnResetFilters.addEventListener('click', () => {
   activeFilter = 'all';
   searchQuery = '';
   searchInput.value = '';
+  syncSearchControls();
   filterPills.querySelectorAll('.pill').forEach((p) => {
     const active = p.getAttribute('data-filter') === 'all';
     p.classList.toggle('is-active', active);
@@ -989,7 +1036,9 @@ function registerServiceWorker() {
       location.hostname === '127.0.0.1')
   ) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      if (!window.GamesParkPWA) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      }
     });
   }
 }
@@ -998,6 +1047,7 @@ function registerServiceWorker() {
 // Boot & Durable Cache Hydration
 // ==========================================================================
 initTheme();
+syncSearchControls();
 buildHeroSwitcher();
 renderHero(featuredId);
 updateMetrics();

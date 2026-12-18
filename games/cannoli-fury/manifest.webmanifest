@@ -1,18 +1,35 @@
 {
+  "id": "./",
   "name": "Cannoli Fury 2",
-  "short_name": "CannoliFury2",
-  "description": "Bold black-inked 1940s comic-book gangster warehouse run-and-gun shooter with 360-degree aiming, Tommy Gun, Pump Shotgun, Dynamite, explosive oil barrels, and Capo boss waves.",
+  "short_name": "Cannoli Fury 2",
+  "description": "Blast through comic-inked 1940s gangster warehouses with 360° aim, Tommy Gun, Shotgun, grenades, and explosive barrels.",
   "start_url": "./index.html",
-  "display": "fullscreen",
-  "orientation": "landscape",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
   "background_color": "#0e151d",
   "theme_color": "#e69b28",
+  "categories": [
+    "games"
+  ],
   "icons": [
     {
-      "src": "./assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

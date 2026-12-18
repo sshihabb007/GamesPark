@@ -1,74 +1,142 @@
-// MHS Arcade · GamesPark — Offline-First Static Asset Service Worker
-// Uses Cache-First for media/images and Stale-While-Revalidate for Hub & game code assets.
-// Never intercepts localStorage, IndexedDB, POST requests, cross-origin URLs, or .apk downloads.
+// GamesPark — MHS Arcade Hub Offline-First Service Worker
+// Scope: Hub shell & cover media only.
+// Never hijacks individual game SW scopes (./games/*), cross-origin requests, or .apk downloads.
 
 const CACHE_PREFIX = 'gamespark-hub-static-';
-const CACHE_NAME = `${CACHE_PREFIX}v2.1.0`;
+const CACHE_NAME = `${CACHE_PREFIX}v3.0.0`;
 
-const CORE_SHELL_ASSETS = [
+const PRECACHE_ASSETS = [
   './',
   './index.html',
+  './manifest.webmanifest',
   './css/style.css',
   './js/app.js',
   './js/catalog.js',
   './js/save-vault.js',
-  './manifest.webmanifest',
+  './js/pwa-install.js',
   './assets/hub-icon.png',
+  './assets/hub-icon.svg',
+  './assets/hub-icon-192.png',
+  './assets/hub-icon-512.png',
+  './assets/hub-icon-maskable-512.png',
+  './assets/covers/altos-adventure.jpg',
+  './assets/covers/block-buster.jpg',
+  './assets/covers/cannoli-fury.jpg',
+  './assets/covers/color-arrow-escape.jpg',
+  './assets/covers/dead-cells-crypt.jpg',
+  './assets/covers/dead-rain.jpg',
+  './assets/covers/dhaka-999.jpg',
+  './assets/covers/ebenezer-ghosts.jpg',
+  './assets/covers/grayland-flight.jpg',
+  './assets/covers/grimvalor-souls.jpg',
+  './assets/covers/gris-bloom.jpg',
+  './assets/covers/haak-wasteland.jpg',
+  './assets/covers/huntdown-cyber.jpg',
+  './assets/covers/leos-fortune.jpg',
+  './assets/covers/little-nightmares.jpg',
+  './assets/covers/little-orpheus.jpg',
+  './assets/covers/lost-crown.jpg',
+  './assets/covers/lost-words.jpg',
+  './assets/covers/neon-rage.jpg',
+  './assets/covers/never-alone.jpg',
+  './assets/covers/ninja-arashi.jpg',
+  './assets/covers/nyxquest-wings.jpg',
+  './assets/covers/oddmar-viking.jpg',
+  './assets/covers/shank-fury.jpg',
+  './assets/covers/space-shoot-math.jpg',
+  './assets/covers/super-mario.jpg',
+  './assets/covers/teslagrad-spark.jpg',
+  './assets/covers/typoman-words.jpg',
+  './assets/covers/unruly-heroes.jpg',
+  './assets/covers/yomi-blade.jpg',
 ];
 
 const MEDIA_EXT_RE = /\.(png|jpe?g|webp|gif|svg|ico|woff2?|ttf|mp3|ogg|wav)$/i;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await Promise.allSettled(
-        CORE_SHELL_ASSETS.map(async (assetUrl) => {
-          try {
-            const req = new Request(assetUrl, { cache: 'reload' });
-            const res = await fetch(req);
-            if (res && res.ok) {
-              await cache.put(assetUrl, res);
-            }
-          } catch {
-            // Skip individual precache failure without blocking SW installation
-          }
-        })
-      );
-    }).then(() => self.skipWaiting())
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((names) =>
-      Promise.all(
-        names
-          .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
-          .map((name) => caches.delete(name))
+    caches
+      .keys()
+      .then((names) =>
+        Promise.all(
+          names
+            .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
+            .map((name) => caches.delete(name))
+        )
       )
-    ).then(() => self.clients.claim())
+      .then(() => self.clients.claim())
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 function isCacheableResponse(response) {
-  return Boolean(response && response.ok && response.type === 'basic');
+  return Boolean(response && response.ok && response.status === 200 && response.type === 'basic');
+}
+
+function offlineFallbackResponse() {
+  return new Response('Offline — cached copy unavailable.', {
+    status: 503,
+    statusText: 'Service Unavailable',
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}
+
+async function networkFirstNavigation(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const networkRes = await fetch(request);
+    if (isCacheableResponse(networkRes)) {
+      cache.put(request, networkRes.clone()).catch(() => {});
+    }
+    return networkRes;
+  } catch {
+    const exact = await cache.match(request, { ignoreSearch: true });
+    if (exact) return exact;
+    const indexFallback = await cache.match('./index.html');
+    if (indexFallback) return indexFallback;
+    const rootFallback = await cache.match('./');
+    if (rootFallback) return rootFallback;
+    return offlineFallbackResponse();
+  }
 }
 
 async function cacheFirst(request) {
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request);
+  const cached =
+    (await cache.match(request)) ||
+    (await cache.match(request, { ignoreSearch: true }));
   if (cached) return cached;
 
-  const networkRes = await fetch(request);
-  if (isCacheableResponse(networkRes)) {
-    cache.put(request, networkRes.clone()).catch(() => {});
+  try {
+    const networkRes = await fetch(request);
+    if (isCacheableResponse(networkRes)) {
+      cache.put(request, networkRes.clone()).catch(() => {});
+    }
+    return networkRes;
+  } catch {
+    return offlineFallbackResponse();
   }
-  return networkRes;
 }
 
-async function staleWhileRevalidate(request) {
+async function staleWhileRevalidate(request, event) {
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request);
+  const cached =
+    (await cache.match(request)) ||
+    (await cache.match(request, { ignoreSearch: true }));
 
   const networkPromise = fetch(request)
     .then((networkRes) => {
@@ -80,22 +148,14 @@ async function staleWhileRevalidate(request) {
     .catch(() => null);
 
   if (cached) {
+    event.waitUntil(networkPromise);
     return cached;
   }
 
   const fresh = await networkPromise;
   if (fresh) return fresh;
 
-  if (request.mode === 'navigate') {
-    const fallback = await cache.match('./index.html');
-    if (fallback) return fallback;
-  }
-
-  return new Response('Offline — cached copy unavailable.', {
-    status: 503,
-    statusText: 'Service Unavailable',
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-  });
+  return offlineFallbackResponse();
 }
 
 self.addEventListener('fetch', (event) => {
@@ -111,11 +171,22 @@ self.addEventListener('fetch', (event) => {
 
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   if (url.origin !== self.location.origin) return;
+
+  const scopePath = new URL(self.registration.scope).pathname;
+  if (!url.pathname.startsWith(scopePath)) return;
+
+  const relPath = url.pathname.slice(scopePath.length);
+
+  // Never hijack individual standalone game SW scopes, SW scripts, or binary APK downloads
+  if (relPath.startsWith('games/')) return;
+  if (relPath === 'sw.js' || relPath.endsWith('/sw.js')) return;
   if (url.pathname.toLowerCase().endsWith('.apk')) return;
 
-  if (MEDIA_EXT_RE.test(url.pathname)) {
+  if (request.mode === 'navigate' || request.destination === 'document') {
+    event.respondWith(networkFirstNavigation(request));
+  } else if (MEDIA_EXT_RE.test(url.pathname)) {
     event.respondWith(cacheFirst(request));
   } else {
-    event.respondWith(staleWhileRevalidate(request));
+    event.respondWith(staleWhileRevalidate(request, event));
   }
 });

@@ -1,19 +1,35 @@
 {
+  "id": "./",
   "name": "Oddmar: Viking Forest",
-  "short_name": "Oddmar",
-  "description": "Lush hand-painted Nordic storybook forest platformer with giant bouncy mushrooms, Viking shield-slam shockwaves, axe combat, and golden Valhalla runes.",
+  "short_name": "Oddmar Viking",
+  "description": "Bounce off giant glowing forest mushrooms, shield-slam hazards, and slash through a hand-painted Nordic storybook realm.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#1c4a46",
   "theme_color": "#2f9e8f",
+  "categories": [
+    "games"
+  ],
   "icons": [
     {
-      "src": "./assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -1,18 +1,35 @@
 {
+  "id": "./",
   "name": "Color Arrow Escape",
   "short_name": "Arrow Escape",
-  "description": "Untangle densely interlocked colorful arrows on a crisp dot-matrix board. Tap arrows with a clear path ahead to slide them free without losing your 3 hearts.",
+  "description": "Untangle densely woven colored arrow mazes in the right order so every arrow slithers cleanly off the dot grid.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#eef2f7",
   "theme_color": "#fcfdff",
+  "categories": [
+    "games"
+  ],
   "icons": [
     {
-      "src": "./assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

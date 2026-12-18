@@ -1,18 +1,35 @@
 {
+  "id": "./",
   "name": "Yomi Blade",
   "short_name": "Yomi Blade",
-  "description": "High-contrast black-and-white Akira Kurosawa samurai cinema side-scroller with directional katana parries, ink-brush slashes, wayside shrines, and a Moonlit Bridge Ronin duel.",
+  "description": "Master rain-swept Kurosawa monochrome katana duels with directional parries, stagger strikes, and stamina discipline.",
   "start_url": "./index.html",
-  "display": "fullscreen",
-  "orientation": "landscape",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
   "background_color": "#050505",
   "theme_color": "#0b0b0b",
+  "categories": [
+    "games"
+  ],
   "icons": [
     {
-      "src": "./assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -1,18 +1,35 @@
 {
+  "id": "./",
   "name": "Unruly Heroes: Jade Path",
   "short_name": "Unruly Heroes",
-  "description": "Painterly Chinese mythology kung-fu action platformer starring the Monkey King with golden staff combos, whirlwind air-spin, bamboo cliff scaffolding, ancient square-hole coins, and the Stone Demon Guardian boss.",
+  "description": "Unleash golden Monkey King staff combos and whirlwind air-spins across painterly misty pagoda cliffs and stone demons.",
   "start_url": "./index.html",
-  "display": "fullscreen",
-  "orientation": "landscape",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
   "background_color": "#1a0a06",
   "theme_color": "#e0531f",
+  "categories": [
+    "games"
+  ],
   "icons": [
     {
-      "src": "./assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

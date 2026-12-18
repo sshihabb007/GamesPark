@@ -1,18 +1,35 @@
 {
+  "id": "./",
   "name": "SpaceShootMath",
   "short_name": "SpaceShootMath",
-  "description": "Arcade mental-math orbital space shooter. Solve equations to aim and blast descending meteors before they reach Earth.",
+  "description": "Solve descending mental-math meteors to pivot your interceptor and defend Earth with plasma lasers.",
   "start_url": "./index.html",
-  "display": "fullscreen",
+  "scope": "./",
+  "display": "standalone",
   "orientation": "any",
   "background_color": "#050914",
   "theme_color": "#050914",
+  "categories": [
+    "games"
+  ],
   "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "./assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -1,17 +1,81 @@
 {
-  "name": "MHS Arcade — GamesPark 30-Game Hub",
-  "short_name": "MHS Arcade",
-  "description": "Offline-ready 30-game HTML5 arcade hub spanning Action, Platformer, Metroidvania, Puzzle, Endless & Flight, Arcade Math, and Driving with durable Browser + IndexedDB progress caching, Save Vault backup/restore, and signed offline Android APKs.",
+  "id": "./",
+  "name": "GamesPark — MHS Arcade",
+  "short_name": "GamesPark",
+  "description": "Offline-ready 30-game HTML5 arcade hub spanning Action, Platformer, Metroidvania, Puzzle, Endless & Flight, Arcade Math, and Driving with durable Save Vault progress caching, standalone per-game PWAs, and signed offline Android APKs.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#070b18",
-  "theme_color": "#0b132b",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#070B14",
+  "theme_color": "#070B14",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
     {
-      "src": "./assets/hub-icon.png",
+      "src": "./assets/hub-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/hub-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/hub-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Super Mario: Prism Kingdom",
+      "short_name": "Super Mario",
+      "description": "Run, wall-jump, power up, and conquer 8 colorful 2D worlds",
+      "url": "./games/super-mario/index.html",
+      "icons": [
+        {
+          "src": "./assets/hub-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "SpaceShootMath",
+      "short_name": "SpaceShootMath",
+      "description": "Solve descending mental-math meteors and defend Earth",
+      "url": "./games/space-shoot-math/index.html",
+      "icons": [
+        {
+          "src": "./assets/hub-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Dhaka 999: N3 Ambulance Rush",
+      "short_name": "Dhaka 999",
+      "description": "Part Dhaka N3 highway traffic with your 999 siren boost",
+      "url": "./games/dhaka-999/index.html",
+      "icons": [
+        {
+          "src": "./assets/hub-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

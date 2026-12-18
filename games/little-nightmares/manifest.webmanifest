@@ -1,18 +1,35 @@
 {
+  "id": "./",
   "name": "Little Nightmares: Lantern Run",
-  "short_name": "LanternRun",
-  "description": "Atmospheric miniature dark-fantasy stealth-horror puzzle-platformer with a tiny hero in a yellow raincoat and flickering brass lighter.",
+  "short_name": "Lantern Run",
+  "description": "Creep through eerie shadowed ship corridors in a yellow raincoat with a flickering brass lighter, dodging sweeping searchlights.",
   "start_url": "./index.html",
-  "display": "fullscreen",
-  "orientation": "landscape",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
   "background_color": "#080b14",
   "theme_color": "#0b0f1b",
+  "categories": [
+    "games"
+  ],
   "icons": [
     {
-      "src": "./assets/icon.svg",
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
