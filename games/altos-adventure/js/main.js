@@ -350,6 +350,7 @@ function syncHud() {
 
 // Touch Controls Visibility (auto on touch devices or <= 960px, toggleable anytime)
 function detectTouchOrCompact() {
+  if (window.GamesParkLandscape && window.GamesParkLandscape.isTouchDevice()) return true;
   const coarse = window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches);
   return coarse || 'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 960;
 }
@@ -507,14 +508,17 @@ storage.attachLifecycleFlush(() => {
 });
 
 function resize() {
-  const rect = worldEl.getBoundingClientRect();
-  renderer.resize(rect.width || window.innerWidth, rect.height || window.innerHeight);
-  if (window.innerWidth <= 960 && !touchVisible) {
+  const size = window.GamesParkLandscape
+    ? window.GamesParkLandscape.getStageSize(worldEl)
+    : { width: worldEl.clientWidth || window.innerWidth, height: worldEl.clientHeight || window.innerHeight };
+  renderer.resize(size.width || window.innerWidth, size.height || window.innerHeight);
+  if ((window.innerWidth <= 960 || (window.GamesParkLandscape && window.GamesParkLandscape.isTouchDevice())) && !touchVisible && !touchControls.classList.contains('is-forced-off')) {
     touchVisible = true;
     applyTouchVisibility();
   }
 }
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 60));
 
 // ============================================================================
 // Game-Anything v1 API (window.__GA__)

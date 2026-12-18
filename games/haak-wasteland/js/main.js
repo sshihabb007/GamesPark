@@ -188,6 +188,7 @@ function clearAllInputs() {
 // Responsive HiDPI Canvas & Touch Visibility
 // ==========================================================================
 function isTouchEnvironment() {
+  if (window.GamesParkLandscape && window.GamesParkLandscape.isTouchDevice()) return true;
   const coarse = typeof window.matchMedia === 'function' && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches);
   const hasTouch = 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0;
   return coarse || hasTouch || window.innerWidth <= 960;
@@ -206,9 +207,19 @@ function updateTouchVisibility() {
 }
 
 function resizeCanvas() {
-  const rect = canvas.parentElement.getBoundingClientRect();
-  viewW = Math.max(320, Math.round(rect.width || window.innerWidth));
-  viewH = Math.max(240, Math.round(rect.height || window.innerHeight));
+  const host = canvas.parentElement || canvas;
+  const gp = window.GamesParkLandscape;
+  const size = gp && typeof gp.getStageSize === 'function'
+    ? gp.getStageSize(host)
+    : (() => {
+        const rect = host.getBoundingClientRect();
+        return {
+          width: host.clientWidth || rect.width || window.innerWidth,
+          height: host.clientHeight || rect.height || window.innerHeight,
+        };
+      })();
+  viewW = Math.max(320, Math.round(size.width || window.innerWidth));
+  viewH = Math.max(240, Math.round(size.height || window.innerHeight));
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(viewW * dpr);
   canvas.height = Math.round(viewH * dpr);
@@ -670,7 +681,7 @@ function readMergedInput() {
 
   let aimWorld = null;
   if (mouseAimClient && mouseAimAge < 2.2) {
-    aimWorld = screenToWorld(state, canvas.getBoundingClientRect(), mouseAimClient.x, mouseAimClient.y);
+    aimWorld = screenToWorld(state, canvas, mouseAimClient.x, mouseAimClient.y);
   }
 
   const inp = {
@@ -865,6 +876,9 @@ window.__GA_READY__ = true;
 // ==========================================================================
 window.addEventListener('resize', resizeCanvas);
 window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 60));
+if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === 'function') {
+  window.GamesParkLandscape.onChange(resizeCanvas);
+}
 resizeCanvas();
 syncOverlays();
 syncHud();

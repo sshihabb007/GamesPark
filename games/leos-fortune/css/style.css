@@ -916,3 +916,94 @@ body.touch-open .dev-watermark {
   border-bottom-color: #fff8e2;
   outline: none;
 }
+
+html[data-gp-touch="true"] body:not([data-touch-override="off"]) #touch-controls:not(.hidden) {
+  display: flex;
+}
+
+html.gp-landscape-active .hud {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+html.gp-landscape-active .hud-btn--hub {
+  order: 0;
+}
+
+html.gp-landscape-active .hud-left {
+  order: 0;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+}
+
+html.gp-landscape-active .hud-actions {
+  order: 0;
+  margin-left: auto;
+}
+
+html.gp-landscape-active #touch-controls .touch-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+html.gp-landscape-active #touch-controls .touch-right {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+html.gp-landscape-active #touch-controls .touch-right .touch-slam {
+  margin-bottom: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-btn {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-btn.touch-float {
+  width: 66px;
+  height: 66px;
+  min-width: 66px;
+  min-height: 66px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-left {
+  gap: 16px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-right {
+  gap: 18px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-right .touch-slam {
+  margin-bottom: 14px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-btn {
+  width: 66px;
+  height: 66px;
+  min-width: 66px;
+  min-height: 66px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-btn.touch-float {
+  width: 76px;
+  height: 76px;
+  min-width: 76px;
+  min-height: 76px;
+}
+
+html.gp-landscape-rotated .modal-card,
+html.gp-landscape-rotated .modal-compact {
+  width: min(600px, calc(100% - 20px));
+  max-height: calc(100% - 20px);
+}
+
+html.gp-landscape-rotated .hud-toast {
+  top: 48px;
+  max-width: calc(100% - 24px);
+}

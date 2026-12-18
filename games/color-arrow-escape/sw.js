@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: color-arrow-escape
 const CACHE_PREFIX = 'gamespark-pwa-color-arrow-escape-';
-const CACHE_NAME = 'gamespark-pwa-color-arrow-escape-v2';
+const CACHE_NAME = 'gamespark-pwa-color-arrow-escape-v3';
 
 const PRECACHE_ASSETS = [
   './',

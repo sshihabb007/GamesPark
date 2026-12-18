@@ -997,3 +997,40 @@ html:not([data-ga-state="playing"]) .touch-keypad {
   text-decoration: underline;
   outline: none;
 }
+
+@media (min-width: 700px) and (max-width: 1366px) and (pointer: coarse),
+       (min-width: 700px) and (max-width: 1366px) and (hover: none) {
+  .touch-keypad {
+    padding: 12px calc(env(safe-area-inset-right, 0px) + 20px) calc(env(safe-area-inset-bottom, 0px) + 14px) calc(env(safe-area-inset-left, 0px) + 20px);
+  }
+
+  .keypad-grid {
+    max-width: 540px;
+    gap: 10px;
+  }
+
+  .kp-btn {
+    min-height: 58px;
+    height: 58px;
+    font-size: 1.48rem;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1366px) and (orientation: landscape) and (pointer: coarse),
+       (min-width: 700px) and (max-width: 1366px) and (orientation: landscape) and (hover: none) {
+  .touch-keypad {
+    padding: 8px calc(env(safe-area-inset-right, 0px) + 24px) calc(env(safe-area-inset-bottom, 0px) + 10px) calc(env(safe-area-inset-left, 0px) + 24px);
+  }
+
+  .keypad-grid {
+    max-width: 760px;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+
+  .kp-btn {
+    min-height: 54px;
+    height: 54px;
+    font-size: 1.38rem;
+  }
+}

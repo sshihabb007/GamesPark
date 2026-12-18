@@ -192,6 +192,7 @@
     }
 
     function isAutoTouchViewport() {
+      if (global.GamesParkLandscape && global.GamesParkLandscape.isTouchDevice()) return true;
       var hasTouch = ('ontouchstart' in global) ||
         (navigator.maxTouchPoints > 0) ||
         (global.matchMedia && (global.matchMedia('(pointer: coarse)').matches || global.matchMedia('(hover: none)').matches));
@@ -200,7 +201,10 @@
 
     function updateTouchVisibility() {
       var show = touchOverride !== null ? touchOverride : isAutoTouchViewport();
-      if (touchNav) touchNav.classList.toggle('hidden', !show);
+      if (touchNav) {
+        touchNav.classList.toggle('hidden', !show);
+        touchNav.classList.toggle('is-visible', Boolean(show));
+      }
       document.body.classList.toggle('touch-open', Boolean(show));
       if (touchOverride !== null) {
         document.body.setAttribute('data-touch-override', show ? 'on' : 'off');
@@ -498,13 +502,19 @@
 
     /* ================= RESIZE & ANIMATION LOOP ================= */
     function handleResize() {
-      renderer.resize(global.innerWidth, global.innerHeight);
+      var stageEl = appEl || canvas;
+      var size = global.GamesParkLandscape
+        ? global.GamesParkLandscape.getStageSize(stageEl)
+        : { width: stageEl.clientWidth || global.innerWidth, height: stageEl.clientHeight || global.innerHeight };
+      renderer.resize(size.width || global.innerWidth, size.height || global.innerHeight);
       updateTouchVisibility();
       renderer.render();
     }
 
     global.addEventListener('resize', handleResize);
-    global.addEventListener('orientationchange', handleResize);
+    global.addEventListener('orientationchange', function () {
+      global.setTimeout(handleResize, 60);
+    });
 
     var lastTs = 0;
     function frame(ts) {

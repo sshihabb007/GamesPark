@@ -139,6 +139,10 @@ const theatreApk = document.getElementById('theatre-apk');
 const theatreControlsBtn = document.getElementById('theatre-controls-btn');
 const theatreControlsDrawer = document.getElementById('theatre-controls-drawer');
 const theatreControlsList = document.getElementById('theatre-controls-list');
+const theatreBarCollapse = document.getElementById('theatre-bar-collapse');
+const theatreFloatingHub = document.getElementById('theatre-floating-hub');
+const theatreFloatBack = document.getElementById('theatre-float-back');
+const theatreFloatExpand = document.getElementById('theatre-float-expand');
 
 // Details Modal DOM
 const detailsModal = document.getElementById('details-modal');
@@ -596,6 +600,153 @@ function updateBodyScrollLock() {
   document.body.style.overflow = locked ? 'hidden' : '';
 }
 
+function safeMatchMedia(query) {
+  try {
+    return Boolean(window.matchMedia && window.matchMedia(query).matches);
+  } catch {
+    return false;
+  }
+}
+
+function isTouchViewport() {
+  const vw = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
+  const vh = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+  const coarse = safeMatchMedia('(pointer: coarse)');
+  const noHover = safeMatchMedia('(hover: none)');
+  const fineHover = safeMatchMedia('(pointer: fine) and (hover: hover)');
+  const maxTouch = typeof navigator !== 'undefined' ? navigator.maxTouchPoints || 0 : 0;
+  const hasTouch = maxTouch > 0 || 'ontouchstart' in window;
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  const isMobileUA = /Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle/i.test(ua);
+  const isIPadOS = Boolean(typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && maxTouch > 1);
+  const narrowMobile = Math.min(vw, vh) <= 900 && ((vw <= 1024 && vh > vw) || vh <= 540);
+  if (coarse || noHover || isMobileUA || isIPadOS || narrowMobile) return true;
+  return hasTouch && (!fineHover || Math.max(vw, vh) <= 1366);
+}
+
+function getFullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+
+function supportsFullscreen() {
+  return Boolean(
+    theatreShell &&
+      (typeof theatreShell.requestFullscreen === 'function' ||
+        typeof theatreShell.webkitRequestFullscreen === 'function')
+  );
+}
+
+function requestShellFullscreen() {
+  if (!theatreShell || getFullscreenElement()) return Promise.resolve();
+  try {
+    if (typeof theatreShell.requestFullscreen === 'function') {
+      return theatreShell.requestFullscreen({ navigationUI: 'hide' }).catch(() =>
+        theatreShell.requestFullscreen().catch(() => {})
+      );
+    }
+    if (typeof theatreShell.webkitRequestFullscreen === 'function') {
+      theatreShell.webkitRequestFullscreen();
+    }
+  } catch {
+    // Fullscreen unavailable or rejected
+  }
+  return Promise.resolve();
+}
+
+function exitShellFullscreen() {
+  if (!getFullscreenElement()) return Promise.resolve();
+  try {
+    if (typeof document.exitFullscreen === 'function') {
+      return document.exitFullscreen().catch(() => {});
+    }
+    if (typeof document.webkitExitFullscreen === 'function') {
+      document.webkitExitFullscreen();
+    }
+  } catch {
+    // Ignore exit errors
+  }
+  return Promise.resolve();
+}
+
+function lockLandscapeOrientation() {
+  try {
+    const orientation = window.screen && window.screen.orientation;
+    if (orientation && typeof orientation.lock === 'function') {
+      const res = orientation.lock('landscape');
+      if (res && typeof res.catch === 'function') {
+        return res.catch(() => {});
+      }
+    }
+  } catch {
+    // Orientation lock unsupported in this browser
+  }
+  return Promise.resolve();
+}
+
+function unlockOrientation() {
+  try {
+    window.screen?.orientation?.unlock?.();
+  } catch {
+    // Ignore unlock errors
+  }
+}
+
+function requestTheatreLandscape(withFullscreen = true) {
+  if (!activeTheatreGame || activeTheatreGame.orientation !== 'landscape') return;
+  if (withFullscreen && supportsFullscreen() && !getFullscreenElement()) {
+    requestShellFullscreen().then(() => lockLandscapeOrientation());
+  }
+  lockLandscapeOrientation();
+}
+
+function syncFullscreenButton() {
+  if (!theatreFullscreen) return;
+  const supported = supportsFullscreen();
+  theatreFullscreen.hidden = !supported;
+  if (!supported) return;
+  const isFs = Boolean(getFullscreenElement());
+  theatreFullscreen.textContent = isFs ? 'Exit FS' : 'Fullscreen';
+  theatreFullscreen.setAttribute('aria-pressed', String(isFs));
+}
+
+function setTheatreBarCollapsed(collapsed) {
+  if (!theatreShell) return;
+  const isCollapsed = Boolean(collapsed && activeTheatreGame);
+  theatreShell.classList.toggle('is-bar-collapsed', isCollapsed);
+  if (theatreFloatingHub) {
+    theatreFloatingHub.hidden = !isCollapsed;
+  }
+  if (theatreFloatExpand) {
+    theatreFloatExpand.setAttribute('aria-expanded', String(!isCollapsed));
+  }
+  if (isCollapsed && theatreControlsDrawer) {
+    theatreControlsDrawer.hidden = true;
+    theatreControlsBtn?.setAttribute('aria-expanded', 'false');
+  }
+}
+
+function syncTheatreViewportState(rotatedOverride) {
+  if (!theatreShell || !activeTheatreGame) return;
+  const touchMode = isTouchViewport();
+  theatreShell.classList.toggle('is-touch-theatre', touchMode);
+  if (theatreBarCollapse) {
+    theatreBarCollapse.hidden = !touchMode;
+  }
+  const rotated =
+    typeof rotatedOverride === 'boolean'
+      ? rotatedOverride
+      : Boolean(
+          touchMode &&
+            activeTheatreGame.orientation === 'landscape' &&
+            window.innerHeight > window.innerWidth
+        );
+  theatreShell.dataset.embeddedRotated = String(rotated);
+  if (!touchMode && theatreShell.classList.contains('is-bar-collapsed')) {
+    setTheatreBarCollapsed(false);
+  }
+  syncFullscreenButton();
+}
+
 // ==========================================================================
 // Play Theatre, Details & Save Vault Modals
 // ==========================================================================
@@ -607,6 +758,15 @@ function openTheatre(gameId) {
   activeTheatreGame = g;
   recordRecent(g.id);
   updatePillCounts();
+
+  const touchMode = isTouchViewport();
+  theatreShell.dataset.gameOrientation = g.orientation || 'any';
+  theatreShell.classList.toggle('is-touch-theatre', touchMode);
+  if (theatreBarCollapse) {
+    theatreBarCollapse.hidden = !touchMode;
+  }
+  setTheatreBarCollapsed(touchMode);
+  syncTheatreViewportState();
 
   theatreTitle.textContent = g.title;
   theatreGenre.textContent = g.genre;
@@ -639,6 +799,10 @@ function openTheatre(gameId) {
   theatreModal.hidden = false;
   updateBodyScrollLock();
 
+  if (touchMode && g.orientation === 'landscape') {
+    requestTheatreLandscape(true);
+  }
+
   theatreIframe.onload = () => {
     try { theatreIframe.contentWindow?.focus(); } catch {}
   };
@@ -647,12 +811,16 @@ function openTheatre(gameId) {
 function closeTheatre() {
   if (!activeTheatreGame) return;
   const finishedGame = activeTheatreGame;
-  if (document.fullscreenElement) {
-    document.exitFullscreen().catch(() => {});
-  }
+  unlockOrientation();
+  exitShellFullscreen();
   theatreIframe.src = 'about:blank';
   theatreModal.hidden = true;
   activeTheatreGame = null;
+  setTheatreBarCollapsed(false);
+  theatreShell.classList.remove('is-touch-theatre');
+  delete theatreShell.dataset.gameOrientation;
+  delete theatreShell.dataset.embeddedRotated;
+  if (theatreBarCollapse) theatreBarCollapse.hidden = true;
   updateBodyScrollLock();
 
   // Mirror newly earned progress to IndexedDB / APK bridge and refresh UI
@@ -769,7 +937,26 @@ window.addEventListener('message', async (event) => {
   }
 
   const msg = event.data;
-  if (!msg || typeof msg !== 'object' || msg.type !== 'GAMESPARK_STATS_UPDATE') {
+  if (!msg || typeof msg !== 'object') {
+    return;
+  }
+
+  if (msg.type === 'GAMESPARK_REQUEST_LANDSCAPE') {
+    requestTheatreLandscape(true);
+    return;
+  }
+
+  if (msg.type === 'GAMESPARK_EXIT_TO_HUB') {
+    closeTheatre();
+    return;
+  }
+
+  if (msg.type === 'GAMESPARK_LANDSCAPE_STATE') {
+    syncTheatreViewportState(Boolean(msg.rotated));
+    return;
+  }
+
+  if (msg.type !== 'GAMESPARK_STATS_UPDATE') {
     return;
   }
 
@@ -986,13 +1173,44 @@ gamesGrid.addEventListener('click', (e) => {
 });
 
 theatreClose.addEventListener('click', closeTheatre);
+theatreFloatBack?.addEventListener('click', closeTheatre);
+theatreFloatExpand?.addEventListener('click', () => setTheatreBarCollapsed(false));
+theatreBarCollapse?.addEventListener('click', () => setTheatreBarCollapsed(true));
 theatreReload.addEventListener('click', () => {
   if (!activeTheatreGame) return;
   theatreIframe.src = activeTheatreGame.playUrl;
+  if (isTouchViewport()) setTheatreBarCollapsed(true);
 });
 theatreFullscreen.addEventListener('click', () => {
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  else theatreShell.requestFullscreen?.().catch(() => {});
+  if (getFullscreenElement()) {
+    unlockOrientation();
+    exitShellFullscreen();
+  } else {
+    requestShellFullscreen().then(() => {
+      if (activeTheatreGame?.orientation === 'landscape' && isTouchViewport()) {
+        lockLandscapeOrientation();
+      }
+    });
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  syncFullscreenButton();
+  if (!getFullscreenElement()) unlockOrientation();
+  syncTheatreViewportState();
+});
+document.addEventListener('webkitfullscreenchange', () => {
+  syncFullscreenButton();
+  if (!getFullscreenElement()) unlockOrientation();
+  syncTheatreViewportState();
+});
+window.addEventListener('resize', () => {
+  if (activeTheatreGame) syncTheatreViewportState();
+}, { passive: true });
+window.addEventListener('orientationchange', () => {
+  if (activeTheatreGame) {
+    syncTheatreViewportState();
+    setTimeout(() => syncTheatreViewportState(), 120);
+  }
 });
 theatreControlsBtn.addEventListener('click', () => {
   const next = theatreControlsDrawer.hidden;

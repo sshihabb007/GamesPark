@@ -70,9 +70,18 @@ export function createRenderer(canvas) {
   let dpr = 1;
 
   function resize() {
-    const rect = canvas.getBoundingClientRect();
-    cssW = Math.max(300, Math.round(rect.width || window.innerWidth));
-    cssH = Math.max(240, Math.round(rect.height || window.innerHeight));
+    const stageEl = canvas.parentElement || canvas;
+    const stageSize = window.GamesParkLandscape && typeof window.GamesParkLandscape.getStageSize === 'function'
+      ? window.GamesParkLandscape.getStageSize(stageEl)
+      : (() => {
+          const rect = canvas.getBoundingClientRect();
+          return {
+            width: canvas.clientWidth || rect.width || window.innerWidth,
+            height: canvas.clientHeight || rect.height || window.innerHeight,
+          };
+        })();
+    cssW = Math.max(300, Math.round(stageSize.width || window.innerWidth));
+    cssH = Math.max(240, Math.round(stageSize.height || window.innerHeight));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);

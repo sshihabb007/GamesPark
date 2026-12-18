@@ -277,6 +277,9 @@ function readMergedInput() {
 // ==========================================================================
 function shouldAutoShowTouch() {
   try {
+    if (window.GamesParkLandscape && typeof window.GamesParkLandscape.isTouchDevice === 'function' && window.GamesParkLandscape.isTouchDevice()) {
+      return true;
+    }
     if (window.innerWidth <= 960) return true;
     if (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches)) return true;
     if ('ontouchstart' in window) return true;
@@ -299,8 +302,13 @@ function setTouchVisible(visible) {
 }
 
 function handleResize() {
-  const rect = worldEl.getBoundingClientRect();
-  renderer.resize(rect.width || window.innerWidth, rect.height || window.innerHeight);
+  const stageSize = window.GamesParkLandscape && typeof window.GamesParkLandscape.getStageSize === 'function'
+    ? window.GamesParkLandscape.getStageSize(worldEl)
+    : (() => {
+        const rect = worldEl.getBoundingClientRect();
+        return { width: worldEl.clientWidth || rect.width, height: worldEl.clientHeight || rect.height };
+      })();
+  renderer.resize(stageSize.width || window.innerWidth, stageSize.height || window.innerHeight);
   if (manualTouchPref === null) {
     setTouchVisible(shouldAutoShowTouch());
   }
@@ -806,6 +814,12 @@ if (devWatermark) {
 
 window.addEventListener('resize', handleResize);
 window.addEventListener('orientationchange', () => setTimeout(handleResize, 60));
+if (typeof ResizeObserver === 'function' && worldEl) {
+  new ResizeObserver(handleResize).observe(worldEl);
+}
+if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === 'function') {
+  window.GamesParkLandscape.onChange(handleResize);
+}
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {

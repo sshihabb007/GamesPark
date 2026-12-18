@@ -518,3 +518,159 @@ html, body {
     font-size: 10px;
   }
 }
+
+html.gp-landscape-active .hud-top {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+html.gp-landscape-active .hud-btn--hub {
+  order: 0;
+}
+
+html.gp-landscape-active .hud-left {
+  order: 0;
+  flex: 0 1 auto;
+}
+
+html.gp-landscape-active .hud-right {
+  order: 0;
+  margin-left: auto;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-center {
+  display: none;
+}
+
+html.gp-landscape-active .stage-banner {
+  top: calc(var(--gp-safe-top, env(safe-area-inset-top, 0px)) + 52px);
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ready-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-actions--ready,
+html.gp-landscape-active[data-gp-form="phone"] .modal-actions--end {
+  flex-direction: row;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-actions--ready button,
+html.gp-landscape-active[data-gp-form="phone"] .modal-actions--end button {
+  width: auto;
+}
+
+html.gp-landscape-active #touch-controls .pad-group:first-child {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+html.gp-landscape-active #touch-controls .pad-group:last-child {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-items: end;
+  justify-items: center;
+  gap: 8px 10px;
+}
+
+html.gp-landscape-active #touch-controls .pad-btn--zeus {
+  grid-column: 1;
+  grid-row: 1;
+  transform: translate(6px, 4px);
+}
+
+html.gp-landscape-active #touch-controls .pad-btn--fire {
+  grid-column: 1;
+  grid-row: 2;
+  transform: translateX(-6px);
+}
+
+html.gp-landscape-active #touch-controls .pad-btn--wing {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: end;
+  transform: translateY(-6px);
+}
+
+html.gp-landscape-active #touch-controls .pad-btn--zeus.is-active,
+html.gp-landscape-active #touch-controls .pad-btn--zeus.pressed {
+  transform: translate(6px, 4px) scale(0.92);
+}
+
+html.gp-landscape-active #touch-controls .pad-btn--fire.is-active,
+html.gp-landscape-active #touch-controls .pad-btn--fire.pressed {
+  transform: translateX(-6px) scale(0.92);
+}
+
+html.gp-landscape-active #touch-controls .pad-btn--wing.is-active,
+html.gp-landscape-active #touch-controls .pad-btn--wing.pressed {
+  transform: translateY(-6px) scale(0.92);
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group:first-child .pad-btn {
+  width: 56px;
+  height: 56px;
+  min-width: 54px;
+  min-height: 54px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--zeus {
+  width: 50px;
+  height: 50px;
+  min-width: 48px;
+  min-height: 48px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--fire {
+  width: 54px;
+  height: 54px;
+  min-width: 52px;
+  min-height: 52px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--wing {
+  width: 64px;
+  height: 64px;
+  min-width: 60px;
+  min-height: 60px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-group:first-child {
+  gap: 16px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-group:last-child {
+  gap: 12px 14px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-group:first-child .pad-btn {
+  width: 68px;
+  height: 68px;
+  min-width: 66px;
+  min-height: 66px;
+  font-size: 22px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--zeus {
+  width: 62px;
+  height: 62px;
+  min-width: 62px;
+  min-height: 62px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--fire {
+  width: 66px;
+  height: 66px;
+  min-width: 66px;
+  min-height: 66px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--wing {
+  width: 78px;
+  height: 78px;
+  min-width: 78px;
+  min-height: 78px;
+}

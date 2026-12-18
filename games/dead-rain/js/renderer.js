@@ -9,10 +9,19 @@ export class StormRenderer {
   }
 
   resize() {
-    const rect = this.canvas.getBoundingClientRect();
+    const stageEl = this.canvas.parentElement || this.canvas;
+    const stageSize = window.GamesParkLandscape && typeof window.GamesParkLandscape.getStageSize === 'function'
+      ? window.GamesParkLandscape.getStageSize(stageEl)
+      : (() => {
+          const rect = this.canvas.getBoundingClientRect();
+          return {
+            width: this.canvas.clientWidth || rect.width || window.innerWidth,
+            height: this.canvas.clientHeight || rect.height || window.innerHeight,
+          };
+        })();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.max(320, Math.floor(rect.width));
-    const h = Math.max(240, Math.floor(rect.height));
+    const w = Math.max(320, Math.floor(stageSize.width || window.innerWidth));
+    const h = Math.max(240, Math.floor(stageSize.height || window.innerHeight));
     if (this.canvas.width !== Math.floor(w * dpr) || this.canvas.height !== Math.floor(h * dpr)) {
       this.canvas.width = Math.floor(w * dpr);
       this.canvas.height = Math.floor(h * dpr);

@@ -219,6 +219,9 @@ function readMergedInput() {
 
 function shouldAutoShowTouch() {
   try {
+    if (window.GamesParkLandscape && typeof window.GamesParkLandscape.isTouchDevice === 'function' && window.GamesParkLandscape.isTouchDevice()) {
+      return true;
+    }
     const coarse = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
     return 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0 || coarse || window.innerWidth <= 960;
   } catch {
@@ -602,13 +605,24 @@ window.addEventListener('touchstart', unlockAudioOnce, { passive: true, once: tr
 // Resize Handling
 // ==========================================================================
 function resize() {
-  const rect = worldEl.getBoundingClientRect();
-  renderer.resize(rect.width || window.innerWidth, rect.height || window.innerHeight);
+  const stageSize = window.GamesParkLandscape && typeof window.GamesParkLandscape.getStageSize === 'function'
+    ? window.GamesParkLandscape.getStageSize(worldEl)
+    : (() => {
+        const rect = worldEl.getBoundingClientRect();
+        return { width: worldEl.clientWidth || rect.width, height: worldEl.clientHeight || rect.height };
+      })();
+  renderer.resize(stageSize.width || window.innerWidth, stageSize.height || window.innerHeight);
   syncTouchAuto();
   renderer.render(S);
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', resize);
+if (typeof ResizeObserver === 'function' && worldEl) {
+  new ResizeObserver(resize).observe(worldEl);
+}
+if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === 'function') {
+  window.GamesParkLandscape.onChange(resize);
+}
 
 // ==========================================================================
 // Game-Anything v1 API (window.__GA__)

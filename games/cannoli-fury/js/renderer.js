@@ -42,9 +42,20 @@ export class ComicRenderer {
   }
 
   screenToLogical(clientX, clientY) {
-    const rect = this.canvas.getBoundingClientRect();
-    const sx = (clientX - rect.left) / this.scale;
-    const sy = (clientY - rect.top) / this.scale - this.offsetY;
+    const gp = window.GamesParkLandscape;
+    let localX;
+    let localY;
+    if (gp && typeof gp.mapPointer === 'function') {
+      const pt = gp.mapPointer(this.canvas, clientX, clientY);
+      localX = pt.x;
+      localY = pt.y;
+    } else {
+      const rect = this.canvas.getBoundingClientRect();
+      localX = clientX - rect.left;
+      localY = clientY - rect.top;
+    }
+    const sx = localX / this.scale;
+    const sy = localY / this.scale - this.offsetY;
     return { x: sx, y: sy };
   }
 

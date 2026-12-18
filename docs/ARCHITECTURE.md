@@ -28,14 +28,14 @@ flowchart TD
     CAT["js/catalog.js\n(30-Game Registry & Progress Readers)"]
     VAULT["js/save-vault.js\n(Merge Engine, Backup Export/Import)"]
     PWAJS["js/pwa-install.js\n(Shared SW Registrar & Install Modal)"]
-    HUBSW["sw.js\n(gamespark-hub-static-v3.0.0)\nBypasses ./games/* & .apk"]
+    HUBSW["sw.js\n(gamespark-hub-static-v3.2.0)\nBypasses ./games/* & .apk"]
   end
 
   subgraph GAMES["30 Standalone Game PWAs (Scope: ./games/{slug}/)"]
     IFRAME["#theatre-iframe OR Direct Full Tab / Home-Screen PWA"]
     GENGINE["games/{slug}/js/engine.js + renderer.js + audio.js\n(60 Hz Fixed-Step Canvas2D + Multi-Touch)"]
     GSTORE["games/{slug}/js/storage.js\n(4-Layer Persistence Helper)"]
-    GSW["games/{slug}/sw.js\n(gamespark-pwa-{slug}-v2)"]
+    GSW["games/{slug}/sw.js\n(gamespark-pwa-{slug}-v3)"]
   end
 
   subgraph PERSIST["4-Layer Persistence Backends"]
@@ -82,16 +82,18 @@ GamesPark/
 │       └── release.yml               # Tag-triggered CI: syntax/manifest check, web zip, SHA-256, GitHub Release
 ├── index.html                        # Semantic 30-game Hub dashboard, Play Theatre, Details & Save Vault modals
 ├── manifest.webmanifest              # Hub PWA manifest (window-controls-overlay, 3 PNG icons, 3 game shortcuts)
-├── sw.js                             # Hub offline Service Worker (gamespark-hub-static-v3.0.0, 43 precache assets)
+├── sw.js                             # Hub offline Service Worker (gamespark-hub-static-v3.2.0, 45 precache assets)
 ├── README.md                         # Player-facing showcase, 30-game tables & self-hosting guide
 ├── CHANGELOG.md                      # Chronological release notes (v1.0.0, v2.0.0, ...)
 ├── css/
-│   └── style.css                     # v5 shihabCV Dark & Warm Light tokens, responsive 3/2/1-col grids, modals
+│   ├── style.css                     # v5 shihabCV Dark & Warm Light tokens, responsive 3/2/1-col grids, modals
+│   └── landscape-mode.css            # Shared mobile/tablet landscape rotation stage, compact HUD & thumb-zone CSS
 ├── js/
-│   ├── catalog.js                    # Single source of truth for all 30 games, saveKey allowlist & progress readers
+│   ├── catalog.js                    # Single source of truth for all 30 games, orientation, saveKey allowlist & readers
 │   ├── save-vault.js                 # 4-layer cache reconciliation, non-destructive merge engine & JSON backup
 │   ├── app.js                        # Dashboard state, spotlight swipe, 10 filter pills, Theatre, Vault & live sync
-│   └── pwa-install.js                # Zero-dependency cross-game PWA SW registrar, floating pill & Install Guide
+│   ├── pwa-install.js                # Zero-dependency cross-game PWA SW registrar, floating pill & Install Guide
+│   └── landscape-mode.js             # Shared mobile/tablet horizontal runtime (orientation lock, 90deg fallback, pointer map)
 ├── assets/
 │   ├── hub-icon.svg                  # Vector source emblem
 │   ├── hub-icon.png                  # Legacy 512×512 PNG emblem
@@ -118,7 +120,7 @@ GamesPark/
 │   └── Dhaka999-AmbulanceRush.apk    #   0.17 MB (178,583 B)   · com.carambu.dhaka999
 ├── scripts/
 │   ├── sync-games.mjs                # Syncs 3 Android-backed originals + APKs from sibling repos (strips keys/.git)
-│   └── verify-pwa.mjs                # Static verifier for Hub manifest, PNG icons, SW syntax & 43 precache paths
+│   └── verify-pwa.mjs                # Static verifier for Hub + all 30 game manifests, icons, orientations & SW precaches
 └── docs/
     ├── README.md                     # Documentation index & reading map
     ├── ARCHITECTURE.md               # This system architecture specification
@@ -129,7 +131,8 @@ GamesPark/
 
 > **Path Isolation Rule:** Each game bundle under `games/<slug>/` is self-contained for all gameplay code, styles, and icons. The **only** sanctioned parent-relative references are:
 > 1. `../../js/pwa-install.js` — shared zero-dependency PWA install runtime (explicitly precached by every game's `sw.js`).
-> 2. `../../index.html` — standalone `← Hub` navigation back-link (automatically hidden when embedded inside the Hub Play Theatre iframe).
+> 2. `../../js/landscape-mode.js` and `../../css/landscape-mode.css` — shared mobile/tablet horizontal play runtime and ergonomic touch stylesheet for the 26 landscape games (explicitly precached by each landscape game's `sw.js`).
+> 3. `../../index.html` — standalone `← Hub` navigation back-link (automatically hidden when embedded inside the Hub Play Theatre iframe).
 
 ---
 
@@ -142,8 +145,8 @@ GamesPark lets players install either the **entire 30-game Hub** (`./index.html`
 Browsers resolve Service Worker control by longest matching scope prefix. To guarantee that the root Hub Service Worker never intercepts or serves stale caches for individual game PWAs:
 
 1. **Hub Service Worker (`sw.js`, scope `./`):**
-   - Cache name: `gamespark-hub-static-v3.0.0` (`CACHE_PREFIX = 'gamespark-hub-static-'`).
-   - Precaches **43 verified Hub assets**: `./`, `./index.html`, `./manifest.webmanifest`, `./css/style.css`, `./js/{app,catalog,save-vault,pwa-install}.js`, all 5 Hub icon files, and all 30 `assets/covers/<slug>.jpg` captures.
+   - Cache name: `gamespark-hub-static-v3.2.0` (`CACHE_PREFIX = 'gamespark-hub-static-'`).
+   - Precaches **45 verified Hub assets**: `./`, `./index.html`, `./manifest.webmanifest`, `./css/{style,landscape-mode}.css`, `./js/{app,catalog,save-vault,pwa-install,landscape-mode}.js`, all 5 Hub icon files, and all 30 `assets/covers/<slug>.jpg` captures.
    - **Strict fetch bypasses** (lines 180–183 of `sw.js`):
      - `relPath.startsWith('games/')` → bypassed (delegated to each game's own scoped SW).
      - `relPath === 'sw.js' || relPath.endsWith('/sw.js')` → bypassed (prevents SW self-caching).
@@ -155,8 +158,8 @@ Browsers resolve Service Worker control by longest matching scope prefix. To gua
      - JS/CSS/JSON: **Stale-While-Revalidate (SWR)** with `event.waitUntil()` background refresh.
 
 2. **Per-Game Service Workers (`games/<slug>/sw.js`, scope `./games/<slug>/`):**
-   - Each of the 30 games maintains its own versioned cache (`CACHE_PREFIX = 'gamespark-pwa-<slug>-'`, `CACHE_NAME = 'gamespark-pwa-<slug>-v2'` following the v3.0 mobile UX overhaul).
-   - Precaches `./`, `./index.html`, `./manifest.webmanifest`, `../../js/pwa-install.js`, all 3 raster PNG icons (`assets/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`), plus every CSS/JS/i18n asset in that game directory (zero duplicates, zero missing paths, never caches `sw.js`).
+   - Each of the 30 games maintains its own versioned cache (`CACHE_PREFIX = 'gamespark-pwa-<slug>-'`, `CACHE_NAME = 'gamespark-pwa-<slug>-v3'` on landscape-mode updated games / `-v2` on unchanged adaptive titles).
+   - Precaches `./`, `./index.html`, `./manifest.webmanifest`, `../../js/pwa-install.js` (plus `../../css/landscape-mode.css` and `../../js/landscape-mode.js` on the 26 landscape titles), all 3 raster PNG icons (`assets/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`), plus every CSS/JS/i18n asset in that game directory (zero duplicates, zero missing paths, never caches `sw.js`).
    - Uses **Network-First** for navigations with `caches.match(request, { ignoreSearch: true })` so standalone `?install=1` deep-links still boot offline!
    - Uses **Stale-While-Revalidate** for all static game assets and cleans up older `CACHE_PREFIX` versions on `activate` with `skipWaiting()` + `clients.claim()`.
 
@@ -208,8 +211,8 @@ Launching any game from the Hero Spotlight, Game Grid, Details modal, or Save Va
 1. **Setup:** Records the game in `mhs_arcade_recent_v1` (capped at 16 entries), populates title/genre/Install Shortcut/Tab/APK toolbar links, builds the slide-out Controls drawer directly from `GAME_CATALOG[i].controls`, and assigns `theatreIframe.src = g.playUrl` (`allow="fullscreen; autoplay; gamepad"`).
 2. **Focus Handoff:** On `iframe.onload`, calls `theatreIframe.contentWindow?.focus()` so keyboard bindings work immediately without an extra click.
 3. **Body & Watermark Hygiene:** Locks body scroll (`document.body.style.overflow = 'hidden'`), and CSS `body:has(#theatre-modal:not([hidden])) .hub-dev-watermark { display: none !important; }` hides the Hub corner watermark so the embedded game owns the viewport.
-4. **Responsive Full-Bleed:** Below `1024px`, `.theatre-shell` expands to `100vw × 100dvh` with `env(safe-area-inset-top/left/right)` on `.theatre-bar`.
-5. **Clean Teardown (`closeTheatre()`):** Exits Document Fullscreen if active, resets `theatreIframe.src = 'about:blank'` (immediately halting game `requestAnimationFrame` loops and Web Audio contexts for zero background CPU), mirrors the game's `saveKey` (and optional `legacySaveKey`) to IndexedDB & Android Bridge, and calls `refreshDashboard()`.
+4. **Responsive Full-Bleed & Mobile/Tablet Landscape Mode:** Below `1024px` and on coarse/touch tablets up to `1366px`, `.theatre-shell` expands full-bleed (`100vw × 100dvh`) and collapses `.theatre-bar` into a sleek floating corner/edge `← Hub | ⋮` pill (auto-oriented along the virtual top-center edge when an embedded landscape game is CSS-rotated 90° in portrait). Expanding the bar overlays `.theatre-stage` without resizing the game canvas. For `orientation: 'landscape'` titles on touch devices, `openTheatre()` attempts native Fullscreen (standard + `webkitRequestFullscreen`) and `screen.orientation.lock('landscape')` synchronously inside the launch click gesture, while `GamesParkLandscape` inside the game provides an instant CSS 90° fallback on iOS Safari / rotation-locked devices and syncs live state via `GAMESPARK_LANDSCAPE_STATE` / `GAMESPARK_REQUEST_LANDSCAPE` / `GAMESPARK_EXIT_TO_HUB` messages.
+5. **Clean Teardown (`closeTheatre()`):** Unlocks screen orientation (`screen.orientation.unlock()`), exits Document Fullscreen if active, resets `theatreIframe.src = 'about:blank'` (immediately halting game `requestAnimationFrame` loops and Web Audio contexts for zero background CPU), mirrors the game's `saveKey` (and optional `legacySaveKey`) to IndexedDB & Android Bridge, and calls `refreshDashboard()`.
 
 ### 5.2 Standalone vs. Embedded Navigation Contract
 

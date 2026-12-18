@@ -644,3 +644,314 @@ body.modal-open .hud-pill {
     font-size: 10px;
   }
 }
+
+/* ==========================================================================
+   GamesPark Landscape Mode — Single-Row Storm HUD & Ergonomic 3L/3R Arc
+   ========================================================================== */
+html.gp-landscape-active[data-gp-touch="true"] body:not(.touch-closed) #touch-controls {
+  display: flex;
+}
+
+html.gp-landscape-active #world .hud-top {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  padding:
+    calc(var(--gp-safe-top, env(safe-area-inset-top, 0px)) + 5px)
+    calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 10px)
+    4px
+    calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 10px);
+}
+
+html.gp-landscape-active #world .hud-hub-btn,
+html.gp-landscape-active #world .hud-left,
+html.gp-landscape-active #world .hud-right,
+html.gp-landscape-active #world .hud-btn-group,
+html.gp-landscape-active #world .hud-pill--score {
+  order: 0;
+  flex: 0 1 auto;
+}
+
+html.gp-landscape-active #world .hud-right {
+  display: flex;
+  flex-shrink: 0;
+  margin-left: auto;
+  align-items: center;
+  gap: 6px;
+}
+
+html.gp-landscape-active #world .hud-left {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+html.gp-landscape-active #world #btn-touch-toggle {
+  display: inline-flex;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .hud-center,
+html.gp-landscape-active[data-gp-form="phone"] #world .hud-pill--coins {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .bar-stack {
+  padding: 3px 6px;
+  gap: 2px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .bar-tag {
+  font-size: 8.5px;
+  width: 28px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .bar-track {
+  width: 68px;
+  height: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .bar-track--ammo {
+  width: 56px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .bar-val {
+  font-size: 9.5px;
+  min-width: 22px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .stars-row {
+  padding: 1px 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .star {
+  font-size: 12px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .hud-pill {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .hud-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 9px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .hud-hub-btn {
+  width: auto;
+  padding: 0 9px;
+  font-size: 11px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .stage-banner {
+  top: calc(var(--gp-safe-top, env(safe-area-inset-top, 0px)) + 52px);
+  font-size: 11.5px;
+  padding: 5px 14px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .dev-watermark {
+  top: calc(var(--gp-safe-top, env(safe-area-inset-top, 0px)) + 44px);
+  right: calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 10px);
+  bottom: auto;
+  font-size: 9.5px;
+  padding: 2px 8px;
+  opacity: 0.56;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .modal-backdrop {
+  padding:
+    calc(var(--gp-safe-top, env(safe-area-inset-top, 0px)) + 46px)
+    calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 12px)
+    calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 8px)
+    calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 12px);
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .modal-card {
+  padding: 12px 16px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .controls-grid {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .ready-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+/* Phone Landscape: Compact 3L Directional Cluster + Curved 3R Thumb-Arc */
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding:
+    0
+    var(--gp-pad-right, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 18px))
+    var(--gp-pad-bottom, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 14px))
+    var(--gp-pad-left, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 18px));
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group--move {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group--move .pad-btn {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group--move .pad-btn--drop {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group--actions {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-items: end;
+  justify-items: center;
+  column-gap: 10px;
+  row-gap: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--shot {
+  grid-column: 1;
+  grid-row: 1;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  margin-left: 16px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--melee {
+  grid-column: 1;
+  grid-row: 2;
+  width: 60px;
+  height: 60px;
+  min-width: 60px;
+  min-height: 60px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--jump {
+  grid-column: 2;
+  grid-row: 2;
+  width: 62px;
+  height: 62px;
+  min-width: 62px;
+  min-height: 62px;
+  margin-bottom: 10px;
+}
+
+/* Tablet Landscape: Generous 64-74px Targets & Natural Thumb Reach */
+html.gp-landscape-active[data-gp-form="tablet"] #world .hud-center {
+  display: flex;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #world .hud-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #world .hud-hub-btn {
+  width: auto;
+  padding: 0 11px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #world .dev-watermark {
+  top: calc(var(--gp-safe-top, env(safe-area-inset-top, 0px)) + 56px);
+  right: calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 14px);
+  bottom: auto;
+  opacity: 0.62;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding:
+    0
+    var(--gp-pad-right, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 32px))
+    var(--gp-pad-bottom, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 26px))
+    var(--gp-pad-left, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 32px));
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-group--move {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-group--move .pad-btn {
+  width: 70px;
+  height: 70px;
+  min-width: 70px;
+  min-height: 70px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-group--move .pad-btn--drop {
+  width: 60px;
+  height: 60px;
+  min-width: 60px;
+  min-height: 60px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-group--actions {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-items: end;
+  justify-items: center;
+  column-gap: 14px;
+  row-gap: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--shot {
+  grid-column: 1;
+  grid-row: 1;
+  width: 66px;
+  height: 66px;
+  min-width: 66px;
+  min-height: 66px;
+  margin-left: 22px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--melee {
+  grid-column: 1;
+  grid-row: 2;
+  width: 72px;
+  height: 72px;
+  min-width: 72px;
+  min-height: 72px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--jump {
+  grid-column: 2;
+  grid-row: 2;
+  width: 74px;
+  height: 74px;
+  min-width: 74px;
+  min-height: 74px;
+  margin-bottom: 14px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn span {
+  font-size: 14px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn small {
+  font-size: 10px;
+}

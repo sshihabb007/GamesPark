@@ -1910,6 +1910,7 @@ body:has(#theatre-modal:not([hidden])) .hub-dev-watermark {
 }
 
 .theatre-shell {
+  position: relative;
   width: 100%;
   height: 100%;
   max-width: 1440px;
@@ -1920,6 +1921,42 @@ body:has(#theatre-modal:not([hidden])) .hub-dev-watermark {
   background: #070B14;
   border: 1px solid #1F293B;
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+}
+
+.theatre-backdrop:has(.theatre-shell.is-touch-theatre) {
+  padding: 0;
+}
+
+.theatre-shell.is-touch-theatre {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  border-radius: 0;
+  border: 0;
+}
+
+.theatre-shell.is-touch-theatre .theatre-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 35;
+  flex-wrap: wrap;
+  background: rgba(17, 21, 38, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.theatre-shell.is-bar-collapsed .theatre-bar {
+  display: none;
+}
+
+.theatre-shell.is-touch-theatre .controls-drawer {
+  top: max(58px, calc(env(safe-area-inset-top) + 52px));
+  z-index: 34;
+  max-height: calc(100% - 72px);
 }
 
 .theatre-bar {
@@ -2059,6 +2096,11 @@ body:has(#theatre-modal:not([hidden])) .hub-dev-watermark {
   color: #FFFFFF;
 }
 
+.tbar-btn--collapse {
+  min-width: 34px;
+  padding: 6px 9px;
+}
+
 .theatre-stage {
   position: relative;
   flex: 1 1 auto;
@@ -2071,6 +2113,83 @@ body:has(#theatre-modal:not([hidden])) .hub-dev-watermark {
   height: 100%;
   border: 0;
   display: block;
+}
+
+.theatre-floating-hub {
+  position: absolute;
+  top: max(6px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  background: rgba(11, 16, 32, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+  opacity: 0.78;
+  touch-action: manipulation;
+  transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.theatre-floating-hub:hover,
+.theatre-floating-hub:focus-within {
+  opacity: 1;
+  background: rgba(17, 21, 38, 0.92);
+  border-color: rgba(59, 130, 246, 0.52);
+}
+
+/* When embedded landscape game is CW 90deg rotated in portrait, park pill at
+   physical right-center (= virtual top-center of rotated game, clear of thumbs) */
+.theatre-shell[data-embedded-rotated="true"] .theatre-floating-hub {
+  top: 50%;
+  left: auto;
+  right: max(6px, env(safe-area-inset-right));
+  transform: translate(50%, -50%) rotate(90deg) translateY(50%);
+}
+
+.tfloat-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #F8FAFC;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.tfloat-btn:hover,
+.tfloat-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+}
+
+.tfloat-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--primary-color);
+}
+
+.tfloat-btn--back {
+  color: #F9A8D4;
+}
+
+.tfloat-btn--menu {
+  min-width: 28px;
+  padding: 3px 7px;
+  font-size: 0.9rem;
+  line-height: 1;
 }
 
 .controls-drawer {
@@ -2727,6 +2846,26 @@ body:has(#theatre-modal:not([hidden])) .hub-dev-watermark {
   }
 }
 
+/* Large touch tablets (> 1024px, e.g. iPad Air 1180x820 & iPad Pro 1366x1024) */
+@media (pointer: coarse), (hover: none) {
+  .theatre-backdrop {
+    padding: 0;
+  }
+
+  .theatre-shell {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    border-radius: 0;
+    border: 0;
+  }
+
+  .tbar-dev-link {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
   .topbar-inner {
     flex-wrap: wrap;
@@ -2883,8 +3022,7 @@ body:has(#theatre-modal:not([hidden])) .hub-dev-watermark {
     gap: 6px;
   }
 
-  .tbar-pill,
-  .tbar-btn--fs {
+  .tbar-pill {
     display: none;
   }
 
@@ -3038,7 +3176,11 @@ body:has(#theatre-modal:not([hidden])) .hub-dev-watermark {
 
   .theatre-bar {
     min-height: 40px;
-    padding: 4px 10px;
+    padding:
+      max(4px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      4px
+      max(10px, env(safe-area-inset-left));
   }
 
   .tbar-pill,

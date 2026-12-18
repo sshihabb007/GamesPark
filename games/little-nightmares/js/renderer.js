@@ -11,10 +11,13 @@ export class LanternRenderer {
   }
 
   resize() {
-    const rect = this.canvas.getBoundingClientRect();
+    const stageEl = this.canvas.parentElement || this.canvas;
+    const size = window.GamesParkLandscape
+      ? window.GamesParkLandscape.getStageSize(stageEl)
+      : { width: stageEl.clientWidth || window.innerWidth, height: stageEl.clientHeight || window.innerHeight };
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.max(320, Math.floor(rect.width));
-    const h = Math.max(240, Math.floor(rect.height));
+    const w = Math.max(320, Math.floor(size.width || window.innerWidth));
+    const h = Math.max(240, Math.floor(size.height || window.innerHeight));
     if (this.canvas.width !== Math.floor(w * dpr) || this.canvas.height !== Math.floor(h * dpr)) {
       this.canvas.width = Math.floor(w * dpr);
       this.canvas.height = Math.floor(h * dpr);

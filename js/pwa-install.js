@@ -273,17 +273,18 @@
         --gp-pwa-shadow: 0 18px 44px rgba(54, 49, 43, 0.18);
       }
 
-      /* Standalone Floating Install Pill */
+      /* Standalone Floating Install Pill (Top-Anchored, Auto-Hidden During Gameplay) */
       .gp-pwa-banner {
         position: fixed;
+        top: max(8px, var(--gp-safe-top, env(safe-area-inset-top, 0px)));
         left: 50%;
-        bottom: max(12px, env(safe-area-inset-bottom, 0px));
+        bottom: auto;
         transform: translateX(-50%);
         z-index: 2147483000;
         box-sizing: border-box;
         width: max-content;
-        max-width: calc(100vw - 20px);
-        padding: 9px 11px;
+        max-width: calc(100% - 20px);
+        padding: 7px 10px;
         border-radius: 12px;
         background: color-mix(in srgb, var(--gp-pwa-surface) 94%, transparent);
         backdrop-filter: blur(14px);
@@ -292,14 +293,49 @@
         box-shadow: var(--gp-pwa-shadow), 0 0 0 1px rgba(59, 130, 246, 0.12);
         color: var(--gp-pwa-text);
         font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        font-size: 13px;
-        line-height: 1.35;
+        font-size: 12.5px;
+        line-height: 1.3;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         pointer-events: auto;
         touch-action: manipulation;
-        animation: gpPwaSlideUp 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        animation: gpPwaSlideDown 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      .gp-pwa-banner[hidden] {
+        display: none !important;
+      }
+
+      .gp-pwa-banner.gp-pwa-banner--compact {
+        left: auto;
+        right: max(10px, var(--gp-safe-right, env(safe-area-inset-right, 0px)));
+        transform: none;
+        padding: 5px 7px;
+        border-radius: 999px;
+        gap: 6px;
+        animation: gpPwaSlideDownCompact 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      .gp-pwa-banner--compact .gp-pwa-app-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+      }
+
+      .gp-pwa-banner--compact .gp-pwa-btn-primary {
+        min-height: 28px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        gap: 5px;
+      }
+
+      .gp-pwa-banner--compact .gp-pwa-btn-dismiss {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        font-size: 15px;
       }
 
       .gp-pwa-banner *,
@@ -309,6 +345,16 @@
       .gp-pwa-modal-backdrop *::before,
       .gp-pwa-modal-backdrop *::after {
         box-sizing: border-box;
+      }
+
+      @keyframes gpPwaSlideDown {
+        from { transform: translate(-50%, -8px); opacity: 0; }
+        to { transform: translate(-50%, 0); opacity: 1; }
+      }
+
+      @keyframes gpPwaSlideDownCompact {
+        from { transform: translateY(-8px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
       }
 
       @keyframes gpPwaSlideUp {
@@ -456,45 +502,19 @@
       }
 
       @media (max-width: 560px) {
-        .gp-pwa-banner {
-          width: calc(100vw - 20px);
-          max-width: calc(100vw - 20px);
-          flex-wrap: wrap;
-          padding: 10px 11px;
-          gap: 8px;
+        .gp-pwa-banner:not(.gp-pwa-banner--compact) {
+          width: calc(100% - 16px);
+          max-width: calc(100% - 16px);
+          padding: 7px 9px;
+          gap: 7px;
         }
 
-        .gp-pwa-banner-info {
-          order: 1;
-          flex: 1 1 calc(100% - 42px);
+        .gp-pwa-banner:not(.gp-pwa-banner--compact) .gp-pwa-banner-title {
+          max-width: 170px;
         }
 
-        .gp-pwa-banner-title {
-          max-width: 100%;
-          white-space: normal;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-        }
-
-        .gp-pwa-banner-dismiss-mobile {
-          order: 2;
-        }
-
-        .gp-pwa-banner-hub {
-          order: 3;
-          flex: 0 0 auto;
-        }
-
-        .gp-pwa-banner-actions {
-          order: 4;
-          flex: 1 1 auto;
-          justify-content: flex-end;
-        }
-
-        .gp-pwa-banner-actions .gp-pwa-btn-primary {
-          flex: 1 1 auto;
-          min-height: 36px;
+        .gp-pwa-banner:not(.gp-pwa-banner--compact) .gp-pwa-banner-sub {
+          display: none;
         }
       }
 
@@ -1144,7 +1164,160 @@
 
   // =========================================================================
   // Standalone Game Floating Install Pill (!isHub && !inIframe && !isStandalone)
+  // Top-anchored pre-game pill; automatically hidden as soon as gameplay starts
+  // so it never overlaps touch controls, keypads, bottom bars, or HUDs.
   // =========================================================================
+  let hiddenForGameplay = false;
+  let gameplayObserver = null;
+  let gameplayPollTimer = null;
+
+  const PLAYING_STATUSES = new Set([
+    'playing',
+    'running',
+    'active',
+    'racing',
+    'driving',
+    'flight',
+    'in-game',
+  ]);
+
+  function stopGameplayWatchers() {
+    if (gameplayObserver) {
+      gameplayObserver.disconnect();
+      gameplayObserver = null;
+    }
+    if (gameplayPollTimer) {
+      clearInterval(gameplayPollTimer);
+      gameplayPollTimer = null;
+    }
+    document.removeEventListener('pointerdown', onGameplayStartInteraction, true);
+    document.removeEventListener('click', onGameplayStartInteraction, true);
+    window.removeEventListener('keydown', onGameplayStartKey, true);
+  }
+
+  function isElementHidden(el) {
+    if (!el) return true;
+    if (el.hidden) return true;
+    if (el.classList.contains('hidden') || el.classList.contains('is-hidden')) return true;
+    try {
+      const cs = window.getComputedStyle(el);
+      if (
+        cs.display === 'none' ||
+        cs.visibility === 'hidden' ||
+        (cs.opacity === '0' && cs.pointerEvents === 'none')
+      ) {
+        return true;
+      }
+    } catch {
+      // Ignore computed-style errors
+    }
+    return false;
+  }
+
+  function isGameActivelyPlaying() {
+    if (isHub) return false;
+
+    const startOverlays = document.querySelectorAll(
+      '#overlay-ready, #overlay-start, #overlay-menu, #modal-start, [data-ga-run-ready]'
+    );
+    if (startOverlays.length > 0) {
+      let anyVisible = false;
+      for (let i = 0; i < startOverlays.length; i += 1) {
+        if (!isElementHidden(startOverlays[i])) {
+          anyVisible = true;
+          break;
+        }
+      }
+      return !anyVisible;
+    }
+
+    if (
+      document.body &&
+      (document.body.classList.contains('is-playing') ||
+        document.body.classList.contains('tm-playing'))
+    ) {
+      return true;
+    }
+
+    try {
+      const ga = window.__GA__;
+      if (ga) {
+        const statusVal = typeof ga.status === 'function' ? ga.status() : ga.status;
+        const snap = typeof ga.getState === 'function' ? ga.getState() : null;
+        const rawStatus =
+          statusVal ||
+          (snap && (snap.status || snap.state || snap.phase)) ||
+          '';
+        if (PLAYING_STATUSES.has(String(rawStatus).toLowerCase())) {
+          return true;
+        }
+      }
+    } catch {
+      // Ignore transient GA inspection errors during boot
+    }
+
+    return false;
+  }
+
+  function hideBannerForGameplay() {
+    hiddenForGameplay = true;
+    removeBanner();
+    stopGameplayWatchers();
+  }
+
+  function checkGameplayAndHide() {
+    if (!bannerEl || hiddenForGameplay) return;
+    if (isGameActivelyPlaying()) {
+      hideBannerForGameplay();
+    }
+  }
+
+  function isPlayTriggerTarget(target) {
+    if (!target || typeof target.closest !== 'function') return false;
+    if (target.closest('#gp-pwa-banner, #gp-pwa-modal')) return false;
+    return Boolean(
+      target.closest(
+        '[data-ga-ui="start"], [data-ga-ui="resume"], #btn-start, #btn-start-stage, #btn-start-endless, #btn-play, #start-btn, .start-btn, button[id*="start"], button[id*="play"], canvas'
+      )
+    );
+  }
+
+  function onGameplayStartInteraction(event) {
+    if (!bannerEl || hiddenForGameplay) return;
+    if (isPlayTriggerTarget(event.target)) {
+      hideBannerForGameplay();
+      return;
+    }
+    if (event.target && typeof event.target.closest === 'function' && !event.target.closest('#gp-pwa-banner, #gp-pwa-modal')) {
+      setTimeout(checkGameplayAndHide, 60);
+    }
+  }
+
+  function onGameplayStartKey(event) {
+    if (!bannerEl || hiddenForGameplay) return;
+    if (event.key === 'Enter' || event.key === ' ' || event.code === 'Space') {
+      setTimeout(checkGameplayAndHide, 60);
+    }
+  }
+
+  function startGameplayWatchers() {
+    stopGameplayWatchers();
+    document.addEventListener('pointerdown', onGameplayStartInteraction, true);
+    document.addEventListener('click', onGameplayStartInteraction, true);
+    window.addEventListener('keydown', onGameplayStartKey, true);
+
+    if (typeof MutationObserver === 'function' && document.body) {
+      gameplayObserver = new MutationObserver(checkGameplayAndHide);
+      gameplayObserver.observe(document.body, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ['class', 'hidden', 'style'],
+      });
+    }
+
+    gameplayPollTimer = setInterval(checkGameplayAndHide, 250);
+  }
+
   function removeBanner() {
     if (bannerEl && bannerEl.parentNode) {
       bannerEl.parentNode.removeChild(bannerEl);
@@ -1163,37 +1336,54 @@
   }
 
   function mountStandaloneGameBanner() {
-    if (isHub || inIframe || isStandalone()) return;
+    if (isHub || inIframe || isStandalone() || hiddenForGameplay) return;
     if (!forceInstallBanner && isDismissedInSession()) return;
+    if (isGameActivelyPlaying()) {
+      hiddenForGameplay = true;
+      return;
+    }
     if (bannerEl) return;
 
     ensureStyles();
 
     const showHubBack = !hasExistingHubLink();
+    const compact = !forceInstallBanner;
     const banner = document.createElement('aside');
     banner.id = 'gp-pwa-banner';
-    banner.className = 'gp-pwa-banner';
+    banner.className = compact ? 'gp-pwa-banner gp-pwa-banner--compact' : 'gp-pwa-banner';
     banner.setAttribute('data-pwa-banner', 'true');
     banner.setAttribute('role', 'region');
     banner.setAttribute('aria-label', `Install ${appName} on Home Screen`);
 
-    banner.innerHTML = `
-      ${showHubBack ? `<a href="${escapeHtml(hubUrl)}" class="gp-pwa-banner-hub" title="Back to GamesPark Hub">← Hub</a>` : ''}
-      <div class="gp-pwa-banner-info">
+    if (compact) {
+      banner.innerHTML = `
+        ${showHubBack ? `<a href="${escapeHtml(hubUrl)}" class="gp-pwa-banner-hub" title="Back to GamesPark Hub">← Hub</a>` : ''}
         ${renderAppIconMarkup('')}
-        <div class="gp-pwa-banner-copy">
-          <span class="gp-pwa-banner-title">Install ${escapeHtml(appName)} on Home Screen</span>
-          <span class="gp-pwa-banner-sub">${canNativePrompt() ? 'One-tap offline app install ready' : 'Offline-ready standalone shortcut'}</span>
-        </div>
-      </div>
-      <div class="gp-pwa-banner-actions">
-        <button type="button" class="gp-pwa-btn-primary" data-gp-banner-install="true" data-gp-pwa-internal="true">
+        <button type="button" class="gp-pwa-btn-primary" data-gp-banner-install="true" data-gp-pwa-internal="true" title="Install ${escapeHtml(appName)} onto your device Home Screen">
           ${DOWNLOAD_ICON_SVG}
           <span>Install</span>
         </button>
-      </div>
-      <button type="button" class="gp-pwa-btn-dismiss gp-pwa-banner-dismiss-mobile" data-gp-banner-dismiss="true" aria-label="Dismiss install banner" title="Dismiss">&times;</button>
-    `;
+        <button type="button" class="gp-pwa-btn-dismiss" data-gp-banner-dismiss="true" aria-label="Dismiss install banner" title="Dismiss">&times;</button>
+      `;
+    } else {
+      banner.innerHTML = `
+        ${showHubBack ? `<a href="${escapeHtml(hubUrl)}" class="gp-pwa-banner-hub" title="Back to GamesPark Hub">← Hub</a>` : ''}
+        <div class="gp-pwa-banner-info">
+          ${renderAppIconMarkup('')}
+          <div class="gp-pwa-banner-copy">
+            <span class="gp-pwa-banner-title">Install ${escapeHtml(appName)}</span>
+            <span class="gp-pwa-banner-sub">${canNativePrompt() ? 'One-tap offline app install ready' : 'Offline-ready standalone shortcut'}</span>
+          </div>
+        </div>
+        <div class="gp-pwa-banner-actions">
+          <button type="button" class="gp-pwa-btn-primary" data-gp-banner-install="true" data-gp-pwa-internal="true">
+            ${DOWNLOAD_ICON_SVG}
+            <span>Install</span>
+          </button>
+        </div>
+        <button type="button" class="gp-pwa-btn-dismiss gp-pwa-banner-dismiss-mobile" data-gp-banner-dismiss="true" aria-label="Dismiss install banner" title="Dismiss">&times;</button>
+      `;
+    }
 
     attachIconFallback(banner);
     blockUnderlyingGameInput(banner);
@@ -1211,11 +1401,13 @@
         event.preventDefault();
         markDismissedInSession();
         removeBanner();
+        stopGameplayWatchers();
       }
     });
 
     document.body.appendChild(banner);
     bannerEl = banner;
+    startGameplayWatchers();
   }
 
   // =========================================================================

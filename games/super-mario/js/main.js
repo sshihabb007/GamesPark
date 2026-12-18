@@ -84,10 +84,9 @@ document.querySelectorAll('.dev-watermark, .dev-credit a').forEach((link) => {
 
 function syncWatermarkPosition() {
   if (!devWatermark || !hudTopEl) return;
-  const stageTop = worldEl ? worldEl.getBoundingClientRect().top : 0;
-  const hudRect = hudTopEl.getBoundingClientRect();
-  if (hudRect.height > 0) {
-    const clearTop = Math.max(56, Math.ceil(hudRect.bottom - stageTop + 8));
+  const hudHeight = hudTopEl.offsetHeight;
+  if (hudHeight > 0) {
+    const clearTop = Math.max(48, Math.ceil(hudHeight + 8));
     devWatermark.style.setProperty('--wm-top', `${clearTop}px`);
   }
 }
@@ -414,8 +413,11 @@ function resetToReady() {
   setUiPhase('ready');
 }
 
+let manualTouchOverride = null;
+
 function setTouchVisible(v, isManual = false) {
   const show = Boolean(v);
+  if (isManual) manualTouchOverride = show;
   document.body.classList.toggle('touch-open', show);
   if (isManual) document.body.classList.toggle('touch-forced-off', !show);
   btnTouchToggle.setAttribute('aria-pressed', String(show));
@@ -424,6 +426,7 @@ function setTouchVisible(v, isManual = false) {
 
 function detectTouchDevice() {
   return (
+    Boolean(window.GamesParkLandscape && window.GamesParkLandscape.isTouchDevice()) ||
     Boolean(window.AndroidHaptics) ||
     'ontouchstart' in window ||
     (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
@@ -588,12 +591,30 @@ storage.attachLifecycleFlush(() => {
   return saveData.lastPlayed > 0 || saveData.plays > 0 || saveData.bestScore > 0 ? saveData : null;
 });
 
-function resize() {
+function getStageViewportSize() {
+  if (window.GamesParkLandscape && typeof window.GamesParkLandscape.getStageSize === 'function') {
+    return window.GamesParkLandscape.getStageSize(worldEl);
+  }
   const rect = worldEl.getBoundingClientRect();
-  renderer.resize(rect.width || window.innerWidth, rect.height || window.innerHeight);
+  return {
+    width: worldEl.clientWidth || rect.width || window.innerWidth,
+    height: worldEl.clientHeight || rect.height || window.innerHeight,
+  };
+}
+
+function resize() {
+  const size = getStageViewportSize();
+  renderer.resize(size.width, size.height);
+  if (manualTouchOverride === null) {
+    setTouchVisible(detectTouchDevice());
+  }
   syncWatermarkPosition();
 }
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', resize);
+if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === 'function') {
+  window.GamesParkLandscape.onChange(resize);
+}
 
 // ==========================================================================
 // Game-Anything v1 API (window.__GA__)

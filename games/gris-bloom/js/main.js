@@ -26,6 +26,7 @@ const params = new URLSearchParams(window.location.search);
 const initialSeed = Number(params.get('seed')) || 2026;
 
 // DOM Elements
+const worldEl = document.getElementById('world');
 const canvas = document.getElementById('game-canvas');
 const hudScoreVal = document.getElementById('hud-score-val');
 const hudOrbsVal = document.getElementById('hud-orbs-val');
@@ -536,6 +537,7 @@ function haptic(ms = 12) {
 
 function isTouchCapable() {
   try {
+    if (window.GamesParkLandscape && window.GamesParkLandscape.isTouchDevice()) return true;
     return (
       'ontouchstart' in window ||
       (navigator.maxTouchPoints || 0) > 0 ||
@@ -790,7 +792,11 @@ function readMergedInput() {
 
 // ==================== Resize Handling ====================
 function resize() {
-  renderer.resize(window.innerWidth, window.innerHeight);
+  const stageEl = worldEl || canvas;
+  const size = window.GamesParkLandscape
+    ? window.GamesParkLandscape.getStageSize(stageEl)
+    : { width: stageEl.clientWidth || window.innerWidth, height: stageEl.clientHeight || window.innerHeight };
+  renderer.resize(size.width || window.innerWidth, size.height || window.innerHeight);
   applyTouchVisibility();
   renderer.render(S);
 }

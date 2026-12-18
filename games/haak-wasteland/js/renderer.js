@@ -16,12 +16,37 @@ export function computeViewportTransform(state, viewW, viewH) {
   return { scale, worldW, worldH };
 }
 
-export function screenToWorld(state, rect, clientX, clientY) {
-  const viewW = Math.max(1, rect.width);
-  const viewH = Math.max(1, rect.height);
+export function screenToWorld(state, canvasOrRect, clientX, clientY) {
+  const gp = window.GamesParkLandscape;
+  let viewW;
+  let viewH;
+  let sx;
+  let sy;
+  if (canvasOrRect && typeof canvasOrRect.getBoundingClientRect === 'function') {
+    const size = gp && typeof gp.getStageSize === 'function'
+      ? gp.getStageSize(canvasOrRect)
+      : (() => {
+          const r = canvasOrRect.getBoundingClientRect();
+          return { width: canvasOrRect.clientWidth || r.width, height: canvasOrRect.clientHeight || r.height };
+        })();
+    viewW = Math.max(1, size.width);
+    viewH = Math.max(1, size.height);
+    if (gp && typeof gp.mapPointer === 'function') {
+      const pt = gp.mapPointer(canvasOrRect, clientX, clientY);
+      sx = pt.x;
+      sy = pt.y;
+    } else {
+      const r = canvasOrRect.getBoundingClientRect();
+      sx = clientX - r.left;
+      sy = clientY - r.top;
+    }
+  } else {
+    viewW = Math.max(1, canvasOrRect.width);
+    viewH = Math.max(1, canvasOrRect.height);
+    sx = clientX - canvasOrRect.left;
+    sy = clientY - canvasOrRect.top;
+  }
   const { scale } = computeViewportTransform(state, viewW, viewH);
-  const sx = clientX - rect.left;
-  const sy = clientY - rect.top;
   return {
     x: state.camera.x + sx / scale,
     y: state.camera.y + sy / scale,

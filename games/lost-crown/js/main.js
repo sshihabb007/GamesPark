@@ -391,6 +391,9 @@ function setTouchVisible(v, isManual = false) {
 }
 
 function detectTouchDevice() {
+  if (window.GamesParkLandscape && typeof window.GamesParkLandscape.isTouchDevice === 'function' && window.GamesParkLandscape.isTouchDevice()) {
+    return true;
+  }
   return (
     'ontouchstart' in window ||
     (window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches) ||
@@ -588,12 +591,23 @@ storage.attachLifecycleFlush(() => {
 });
 
 function resize() {
-  const rect = worldEl.getBoundingClientRect();
-  renderer.resize(rect.width || window.innerWidth, rect.height || window.innerHeight);
+  const stageSize = window.GamesParkLandscape && typeof window.GamesParkLandscape.getStageSize === 'function'
+    ? window.GamesParkLandscape.getStageSize(worldEl)
+    : (() => {
+        const rect = worldEl.getBoundingClientRect();
+        return { width: worldEl.clientWidth || rect.width, height: worldEl.clientHeight || rect.height };
+      })();
+  renderer.resize(stageSize.width || window.innerWidth, stageSize.height || window.innerHeight);
   if (touchOverride === null) setTouchVisible(detectTouchDevice());
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', resize);
+if (typeof ResizeObserver === 'function' && worldEl) {
+  new ResizeObserver(resize).observe(worldEl);
+}
+if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === 'function') {
+  window.GamesParkLandscape.onChange(resize);
+}
 
 // ==========================================================================
 // Game-Anything v1 Contract (window.__GA__)

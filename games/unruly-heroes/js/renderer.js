@@ -101,12 +101,13 @@ export class UnrulyRenderer {
   }
 
   resize() {
-    const rect = this.canvas.parentElement
-      ? this.canvas.parentElement.getBoundingClientRect()
-      : { width: window.innerWidth, height: window.innerHeight };
+    const stageEl = this.canvas.parentElement || this.canvas;
+    const size = window.GamesParkLandscape
+      ? window.GamesParkLandscape.getStageSize(stageEl)
+      : { width: stageEl.clientWidth || window.innerWidth, height: stageEl.clientHeight || window.innerHeight };
 
-    this.cssWidth = Math.max(320, Math.round(rect.width));
-    this.cssHeight = Math.max(240, Math.round(rect.height));
+    this.cssWidth = Math.max(320, Math.round(size.width || window.innerWidth));
+    this.cssHeight = Math.max(240, Math.round(size.height || window.innerHeight));
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     this.canvas.width = Math.round(this.cssWidth * this.dpr);

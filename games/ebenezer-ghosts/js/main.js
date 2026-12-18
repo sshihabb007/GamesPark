@@ -282,6 +282,9 @@ function tickMidStageFlush(dt) {
 }
 
 function isTouchViewport() {
+  if (window.GamesParkLandscape && typeof window.GamesParkLandscape.isTouchDevice === 'function' && window.GamesParkLandscape.isTouchDevice()) {
+    return true;
+  }
   const coarse = typeof window.matchMedia === 'function' && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches);
   return 'ontouchstart' in window || navigator.maxTouchPoints > 0 || coarse || window.innerWidth <= 960;
 }
@@ -621,6 +624,13 @@ function handleResize() {
 }
 window.addEventListener('resize', handleResize);
 window.addEventListener('orientationchange', () => setTimeout(handleResize, 60));
+const worldStageEl = document.getElementById('world') || canvas;
+if (typeof ResizeObserver === 'function' && worldStageEl) {
+  new ResizeObserver(handleResize).observe(worldStageEl);
+}
+if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === 'function') {
+  window.GamesParkLandscape.onChange(handleResize);
+}
 
 storage.attachLifecycleFlush(buildFlushSnapshot);
 

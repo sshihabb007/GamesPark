@@ -531,7 +531,6 @@ html, body {
   .hud-pill { padding: 3px 8px; font-size: 11px; }
   .hud-pill--phase { display: none; }
   .boost-meter-track { width: 88px; height: 6px; }
-  .hud-btn--touch-toggle { display: none; }
   .hud-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 11px; }
   .hud-btn.hud-btn--hub { width: auto; padding: 0 11px; }
   .hud-actions { gap: 5px; }
@@ -662,4 +661,88 @@ html, body {
     font-size: 10px;
     padding: 3px 8px;
   }
+}
+
+html[data-gp-touch="true"] #touch-controls:not(.is-forced-off) {
+  display: flex;
+}
+
+html.gp-landscape-active .hud-top {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
+}
+
+html.gp-landscape-active .hud-left {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+html.gp-landscape-active .hud-stats-row {
+  flex-wrap: nowrap;
+}
+
+html.gp-landscape-active .hud-right {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+html.gp-landscape-active .hud-score-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+html.gp-landscape-active #btn-touch-toggle {
+  display: inline-flex;
+}
+
+html.gp-landscape-active #touch-controls {
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+
+html.gp-landscape-active #touch-controls .touch-hint {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls #touch-jump-btn {
+  width: 102px;
+  height: 74px;
+  min-width: 102px;
+  min-height: 74px;
+  padding: 10px 18px;
+  border-radius: 24px;
+  margin: 0 6px 6px 0;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls {
+  justify-content: space-between;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-hint {
+  display: inline-flex;
+  margin-bottom: 12px;
+  max-width: 44%;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls #touch-jump-btn {
+  width: 124px;
+  height: 88px;
+  min-width: 124px;
+  min-height: 88px;
+  padding: 12px 22px;
+  border-radius: 28px;
+  margin: 0 12px 10px 0;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls #touch-jump-btn .touch-btn-main {
+  font-size: 18px;
+}
+
+html.gp-landscape-rotated .modal-card {
+  max-height: calc(100% - 20px);
 }

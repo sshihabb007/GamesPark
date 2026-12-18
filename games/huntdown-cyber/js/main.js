@@ -109,6 +109,7 @@
     }
 
     function isTouchEnvironment() {
+      if (global.GamesParkLandscape && global.GamesParkLandscape.isTouchDevice()) return true;
       const hasTouch =
         'ontouchstart' in global ||
         (global.navigator && global.navigator.maxTouchPoints > 0) ||
@@ -118,7 +119,10 @@
 
     function applyTouchVisibility() {
       touchVisible = manualTouchOverride !== null ? manualTouchOverride : isTouchEnvironment();
-      if (touchControls) touchControls.hidden = !touchVisible;
+      if (touchControls) {
+        touchControls.hidden = !touchVisible;
+        touchControls.classList.toggle('is-visible', touchVisible);
+      }
       document.body.classList.toggle('touch-open', touchVisible);
       document.body.classList.toggle('touch-closed', !touchVisible && manualTouchOverride === false);
       if (btnTouchToggle) btnTouchToggle.classList.toggle('active', touchVisible);
@@ -497,7 +501,7 @@
     }
 
     global.addEventListener('resize', handleResize);
-    global.addEventListener('orientationchange', handleResize);
+    global.addEventListener('orientationchange', () => global.setTimeout(handleResize, 60));
 
     // Lifecycle durable flush (visibilitychange / pagehide / beforeunload) + IndexedDB boot hydration
     if (engine.storage) {

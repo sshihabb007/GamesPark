@@ -287,6 +287,7 @@ function tickMidStageFlush(dt) {
 
 function isTouchViewport() {
   return (
+    Boolean(window.GamesParkLandscape && window.GamesParkLandscape.isTouchDevice()) ||
     'ontouchstart' in window ||
     navigator.maxTouchPoints > 0 ||
     (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches)) ||
@@ -591,6 +592,7 @@ function handleResize() {
   if (manualTouchOverride === null) setTouchVisible(isTouchViewport());
 }
 window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', () => setTimeout(handleResize, 60));
 
 storage.attachLifecycleFlush(buildFlushSnapshot);
 

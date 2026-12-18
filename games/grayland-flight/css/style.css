@@ -1141,3 +1141,139 @@ body {
     padding: 3px 8px;
   }
 }
+
+html[data-gp-touch="true"] body.is-playing:not([data-touch-override="off"]) #touch-controls.is-hidden {
+  display: flex !important;
+}
+
+html.gp-landscape-active .hud {
+  flex-wrap: nowrap;
+  row-gap: 4px;
+  column-gap: 8px;
+}
+
+html.gp-landscape-active .hud-btn--hub {
+  order: 0;
+}
+
+html.gp-landscape-active .hud-left {
+  order: 0;
+  flex: 0 1 auto;
+}
+
+html.gp-landscape-active .hud-center {
+  order: 0;
+  flex: 1 1 auto;
+  min-width: 110px;
+}
+
+html.gp-landscape-active .hud-right {
+  order: 0;
+}
+
+html.gp-landscape-active .zone-banner {
+  top: calc(52px + var(--gp-safe-top, var(--safe-top)));
+}
+
+html.gp-landscape-active #touch-controls .touch-left {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+html.gp-landscape-active #touch-controls .touch-right {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+html.gp-landscape-active #touch-controls .touch-dive {
+  transform: translateY(4px);
+}
+
+html.gp-landscape-active #touch-controls .touch-dash {
+  transform: translateY(-6px);
+}
+
+html.gp-landscape-active #touch-controls .touch-dive.is-pressed,
+html.gp-landscape-active #touch-controls .touch-dive.pressed {
+  transform: translateY(4px) scale(0.92);
+}
+
+html.gp-landscape-active #touch-controls .touch-dash.is-pressed,
+html.gp-landscape-active #touch-controls .touch-dash.pressed {
+  transform: translateY(-6px) scale(0.92);
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-flap {
+  width: 68px;
+  height: 68px;
+  min-width: 64px;
+  min-height: 64px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-nudge {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-dive {
+  width: 58px;
+  height: 58px;
+  min-width: 54px;
+  min-height: 54px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-dash {
+  width: 68px;
+  height: 68px;
+  min-width: 64px;
+  min-height: 64px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-left {
+  gap: 14px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-right {
+  gap: 18px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-nudge-group {
+  gap: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-flap {
+  width: 82px;
+  height: 82px;
+  min-width: 78px;
+  min-height: 78px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-nudge {
+  width: 58px;
+  height: 58px;
+  min-width: 56px;
+  min-height: 56px;
+  font-size: 17px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-dive {
+  width: 68px;
+  height: 68px;
+  min-width: 64px;
+  min-height: 64px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .touch-dash {
+  width: 80px;
+  height: 80px;
+  min-width: 76px;
+  min-height: 76px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .controls-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

@@ -1,11 +1,13 @@
 // Offline Service Worker for GamesPark Standalone PWA: little-nightmares
 const CACHE_PREFIX = 'gamespark-pwa-little-nightmares-';
-const CACHE_NAME = 'gamespark-pwa-little-nightmares-v2';
+const CACHE_NAME = 'gamespark-pwa-little-nightmares-v3';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  '../../css/landscape-mode.css',
+  '../../js/landscape-mode.js',
   '../../js/pwa-install.js',
   './assets/icon-192.png',
   './assets/icon-512.png',

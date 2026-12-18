@@ -85,9 +85,12 @@
     let dpr = 1;
 
     function resize() {
-      const rect = canvas.getBoundingClientRect();
-      cssWidth = Math.max(320, Math.floor(rect.width || global.innerWidth || 1280));
-      cssHeight = Math.max(240, Math.floor(rect.height || global.innerHeight || 720));
+      const stageEl = canvas.parentElement || canvas;
+      const size = global.GamesParkLandscape
+        ? global.GamesParkLandscape.getStageSize(stageEl)
+        : { width: stageEl.clientWidth || global.innerWidth || 1280, height: stageEl.clientHeight || global.innerHeight || 720 };
+      cssWidth = Math.max(320, Math.floor(size.width || global.innerWidth || 1280));
+      cssHeight = Math.max(240, Math.floor(size.height || global.innerHeight || 720));
       dpr = Math.min(2, global.devicePixelRatio || 1);
       const targetW = Math.floor(cssWidth * dpr);
       const targetH = Math.floor(cssHeight * dpr);

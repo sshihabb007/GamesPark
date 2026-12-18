@@ -731,9 +731,6 @@ html, body {
   .hud-pill--blink {
     display: none;
   }
-  .hud-btn--touch-toggle {
-    display: none;
-  }
   .hud-btn {
     width: 44px;
     height: 44px;
@@ -1001,4 +998,123 @@ html, body {
     padding-top: 5px;
     font-size: 10px;
   }
+}
+
+html[data-gp-touch="true"] #touch-controls:not(.is-forced-off) {
+  display: flex;
+}
+
+html.gp-landscape-active .hud-top {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+html.gp-landscape-active .hud-group--left {
+  order: 0;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+
+html.gp-landscape-active .hud-group--right {
+  order: 0;
+  width: auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+html.gp-landscape-active .hud-group--left .hud-btn--hub {
+  position: static;
+}
+
+html.gp-landscape-active #btn-touch-toggle {
+  display: inline-flex;
+}
+
+html.gp-landscape-active #touch-controls .dpad-cluster {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+html.gp-landscape-active #touch-controls .action-cluster {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  grid-template-rows: auto auto;
+  align-items: end;
+  justify-items: center;
+  column-gap: 12px;
+  row-gap: 8px;
+}
+
+html.gp-landscape-active #touch-controls .action-cluster .pad-btn--blink {
+  grid-column: 1 / span 2;
+  grid-row: 1;
+  justify-self: end;
+  margin-right: 22px;
+}
+
+html.gp-landscape-active #touch-controls .action-cluster .pad-btn--polarity {
+  grid-column: 1;
+  grid-row: 2;
+  margin-bottom: 8px;
+}
+
+html.gp-landscape-active #touch-controls .action-cluster .pad-btn--jump {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--jump {
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  min-height: 64px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .dpad-cluster {
+  gap: 16px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .action-cluster {
+  column-gap: 16px;
+  row-gap: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .action-cluster .pad-btn--blink {
+  margin-right: 28px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .action-cluster .pad-btn--polarity {
+  margin-bottom: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn {
+  width: 66px;
+  height: 66px;
+  min-width: 66px;
+  min-height: 66px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--jump {
+  width: 74px;
+  height: 74px;
+  min-width: 74px;
+  min-height: 74px;
+}
+
+html.gp-landscape-rotated .modal-card {
+  max-height: calc(100% - 20px);
+}
+
+html.gp-landscape-rotated .stage-banner {
+  top: 52px;
+  max-width: calc(100% - 24px);
 }

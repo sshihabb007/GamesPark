@@ -1,11 +1,13 @@
 // Offline Service Worker for GamesPark Standalone PWA: little-orpheus
 const CACHE_PREFIX = 'gamespark-pwa-little-orpheus-';
-const CACHE_NAME = 'gamespark-pwa-little-orpheus-v2';
+const CACHE_NAME = 'gamespark-pwa-little-orpheus-v3';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  '../../css/landscape-mode.css',
+  '../../js/landscape-mode.js',
   '../../js/pwa-install.js',
   './assets/icon-192.png',
   './assets/icon-512.png',

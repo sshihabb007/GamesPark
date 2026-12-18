@@ -119,6 +119,9 @@
   }
 
   function isTouchViewport() {
+    if (window.GamesParkLandscape && typeof window.GamesParkLandscape.isTouchDevice === 'function' && window.GamesParkLandscape.isTouchDevice()) {
+      return true;
+    }
     var coarse = false;
     try {
       coarse = window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches);
@@ -508,10 +511,34 @@
       renderer.render(engine.state);
     }
 
-    function handleResize() {
+    function getStageViewportSize() {
+      var gp = window.GamesParkLandscape;
+      if (gp && typeof gp.getStageSize === 'function') {
+        return gp.getStageSize(appEl);
+      }
       var rect = appEl.getBoundingClientRect();
-      var w = Math.max(320, Math.round(rect.width || window.innerWidth));
-      var h = Math.max(300, Math.round(rect.height || window.innerHeight));
+      return {
+        width: appEl.clientWidth || rect.width || window.innerWidth,
+        height: appEl.clientHeight || rect.height || window.innerHeight
+      };
+    }
+
+    function getCanvasPointer(clientX, clientY) {
+      var gp = window.GamesParkLandscape;
+      if (gp && typeof gp.mapPointer === 'function') {
+        return gp.mapPointer(canvas, clientX, clientY);
+      }
+      var rect = canvas.getBoundingClientRect();
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function handleResize() {
+      var size = getStageViewportSize();
+      var w = Math.max(320, Math.round(size.width || window.innerWidth));
+      var h = Math.max(240, Math.round(size.height || window.innerHeight));
       renderer.resize(w, h);
       engine.setViewport(w, h);
       updateTouchVisibility();
@@ -640,17 +667,16 @@
       e.preventDefault();
       audio.unlock();
       if (canvasPointerId === null) {
+        var pt = getCanvasPointer(e.clientX, e.clientY);
         canvasPointerId = e.pointerId;
-        canvasDragStartY = e.clientY;
+        canvasDragStartY = pt.y;
         canvasDragging = false;
         try {
           canvas.setPointerCapture(e.pointerId);
         } catch (_) {
-          /* ignore */
         }
         engine.pressFlap();
       } else {
-        // Second simultaneous finger triggers Wing-Dash effortlessly on mobile
         haptic(16);
         engine.triggerDash();
       }
@@ -659,14 +685,14 @@
     canvas.addEventListener('pointermove', function (e) {
       if (canvasPointerId === null || e.pointerId !== canvasPointerId) return;
       if (engine.state.status !== 'playing') return;
-      if (!canvasDragging && Math.abs(e.clientY - canvasDragStartY) > 10) {
+      var pt = getCanvasPointer(e.clientX, e.clientY);
+      if (!canvasDragging && Math.abs(pt.y - canvasDragStartY) > 10) {
         canvasDragging = true;
       }
       if (canvasDragging) {
         e.preventDefault();
-        var rect = canvas.getBoundingClientRect();
         var sc = engine.state.scale || 1;
-        var worldY = (e.clientY - rect.top) / sc - (engine.state.bandTop || 0);
+        var worldY = pt.y / sc - (engine.state.bandTop || 0);
         engine.setDragTargetY(worldY);
       }
     });
@@ -882,6 +908,9 @@
     window.addEventListener('orientationchange', function () {
       setTimeout(handleResize, 60);
     });
+    if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === 'function') {
+      window.GamesParkLandscape.onChange(handleResize);
+    }
 
     // Main animation loop (runs continuously even on Ready screen for live noir rain & gliding blue bird)
     var lastTs = 0;

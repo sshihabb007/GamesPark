@@ -1018,3 +1018,263 @@ body.touch-open .dev-watermark {
   border-bottom-color: #ffffff;
   outline: none;
 }
+
+/* ==========================================================================
+   GamesPark Landscape Mode — Single-Row Comic-Noir HUD & 2L/5R Brawler Pad
+   ========================================================================== */
+html.gp-landscape-active #world .hud-top {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+
+html.gp-landscape-active #world .hud-hub-btn,
+html.gp-landscape-active #world .hud-left,
+html.gp-landscape-active #world .hud-right {
+  order: 0;
+  flex: 0 1 auto;
+}
+
+html.gp-landscape-active #world .hud-right {
+  flex-shrink: 0;
+  margin-left: auto;
+  gap: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .hud-left {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  max-width: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .hud-zone-inline {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .grenade-pip {
+  width: 17px;
+  height: 17px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .hp-frame {
+  width: 112px;
+  height: 15px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .hp-label {
+  font-size: 0.6rem;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .score-tag {
+  font-size: 0.64rem;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .score-val {
+  font-size: 0.84rem;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .wave-tag {
+  font-size: 0.58rem;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .hud-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 7px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .hud-hub-btn {
+  width: auto;
+  padding: 0 9px;
+  font-size: 0.74rem;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .zone-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 8px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .ready-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #world .stats-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Phone Landscape: 2L Movement + Staggered 2-Row 5R Brawler Arc */
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls {
+  padding:
+    0
+    var(--gp-pad-right, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 16px))
+    var(--gp-pad-bottom, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 14px))
+    var(--gp-pad-left, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 16px));
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .dpad-cluster {
+  gap: 12px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--dir {
+  width: 58px;
+  height: 58px;
+  min-width: 58px;
+  min-height: 58px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .action-grid {
+  gap: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .action-row--top {
+  align-items: flex-end;
+  gap: 10px;
+  padding-right: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .action-row--bottom {
+  align-items: flex-end;
+  gap: 8px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--grenade {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px;
+  font-size: 1.05rem;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--counter {
+  width: 54px;
+  height: 54px;
+  min-width: 54px;
+  min-height: 54px;
+  font-size: 1.12rem;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--knife {
+  width: 58px;
+  height: 58px;
+  min-width: 58px;
+  min-height: 58px;
+  font-size: 1.2rem;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--machete {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  font-size: 1.14rem;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--jump {
+  width: 60px;
+  height: 60px;
+  min-width: 60px;
+  min-height: 60px;
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+}
+
+/* Tablet Landscape: Generous 64-74px Brawler Targets */
+html.gp-landscape-active[data-gp-form="tablet"] #world .hud-zone-inline {
+  display: inline-block;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #world .hud-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #world .hud-hub-btn {
+  width: auto;
+  padding: 0 11px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls {
+  padding:
+    0
+    var(--gp-pad-right, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 30px))
+    var(--gp-pad-bottom, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 26px))
+    var(--gp-pad-left, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 30px));
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .dpad-cluster {
+  gap: 16px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--dir {
+  width: 72px;
+  height: 72px;
+  min-width: 72px;
+  min-height: 72px;
+  font-size: 1.45rem;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .action-grid {
+  gap: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .action-row--top {
+  align-items: flex-end;
+  gap: 14px;
+  padding-right: 16px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .action-row--bottom {
+  align-items: flex-end;
+  gap: 12px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--grenade {
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  min-height: 64px;
+  font-size: 1.25rem;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--counter {
+  width: 68px;
+  height: 68px;
+  min-width: 68px;
+  min-height: 68px;
+  font-size: 1.35rem;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--knife {
+  width: 72px;
+  height: 72px;
+  min-width: 72px;
+  min-height: 72px;
+  font-size: 1.4rem;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--machete {
+  width: 68px;
+  height: 68px;
+  min-width: 68px;
+  min-height: 68px;
+  font-size: 1.32rem;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--jump {
+  width: 74px;
+  height: 74px;
+  min-width: 74px;
+  min-height: 74px;
+  font-size: 1.42rem;
+  margin-bottom: 14px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn small {
+  font-size: 0.6rem;
+}

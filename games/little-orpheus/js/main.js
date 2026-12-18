@@ -167,6 +167,7 @@ function haptic(ms = 12) {
 
 function shouldAutoShowTouch() {
   return (
+    Boolean(window.GamesParkLandscape && window.GamesParkLandscape.isTouchDevice()) ||
     window.innerWidth <= 960 ||
     window.matchMedia('(pointer: coarse)').matches ||
     window.matchMedia('(hover: none)').matches ||
@@ -678,8 +679,10 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function handleResize() {
-  const rect = worldEl.getBoundingClientRect();
-  renderer.resize(rect.width || window.innerWidth, rect.height || window.innerHeight);
+  const size = window.GamesParkLandscape
+    ? window.GamesParkLandscape.getStageSize(worldEl)
+    : { width: worldEl.clientWidth || window.innerWidth, height: worldEl.clientHeight || window.innerHeight };
+  renderer.resize(size.width || window.innerWidth, size.height || window.innerHeight);
   syncAutoTouch();
   renderer.render(S);
 }

@@ -1,0 +1,355 @@
+/* GamesPark — Shared Mobile & Tablet Landscape Mode & Ergonomic Touch Stylesheet
+   Loaded AFTER each landscape game's css/style.css.
+   Zero impact on desktop monitors (scoped strictly to html.gp-landscape-active). */
+
+/* ==========================================================================
+   1. Safe-Area Mapping & Form-Factor Ergonomic Tokens
+   ========================================================================== */
+html.gp-landscape-active {
+  --gp-safe-top: env(safe-area-inset-top, 0px);
+  --gp-safe-right: env(safe-area-inset-right, 0px);
+  --gp-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --gp-safe-left: env(safe-area-inset-left, 0px);
+
+  --gp-pad-bottom: max(14px, calc(var(--gp-safe-bottom) + 12px));
+  --gp-pad-left: max(18px, calc(var(--gp-safe-left) + 14px));
+  --gp-pad-right: max(18px, calc(var(--gp-safe-right) + 14px));
+  --gp-btn-min: 52px;
+  --gp-btn-size: 56px;
+  --gp-btn-primary: 62px;
+  --gp-btn-gap: 9px;
+  --gp-hud-pad-top: max(6px, calc(var(--gp-safe-top) + 4px));
+  --gp-hud-pad-left: max(10px, calc(var(--gp-safe-left) + 8px));
+  --gp-hud-pad-right: max(10px, calc(var(--gp-safe-right) + 8px));
+}
+
+/* CW 90deg rotation maps physical edges to virtual landscape edges:
+   Physical Top (notch)      -> Virtual Left  (x = 0)
+   Physical Bottom (homebar) -> Virtual Right (x = stageW)
+   Physical Right            -> Virtual Top   (y = 0)
+   Physical Left             -> Virtual Bottom (y = stageH) */
+html.gp-landscape-active.gp-landscape-rotated {
+  --gp-safe-top: env(safe-area-inset-right, 0px);
+  --gp-safe-right: env(safe-area-inset-bottom, 0px);
+  --gp-safe-bottom: env(safe-area-inset-left, 0px);
+  --gp-safe-left: env(safe-area-inset-top, 0px);
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] {
+  --gp-pad-bottom: max(26px, calc(var(--gp-safe-bottom) + 22px));
+  --gp-pad-left: max(30px, calc(var(--gp-safe-left) + 26px));
+  --gp-pad-right: max(30px, calc(var(--gp-safe-right) + 26px));
+  --gp-btn-min: 64px;
+  --gp-btn-size: 68px;
+  --gp-btn-primary: 76px;
+  --gp-btn-gap: 12px;
+  --gp-hud-pad-top: max(10px, calc(var(--gp-safe-top) + 6px));
+  --gp-hud-pad-left: max(16px, calc(var(--gp-safe-left) + 12px));
+  --gp-hud-pad-right: max(16px, calc(var(--gp-safe-right) + 12px));
+}
+
+/* ==========================================================================
+   2. CW 90deg Auto-Rotated Stage Shell (Portrait-Locked Mobile & Tablet)
+   ========================================================================== */
+html.gp-landscape-rotated {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  background: #070b14;
+}
+
+html.gp-landscape-rotated body {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--gp-stage-w, 100dvh) !important;
+  height: var(--gp-stage-h, 100vw) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translate(-50%, -50%) rotate(90deg) !important;
+  transform-origin: center center !important;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+/* Convert 100vw / 100vh / 100dvh game containers to 100% of the rotated body */
+html.gp-landscape-rotated .app-shell,
+html.gp-landscape-rotated .world-stage,
+html.gp-landscape-rotated .game-app,
+html.gp-landscape-rotated .game-shell,
+html.gp-landscape-rotated .tm-app,
+html.gp-landscape-rotated .tm-world,
+html.gp-landscape-rotated #app,
+html.gp-landscape-rotated #world,
+html.gp-landscape-rotated #game-world,
+html.gp-landscape-rotated #game-app,
+html.gp-landscape-rotated #game-shell {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+html.gp-landscape-rotated #game-canvas,
+html.gp-landscape-rotated .game-canvas,
+html.gp-landscape-rotated .tm-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+html.gp-landscape-rotated .modal-backdrop,
+html.gp-landscape-rotated .modal-overlay,
+html.gp-landscape-rotated .overlay,
+html.gp-landscape-rotated .tm-overlay,
+html.gp-landscape-rotated .gp-pwa-modal-backdrop {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding:
+    max(10px, calc(var(--gp-safe-top) + 6px))
+    max(14px, calc(var(--gp-safe-right) + 10px))
+    max(10px, calc(var(--gp-safe-bottom) + 6px))
+    max(14px, calc(var(--gp-safe-left) + 10px)) !important;
+}
+
+html.gp-landscape-rotated .modal-card,
+html.gp-landscape-rotated .modal-card--compact,
+html.gp-landscape-rotated .modal-card--wide,
+html.gp-landscape-rotated .modal-card--ready,
+html.gp-landscape-rotated .modal-card--hero,
+html.gp-landscape-rotated .modal-start-card,
+html.gp-landscape-rotated .modal-compact,
+html.gp-landscape-rotated .modal-victory-card,
+html.gp-landscape-rotated .start-card,
+html.gp-landscape-rotated .compact-card,
+html.gp-landscape-rotated .tm-modal,
+html.gp-landscape-rotated .gp-pwa-modal-card {
+  max-height: calc(100% - 16px) !important;
+  max-width: min(640px, calc(100% - 24px)) !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html.gp-landscape-rotated .stage-banner,
+html.gp-landscape-rotated .zone-banner,
+html.gp-landscape-rotated .sector-banner,
+html.gp-landscape-rotated .chapter-banner,
+html.gp-landscape-rotated .toast-banner,
+html.gp-landscape-rotated .hud-toast,
+html.gp-landscape-rotated .boss-hud,
+html.gp-landscape-rotated .boss-bar-wrap,
+html.gp-landscape-rotated .wind-alert,
+html.gp-landscape-rotated .blizzard-banner,
+html.gp-landscape-rotated .tm-scrambler {
+  max-width: calc(100% - 32px) !important;
+}
+
+html.gp-landscape-active .gp-pwa-banner {
+  top: max(8px, var(--gp-safe-top)) !important;
+  bottom: auto !important;
+  max-width: calc(100% - 24px) !important;
+  flex-wrap: nowrap !important;
+}
+
+html.gp-landscape-active .gp-pwa-banner.gp-pwa-banner--compact {
+  right: max(10px, var(--gp-safe-right)) !important;
+  left: auto !important;
+  transform: none !important;
+}
+
+/* ==========================================================================
+   3. Compact Single-Row HUD & Unobtrusive Watermark in Landscape
+   ========================================================================== */
+html.gp-landscape-active header.hud-top,
+html.gp-landscape-active header.hud,
+html.gp-landscape-active header.tm-hud {
+  display: flex;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding-top: var(--gp-hud-pad-top) !important;
+  padding-right: var(--gp-hud-pad-right) !important;
+  padding-bottom: 0 !important;
+  padding-left: var(--gp-hud-pad-left) !important;
+}
+
+/* Counteract narrow-portrait @media (max-width: 640-780px) multi-row HUD wrapping */
+html.gp-landscape-active header.hud-top > *,
+html.gp-landscape-active header.hud > *,
+html.gp-landscape-active header.tm-hud > * {
+  order: 0 !important;
+}
+
+html.gp-landscape-active .hud-group--left,
+html.gp-landscape-active .hud-group--stats,
+html.gp-landscape-active .hud-left,
+html.gp-landscape-active .tm-hud-left {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  min-width: 0;
+  flex-wrap: nowrap !important;
+}
+
+html.gp-landscape-active .hud-group--right,
+html.gp-landscape-active .hud-right,
+html.gp-landscape-active .tm-hud-right {
+  flex: 0 0 auto !important;
+  margin-left: auto;
+  flex-wrap: nowrap !important;
+  gap: 5px;
+}
+
+html.gp-landscape-active .hud-center,
+html.gp-landscape-active .tm-hud-center {
+  flex: 0 1 auto !important;
+  min-width: 0;
+  max-width: 34%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Keep the manual touch-controls toggle reachable on touch phones & tablets */
+html.gp-landscape-active[data-gp-touch="true"] #btn-touch-toggle,
+html.gp-landscape-active[data-gp-touch="true"] .hud-btn--touch-toggle,
+html.gp-landscape-active[data-gp-touch="true"] .tm-btn-touch-toggle {
+  display: inline-flex !important;
+}
+
+/* Phone-landscape compact HUD & scrollable compact modals */
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top,
+html.gp-landscape-active[data-gp-form="phone"] header.hud,
+html.gp-landscape-active[data-gp-form="phone"] header.tm-hud {
+  min-height: 38px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] :where(.hud-btn, .hud-icon-btn, .tm-icon-btn) {
+  min-width: 36px;
+  min-height: 36px;
+  height: 36px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] :where(.modal-card, .modal-start-card, .modal-victory-card, .start-card, .compact-card, .tm-modal) {
+  padding: 12px 16px;
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] :where(.controls-strip, .controls-hint, .desktop-controls) {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] :where(.modal-card h1, .modal-card h2, .start-card h1, .tm-modal h1) {
+  font-size: clamp(1.1rem, 3.2vw, 1.45rem);
+  margin-bottom: 4px;
+}
+
+/* Park developer watermark gently at bottom-center between thumb zones */
+html.gp-landscape-active body .dev-watermark {
+  top: auto !important;
+  right: auto !important;
+  left: 50% !important;
+  bottom: max(5px, var(--gp-safe-bottom)) !important;
+  transform: translateX(-50%) !important;
+  font-size: 9.5px;
+  padding: 2px 8px;
+  opacity: 0.5;
+  z-index: 15;
+}
+
+/* ==========================================================================
+   4. Universal Ergonomic Dual-Thumb Controls (Phone & Tablet Landscape)
+   Uses :where() on child selectors so per-game landscape tuning rules cleanly win.
+   ========================================================================== */
+html.gp-landscape-active[data-gp-touch="true"] body:not(.touch-closed):not(.touch-forced-off):not([data-touch-override="off"]) :where(.touch-controls, .tm-touch-controls):not(.is-forced-off):not(.is-hidden):not(.hidden):not([hidden]) {
+  display: flex;
+}
+
+html.gp-landscape-active body.touch-closed :where(.touch-controls, .tm-touch-controls),
+html.gp-landscape-active body.touch-forced-off :where(.touch-controls, .tm-touch-controls),
+html.gp-landscape-active body[data-touch-override="off"] :where(.touch-controls, .tm-touch-controls),
+html.gp-landscape-active :where(.touch-controls, .tm-touch-controls):where(.is-forced-off, .is-hidden, .hidden, [hidden]) {
+  display: none !important;
+}
+
+html.gp-landscape-active :where(.touch-controls, .tm-touch-controls) {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 var(--gp-pad-right) var(--gp-pad-bottom) var(--gp-pad-left);
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html.gp-landscape-active :where(.touch-controls, .tm-touch-controls) > * {
+  pointer-events: none;
+}
+
+html.gp-landscape-active :where(.dpad-cluster, .action-cluster, .pad-group, .touch-cluster, .touch-left, .touch-right, .tm-touch-cluster) {
+  gap: var(--gp-btn-gap);
+  pointer-events: none;
+}
+
+html.gp-landscape-active :where(.pad-btn, .touch-btn, .touch-pad, .tm-touch-btn, .touch-action-btn) {
+  pointer-events: auto;
+  min-width: var(--gp-btn-min);
+  min-height: var(--gp-btn-min);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 75ms ease, filter 90ms ease, background-color 90ms ease, border-color 90ms ease;
+}
+
+html.gp-landscape-active :where(.pad-btn, .touch-btn, .touch-pad, .tm-touch-btn, .touch-action-btn):where(:active, .pressed, .is-pressed) {
+  transform: scale(0.93);
+  filter: brightness(1.18);
+}
+
+/* Tablet ergonomics (768px - 1366px): larger, comfortable thumb targets & insets */
+html.gp-landscape-active[data-gp-form="tablet"] :where(.pad-btn, .touch-btn, .touch-pad, .tm-touch-btn) {
+  width: var(--gp-btn-size);
+  height: var(--gp-btn-size);
+  font-size: 1.15rem;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] :where(.pad-btn--jump, .pad-btn--attack, .pad-btn--slash, .pad-btn--fire, .touch-action-btn, .tm-touch-primary) {
+  width: var(--gp-btn-primary);
+  height: var(--gp-btn-primary);
+  min-width: var(--gp-btn-primary);
+  min-height: var(--gp-btn-primary);
+}
+
+/* Never let touch pads intercept clicks when a modal dialog is open */
+html.gp-landscape-active body.modal-open :where(.touch-controls, .tm-touch-controls) {
+  pointer-events: none;
+  opacity: 0.22;
+}

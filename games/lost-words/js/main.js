@@ -565,6 +565,7 @@ function handleEngineEvents(events) {
 let touchManualOverride = null; // null = auto, true/false = user toggled
 
 function detectTouchOrCompact() {
+  if (window.GamesParkLandscape && window.GamesParkLandscape.isTouchDevice()) return true;
   const hasTouch =
     'ontouchstart' in window ||
     (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
@@ -651,6 +652,10 @@ padButtons.forEach((btn) => {
 // Direct Canvas Mouse & Single-Finger Touch Tap/Drag for Magic Words
 // ==========================================================================
 function getCanvasPoint(e) {
+  const gp = window.GamesParkLandscape;
+  if (gp && typeof gp.mapPointer === 'function') {
+    return gp.mapPointer(canvas, e.clientX, e.clientY);
+  }
   const rect = canvas.getBoundingClientRect();
   return {
     x: e.clientX - rect.left,
@@ -980,6 +985,9 @@ function handleResize() {
 
 window.addEventListener('resize', handleResize);
 window.addEventListener('orientationchange', () => setTimeout(handleResize, 80));
+if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === 'function') {
+  window.GamesParkLandscape.onChange(handleResize);
+}
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {

@@ -89,6 +89,7 @@ function normalizeSave(raw) {
 
 function isTouchEnvironment() {
   return (
+    Boolean(window.GamesParkLandscape && window.GamesParkLandscape.isTouchDevice()) ||
     'ontouchstart' in window ||
     (navigator.maxTouchPoints || 0) > 0 ||
     (window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches) ||
@@ -662,7 +663,7 @@ function init() {
   }
 
   window.addEventListener('resize', handleResize);
-  window.addEventListener('orientationchange', handleResize);
+  window.addEventListener('orientationchange', () => window.setTimeout(handleResize, 60));
 
   let lastTime = performance.now();
   let accumulator = 0;

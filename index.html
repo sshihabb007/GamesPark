@@ -366,11 +366,16 @@
           </a>
           <a id="theatre-newtab" href="#" target="_blank" rel="noopener" class="tbar-btn">Tab ↗</a>
           <a id="theatre-apk" href="#" download class="tbar-btn tbar-btn--apk">APK ⬇</a>
+          <button type="button" id="theatre-bar-collapse" class="tbar-btn tbar-btn--collapse" aria-label="Hide Play Theatre bar for full screen" title="Maximize game screen" hidden>▲</button>
         </div>
       </div>
 
       <div class="theatre-stage">
         <iframe id="theatre-iframe" title="Embedded playable game" allow="fullscreen; autoplay; gamepad"></iframe>
+        <div id="theatre-floating-hub" class="theatre-floating-hub" hidden>
+          <button type="button" id="theatre-float-back" class="tfloat-btn tfloat-btn--back" aria-label="Return to GamesPark Hub">← Hub</button>
+          <button type="button" id="theatre-float-expand" class="tfloat-btn tfloat-btn--menu" aria-label="Show Play Theatre options" aria-expanded="false" title="Play Theatre menu">⋮</button>
+        </div>
         <aside id="theatre-controls-drawer" class="controls-drawer" hidden>
           <h3>Controls</h3>
           <ul id="theatre-controls-list"></ul>

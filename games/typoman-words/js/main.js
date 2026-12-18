@@ -128,6 +128,7 @@
     const renderer = global.TypomanRenderer.create(canvas, engine);
 
     function detectTouchDefault() {
+      if (global.GamesParkLandscape && global.GamesParkLandscape.isTouchDevice()) return true;
       const hasTouch = ('ontouchstart' in global) || (navigator.maxTouchPoints > 0) ||
         (global.matchMedia && (global.matchMedia('(pointer: coarse)').matches || global.matchMedia('(hover: none)').matches));
       const narrow = (global.innerWidth || 1280) <= 960;
@@ -141,10 +142,17 @@
 
     function syncTouchControls() {
       if (!engine) return;
-      const show = isTouchVisible() && engine.state.mode === 'playing';
+      const enabled = isTouchVisible();
+      const playing = engine.state.mode === 'playing';
+      const show = enabled && playing;
       touchControlsEl.hidden = !show;
+      touchControlsEl.classList.toggle('is-visible', show);
+      touchControlsEl.classList.toggle('is-forced-off', touchManualPref === false);
+      document.body.classList.toggle('tm-playing', playing);
+      document.body.classList.toggle('touch-open', show);
+      document.body.classList.toggle('touch-closed', touchManualPref === false);
       appEl.classList.toggle('has-touch-controls', show);
-      btnTouchToggle.setAttribute('aria-pressed', String(isTouchVisible()));
+      btnTouchToggle.setAttribute('aria-pressed', String(enabled));
     }
 
     function getScramblerTargetZone() {
@@ -616,10 +624,15 @@
       });
     }
 
-    // Resize listener
-    global.addEventListener('resize', function () {
+    function handleResize() {
       renderer.resize();
       syncTouchControls();
+      renderer.render();
+    }
+
+    global.addEventListener('resize', handleResize);
+    global.addEventListener('orientationchange', function () {
+      global.setTimeout(handleResize, 60);
     });
 
     function syncHudLive() {

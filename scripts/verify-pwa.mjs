@@ -1,11 +1,12 @@
-// GamesPark Hub PWA Static Verification Script
-// Validates Hub manifest, PNG icons (dimensions & opacity), SW syntax, precache URLs, and pwa-install.js.
+// GamesPark Hub & 30-Game PWA Static Verification Script
+// Validates Hub & per-game manifests, PNG icons, SW syntax, precache URLs, catalog orientations, and shared JS runtimes.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { GAME_CATALOG } from '../js/catalog.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -42,8 +43,15 @@ function readPngDimensions(filePath) {
 }
 
 async function main() {
-  // 1. JS syntax checks
-  for (const rel of ['sw.js', 'js/pwa-install.js']) {
+  // 1. JS syntax checks (Hub shell, shared runtimes, catalog)
+  for (const rel of [
+    'sw.js',
+    'js/pwa-install.js',
+    'js/landscape-mode.js',
+    'js/app.js',
+    'js/catalog.js',
+    'js/save-vault.js',
+  ]) {
     const abs = path.join(ROOT, rel);
     try {
       execFileSync(process.execPath, ['--check', abs], { stdio: 'pipe' });
@@ -51,6 +59,13 @@ async function main() {
     } catch (err) {
       fail(`node --check ${rel}: ${err.stderr?.toString() || err.message}`);
     }
+  }
+
+  const landscapeCssPath = path.join(ROOT, 'css/landscape-mode.css');
+  if (fs.existsSync(landscapeCssPath)) {
+    pass('css/landscape-mode.css exists on disk');
+  } else {
+    fail('css/landscape-mode.css missing on disk');
   }
 
   // 2. Hub manifest validation
@@ -161,12 +176,113 @@ async function main() {
     }
   }
 
+  // 4. Verify all 30 games in catalog.js, their manifests, orientations, and SW precaches
+  const validOrientations = new Set(['landscape', 'portrait', 'any']);
+  if (!Array.isArray(GAME_CATALOG) || GAME_CATALOG.length !== 30) {
+    fail(`catalog.js expected 30 games, got ${Array.isArray(GAME_CATALOG) ? GAME_CATALOG.length : 'non-array'}`);
+  } else {
+    pass(`catalog.js exports ${GAME_CATALOG.length} games`);
+  }
+
+  let gameSwOk = 0;
+  let gameManifestOk = 0;
+  let gamePrecacheTotal = 0;
+
+  for (const game of GAME_CATALOG) {
+    const slug = game.id;
+    const gameDir = path.join(ROOT, 'games', slug);
+    const expectedOrientation = game.orientation;
+
+    if (!validOrientations.has(expectedOrientation)) {
+      fail(`catalog.js [${slug}] invalid orientation: ${JSON.stringify(expectedOrientation)}`);
+    }
+
+    // 4a. Per-game manifest validation
+    const gmPath = path.join(gameDir, 'manifest.webmanifest');
+    if (!fs.existsSync(gmPath)) {
+      fail(`games/${slug}/manifest.webmanifest missing`);
+    } else {
+      try {
+        const gm = JSON.parse(fs.readFileSync(gmPath, 'utf8'));
+        let ok = true;
+        for (const reqField of ['id', 'name', 'start_url', 'scope', 'display']) {
+          if (!gm[reqField]) {
+            fail(`games/${slug}/manifest.webmanifest missing field "${reqField}"`);
+            ok = false;
+          }
+        }
+        if (validOrientations.has(expectedOrientation) && gm.orientation !== expectedOrientation) {
+          fail(
+            `games/${slug}/manifest.webmanifest orientation "${gm.orientation}" !== catalog.js "${expectedOrientation}"`
+          );
+          ok = false;
+        }
+        for (const ic of Array.isArray(gm.icons) ? gm.icons : []) {
+          const icPath = path.resolve(gameDir, ic.src);
+          if (!fs.existsSync(icPath)) {
+            fail(`games/${slug}/manifest.webmanifest icon missing: ${ic.src}`);
+            ok = false;
+          }
+        }
+        if (ok) gameManifestOk += 1;
+      } catch (err) {
+        fail(`games/${slug}/manifest.webmanifest parse error: ${err.message}`);
+      }
+    }
+
+    // 4b. Per-game SW syntax & PRECACHE_ASSETS verification
+    const gswPath = path.join(gameDir, 'sw.js');
+    if (!fs.existsSync(gswPath)) {
+      fail(`games/${slug}/sw.js missing`);
+    } else {
+      try {
+        execFileSync(process.execPath, ['--check', gswPath], { stdio: 'pipe' });
+        const gswSrc = fs.readFileSync(gswPath, 'utf8');
+        const gmArr = gswSrc.match(/PRECACHE_ASSETS\s*=\s*\[([\s\S]*?)\];/);
+        if (!gmArr) {
+          fail(`games/${slug}/sw.js missing PRECACHE_ASSETS array`);
+        } else {
+          const gUrls = [...gmArr[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
+          let gMissing = 0;
+          for (const u of gUrls) {
+            const target = u === './' ? path.join(gameDir, 'index.html') : path.resolve(gameDir, u);
+            if (!fs.existsSync(target)) {
+              fail(`games/${slug}/sw.js precache asset missing on disk: ${u}`);
+              gMissing += 1;
+            }
+          }
+          if (expectedOrientation === 'landscape') {
+            if (!gUrls.includes('../../js/landscape-mode.js')) {
+              fail(`games/${slug}/sw.js missing ../../js/landscape-mode.js in PRECACHE_ASSETS`);
+              gMissing += 1;
+            }
+            if (!gUrls.includes('../../css/landscape-mode.css')) {
+              fail(`games/${slug}/sw.js missing ../../css/landscape-mode.css in PRECACHE_ASSETS`);
+              gMissing += 1;
+            }
+          }
+          gamePrecacheTotal += gUrls.length;
+          if (gMissing === 0) gameSwOk += 1;
+        }
+      } catch (err) {
+        fail(`games/${slug}/sw.js check error: ${err.stderr?.toString() || err.message}`);
+      }
+    }
+  }
+
+  if (gameManifestOk === GAME_CATALOG.length) {
+    pass(`All ${gameManifestOk} per-game manifests valid and orientation-aligned with catalog.js`);
+  }
+  if (gameSwOk === GAME_CATALOG.length) {
+    pass(`All ${gameSwOk} per-game sw.js files valid (${gamePrecacheTotal} precache entries verified, zero 404s)`);
+  }
+
   for (const line of checks) console.log(line);
   if (errors.length > 0) {
     for (const line of errors) console.error(line);
     process.exit(1);
   }
-  console.log(`\nALL ${checks.length} HUB PWA STATIC CHECKS PASSED.`);
+  console.log(`\nALL ${checks.length} HUB & GAME PWA STATIC CHECKS PASSED.`);
 }
 
 main();

@@ -45,9 +45,12 @@
     }
 
     resize() {
-      const rect = this.canvas.getBoundingClientRect();
-      this.cssW = Math.max(320, Math.round(rect.width || global.innerWidth || 960));
-      this.cssH = Math.max(240, Math.round(rect.height || global.innerHeight || 540));
+      const stageEl = this.canvas.parentElement || this.canvas;
+      const size = global.GamesParkLandscape
+        ? global.GamesParkLandscape.getStageSize(stageEl)
+        : { width: stageEl.clientWidth || global.innerWidth || 960, height: stageEl.clientHeight || global.innerHeight || 540 };
+      this.cssW = Math.max(320, Math.round(size.width || global.innerWidth || 960));
+      this.cssH = Math.max(240, Math.round(size.height || global.innerHeight || 540));
       this.dpr = Math.min(global.devicePixelRatio || 1, 2);
 
       this.canvas.width = Math.round(this.cssW * this.dpr);

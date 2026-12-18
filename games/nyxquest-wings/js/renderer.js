@@ -12,10 +12,19 @@ export class SolarRenderer {
   }
 
   resize() {
-    const rect = this.canvas.getBoundingClientRect();
+    const gp = window.GamesParkLandscape;
+    const size = gp && typeof gp.getStageSize === 'function'
+      ? gp.getStageSize(this.canvas)
+      : (() => {
+          const rect = this.canvas.getBoundingClientRect();
+          return {
+            width: this.canvas.clientWidth || rect.width || window.innerWidth,
+            height: this.canvas.clientHeight || rect.height || window.innerHeight,
+          };
+        })();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.max(320, Math.floor(rect.width));
-    const h = Math.max(240, Math.floor(rect.height));
+    const w = Math.max(320, Math.floor(size.width || window.innerWidth || 960));
+    const h = Math.max(240, Math.floor(size.height || window.innerHeight || 540));
     if (this.canvas.width !== Math.floor(w * dpr) || this.canvas.height !== Math.floor(h * dpr)) {
       this.canvas.width = Math.floor(w * dpr);
       this.canvas.height = Math.floor(h * dpr);
@@ -26,9 +35,18 @@ export class SolarRenderer {
   }
 
   screenToWorld(clientX, clientY) {
-    const rect = this.canvas.getBoundingClientRect();
-    const sx = clientX - rect.left;
-    const sy = clientY - rect.top;
+    const gp = window.GamesParkLandscape;
+    let sx;
+    let sy;
+    if (gp && typeof gp.mapPointer === 'function') {
+      const pt = gp.mapPointer(this.canvas, clientX, clientY);
+      sx = pt.x;
+      sy = pt.y;
+    } else {
+      const rect = this.canvas.getBoundingClientRect();
+      sx = clientX - rect.left;
+      sy = clientY - rect.top;
+    }
     return {
       x: sx / this.scale + this.lastCamX,
       y: (sy - this.worldOffsetY) / this.scale,

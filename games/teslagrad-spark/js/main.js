@@ -613,6 +613,7 @@ let lastCompactBreakpoint = window.innerWidth <= 960;
 
 function isTouchCapable() {
   return (
+    Boolean(window.GamesParkLandscape && window.GamesParkLandscape.isTouchDevice()) ||
     'ontouchstart' in window ||
     navigator.maxTouchPoints > 0 ||
     (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches))
@@ -745,12 +746,15 @@ window.addEventListener('touchstart', () => audio.unlock(), { once: true, passiv
 storage.attachLifecycleFlush(getLifecycleSnapshot);
 
 function resize() {
-  const rect = worldEl.getBoundingClientRect();
-  renderer.resize(rect.width || window.innerWidth, rect.height || window.innerHeight);
+  const size = window.GamesParkLandscape
+    ? window.GamesParkLandscape.getStageSize(worldEl)
+    : { width: worldEl.clientWidth || window.innerWidth, height: worldEl.clientHeight || window.innerHeight };
+  renderer.resize(size.width || window.innerWidth, size.height || window.innerHeight);
   syncTouchControlsVisibility();
   renderer.render(S);
 }
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 60));
 
 // ============================================================================
 // window.__GA__ (v1) Automated QA & Agent Interface

@@ -130,9 +130,18 @@ export class JournalRenderer {
   }
 
   resize() {
-    const rect = this.canvas.getBoundingClientRect();
-    const w = Math.max(300, Math.round(rect.width || window.innerWidth || 1280));
-    const h = Math.max(240, Math.round(rect.height || window.innerHeight || 800));
+    const gp = window.GamesParkLandscape;
+    const size = gp && typeof gp.getStageSize === 'function'
+      ? gp.getStageSize(this.canvas)
+      : (() => {
+          const rect = this.canvas.getBoundingClientRect();
+          return {
+            width: this.canvas.clientWidth || rect.width || window.innerWidth || 1280,
+            height: this.canvas.clientHeight || rect.height || window.innerHeight || 800,
+          };
+        })();
+    const w = Math.max(300, Math.round(size.width || window.innerWidth || 1280));
+    const h = Math.max(240, Math.round(size.height || window.innerHeight || 800));
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.width = w;
     this.height = h;
@@ -150,12 +159,15 @@ export class JournalRenderer {
     const isNarrow = this.width <= 520;
     const count = MAGIC_WORDS.length;
     const gap = isNarrow ? 6 : 10;
-    const maxRibbonW = Math.min(this.width - 20, isNarrow ? 372 : 492);
+    const maxRibbonW = Math.min(this.width - 20, isNarrow ? 372 : isShort ? 440 : 492);
     const slotW = Math.floor((maxRibbonW - gap * (count - 1)) / count);
-    const slotH = isShort ? 38 : isNarrow ? 44 : 44;
+    const slotH = isShort ? 36 : 44;
     const totalW = slotW * count + gap * (count - 1);
     const startX = Math.round((this.width - totalW) * 0.5);
-    const topY = isShort ? 56 : isNarrow ? 94 : 60;
+    const hudEl = typeof document !== 'undefined' ? document.querySelector('.hud-top') : null;
+    const hudH = hudEl ? hudEl.offsetHeight : 0;
+    const minTopY = hudH > 0 ? Math.ceil(hudH + 6) : (isShort ? 50 : isNarrow ? 94 : 60);
+    const topY = isShort ? Math.max(48, Math.min(minTopY, 58)) : isNarrow ? Math.max(94, minTopY) : Math.max(58, Math.min(minTopY, 72));
 
     this.wordSlots = MAGIC_WORDS.map((word, idx) => ({
       wordId: word.id,

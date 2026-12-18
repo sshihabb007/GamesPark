@@ -864,9 +864,6 @@ body {
 }
 
 @media (max-width: 640px) {
-  .tm-btn-touch-toggle {
-    display: none;
-  }
   .tm-score-pill {
     display: none;
   }
@@ -963,10 +960,6 @@ body {
   }
 
   .tm-stage-name {
-    display: none;
-  }
-
-  .tm-btn-touch-toggle {
     display: none;
   }
 
@@ -1169,4 +1162,180 @@ body {
     font-size: 10px;
     padding: 3px 8px;
   }
+}
+
+@media (hover: none), (pointer: coarse) {
+  body.tm-playing:not(.touch-closed) .tm-touch-controls:not(.is-forced-off):not([hidden]) {
+    display: flex;
+  }
+}
+
+html[data-gp-touch="true"] body.tm-playing:not(.touch-closed) #touch-controls.tm-touch-controls:not(.is-forced-off):not([hidden]) {
+  display: flex;
+}
+
+html.gp-landscape-rotated .tm-app,
+html.gp-landscape-rotated .tm-world {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+}
+
+html.gp-landscape-rotated .tm-modal {
+  max-height: calc(100% - 20px);
+}
+
+html.gp-landscape-rotated .tm-toast {
+  top: 48px;
+  max-width: min(92%, 480px);
+}
+
+html.gp-landscape-active .tm-hud {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+html.gp-landscape-active .tm-hud-left {
+  order: 1;
+}
+
+html.gp-landscape-active .tm-hud-center {
+  order: 2;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+html.gp-landscape-active .tm-hud-right {
+  order: 3;
+  margin-left: 0;
+}
+
+html.gp-landscape-active #btn-touch-toggle {
+  display: inline-flex;
+}
+
+html.gp-landscape-active .tm-goal-pill {
+  width: auto;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 10px;
+}
+
+html.gp-landscape-active #touch-controls.tm-touch-controls {
+  align-items: flex-end;
+}
+
+html.gp-landscape-active #touch-controls.tm-touch-controls .tm-touch-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+html.gp-landscape-active #touch-controls.tm-touch-controls .tm-touch-right {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  grid-template-rows: auto auto;
+  align-items: end;
+  justify-items: center;
+  column-gap: 12px;
+  row-gap: 6px;
+}
+
+html.gp-landscape-active #touch-controls.tm-touch-controls .tm-touch-right [data-control="swap"] {
+  grid-column: 1 / span 2;
+  grid-row: 1;
+  justify-self: end;
+  margin-right: 22px;
+}
+
+html.gp-landscape-active #touch-controls.tm-touch-controls .tm-touch-right [data-control="grab"] {
+  grid-column: 1;
+  grid-row: 2;
+  margin-bottom: 8px;
+}
+
+html.gp-landscape-active #touch-controls.tm-touch-controls .tm-touch-right [data-control="jump"] {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls.tm-touch-controls .tm-touch-btn {
+  width: 54px;
+  height: 54px;
+  min-width: 54px;
+  min-height: 54px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls.tm-touch-controls .tm-touch-btn.tm-touch-primary {
+  width: 62px;
+  height: 62px;
+  min-width: 62px;
+  min-height: 62px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #scrambler-bar,
+html.gp-landscape-active[data-gp-form="phone"] .tm-app.has-touch-controls #scrambler-bar {
+  bottom: max(26px, calc(var(--gp-safe-bottom, 0px) + 22px));
+  width: min(calc(100% - 320px), 380px);
+  padding: 5px 8px 7px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #scrambler-bar .tm-scrambler-head {
+  margin-bottom: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #scrambler-bar .tm-scrambler-hint {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #scrambler-bar .tm-mini-btn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #scrambler-bar .tm-scrambler-tile {
+  min-width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls.tm-touch-controls .tm-touch-left {
+  gap: 16px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls.tm-touch-controls .tm-touch-right {
+  column-gap: 16px;
+  row-gap: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls.tm-touch-controls .tm-touch-right [data-control="swap"] {
+  margin-right: 28px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls.tm-touch-controls .tm-touch-right [data-control="grab"] {
+  margin-bottom: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls.tm-touch-controls .tm-touch-btn {
+  width: 66px;
+  height: 66px;
+  min-width: 66px;
+  min-height: 66px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls.tm-touch-controls .tm-touch-btn.tm-touch-primary {
+  width: 74px;
+  height: 74px;
+  min-width: 74px;
+  min-height: 74px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #scrambler-bar,
+html.gp-landscape-active[data-gp-form="tablet"] .tm-app.has-touch-controls #scrambler-bar {
+  bottom: max(30px, calc(var(--gp-safe-bottom, 0px) + 26px));
+  width: min(calc(100% - 420px), 480px);
+  padding: 8px 12px 10px;
 }
