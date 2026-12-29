@@ -98,9 +98,30 @@ export class UnrulyRenderer {
       { x: 3420, side: 'top', size: 0.95 },
       { x: 4580, side: 'bottom', size: 1.1 },
     ];
+    this._hasResized = false;
+    this._gfxUnsub = null;
+    this._gfxWaitBound = false;
+    this._bindGraphics();
+  }
+
+  _bindGraphics() {
+    if (this._gfxUnsub) return;
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    if (gfx && typeof gfx.onChange === 'function') {
+      this._gfxUnsub = gfx.onChange(() => this.resize());
+      if (this._hasResized) this.resize();
+      return;
+    }
+    if (!this._gfxWaitBound && typeof window !== 'undefined') {
+      this._gfxWaitBound = true;
+      const retry = () => this._bindGraphics();
+      window.addEventListener('DOMContentLoaded', retry, { once: true });
+      window.addEventListener('load', retry, { once: true });
+    }
   }
 
   resize() {
+    this._hasResized = true;
     const stageEl = this.canvas.parentElement || this.canvas;
     const size = window.GamesParkLandscape
       ? window.GamesParkLandscape.getStageSize(stageEl)
@@ -108,7 +129,7 @@ export class UnrulyRenderer {
 
     this.cssWidth = Math.max(320, Math.round(size.width || window.innerWidth));
     this.cssHeight = Math.max(240, Math.round(size.height || window.innerHeight));
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
 
     this.canvas.width = Math.round(this.cssWidth * this.dpr);
     this.canvas.height = Math.round(this.cssHeight * this.dpr);
@@ -133,6 +154,7 @@ export class UnrulyRenderer {
   }
 
   render(engine) {
+    if (!this._gfxUnsub && window.GamesParkGraphics?.onChange) this._bindGraphics();
     const ctx = this.ctx;
     if (!ctx) return;
 
@@ -1554,10 +1576,21 @@ export class UnrulyRenderer {
       }
       ctx.rotate(staffAngle);
 
-      // Glowing staff aura on active combo
       if (h.attackTimer > 0) {
-        ctx.shadowColor = h.comboStep === 3 ? '#ff6d00' : '#ffe066';
-        ctx.shadowBlur = h.comboStep === 3 ? 16 : 9;
+        const staffGlowCol = h.comboStep === 3 ? '#ff6d00' : '#ffe066';
+        window.GamesParkGraphics?.drawGlow(
+          ctx,
+          staffLen * 0.22,
+          0,
+          h.comboStep === 3 ? 34 : 22,
+          staffGlowCol,
+          h.comboStep === 3 ? 0.55 : 0.42
+        );
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = h.comboStep === 3 ? 'rgba(255, 109, 0, 0.34)' : 'rgba(255, 224, 102, 0.28)';
+        ctx.fillRect(-staffLen * 0.34, -7, staffLen + 4, 14);
+        ctx.restore();
       }
       ctx.fillStyle = '#c42b18';
       ctx.fillRect(-staffLen * 0.32, -3, staffLen, 6);
@@ -1743,12 +1776,6 @@ export class UnrulyRenderer {
   }
 
   _drawVignette(ctx) {
-    const W = this.viewW;
-    const H = this.viewH;
-    const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, Math.min(W, H) * 0.36, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
-    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vig.addColorStop(1, 'rgba(18, 6, 3, 0.42)');
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, W, H);
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, this.viewW, this.viewH, 'warm-rain');
   }
 }

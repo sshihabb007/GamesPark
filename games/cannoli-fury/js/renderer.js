@@ -31,7 +31,7 @@ export class ComicRenderer {
   resize(cssW, cssH) {
     this.cssW = Math.max(320, Math.round(cssW || 960));
     this.cssH = Math.max(240, Math.round(cssH || 540));
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(this.cssW * this.dpr);
     this.canvas.height = Math.round(this.cssH * this.dpr);
 
@@ -111,6 +111,9 @@ export class ComicRenderer {
     this.drawOverheadPlayerHud(ctx, S, camX);
     this.drawPopups(ctx, S, camX);
     this.drawBossBarAndGuide(ctx, S, camX, vw);
+
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, this.cssW, this.cssH, 'warm-rain');
 
     ctx.restore();
   }

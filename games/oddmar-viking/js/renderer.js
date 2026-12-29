@@ -7,7 +7,7 @@ const ELDER_FUTHARK = ['ᚠ', 'ᚢ', 'ᚦ', 'ᚨ', 'ᚱ', 'ᚲ', 'ᚷ', 'ᚹ', '
 export class OddmarRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.cssW = 960;
     this.cssH = 540;
     this.dpr = 1;
@@ -16,7 +16,7 @@ export class OddmarRenderer {
   resize(width, height) {
     this.cssW = Math.max(1, Math.round(width));
     this.cssH = Math.max(1, Math.round(height));
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.max(1, Math.round(this.cssW * this.dpr));
     this.canvas.height = Math.max(1, Math.round(this.cssH * this.dpr));
   }
@@ -184,6 +184,7 @@ export class OddmarRenderer {
     this._drawParticles(ctx, S.particles, 0, worldW, true);
 
     ctx.restore();
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, w, h, 'warm-rain');
     ctx.restore();
   }
 
@@ -1046,9 +1047,7 @@ export class OddmarRenderer {
   _drawEnemy(ctx, e, t) {
     ctx.save();
     ctx.translate(e.x, e.y);
-    if (e.hurtTimer > 0 && Math.floor(t * 24) % 2 === 0) {
-      ctx.filter = 'brightness(1.8)';
-    }
+    const isFlash = e.hurtTimer > 0 && Math.floor(t * 24) % 2 === 0;
 
     if (e.type === 'shroom') {
       // One-Eyed Spotted Mushroom-Crawler (straight from frame 06!)
@@ -1207,6 +1206,32 @@ export class OddmarRenderer {
       }
     }
 
+    if (isFlash) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.65;
+      ctx.fillStyle = '#fff3d1';
+      if (e.type === 'shroom') {
+        ctx.beginPath();
+        ctx.ellipse(0, -12, 16, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-22, -20);
+        ctx.bezierCurveTo(-22, -42, 22, -42, 22, -20);
+        ctx.closePath();
+        ctx.fill();
+      } else if (e.type === 'goblin') {
+        ctx.beginPath();
+        ctx.ellipse(0, -18, 14, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(0, -29, 24, 23, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     // Stunned spinning stars
     if (e.stunTimer > 0) {
       ctx.fillStyle = '#ffe56b';
@@ -1224,9 +1249,7 @@ export class OddmarRenderer {
   _drawBoss(ctx, b, t) {
     ctx.save();
     ctx.translate(b.x, b.y);
-    if (b.hurtFlash > 0 && Math.floor(t * 24) % 2 === 0) {
-      ctx.filter = 'brightness(1.75)';
-    }
+    const isFlash = b.hurtFlash > 0 && Math.floor(t * 24) % 2 === 0;
 
     const sx = 1 + b.compression * 0.2;
     const sy = 1 - b.compression * 0.22;
@@ -1311,6 +1334,23 @@ export class OddmarRenderer {
       ctx.beginPath();
       ctx.arc(0, -76 + capOffsetY, 52, Math.PI, Math.PI * 2);
       ctx.stroke();
+    }
+
+    if (isFlash) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.62;
+      ctx.fillStyle = '#fff3d1';
+      ctx.beginPath();
+      ctx.ellipse(0, -44, 34, 32, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-58, -56 + capOffsetY);
+      ctx.bezierCurveTo(-56, -112 + capOffsetY, 56, -112 + capOffsetY, 58, -56 + capOffsetY);
+      ctx.quadraticCurveTo(0, -44 + capOffsetY, -58, -56 + capOffsetY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
 
     // Stunned orbiting stars

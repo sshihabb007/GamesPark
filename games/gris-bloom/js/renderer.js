@@ -149,7 +149,7 @@ function resolvePalette(state) {
 export class GrisRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.dpr = 1;
     this.viewW = 1280;
     this.viewH = 720;
@@ -202,7 +202,7 @@ export class GrisRenderer {
   }
 
   resize(width, height) {
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
     this.viewW = Math.max(1, Math.floor(width));
     this.viewH = Math.max(1, Math.floor(height));
     this.canvas.width = Math.max(1, Math.floor(this.viewW * this.dpr));
@@ -363,6 +363,8 @@ export class GrisRenderer {
       ctx.fillRect(0, 0, W, H);
       ctx.restore();
     }
+
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, W, H, 'default');
 
     ctx.restore();
   }

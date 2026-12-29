@@ -90,6 +90,7 @@ export function createGameEngine(options = {}) {
   let rng = createRng(initialSeed);
   let activeZone = STAGES[0];
   let sim = null;
+  let simVersion = 0;
 
   function resolveZoneByIndex(index) {
     const safeIdx = ((index % STAGES.length) + STAGES.length) % STAGES.length;
@@ -432,6 +433,7 @@ export function createGameEngine(options = {}) {
     };
 
     setupZoneEntities(zone, false);
+    simVersion += 1;
     return getState();
   }
 
@@ -446,17 +448,25 @@ export function createGameEngine(options = {}) {
     sim.status = 'menu';
     sim.paused = false;
     sim.input = { steer: 0, throttle: 0, brake: 0, boost: false };
+    simVersion += 1;
     return getState();
   }
 
   function setInput(nextInput = {}) {
     if (!sim) return;
-    sim.input = {
-      steer: clamp(finiteOr(nextInput.steer, 0), -1, 1),
-      throttle: clamp(finiteOr(nextInput.throttle, 0), 0, 1),
-      brake: clamp(finiteOr(nextInput.brake, 0), 0, 1),
-      boost: Boolean(nextInput.boost),
-    };
+    const steer = clamp(finiteOr(nextInput.steer, 0), -1, 1);
+    const throttle = clamp(finiteOr(nextInput.throttle, 0), 0, 1);
+    const brake = clamp(finiteOr(nextInput.brake, 0), 0, 1);
+    const boost = Boolean(nextInput.boost);
+    if (
+      sim.input.steer !== steer ||
+      sim.input.throttle !== throttle ||
+      sim.input.brake !== brake ||
+      sim.input.boost !== boost
+    ) {
+      sim.input = { steer, throttle, brake, boost };
+      simVersion += 1;
+    }
   }
 
   function toggleSiren() {
@@ -468,6 +478,7 @@ export function createGameEngine(options = {}) {
     } else {
       sim.ambulance.sirenRadius = AMBULANCE_SPEC.sirenRadius;
     }
+    simVersion += 1;
     return sim.ambulance.sirenOn;
   }
 
@@ -476,6 +487,7 @@ export function createGameEngine(options = {}) {
     if (sim.hornCooldown > 0) return [];
     sim.hornCooldown = HORN_COOLDOWN_S;
     sim.ambulance.hornTimer = HORN_DURATION_S;
+    simVersion += 1;
 
     const hornEvent = {
       type: 'horn',
@@ -517,6 +529,7 @@ export function createGameEngine(options = {}) {
     } else {
       sim.paused = wantPaused;
     }
+    simVersion += 1;
   }
 
   function isInsideHospitalBay(amb, hosp) {
@@ -1185,7 +1198,19 @@ export function createGameEngine(options = {}) {
     }
 
     sim.recentEvents = events.map((e) => ({ ...e }));
+    simVersion += 1;
     return events;
+  }
+
+  function getStatus() {
+    if (!sim) {
+      initializeStage(initialStageId, initialSeed, autoStart ? 'playing' : 'menu');
+    }
+    return sim.status;
+  }
+
+  function getVersion() {
+    return simVersion;
   }
 
   function getState() {
@@ -1379,6 +1404,7 @@ export function createGameEngine(options = {}) {
     rng = createRng(sim.seed ?? 1337);
     rng.setState(restoredRngState);
     activeZone = getStageById(sim.zoneId) ?? resolveZoneByIndex(sim.zoneIndex ?? 0);
+    simVersion += 1;
     return getState();
   }
 
@@ -1392,6 +1418,8 @@ export function createGameEngine(options = {}) {
     triggerHorn,
     setPaused,
     step,
+    getStatus,
+    getVersion,
     getState,
     snapshot,
     restore,

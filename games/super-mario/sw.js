@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: super-mario
 const CACHE_PREFIX = 'gamespark-pwa-super-mario-';
-const CACHE_NAME = 'gamespark-pwa-super-mario-v4';
+const CACHE_NAME = 'gamespark-pwa-super-mario-v5';
 
 const PRECACHE_ASSETS = [
   './',

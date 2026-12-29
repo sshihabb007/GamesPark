@@ -3,9 +3,12 @@
 export class StormRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.viewW = 960;
     this.viewH = 540;
+    this.vignetteGrad = null;
+    this.vignetteW = 0;
+    this.vignetteH = 0;
   }
 
   resize() {
@@ -19,7 +22,10 @@ export class StormRenderer {
             height: this.canvas.clientHeight || rect.height || window.innerHeight,
           };
         })();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    const dpr = gfx && typeof gfx.getDpr === 'function'
+      ? gfx.getDpr(2)
+      : Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(320, Math.floor(stageSize.width || window.innerWidth));
     const h = Math.max(240, Math.floor(stageSize.height || window.innerHeight));
     if (this.canvas.width !== Math.floor(w * dpr) || this.canvas.height !== Math.floor(h * dpr)) {
@@ -29,6 +35,7 @@ export class StormRenderer {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.viewW = w;
     this.viewH = h;
+    this.vignetteGrad = null;
   }
 
   render(S) {
@@ -73,20 +80,29 @@ export class StormRenderer {
     // Distant ruined skyline (parallax 0.2)
     this._drawParallaxSkyline(ctx, camX, camW, S);
 
-    // Lightning fork bolt in background
     if (S.lightningFlash > 0.45) {
       const lx = S.lightningX - camX * 0.45;
       ctx.save();
-      ctx.strokeStyle = `rgba(224, 242, 254, ${S.lightningFlash})`;
-      ctx.lineWidth = 3;
-      ctx.shadowColor = '#7dd3fc';
-      ctx.shadowBlur = 18;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.globalCompositeOperation = 'lighter';
       ctx.beginPath();
       ctx.moveTo(lx, -40);
       ctx.lineTo(lx - 26, 75);
       ctx.lineTo(lx + 14, 150);
       ctx.lineTo(lx - 32, 260);
       ctx.lineTo(lx + 4, 340);
+
+      ctx.strokeStyle = `rgba(125, 211, 252, ${(S.lightningFlash * 0.34).toFixed(3)})`;
+      ctx.lineWidth = 14;
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(186, 230, 253, ${(S.lightningFlash * 0.65).toFixed(3)})`;
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(240, 249, 255, ${S.lightningFlash.toFixed(3)})`;
+      ctx.lineWidth = 2.6;
       ctx.stroke();
       ctx.restore();
     }
@@ -172,28 +188,38 @@ export class StormRenderer {
     ctx.restore(); // end world transform
     ctx.restore(); // end scale transform
 
-    // Screen-space dense slanted rain sheets
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    const rainMult = gfx && typeof gfx.getProfile === 'function' ? gfx.getProfile().rainMultiplier : 1;
+    const rainCount = Math.max(1, Math.min(S.raindrops.length, Math.round(S.raindrops.length * rainMult)));
     ctx.save();
-    ctx.strokeStyle = '#bae6fd';
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.36)';
     ctx.lineCap = 'round';
-    for (const r of S.raindrops) {
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    for (let i = 0; i < rainCount; i++) {
+      const r = S.raindrops[i];
       const rx = (r.x / 1400) * (W + 140) - 40;
       const ry = (r.y / 680) * (H + 60) - 30;
-      ctx.globalAlpha = r.alpha;
-      ctx.lineWidth = r.len > 24 ? 1.7 : 1.1;
-      ctx.beginPath();
       ctx.moveTo(rx, ry);
       ctx.lineTo(rx - r.len * 0.28, ry + r.len);
-      ctx.stroke();
     }
+    ctx.stroke();
     ctx.restore();
 
-    // Subtle atmospheric storm vignette
-    const vig = ctx.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.25, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(3,9,16,0.48)');
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, W, H);
+    if (gfx && typeof gfx.drawCinematicGrade === 'function') {
+      gfx.drawCinematicGrade(ctx, W, H, 'warm-rain');
+    } else {
+      if (!this.vignetteGrad || this.vignetteW !== W || this.vignetteH !== H) {
+        const vig = ctx.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.25, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(3,9,16,0.48)');
+        this.vignetteGrad = vig;
+        this.vignetteW = W;
+        this.vignetteH = H;
+      }
+      ctx.fillStyle = this.vignetteGrad;
+      ctx.fillRect(0, 0, W, H);
+    }
   }
 
   _drawParallaxSkyline(ctx, camX, camW, S) {
@@ -268,22 +294,28 @@ export class StormRenderer {
   }
 
   _drawLamp(ctx, x, groundY) {
-    // Pole
     ctx.fillStyle = '#1e2c3a';
     ctx.fillRect(x - 3, groundY - 190, 6, 190);
     ctx.fillRect(x - 3, groundY - 190, 28, 5);
-    // Warm golden glow cone cutting through rain
-    const glow = ctx.createRadialGradient(x + 22, groundY - 180, 4, x + 22, groundY - 110, 130);
-    glow.addColorStop(0, 'rgba(254, 240, 138, 0.55)');
-    glow.addColorStop(0.4, 'rgba(245, 158, 11, 0.16)');
-    glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(x + 22, groundY - 125, 130, 0, Math.PI * 2);
-    ctx.fill();
+    const bulbX = x + 22;
+    const bulbY = groundY - 183;
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    if (gfx && typeof gfx.drawVolumetricBeam === 'function' && typeof gfx.drawGlow === 'function') {
+      gfx.drawVolumetricBeam(ctx, bulbX, bulbY + 3, bulbX, groundY, 96, 'rgba(254, 240, 138, 0.78)', 0.22);
+      gfx.drawGlow(ctx, bulbX, bulbY + 2, 46, '#fef08a', 0.46);
+    } else {
+      const glow = ctx.createRadialGradient(bulbX, groundY - 180, 4, bulbX, groundY - 110, 130);
+      glow.addColorStop(0, 'rgba(254, 240, 138, 0.55)');
+      glow.addColorStop(0.4, 'rgba(245, 158, 11, 0.16)');
+      glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(bulbX, groundY - 125, 130, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.fillStyle = '#fef08a';
     ctx.beginPath();
-    ctx.arc(x + 22, groundY - 183, 4.5, 0, Math.PI * 2);
+    ctx.arc(bulbX, bulbY, 4.5, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -437,11 +469,14 @@ export class StormRenderer {
     const scaleH = e.kind === 'brute' ? 1.25 : e.kind === 'leaper' ? 0.85 : 1;
     ctx.scale(scaleH, scaleH);
 
-    // Shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.4)';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 18, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (typeof window !== 'undefined' && window.GamesParkGraphics && typeof window.GamesParkGraphics.drawContactShadow === 'function') {
+      window.GamesParkGraphics.drawContactShadow(ctx, 0, 0, 18, 5, 0.42);
+    } else {
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 18, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Tree branches sprouting from back (signature Dead Rain tree-infected design!)
     ctx.strokeStyle = flash ? '#ffffff' : '#3f2e21';
@@ -512,12 +547,15 @@ export class StormRenderer {
     if (p.invuln > 0 && Math.floor(t * 16) % 2 === 0) ctx.globalAlpha = 0.45;
     ctx.scale(p.facing, 1);
 
-    // Ground shadow
     if (p.grounded) {
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 16, 4.5, 0, 0, Math.PI * 2);
-      ctx.fill();
+      if (typeof window !== 'undefined' && window.GamesParkGraphics && typeof window.GamesParkGraphics.drawContactShadow === 'function') {
+        window.GamesParkGraphics.drawContactShadow(ctx, 0, 0, 16, 4.5, 0.46);
+      } else {
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 16, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     const stride = p.grounded ? Math.sin(p.runCycle) * 9 : 6;

@@ -3,12 +3,33 @@
 export class ShinobiRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.viewW = 960;
     this.viewH = 540;
+    this._hasResized = false;
+    this._gfxUnsub = null;
+    this._gfxWaitBound = false;
+    this._bindGraphics();
+  }
+
+  _bindGraphics() {
+    if (this._gfxUnsub) return;
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    if (gfx && typeof gfx.onChange === 'function') {
+      this._gfxUnsub = gfx.onChange(() => this.resize());
+      if (this._hasResized) this.resize();
+      return;
+    }
+    if (!this._gfxWaitBound && typeof window !== 'undefined') {
+      this._gfxWaitBound = true;
+      const retry = () => this._bindGraphics();
+      window.addEventListener('DOMContentLoaded', retry, { once: true });
+      window.addEventListener('load', retry, { once: true });
+    }
   }
 
   resize() {
+    this._hasResized = true;
     const stageEl = this.canvas.parentElement || this.canvas;
     const stageSize = window.GamesParkLandscape && typeof window.GamesParkLandscape.getStageSize === 'function'
       ? window.GamesParkLandscape.getStageSize(stageEl)
@@ -19,7 +40,7 @@ export class ShinobiRenderer {
             height: this.canvas.clientHeight || rect.height || window.innerHeight,
           };
         })();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(320, Math.floor(stageSize.width || window.innerWidth));
     const h = Math.max(240, Math.floor(stageSize.height || window.innerHeight));
     if (this.canvas.width !== Math.floor(w * dpr) || this.canvas.height !== Math.floor(h * dpr)) {
@@ -32,6 +53,7 @@ export class ShinobiRenderer {
   }
 
   render(S) {
+    if (!this._gfxUnsub && window.GamesParkGraphics?.onChange) this._bindGraphics();
     const ctx = this.ctx;
     const W = this.viewW;
     const H = this.viewH;
@@ -212,6 +234,8 @@ export class ShinobiRenderer {
       ctx.restore();
     }
     ctx.restore();
+
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, W, H, 'default');
   }
 
   _drawMoonAndParallax(ctx, camX, camW, S) {
@@ -408,8 +432,7 @@ export class ShinobiRenderer {
   _drawScroll(ctx, sc) {
     const py = sc.y + Math.sin(sc.bob) * 5;
     ctx.save();
-    ctx.shadowColor = '#fbbf24';
-    ctx.shadowBlur = 12;
+    window.GamesParkGraphics?.drawGlow(ctx, sc.x, py, 24, '#fbbf24', 0.55);
     ctx.fillStyle = '#fef3c7';
     ctx.fillRect(sc.x - 8, py - 11, 16, 22);
     ctx.fillStyle = '#b45309';
@@ -501,10 +524,19 @@ export class ShinobiRenderer {
 
     // Katana Blade across back OR blazing forward during Lightning Dash-Slash!
     if (p.dashTimer > 0) {
+      window.GamesParkGraphics?.drawGlow(ctx, 18, -28, 38, '#f43f5e', 0.55);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-26, -28);
+      ctx.lineTo(48, -28);
+      ctx.stroke();
+      ctx.restore();
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 5;
-      ctx.shadowColor = '#f43f5e';
-      ctx.shadowBlur = 18;
       ctx.beginPath();
       ctx.moveTo(-26, -28);
       ctx.lineTo(48, -28);

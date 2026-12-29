@@ -38,11 +38,13 @@
   }
 
   function createRenderer(canvas) {
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var dpr = 1;
 
     function resize(cssW, cssH) {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = (window.GamesParkGraphics && typeof window.GamesParkGraphics.getDpr === 'function')
+        ? window.GamesParkGraphics.getDpr(2)
+        : Math.min(window.devicePixelRatio || 1, 2);
       var pw = Math.max(1, Math.round(cssW * dpr));
       var ph = Math.max(1, Math.round(cssH * dpr));
       if (canvas.width !== pw || canvas.height !== ph) {
@@ -1314,18 +1316,25 @@
       var bandTop = state.bandTop;
 
       // Subtle atmospheric film noir vignette
-      var vig = ctx.createRadialGradient(
-        viewW * 0.5,
-        state.WORLD_H * 0.5,
-        Math.min(viewW, viewH) * 0.34,
-        viewW * 0.5,
-        state.WORLD_H * 0.5,
-        Math.max(viewW, viewH) * 0.78
-      );
-      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      vig.addColorStop(1, 'rgba(5, 8, 12,' + (0.42 - state.sunbreak * 0.22) + ')');
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, -bandTop, viewW, viewH);
+      if (window.GamesParkGraphics && typeof window.GamesParkGraphics.drawCinematicGrade === 'function') {
+        ctx.save();
+        ctx.translate(0, -bandTop);
+        window.GamesParkGraphics.drawCinematicGrade(ctx, viewW, viewH, state.sunbreak > 0.35 ? 'warm-rain' : 'default');
+        ctx.restore();
+      } else {
+        var vig = ctx.createRadialGradient(
+          viewW * 0.5,
+          state.WORLD_H * 0.5,
+          Math.min(viewW, viewH) * 0.34,
+          viewW * 0.5,
+          state.WORLD_H * 0.5,
+          Math.max(viewW, viewH) * 0.78
+        );
+        vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        vig.addColorStop(1, 'rgba(5, 8, 12,' + (0.42 - state.sunbreak * 0.22) + ')');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, -bandTop, viewW, viewH);
+      }
 
       // Impact / Dash / Reunion flash tint
       if (state.flashAlpha > 0.005) {

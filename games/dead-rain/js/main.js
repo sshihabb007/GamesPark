@@ -674,6 +674,19 @@ if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === '
   window.GamesParkLandscape.onChange(handleResize);
 }
 
+let gfxQualityBound = false;
+function bindGraphicsQuality() {
+  if (gfxQualityBound || !window.GamesParkGraphics || typeof window.GamesParkGraphics.onChange !== 'function') return;
+  gfxQualityBound = true;
+  window.GamesParkGraphics.onChange(handleResize);
+  handleResize();
+}
+bindGraphicsQuality();
+if (!gfxQualityBound) {
+  window.addEventListener('DOMContentLoaded', bindGraphicsQuality, { once: true });
+  window.addEventListener('load', bindGraphicsQuality, { once: true });
+}
+
 storage.attachLifecycleFlush(buildFlushSnapshot);
 
 function getEffectiveStatus() {

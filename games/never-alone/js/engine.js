@@ -515,8 +515,10 @@ export function loadChapterIntoState(S, chapterIndex, { keepScore = true } = {})
 }
 
 function spawnParticle(S, p) {
-  if (S.particles.length > 260) {
-    S.particles.shift();
+  const pScale = typeof window !== 'undefined' ? (window.GamesParkGraphics?.getProfile?.()?.particleScale ?? 1) : 1;
+  const maxParticles = Math.max(24, Math.round(160 * pScale));
+  if (S.particles.length >= maxParticles) {
+    S.particles.splice(0, S.particles.length - maxParticles + 1);
   }
   S.particles.push(p);
 }

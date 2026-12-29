@@ -79,19 +79,40 @@
   };
 
   function createRenderer(canvas, engine) {
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     let cssWidth = 1280;
     let cssHeight = 720;
     let dpr = 1;
+    let hasResized = false;
+    let gfxUnsub = null;
+    let gfxWaitBound = false;
+
+    function bindGraphics() {
+      if (gfxUnsub) return;
+      const gfx = global.GamesParkGraphics;
+      if (gfx && typeof gfx.onChange === 'function') {
+        gfxUnsub = gfx.onChange(function () {
+          resize();
+        });
+        if (hasResized) resize();
+        return;
+      }
+      if (!gfxWaitBound && typeof global.addEventListener === 'function') {
+        gfxWaitBound = true;
+        global.addEventListener('DOMContentLoaded', bindGraphics, { once: true });
+        global.addEventListener('load', bindGraphics, { once: true });
+      }
+    }
 
     function resize() {
+      hasResized = true;
       const stageEl = canvas.parentElement || canvas;
       const size = global.GamesParkLandscape
         ? global.GamesParkLandscape.getStageSize(stageEl)
         : { width: stageEl.clientWidth || global.innerWidth || 1280, height: stageEl.clientHeight || global.innerHeight || 720 };
       cssWidth = Math.max(320, Math.floor(size.width || global.innerWidth || 1280));
       cssHeight = Math.max(240, Math.floor(size.height || global.innerHeight || 720));
-      dpr = Math.min(2, global.devicePixelRatio || 1);
+      dpr = global.GamesParkGraphics?.getDpr(2) ?? Math.min(2, global.devicePixelRatio || 1);
       const targetW = Math.floor(cssWidth * dpr);
       const targetH = Math.floor(cssHeight * dpr);
       if (canvas.width !== targetW || canvas.height !== targetH) {
@@ -99,6 +120,8 @@
         canvas.height = targetH;
       }
     }
+
+    bindGraphics();
 
     let lastMode = '';
 
@@ -473,9 +496,14 @@
         ctx.lineTo(bx + boardW - 16, by - 140);
         ctx.stroke();
 
-        // Soft luminous backlight glow
-        ctx.shadowColor = isSolved ? 'rgba(246, 202, 112, 0.55)' : 'rgba(228, 224, 232, 0.32)';
-        ctx.shadowBlur = isSolved ? 26 : 16;
+        global.GamesParkGraphics?.drawGlow(
+          ctx,
+          bx + boardW * 0.5,
+          by + boardH * 0.5,
+          Math.max(boardW, boardH) * 0.7,
+          isSolved ? '#f6ca70' : '#e4e0e8',
+          isSolved ? 0.44 : 0.26
+        );
 
         const panelGrad = ctx.createLinearGradient(bx, by, bx, by + boardH);
         if (isSolved) {
@@ -487,7 +515,12 @@
         }
         ctx.fillStyle = panelGrad;
         ctx.fillRect(bx, by, boardW, boardH);
-        ctx.shadowBlur = 0;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = isSolved ? 'rgba(246, 202, 112, 0.42)' : 'rgba(228, 224, 232, 0.24)';
+        ctx.lineWidth = isSolved ? 6 : 4;
+        ctx.strokeRect(bx - 1, by - 1, boardW + 2, boardH + 2);
+        ctx.restore();
 
         // Dark top/bottom iron frame rails on signboard
         ctx.fillStyle = '#171319';
@@ -945,8 +978,7 @@
           // Glowing crimson eyes inside the two middle letters!
           if (c === 1 || c === 2) {
             const eyePulse = 0.75 + 0.25 * Math.sin(t * 7 + c);
-            ctx.shadowColor = '#ff2a46';
-            ctx.shadowBlur = 14;
+            global.GamesParkGraphics?.drawGlow(ctx, 0, -3, 18, '#ff2a46', 0.62 * eyePulse);
             ctx.fillStyle = 'rgba(255, 58, 82, ' + eyePulse.toFixed(2) + ')';
             ctx.beginPath();
             ctx.ellipse(0, -3, 6.2, 4.2, 0, 0, Math.PI * 2);
@@ -955,7 +987,6 @@
             ctx.beginPath();
             ctx.arc(0, -3, 2, 0, Math.PI * 2);
             ctx.fill();
-            ctx.shadowBlur = 0;
           }
           ctx.restore();
         }
@@ -1067,14 +1098,12 @@
         ctx.fillText(lt.char, cx + 1.2, cy + 2.2);
 
         if (lt.glow > 0.3) {
-          ctx.shadowColor = 'rgba(255, 212, 108, 0.85)';
-          ctx.shadowBlur = 10;
+          global.GamesParkGraphics?.drawGlow(ctx, cx, cy + 1, 22, '#ffd46c', 0.45 * Math.min(1, lt.glow));
           ctx.fillStyle = '#fff2be';
         } else {
           ctx.fillStyle = '#f3ece4';
         }
         ctx.fillText(lt.char, cx, cy + 1);
-        ctx.shadowBlur = 0;
 
         // Subtle floating interact hint above nearby grabbable block
         if (nearHero && state.mode === 'playing' && !h.carryingId && !lt.activeWord) {
@@ -1267,8 +1296,10 @@
         ctx.font = '700 ' + Math.round(20 * f.scale) + 'px Georgia, serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
-        ctx.shadowBlur = 8;
+        ctx.lineWidth = 3.5;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.82)';
+        ctx.strokeText(f.text, f.x, f.y);
         ctx.fillStyle = f.color;
         ctx.fillText(f.text, f.x, f.y);
         ctx.restore();
@@ -1276,19 +1307,7 @@
     }
 
     function drawVignetteAndFlash(state) {
-      // Atmospheric cinema vignette framing the wasteland
-      const vig = ctx.createRadialGradient(
-        cssWidth * 0.5,
-        cssHeight * 0.48,
-        Math.min(cssWidth, cssHeight) * 0.32,
-        cssWidth * 0.5,
-        cssHeight * 0.5,
-        Math.max(cssWidth, cssHeight) * 0.78
-      );
-      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      vig.addColorStop(1, 'rgba(8, 5, 10, 0.58)');
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      global.GamesParkGraphics?.drawCinematicGrade(ctx, cssWidth, cssHeight, 'default');
 
       if (state.flashAlpha > 0.005 && state.flashColor) {
         ctx.save();
@@ -1300,6 +1319,7 @@
     }
 
     function render() {
+      if (!gfxUnsub && global.GamesParkGraphics?.onChange) bindGraphics();
       resize();
       const state = engine.state;
       const theme = THEMES[state.stageDef.theme] || THEMES['sepia-ruins'];

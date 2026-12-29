@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f59e0b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Dhaka Rain Rider">
+  <title>Dhaka Rain Rider: Monsoon Street</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Dhaka Rain Rider 3D Monsoon Street Motorcycle Canvas"></canvas>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+
+          <div class="fuel-card" id="hud-fuel-card" aria-label="Fuel Gauge">
+            <div class="fuel-head">
+              <span class="fuel-label" id="hud-fuel-label">তেল / FUEL</span>
+              <strong class="fuel-pct" id="hud-fuel-val">100%</strong>
+            </div>
+            <div class="fuel-track">
+              <div class="fuel-fill" id="hud-fuel-fill" style="width:100%"></div>
+            </div>
+            <div class="integrity-row">
+              <span class="integrity-label" id="hud-shield-label">BIKE</span>
+              <div class="integrity-track">
+                <div class="integrity-fill" id="hud-integrity-fill" style="width:100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="corridor-pill">
+            <div class="corridor-top">
+              <span class="corridor-name" id="hud-corridor">FARMGATE · ফার্মগেট</span>
+              <span class="corridor-dist" id="hud-distance">0 / 1400 m</span>
+            </div>
+            <div class="corridor-bar">
+              <div class="corridor-fill" id="hud-progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="instance-pill" id="hud-instances" title="Live Recycled InstancedMesh Props & WebGL Draw Calls">♻ 0 Props · 0 DC</div>
+        </div>
+
+        <div class="hud-right">
+          <div class="telemetry-cluster">
+            <div class="speed-chip">
+              <strong id="hud-speed">0</strong>
+              <span id="hud-speed-unit">km/h</span>
+            </div>
+            <div class="score-chip">
+              <span class="score-label" id="hud-score-label">SCORE</span>
+              <strong class="score-val" id="hud-score" data-ga-meter="score">000000</strong>
+            </div>
+          </div>
+
+          <div class="hud-combo-pill" id="hud-combo" hidden>x1 PASS</div>
+
+          <div class="hud-btn-group">
+            <button type="button" id="btn-lang" class="hud-btn hud-btn--lang" aria-label="Switch Language English or Bangla" title="English / বাংলা (L)">বাং</button>
+            <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle Audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart Ride" title="Restart (R)" hidden>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause Game" title="Pause (P)" hidden>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="stage-banner" class="stage-banner" role="status" aria-live="polite" hidden></div>
+      <div id="combo-toast" class="combo-toast" role="status" aria-live="polite" hidden></div>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab" title="Mehedi Hasan Shihab"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Motorcycle touch controls">
+        <div class="steer-cluster dpad-cluster" role="group" aria-label="Steer Left and Right">
+          <button type="button" class="pad-btn pad-btn--steer" data-touch="left" aria-label="Steer Left">
+            <span class="pad-icon" aria-hidden="true">◀</span>
+            <span class="pad-sub" id="touch-left-label">LEFT</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--steer" data-touch="right" aria-label="Steer Right">
+            <span class="pad-icon" aria-hidden="true">▶</span>
+            <span class="pad-sub" id="touch-right-label">RIGHT</span>
+          </button>
+        </div>
+
+        <div class="action-cluster" role="group" aria-label="Brake and Boost Controls">
+          <button type="button" class="pad-btn pad-btn--brake" data-touch="brake" aria-label="Brake">
+            <strong id="touch-brake-icon">■</strong>
+            <span id="touch-brake-label">BRAKE</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--boost" data-touch="boost" aria-label="Throttle Boost">
+            <strong id="touch-boost-icon">⚡</strong>
+            <span id="touch-boost-label">BOOST</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
+        <div class="modal-card modal-card--hero">
+          <div class="ready-head-row">
+            <span class="title-kicker" id="ready-kicker">3D MONSOON CINEMA · 5 DHAKA CORRIDORS + ENDLESS</span>
+            <button type="button" id="btn-ready-lang" class="mini-lang-btn">বাংলা / EN</button>
+          </div>
+          <h1 id="ready-title" class="game-title" data-ga-copy="title">DHAKA RAIN RIDER</h1>
+          <p class="modal-sub" id="ready-sub" data-ga-goal>Weave through cycle rickshaws, green CNGs, and twin-beam local buses on neon-drenched flooded Dhaka streets. Collect glowing fuel cans ("তেল") and chain close-pass combos!</p>
+
+          <div class="corridor-selector" id="corridor-selector" role="radiogroup" aria-label="Select Dhaka Night Corridor"></div>
+
+          <div class="controls-grid">
+            <div class="ctrl-chip"><b>A/D · ◀▶</b><span id="ctrl-steer-txt">Steer &amp; Lean</span></div>
+            <div class="ctrl-chip"><b>Space · W</b><span id="ctrl-boost-txt">Throttle / Boost</span></div>
+            <div class="ctrl-chip"><b>S · ▼</b><span id="ctrl-brake-txt">Brake</span></div>
+            <div class="ctrl-chip"><b>L · M · P</b><span id="ctrl-util-txt">বাংলা · Audio · Pause</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">START MONSOON RIDE</button>
+            <button type="button" id="btn-endless" class="btn-secondary">ENDLESS RIDE</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Saved progress summary">
+            <div class="ready-stat"><span id="stat-best-lbl">BEST SCORE</span><strong id="ready-best">0</strong></div>
+            <div class="ready-stat"><span id="stat-dist-lbl">BEST DIST</span><strong id="ready-dist">0 m</strong></div>
+            <div class="ready-stat"><span id="stat-cleared-lbl">CORRIDORS</span><strong id="ready-cleared">0/5</strong></div>
+            <div class="ready-stat"><span id="stat-plays-lbl">RIDES</span><strong id="ready-plays">0</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="overlay-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker" id="pause-kicker">MONSOON PAUSED</div>
+          <h2 id="pause-title" class="modal-heading">TEA STALL BREAK</h2>
+          <p class="modal-sub" id="pause-corridor-label">Farmgate · ফার্মগেট</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME RIDE</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RESTART CORRIDOR</button>
+            <button type="button" id="btn-pause-reset" class="btn-ghost" data-ga-ui="reset">TITLE SCREEN</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="overlay-end" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker" id="end-kicker">CORRIDOR CLEARED</div>
+          <h2 id="end-title" class="modal-heading">DHAKA NIGHT CONQUERED!</h2>
+          <p class="modal-sub" id="end-cause" data-ga-cause></p>
+          <div class="stats-row">
+            <div class="stat-box"><span id="end-score-lbl">SCORE</span><strong id="end-score">0</strong></div>
+            <div class="stat-box"><span id="end-best-lbl">BEST</span><strong id="end-best">0</strong></div>
+            <div class="stat-box"><span id="end-dist-lbl">DISTANCE</span><strong id="end-dist">0 m</strong></div>
+            <div class="stat-box"><span id="end-combo-lbl">MAX COMBO</span><strong id="end-combo">x0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-end-next" class="btn-primary" hidden>NEXT CORRIDOR</button>
+            <button type="button" id="btn-end-restart" class="btn-primary" data-ga-ui="restart">RIDE AGAIN</button>
+            <button type="button" id="btn-end-reset" class="btn-secondary" data-ga-ui="reset">TITLE</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Dhaka Rain Rider"></script>
+</body>
+</html>

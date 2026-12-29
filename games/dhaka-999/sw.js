@@ -1,12 +1,13 @@
 // Offline Service Worker for GamesPark Standalone PWA: dhaka-999
 const CACHE_PREFIX = 'gamespark-pwa-dhaka-999-';
-const CACHE_NAME = 'gamespark-pwa-dhaka-999-v4';
+const CACHE_NAME = 'gamespark-pwa-dhaka-999-v5';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   '../../js/pwa-install.js',
+  '../../js/gfx-2d.js',
   '../../css/landscape-mode.css',
   '../../js/landscape-mode.js',
   './assets/icon-192.png',

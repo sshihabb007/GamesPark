@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="GamesPark">
-  <title>MHS Arcade — GamesPark 30-Game Hub Dashboard</title>
+  <title>MHS Arcade — GamesPark 33-Game Hub Dashboard</title>
   <meta name="author" content="Mehedi Hasan Shihab">
-  <meta name="description" content="Play 30 curated high-graphics HTML5 games across Action, Platformer, Metroidvania, Puzzle, Endless &amp; Flight, Arcade Math, and Driving directly in your browser on Desktop, Tablet, or Mobile — installable as offline PWAs plus signed Android APKs.">
+  <meta name="description" content="Play 33 curated high-graphics HTML5 &amp; 3D WebGL games across Action, Platformer, Metroidvania, Puzzle, Endless &amp; Flight, Arcade Math, and Driving directly in your browser on Desktop, Tablet, or Mobile — installable as offline PWAs plus signed Android APKs.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/hub-icon-192.png">
   <link rel="icon" type="image/png" href="./assets/hub-icon.png">
@@ -54,7 +54,7 @@
         <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
-        <input id="search-input" type="search" placeholder="Search 30 games, genres, tags…" aria-label="Search games" autocomplete="off" spellcheck="false">
+        <input id="search-input" type="search" placeholder="Search 33 games, genres, tags…" aria-label="Search games" autocomplete="off" spellcheck="false">
         <kbd id="search-kbd" class="search-kbd" aria-hidden="true">/</kbd>
         <button type="button" id="search-clear" class="search-clear" aria-label="Clear search query" hidden>
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -66,7 +66,7 @@
       <div class="topbar-actions">
         <div class="stat-pill" title="Total games available">
           <span class="dot-live" aria-hidden="true"></span>
-          <span id="stat-total-games">30 Games</span>
+          <span id="stat-total-games">33 Games</span>
         </div>
 
         <button
@@ -94,6 +94,10 @@
           </svg>
           <span class="saves-btn-label">Saves</span>
           <span class="saves-btn-badge" id="saves-btn-badge" hidden>0</span>
+        </button>
+
+        <button type="button" id="btn-quality" class="saves-btn gp-hud-quality-btn" data-gp-quality-toggle="hub" aria-label="Graphics Quality: Auto" title="Graphics Quality / Anti-Lag">
+          <span data-gp-quality-label>GFX: AUTO</span>
         </button>
 
         <button type="button" id="btn-haptics" class="icon-btn haptics-btn" data-gp-haptics-toggle="hub" aria-label="Vibration: On" aria-pressed="true" title="Toggle Vibration / Haptics">
@@ -136,7 +140,7 @@
             <line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/>
             <circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/>
           </svg>
-          <span>30 HTML5 Games · Offline PWAs &amp; APKs</span>
+          <span>33 HTML5 &amp; 3D Games · Offline PWAs &amp; APKs</span>
         </span>
         <p class="hub-attribution">
           Developed by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a>
@@ -156,7 +160,7 @@
         <img id="hero-img" src="./assets/covers/super-mario.jpg" alt="Featured game preview" width="960" height="540">
         <div class="hero-media-scrim"></div>
         <span class="hero-badge" id="hero-genre">PLATFORMER</span>
-        <span class="hero-counter" id="hero-counter" aria-live="polite">1 / 30</span>
+        <span class="hero-counter" id="hero-counter" aria-live="polite">1 / 33</span>
         <button type="button" id="hero-play-overlay" class="hero-play-fab" aria-label="Play featured game">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
         </button>
@@ -217,7 +221,7 @@
     <!-- Quick Telemetry Strip (v5 Stats Banner) -->
     <section class="metrics-strip" aria-label="Arcade overview">
       <div class="metric-card">
-        <strong class="metric-val metric-val--blue" id="metric-count">30</strong>
+        <strong class="metric-val metric-val--blue" id="metric-count">33</strong>
         <span class="metric-label">Playable Titles</span>
       </div>
       <div class="metric-card">
@@ -250,7 +254,7 @@
       </div>
 
       <div class="toolbar-meta">
-        <span class="results-count" id="results-count" aria-live="polite">30 titles</span>
+        <span class="results-count" id="results-count" aria-live="polite">33 titles</span>
         <div class="sort-wrap">
           <label for="sort-select" class="sort-label">Sort:</label>
           <select id="sort-select" class="sort-select">
@@ -322,7 +326,7 @@
         <img src="./assets/hub-icon.png" alt="" width="30" height="30" class="footer-icon">
         <div class="footer-brand-text">
           <strong><span>MHS</span> Arcade · GamesPark v2.0.0</strong>
-          <p class="footer-sub">30-Title Unified HTML5/CSS3/JS Game Hub, Standalone Installable PWAs &amp; Signed Android APK Suite · Desktop, Tablet &amp; Mobile Ready</p>
+          <p class="footer-sub">33-Title Unified HTML5/3D WebGL Game Hub, Standalone Installable PWAs &amp; Signed Android APK Suite · Desktop, Tablet &amp; Mobile Ready</p>
         </div>
       </div>
 
@@ -358,6 +362,9 @@
           >by Mehedi Hasan Shihab ↗</a>
         </div>
         <div class="theatre-right">
+          <button type="button" id="theatre-quality" class="tbar-btn gp-hud-quality-btn" data-gp-quality-toggle="theatre" aria-label="Graphics Quality: Auto" title="Graphics Quality / Anti-Lag">
+            <span data-gp-quality-label>GFX: AUTO</span>
+          </button>
           <button type="button" id="theatre-haptics" class="tbar-btn tbar-btn--haptics" data-gp-haptics-toggle="theatre" aria-label="Vibration: On" aria-pressed="true" title="Toggle Vibration / Haptics">
             <svg class="gp-haptics-icon-on" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="7" y="4" width="10" height="16" rx="2"/>
@@ -483,7 +490,7 @@
         <div class="vault-stats" aria-label="Cached profile summary">
           <div class="vault-stat">
             <span class="vault-stat-label">Games Played</span>
-            <strong class="vault-stat-val" id="vault-played">0 / 30</strong>
+            <strong class="vault-stat-val" id="vault-played">0 / 33</strong>
           </div>
           <div class="vault-stat">
             <span class="vault-stat-label">Total Plays</span>
@@ -509,7 +516,7 @@
 
         <div class="vault-list-head">
           <h3>Saved Game Progress</h3>
-          <span id="vault-list-meta" class="vault-list-meta">0 of 30 titles saved</span>
+          <span id="vault-list-meta" class="vault-list-meta">0 of 33 titles saved</span>
         </div>
         <div id="vault-list" class="vault-list"></div>
       </div>

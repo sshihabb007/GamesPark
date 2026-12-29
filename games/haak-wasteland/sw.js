@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: haak-wasteland
 const CACHE_PREFIX = 'gamespark-pwa-haak-wasteland-';
-const CACHE_NAME = 'gamespark-pwa-haak-wasteland-v4';
+const CACHE_NAME = 'gamespark-pwa-haak-wasteland-v5';
 
 const PRECACHE_ASSETS = [
   './',

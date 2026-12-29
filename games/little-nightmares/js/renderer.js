@@ -3,19 +3,40 @@
 export class LanternRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.lightCanvas = document.createElement('canvas');
     this.lctx = this.lightCanvas.getContext('2d');
     this.viewW = 960;
     this.viewH = 540;
+    this._hasResized = false;
+    this._gfxUnsub = null;
+    this._gfxWaitBound = false;
+    this._bindGraphics();
+  }
+
+  _bindGraphics() {
+    if (this._gfxUnsub) return;
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    if (gfx && typeof gfx.onChange === 'function') {
+      this._gfxUnsub = gfx.onChange(() => this.resize());
+      if (this._hasResized) this.resize();
+      return;
+    }
+    if (!this._gfxWaitBound && typeof window !== 'undefined') {
+      this._gfxWaitBound = true;
+      const retry = () => this._bindGraphics();
+      window.addEventListener('DOMContentLoaded', retry, { once: true });
+      window.addEventListener('load', retry, { once: true });
+    }
   }
 
   resize() {
+    this._hasResized = true;
     const stageEl = this.canvas.parentElement || this.canvas;
     const size = window.GamesParkLandscape
       ? window.GamesParkLandscape.getStageSize(stageEl)
       : { width: stageEl.clientWidth || window.innerWidth, height: stageEl.clientHeight || window.innerHeight };
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(320, Math.floor(size.width || window.innerWidth));
     const h = Math.max(240, Math.floor(size.height || window.innerHeight));
     if (this.canvas.width !== Math.floor(w * dpr) || this.canvas.height !== Math.floor(h * dpr)) {
@@ -30,6 +51,7 @@ export class LanternRenderer {
   }
 
   render(S) {
+    if (!this._gfxUnsub && window.GamesParkGraphics?.onChange) this._bindGraphics();
     const ctx = this.ctx;
     const W = this.viewW;
     const H = this.viewH;
@@ -164,6 +186,8 @@ export class LanternRenderer {
       ctx.fillStyle = `rgba(225, 29, 72, ${S.player.exposure * 0.32})`;
       ctx.fillRect(0, 0, W, H);
     }
+
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, W, H, 'warm-rain');
   }
 
   _renderShadowLightPass(ctx, S, camX, scale, worldOffsetY, W, H) {

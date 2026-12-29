@@ -288,7 +288,10 @@ function addFloat(state, x, y, text, color) {
 }
 
 function burst(state, x, y, color, n, spd = 190) {
-  for (let i = 0; i < n; i++) {
+  const pScale = typeof window !== 'undefined' ? (window.GamesParkGraphics?.getProfile?.()?.particleScale ?? 1) : 1;
+  const maxParticles = Math.max(24, Math.round(160 * pScale));
+  const count = Math.max(1, Math.round(n * pScale));
+  for (let i = 0; i < count; i++) {
     const a = Math.random() * Math.PI * 2;
     const v = (0.3 + Math.random() * 0.85) * spd;
     state.particles.push({
@@ -301,6 +304,9 @@ function burst(state, x, y, color, n, spd = 190) {
       life: 0.25 + Math.random() * 0.35,
       maxLife: 0.6,
     });
+  }
+  if (state.particles.length > maxParticles) {
+    state.particles.splice(0, state.particles.length - maxParticles);
   }
 }
 

@@ -3,7 +3,7 @@
 export class CryptRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.width = 960;
     this.height = 540;
     this.dpr = 1;
@@ -12,7 +12,7 @@ export class CryptRenderer {
   resize(w, h) {
     this.width = Math.max(300, Math.floor(w));
     this.height = Math.max(240, Math.floor(h));
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.floor(this.width * this.dpr);
     this.canvas.height = Math.floor(this.height * this.dpr);
   }
@@ -165,11 +165,15 @@ export class CryptRenderer {
     }
 
     // 13. Gothic Screen-Edge Vignette + Low-HP Pulse
-    const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, Math.min(W, H) * 0.32, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
-    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vig.addColorStop(1, 'rgba(8, 4, 18, 0.55)');
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, W, H);
+    if (window.GamesParkGraphics?.drawCinematicGrade) {
+      window.GamesParkGraphics.drawCinematicGrade(ctx, W, H, 'neon-night');
+    } else {
+      const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, Math.min(W, H) * 0.32, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vig.addColorStop(1, 'rgba(8, 4, 18, 0.55)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+    }
 
     if (p.hurtFlash > 0) {
       ctx.fillStyle = `rgba(255, 35, 70, ${p.hurtFlash * 0.65})`;
@@ -833,9 +837,16 @@ export class CryptRenderer {
   _drawProjectiles(ctx, projectiles) {
     for (const pr of projectiles) {
       ctx.save();
+      const glowColor = pr.friendly ? '#3ef2ff' : '#ff3355';
+      window.GamesParkGraphics?.drawGlow(
+        ctx,
+        pr.x + pr.w * 0.5,
+        pr.y + pr.h * 0.5,
+        Math.max(12, Math.max(pr.w, pr.h) * 0.9),
+        glowColor,
+        0.48
+      );
       ctx.fillStyle = pr.friendly ? '#7ef8ff' : '#ff5c7a';
-      ctx.shadowColor = pr.friendly ? '#3ef2ff' : '#ff3355';
-      ctx.shadowBlur = 10;
       ctx.fillRect(pr.x, pr.y, pr.w, pr.h);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(pr.x + (pr.vx > 0 ? pr.w - 6 : 0), pr.y + 1, 6, pr.h - 2);

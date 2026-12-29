@@ -607,8 +607,11 @@ export function spawnParticles(state, x, y, count, opts = {}) {
     baseAngle = -Math.PI / 2,
   } = opts;
 
-  for (let i = 0; i < count; i++) {
-    if (state.particles.length > 260) state.particles.shift();
+  const pScale = typeof window !== 'undefined' ? (window.GamesParkGraphics?.getProfile?.()?.particleScale ?? 1) : 1;
+  const maxParticles = Math.max(24, Math.round(160 * pScale));
+  const scaledCount = Math.max(1, Math.round(count * pScale));
+  for (let i = 0; i < scaledCount; i++) {
+    if (state.particles.length >= maxParticles) state.particles.shift();
     const angle = baseAngle + (Math.random() - 0.5) * spread;
     const spd = speedMin + Math.random() * (speedMax - speedMin);
     state.particles.push({

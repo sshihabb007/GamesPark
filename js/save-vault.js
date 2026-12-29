@@ -5,6 +5,7 @@
 export const HUB_PREF_KEYS = Object.freeze([
   'mhs_arcade_theme_v1',
   'mhs_arcade_haptics_v1',
+  'mhs_arcade_quality_v1',
   'mhs_arcade_favs_v1',
   'mhs_arcade_recent_v1',
 ]);
@@ -522,6 +523,18 @@ export function reconcileKeyValues(key, localRaw, remoteRaw, localTs = 0, remote
   if (key === 'mhs_arcade_haptics_v1') {
     const validLocal = localRaw === 'on' || localRaw === 'off';
     const validRemote = remoteRaw === 'on' || remoteRaw === 'off';
+    if (!validLocal && validRemote) return { raw: remoteRaw, changedLocal: true, changedRemote: false };
+    if (validLocal && !validRemote) return { raw: localRaw, changedLocal: false, changedRemote: true };
+    if (mode === 'import' || remoteTs > localTs) {
+      return { raw: remoteRaw, changedLocal: true, changedRemote: false };
+    }
+    return { raw: localRaw, changedLocal: false, changedRemote: true };
+  }
+
+  if (key === 'mhs_arcade_quality_v1') {
+    const allowed = new Set(['auto', 'ultra', 'high', 'medium', 'eco']);
+    const validLocal = allowed.has(localRaw);
+    const validRemote = allowed.has(remoteRaw);
     if (!validLocal && validRemote) return { raw: remoteRaw, changedLocal: true, changedRemote: false };
     if (validLocal && !validRemote) return { raw: localRaw, changedLocal: false, changedRemote: true };
     if (mode === 'import' || remoteTs > localTs) {

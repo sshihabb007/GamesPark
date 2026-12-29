@@ -74,7 +74,7 @@ const THEME_PALETTES = {
 export class JournalRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.width = 1280;
     this.height = 800;
     this.dpr = 1;
@@ -84,7 +84,27 @@ export class JournalRenderer {
     this.camX = 0;
     this.wordSlots = []; // Screen-space interactive bounding boxes for RISE/BREAK/BRIGHT/REPAIR
     this.parchmentPattern = null;
+    this._hasResized = false;
+    this._gfxUnsub = null;
+    this._gfxWaitBound = false;
     this._buildParchmentPattern();
+    this._bindGraphics();
+  }
+
+  _bindGraphics() {
+    if (this._gfxUnsub) return;
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    if (gfx && typeof gfx.onChange === 'function') {
+      this._gfxUnsub = gfx.onChange(() => this.resize());
+      if (this._hasResized) this.resize();
+      return;
+    }
+    if (!this._gfxWaitBound && typeof window !== 'undefined') {
+      this._gfxWaitBound = true;
+      const retry = () => this._bindGraphics();
+      window.addEventListener('DOMContentLoaded', retry, { once: true });
+      window.addEventListener('load', retry, { once: true });
+    }
   }
 
   _buildParchmentPattern() {
@@ -130,6 +150,7 @@ export class JournalRenderer {
   }
 
   resize() {
+    this._hasResized = true;
     const gp = window.GamesParkLandscape;
     const size = gp && typeof gp.getStageSize === 'function'
       ? gp.getStageSize(this.canvas)
@@ -142,7 +163,7 @@ export class JournalRenderer {
         })();
     const w = Math.max(300, Math.round(size.width || window.innerWidth || 1280));
     const h = Math.max(240, Math.round(size.height || window.innerHeight || 800));
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
     this.width = w;
     this.height = h;
     const targetW = Math.round(w * this.dpr);
@@ -246,6 +267,7 @@ export class JournalRenderer {
   }
 
   render(state, dragUI = null) {
+    if (!this._gfxUnsub && window.GamesParkGraphics?.onChange) this._bindGraphics();
     const ctx = this.ctx;
     if (!ctx) return;
 
@@ -302,6 +324,8 @@ export class JournalRenderer {
     if (state.pageTransition.active) {
       this._drawPageBloomTransition(ctx, state);
     }
+
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, this.width, this.height, 'warm-rain');
 
     ctx.restore();
   }
@@ -1545,13 +1569,25 @@ export class JournalRenderer {
       ctx.save();
       if (isNeeded && !isDraggingThis) {
         const glowAlpha = 0.25 + 0.2 * Math.sin(t * 4.2 + Number(slot.key)) + Math.min(0.4, pulseBoost * 0.3);
-        ctx.shadowColor = meta.glow;
-        ctx.shadowBlur = 12;
+        window.GamesParkGraphics?.drawGlow(
+          ctx,
+          slot.x + slot.w * 0.5,
+          slot.y + slot.h * 0.5,
+          Math.max(slot.w, slot.h) * 0.58,
+          meta.glow,
+          Math.min(0.5, glowAlpha)
+        );
         ctx.fillStyle = `rgba(255, 250, 224, ${glowAlpha})`;
         ctx.beginPath();
         ctx.roundRect(slot.x - 2, slot.y - 2, slot.w + 4, slot.h + 4, 11);
         ctx.fill();
-        ctx.shadowBlur = 0;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = meta.glow;
+        ctx.globalAlpha = Math.min(0.65, glowAlpha);
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
       }
 
       ctx.fillStyle = !unlocked

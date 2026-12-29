@@ -767,6 +767,20 @@ window.addEventListener('orientationchange', handleResize);
 if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === 'function') {
   window.GamesParkLandscape.onChange(handleResize);
 }
+let graphicsBound = false;
+function bindGraphicsQuality(reflow) {
+  if (graphicsBound) return;
+  if (window.GamesParkGraphics && typeof window.GamesParkGraphics.onChange === 'function') {
+    graphicsBound = true;
+    window.GamesParkGraphics.onChange(() => handleResize());
+    if (reflow) handleResize();
+  }
+}
+bindGraphicsQuality(false);
+if (!graphicsBound) {
+  window.addEventListener('DOMContentLoaded', () => bindGraphicsQuality(true), { once: true });
+  window.addEventListener('load', () => bindGraphicsQuality(true), { once: true });
+}
 
 // ============================================================================
 // Game-Anything v1 Contract (window.__GA__)

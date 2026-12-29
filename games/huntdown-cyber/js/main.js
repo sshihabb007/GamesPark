@@ -503,6 +503,19 @@
     global.addEventListener('resize', handleResize);
     global.addEventListener('orientationchange', () => global.setTimeout(handleResize, 60));
 
+    let gfxQualityBound = false;
+    function bindGraphicsQuality() {
+      if (gfxQualityBound || !global.GamesParkGraphics || typeof global.GamesParkGraphics.onChange !== 'function') return;
+      gfxQualityBound = true;
+      global.GamesParkGraphics.onChange(handleResize);
+      handleResize();
+    }
+    bindGraphicsQuality();
+    if (!gfxQualityBound) {
+      global.addEventListener('DOMContentLoaded', bindGraphicsQuality, { once: true });
+      global.addEventListener('load', bindGraphicsQuality, { once: true });
+    }
+
     // Lifecycle durable flush (visibilitychange / pagehide / beforeunload) + IndexedDB boot hydration
     if (engine.storage) {
       engine.storage.attachLifecycleFlush(() => engine.getFlushPayload());

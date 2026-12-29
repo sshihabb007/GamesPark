@@ -13,12 +13,33 @@ export class TeslaRenderer {
     this.dpr = 1;
     this.wakeTrail = [];
     this._bgCacheSeed = 1;
+    this._hasResized = false;
+    this._gfxUnsub = null;
+    this._gfxWaitBound = false;
+    this._bindGraphics();
   }
 
-  resize(width, height) {
+  _bindGraphics() {
+    if (this._gfxUnsub) return;
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    if (gfx && typeof gfx.onChange === 'function') {
+      this._gfxUnsub = gfx.onChange(() => this.resize());
+      if (this._hasResized) this.resize();
+      return;
+    }
+    if (!this._gfxWaitBound && typeof window !== 'undefined') {
+      this._gfxWaitBound = true;
+      const retry = () => this._bindGraphics();
+      window.addEventListener('DOMContentLoaded', retry, { once: true });
+      window.addEventListener('load', retry, { once: true });
+    }
+  }
+
+  resize(width = this.width, height = this.height) {
+    this._hasResized = true;
     const w = Math.max(320, Math.floor(width || window.innerWidth || 960));
     const h = Math.max(240, Math.floor(height || window.innerHeight || 540));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
     this.width = w;
     this.height = h;
     this.dpr = dpr;
@@ -70,6 +91,7 @@ export class TeslaRenderer {
   }
 
   render(S) {
+    if (!this._gfxUnsub && window.GamesParkGraphics?.onChange) this._bindGraphics();
     const ctx = this.ctx;
     if (!ctx || !S || !S.level) return;
 
@@ -1407,12 +1429,11 @@ export class TeslaRenderer {
   }
 
   _drawVignette(ctx, polarity) {
-    const w = this.width;
-    const h = this.height;
-    const g = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.36, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-    g.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    g.addColorStop(1, polarity === 'blue' ? 'rgba(6, 14, 28, 0.42)' : 'rgba(24, 8, 16, 0.42)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
+    window.GamesParkGraphics?.drawCinematicGrade(
+      ctx,
+      this.width,
+      this.height,
+      polarity === 'blue' ? 'neon-night' : 'warm-rain'
+    );
   }
 }

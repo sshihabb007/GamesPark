@@ -11,13 +11,33 @@ function clamp(v, lo, hi) {
 export class ArcticRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.viewW = 1280;
     this.viewH = 800;
     this.dpr = 1;
     this.stars = this._buildStars(72);
     this.spruceFar = this._buildSpruceRow(44, 0.42, 13);
     this.spruceNear = this._buildSpruceRow(34, 0.62, 29);
+    this._hasResized = false;
+    this._gfxUnsub = null;
+    this._gfxWaitBound = false;
+    this._bindGraphics();
+  }
+
+  _bindGraphics() {
+    if (this._gfxUnsub) return;
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    if (gfx && typeof gfx.onChange === 'function') {
+      this._gfxUnsub = gfx.onChange(() => this.resize());
+      if (this._hasResized) this.resize();
+      return;
+    }
+    if (!this._gfxWaitBound && typeof window !== 'undefined') {
+      this._gfxWaitBound = true;
+      const retry = () => this._bindGraphics();
+      window.addEventListener('DOMContentLoaded', retry, { once: true });
+      window.addEventListener('load', retry, { once: true });
+    }
   }
 
   _buildStars(count) {
@@ -58,8 +78,9 @@ export class ArcticRenderer {
     return trees;
   }
 
-  resize(width, height) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  resize(width = this.viewW, height = this.viewH) {
+    this._hasResized = true;
+    const dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
     this.viewW = Math.max(1, Math.floor(width));
     this.viewH = Math.max(1, Math.floor(height));
     this.dpr = dpr;
@@ -68,6 +89,7 @@ export class ArcticRenderer {
   }
 
   render(S) {
+    if (!this._gfxUnsub && window.GamesParkGraphics?.onChange) this._bindGraphics();
     const ctx = this.ctx;
     if (!ctx || !S || !S.chapter) return;
 
@@ -151,6 +173,8 @@ export class ArcticRenderer {
 
     // 5. Screen-space Snow Flurries, Blizzard Wind Streaks & Polar Frost Vignette
     this._drawSnowAndBlizzard(ctx, W, H, S.snow, S.blizzard, t);
+
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, W, H, 'neon-night');
 
     ctx.restore();
   }

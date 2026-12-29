@@ -3,22 +3,44 @@
 export class OrpheusRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.width = 960;
     this.height = 540;
     this.dpr = 1;
     this.smoothCamX = 0;
+    this._hasResized = false;
+    this._gfxUnsub = null;
+    this._gfxWaitBound = false;
+    this._bindGraphics();
   }
 
-  resize(width, height) {
+  _bindGraphics() {
+    if (this._gfxUnsub) return;
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    if (gfx && typeof gfx.onChange === 'function') {
+      this._gfxUnsub = gfx.onChange(() => this.resize());
+      if (this._hasResized) this.resize();
+      return;
+    }
+    if (!this._gfxWaitBound && typeof window !== 'undefined') {
+      this._gfxWaitBound = true;
+      const retry = () => this._bindGraphics();
+      window.addEventListener('DOMContentLoaded', retry, { once: true });
+      window.addEventListener('load', retry, { once: true });
+    }
+  }
+
+  resize(width = this.width, height = this.height) {
+    this._hasResized = true;
     this.width = Math.max(300, Math.floor(width));
     this.height = Math.max(240, Math.floor(height));
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = Math.floor(this.width * this.dpr);
     this.canvas.height = Math.floor(this.height * this.dpr);
   }
 
   render(S) {
+    if (!this._gfxUnsub && window.GamesParkGraphics?.onChange) this._bindGraphics();
     const ctx = this.ctx;
     const W = this.width;
     const H = this.height;
@@ -217,12 +239,7 @@ export class OrpheusRenderer {
     // 19. Fast-Scrolling Foreground Jungle Leaf Silhouettes (cinematic depth framing)
     this._drawForegroundSilhouette(ctx, W, H, camX);
 
-    // Subtle technicolor vignette
-    const vig = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.36, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(2, 14, 12, 0.38)');
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, W, H);
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, W, H, 'warm-rain');
 
     ctx.restore();
   }

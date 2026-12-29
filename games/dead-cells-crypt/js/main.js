@@ -566,6 +566,20 @@ if (typeof ResizeObserver === 'function' && worldEl) {
 if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === 'function') {
   window.GamesParkLandscape.onChange(resize);
 }
+let graphicsBound = false;
+function bindGraphicsQuality(reflow) {
+  if (graphicsBound) return;
+  if (window.GamesParkGraphics && typeof window.GamesParkGraphics.onChange === 'function') {
+    graphicsBound = true;
+    window.GamesParkGraphics.onChange(() => resize());
+    if (reflow) resize();
+  }
+}
+bindGraphicsQuality(false);
+if (!graphicsBound) {
+  window.addEventListener('DOMContentLoaded', () => bindGraphicsQuality(true), { once: true });
+  window.addEventListener('load', () => bindGraphicsQuality(true), { once: true });
+}
 
 function readMergedInput() {
   return {

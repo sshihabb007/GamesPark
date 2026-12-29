@@ -457,8 +457,11 @@ export function loadActIntoState(S, actIndex, { keepScore = false } = {}) {
 }
 
 function spawnBurst(S, x, y, color, count = 10, speed = 150) {
-  for (let i = 0; i < count; i++) {
-    const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+  const pScale = typeof window !== 'undefined' ? (window.GamesParkGraphics?.getProfile?.()?.particleScale ?? 1) : 1;
+  const maxParticles = Math.max(24, Math.round(160 * pScale));
+  const scaledCount = Math.max(1, Math.round(count * pScale));
+  for (let i = 0; i < scaledCount; i++) {
+    const a = (Math.PI * 2 * i) / scaledCount + (Math.random() - 0.5) * 0.4;
     const sp = speed * (0.45 + Math.random() * 0.75);
     S.particles.push({
       x,
@@ -470,6 +473,9 @@ function spawnBurst(S, x, y, color, count = 10, speed = 150) {
       life: 0.38 + Math.random() * 0.3,
       maxLife: 0.68,
     });
+  }
+  if (S.particles.length > maxParticles) {
+    S.particles.splice(0, S.particles.length - maxParticles);
   }
 }
 
@@ -692,16 +698,20 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
         p.vy -= inThermal.lift * dt;
         if (p.vy < -280) p.vy = -280;
         if (Math.random() < 0.35) {
-          S.particles.push({
-            x: p.x + Math.random() * p.w,
-            y: p.y + p.h,
-            vx: (Math.random() - 0.5) * 35,
-            vy: -140 - Math.random() * 80,
-            r: 2.5,
-            color: '#6ee7b7',
-            life: 0.4,
-            maxLife: 0.4,
-          });
+          const pScale = typeof window !== 'undefined' ? (window.GamesParkGraphics?.getProfile?.()?.particleScale ?? 1) : 1;
+          const maxParticles = Math.max(24, Math.round(160 * pScale));
+          if (S.particles.length < maxParticles) {
+            S.particles.push({
+              x: p.x + Math.random() * p.w,
+              y: p.y + p.h,
+              vx: (Math.random() - 0.5) * 35,
+              vy: -140 - Math.random() * 80,
+              r: 2.5,
+              color: '#6ee7b7',
+              life: 0.4,
+              maxLife: 0.4,
+            });
+          }
         }
       } else {
         p.vy += 420 * dt;

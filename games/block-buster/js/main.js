@@ -405,7 +405,7 @@ function resizeStage() {
   }
 
   renderer.resizeBoard(boardSize, S.mode);
-  renderAllTraySlots();
+  renderAllTraySlots(true);
   syncWatermarkPosition();
 }
 
@@ -510,11 +510,11 @@ function syncTrayClasses() {
   }
 }
 
-function renderAllTraySlots() {
+function renderAllTraySlots(forceMeasure = false) {
   for (let i = 0; i < 3; i++) {
     const piece = S.tray[i];
     const unfit = piece ? !canPieceFitAnywhere(S, piece, true) : false;
-    renderer.renderTraySlot(slotCanvases[i], piece, save.skin, unfit);
+    renderer.renderTraySlot(slotCanvases[i], piece, save.skin, unfit, forceMeasure);
   }
 }
 
@@ -902,12 +902,14 @@ function updateDragTarget() {
 }
 
 function cancelDrag() {
+  const wasActive = drag.active;
   drag.pointerId = null;
   drag.kind = null;
   drag.slotIndex = null;
   drag.piece = null;
   drag.active = false;
   drag.snappedOrigin = null;
+  if (wasActive) renderer.clearDragOverlay();
   syncTrayClasses();
 }
 
@@ -1298,6 +1300,22 @@ if (typeof ResizeObserver !== 'undefined') {
 }
 window.addEventListener('resize', resizeStage);
 
+let gfxQualityBound = false;
+function bindGraphicsQuality() {
+  if (gfxQualityBound || !window.GamesParkGraphics || typeof window.GamesParkGraphics.onChange !== 'function') return;
+  gfxQualityBound = true;
+  window.GamesParkGraphics.onChange(() => {
+    resizeStage();
+    if (activeModal === 'skins') buildSkinsModal();
+  });
+  resizeStage();
+}
+bindGraphicsQuality();
+if (!gfxQualityBound) {
+  window.addEventListener('DOMContentLoaded', bindGraphicsQuality, { once: true });
+  window.addEventListener('load', bindGraphicsQuality, { once: true });
+}
+
 storage.attachLifecycleFlush(() => {
   if (uiPhase === 'playing' && S.status !== 'gameover') {
     const resumable = hasResumableBoardProgress(S);
@@ -1354,11 +1372,14 @@ function frame(now) {
     piecePreview,
     bombPreview,
   });
-  renderer.renderDragOverlay(drag, save.skin);
+  if (drag.active) {
+    renderer.renderDragOverlay(drag, save.skin);
+  } else {
+    renderer.clearDragOverlay();
+  }
 
-  // Keep Holo Prism skin smooth when Skins gallery is open or active
-  if (save.skin === 'prism') {
-    renderAllTraySlots();
+  if (save.skin === 'prism' && !pieceTrayEl.hidden) {
+    renderAllTraySlots(false);
   }
   if (activeModal === 'skins' && skinSwatches.length > 0) {
     for (let i = 0; i < skinSwatches.length; i++) {

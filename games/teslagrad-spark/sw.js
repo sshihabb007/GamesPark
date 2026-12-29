@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: teslagrad-spark
 const CACHE_PREFIX = 'gamespark-pwa-teslagrad-spark-';
-const CACHE_NAME = 'gamespark-pwa-teslagrad-spark-v4';
+const CACHE_NAME = 'gamespark-pwa-teslagrad-spark-v5';
 
 const PRECACHE_ASSETS = [
   './',

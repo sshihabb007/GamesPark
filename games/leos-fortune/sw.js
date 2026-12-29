@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: leos-fortune
 const CACHE_PREFIX = 'gamespark-pwa-leos-fortune-';
-const CACHE_NAME = 'gamespark-pwa-leos-fortune-v4';
+const CACHE_NAME = 'gamespark-pwa-leos-fortune-v5';
 
 const PRECACHE_ASSETS = [
   './',

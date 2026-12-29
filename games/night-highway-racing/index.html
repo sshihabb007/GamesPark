@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#00e5ff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Night Highway Racing">
+  <title>Night Highway Racing: Neon Apex</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Night Highway Racing: Neon Apex 3D Highway Canvas"></canvas>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+          <div class="hud-telemetry-strip">
+            <div class="hud-pill hud-pill--circuit">
+              <span class="pill-lbl">CIRCUIT</span>
+              <strong id="hud-circuit">MIDNIGHT EXPRESSWAY</strong>
+            </div>
+            <div class="hud-pill hud-pill--rank">
+              <span class="pill-lbl">POS</span>
+              <strong id="hud-rank">1ST / 4</strong>
+            </div>
+            <div class="hud-pill hud-pill--dist">
+              <span class="pill-lbl">DIST</span>
+              <strong id="hud-dist">0.00 / 3.60 KM</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-score-card">
+            <span class="pill-lbl">SCORE</span>
+            <strong id="hud-score" class="hud-score-val" data-ga-meter="score">000000</strong>
+          </div>
+          <div id="hud-combo" class="hud-combo-badge" hidden>×2 NEAR MISS</div>
+          <div class="hud-btn-group">
+            <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Controls">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="4"/>
+                <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart race" title="Restart (R)" hidden>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause" title="Pause (P / Esc)" hidden>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="race-callout" class="race-callout" role="status" aria-live="polite" hidden></div>
+
+      <aside id="speedo-cluster" class="speedo-cluster" aria-label="Vehicle Telemetry">
+        <div class="speedo-bars">
+          <div class="bar-row">
+            <span class="bar-label">NITRO</span>
+            <div class="bar-track bar-track--nitro">
+              <div id="hud-nitro-fill" class="bar-fill bar-fill--nitro" style="width: 75%"></div>
+            </div>
+            <span id="hud-nitro-pct" class="bar-val">75%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">HULL</span>
+            <div class="bar-track bar-track--hull">
+              <div id="hud-hull-fill" class="bar-fill bar-fill--hull" style="width: 100%"></div>
+            </div>
+            <span id="hud-hull-pct" class="bar-val">100%</span>
+          </div>
+          <div class="bar-row bar-row--progress" id="progress-row">
+            <span class="bar-label">GOAL</span>
+            <div class="bar-track bar-track--progress">
+              <div id="hud-progress-fill" class="bar-fill bar-fill--progress" style="width: 0%"></div>
+            </div>
+            <span id="hud-progress-pct" class="bar-val">0%</span>
+          </div>
+        </div>
+
+        <div class="speedo-dial" id="speedo-dial">
+          <svg class="speedo-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="speedo-arc-bg" cx="60" cy="60" r="48" pathLength="100" stroke-dasharray="72 28"/>
+            <circle id="speedo-arc-fill" class="speedo-arc-fill" cx="60" cy="60" r="48" pathLength="100" stroke-dasharray="0 100"/>
+          </svg>
+          <div class="speedo-readout">
+            <span id="hud-gear" class="speedo-gear">G1</span>
+            <strong id="hud-speed-num" class="speedo-num">120</strong>
+            <span class="speedo-unit">KM/H</span>
+          </div>
+          <div id="hud-plate-tag" class="speedo-plate">MEGH 07</div>
+        </div>
+      </aside>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab — Open Portfolio" title="Mehedi Hasan Shihab — Portfolio"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Touch driving controls">
+        <div class="touch-steer-group" role="group" aria-label="Steering Pad">
+          <button type="button" class="pad-btn pad-btn--steer" data-touch="left" aria-label="Steer Left">◀</button>
+          <button type="button" class="pad-btn pad-btn--steer" data-touch="right" aria-label="Steer Right">▶</button>
+        </div>
+
+        <div class="touch-pedal-group" role="group" aria-label="Brake and Nitro Pedals">
+          <button type="button" class="pad-btn pad-btn--brake" data-touch="brake" aria-label="Brake">
+            <strong>BRK</strong>
+            <span>SLOW</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--boost" data-touch="boost" aria-label="Nitro Boost">
+            <strong>⚡</strong>
+            <span>NITRO</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
+        <div class="modal-card modal-card--hero">
+          <div class="title-kicker">3D WET-ASPHALT HIGHWAY RACER · 7 LIVE FX LAYERS · 292 KM/H APEX</div>
+          <h1 id="ready-title" class="game-title" data-ga-copy="title">NIGHT HIGHWAY RACING<span class="title-sub">NEON APEX</span></h1>
+          <p class="modal-sub" data-ga-goal>Carve 4 rain-slicked neon lanes at up to 292 km/h, chain razor-thin near misses to fuel nitro, outrun 3 rival GT racers, and toggle all 7 live 3D graphics layers in real time.</p>
+
+          <div class="garage-grid" aria-label="Custom Garage & Circuit Selector">
+            <div class="garage-row">
+              <span class="garage-label">CIRCUIT</span>
+              <div class="pill-group" id="circuit-pills" role="radiogroup" aria-label="Select Circuit">
+                <button type="button" class="select-pill is-active" data-circuit="1">1. Midnight Expressway</button>
+                <button type="button" class="select-pill" data-circuit="2">2. Neon Bay Bridge</button>
+                <button type="button" class="select-pill" data-circuit="3">3. Apex Tunnel</button>
+                <button type="button" class="select-pill select-pill--endless" data-circuit="endless">∞ Endless</button>
+              </div>
+            </div>
+
+            <div class="garage-row">
+              <span class="garage-label">BODY KIT</span>
+              <div class="pill-group" id="kit-pills" role="radiogroup" aria-label="Select Body Kit">
+                <button type="button" class="select-pill is-active" data-kit="apex">Apex GT</button>
+                <button type="button" class="select-pill" data-kit="cyber">Cyber GT-R</button>
+                <button type="button" class="select-pill" data-kit="phantom">Phantom V12</button>
+              </div>
+            </div>
+
+            <div class="garage-row">
+              <span class="garage-label">NEON GLOW</span>
+              <div class="pill-group" id="neon-pills" role="radiogroup" aria-label="Select Neon Color">
+                <button type="button" class="select-pill is-active" data-neon="cyan"><i class="swatch swatch--cyan"></i>Cyan</button>
+                <button type="button" class="select-pill" data-neon="magenta"><i class="swatch swatch--magenta"></i>Magenta</button>
+                <button type="button" class="select-pill" data-neon="emerald"><i class="swatch swatch--emerald"></i>Emerald</button>
+                <button type="button" class="select-pill" data-neon="amber"><i class="swatch swatch--amber"></i>Amber</button>
+              </div>
+            </div>
+
+            <div class="garage-row">
+              <span class="garage-label">PLATE</span>
+              <div class="pill-group" id="plate-pills" role="radiogroup" aria-label="Select License Plate">
+                <button type="button" class="select-pill select-pill--plate is-active" data-plate="MEGH 07">MEGH 07</button>
+                <button type="button" class="select-pill select-pill--plate" data-plate="TEZ 24">TEZ 24</button>
+                <button type="button" class="select-pill select-pill--plate" data-plate="RAAT 11">RAAT 11</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-strip">
+            <div class="ctrl-chip"><b>A / D · ◀ ▶</b><span>Steer</span></div>
+            <div class="ctrl-chip"><b>SPACE / SHIFT</b><span>⚡ Nitro 292 km/h</span></div>
+            <div class="ctrl-chip"><b>S / ▼</b><span>Brake Dive</span></div>
+            <div class="ctrl-chip"><b>P / M</b><span>Pause · Mute</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">IGNITE ENGINE</button>
+            <button type="button" id="btn-preview-before" class="btn-secondary">COMPARE BEFORE / AFTER</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Saved Career Telemetry">
+            <div class="ready-stat"><span>BEST SCORE</span><strong id="ready-best">0</strong></div>
+            <div class="ready-stat"><span>TOP SPEED</span><strong id="ready-speed">0 KM/H</strong></div>
+            <div class="ready-stat"><span>CIRCUITS</span><strong id="ready-cleared">0 / 3</strong></div>
+            <div class="ready-stat"><span>PLAYS</span><strong id="ready-plays">0</strong></div>
+          </div>
+          <div class="dev-credit">Developed by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
+        </div>
+      </section>
+
+      <section id="overlay-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker">RACE PAUSED</div>
+          <h2 id="pause-title" class="modal-heading">PIT LANE HOLD</h2>
+          <p class="modal-sub" id="pause-circuit-label">Circuit 1 · Midnight Expressway</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME RACE</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RESTART CIRCUIT</button>
+            <button type="button" id="btn-pause-reset" class="btn-ghost" data-ga-ui="reset">GARAGE / TITLE</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="overlay-end" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker" id="end-kicker">CHECKERED FLAG</div>
+          <h2 id="end-title" class="modal-heading">1ST PLACE FINISH!</h2>
+          <p class="modal-sub" id="end-cause" data-ga-cause></p>
+          <div class="stats-row">
+            <div class="stat-box"><span>SCORE</span><strong id="end-score">0</strong></div>
+            <div class="stat-box"><span>BEST</span><strong id="end-best">0</strong></div>
+            <div class="stat-box"><span>TOP KM/H</span><strong id="end-speed">0</strong></div>
+            <div class="stat-box"><span>NEAR MISS</span><strong id="end-nearmiss">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-end-next" class="btn-primary" hidden>NEXT CIRCUIT</button>
+            <button type="button" id="btn-end-restart" class="btn-primary" data-ga-ui="restart">RACE AGAIN</button>
+            <button type="button" id="btn-end-reset" class="btn-secondary" data-ga-ui="reset">GARAGE</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Night Highway Racing"></script>
+</body>
+</html>

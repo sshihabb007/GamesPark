@@ -50,7 +50,7 @@ export class SpaceRenderer {
   resize(cssWidth, cssHeight) {
     const w = Math.max(320, Math.round(cssWidth));
     const h = Math.max(180, Math.round(cssHeight));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
     this.width = w;
     this.height = h;
     this.dpr = dpr;
@@ -591,6 +591,8 @@ export class SpaceRenderer {
       this._drawPopup(ctx, pop);
     }
 
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, w, h, 'neon-night');
+
     ctx.restore();
   }
 
@@ -667,16 +669,27 @@ export class SpaceRenderer {
     const pillY = pos.y + drawR + 6;
 
     ctx.save();
+    if (isLocked) {
+      window.GamesParkGraphics?.drawGlow(
+        ctx,
+        pillX + pillW * 0.5,
+        pillY + pillH * 0.5,
+        Math.max(pillW * 0.45, pillH * 1.15),
+        '#4ef2ff',
+        0.34
+      );
+    }
     ctx.beginPath();
     ctx.roundRect(pillX, pillY, pillW, pillH, 6);
     ctx.fillStyle = isLocked ? 'rgba(9, 28, 38, 0.94)' : 'rgba(12, 16, 26, 0.88)';
     ctx.fill();
 
     if (isLocked) {
+      ctx.strokeStyle = 'rgba(78, 242, 255, 0.34)';
+      ctx.lineWidth = 4.6;
+      ctx.stroke();
       ctx.strokeStyle = '#5ef2ff';
       ctx.lineWidth = 1.8;
-      ctx.shadowColor = '#4ef2ff';
-      ctx.shadowBlur = 10;
       ctx.stroke();
     } else if (a.danger) {
       const pulse = 0.55 + 0.45 * Math.sin(timeSec * 12);
@@ -693,7 +706,6 @@ export class SpaceRenderer {
       ctx.stroke();
     }
 
-    ctx.shadowBlur = 0;
     ctx.fillStyle = isLocked ? '#e9fdff' : '#f4f7fb';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

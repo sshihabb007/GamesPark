@@ -3,15 +3,36 @@
 export class SolarRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.viewW = 960;
     this.viewH = 540;
     this.scale = 1;
     this.worldOffsetY = 0;
     this.lastCamX = 0;
+    this._hasResized = false;
+    this._gfxUnsub = null;
+    this._gfxWaitBound = false;
+    this._bindGraphics();
+  }
+
+  _bindGraphics() {
+    if (this._gfxUnsub) return;
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    if (gfx && typeof gfx.onChange === 'function') {
+      this._gfxUnsub = gfx.onChange(() => this.resize());
+      if (this._hasResized) this.resize();
+      return;
+    }
+    if (!this._gfxWaitBound && typeof window !== 'undefined') {
+      this._gfxWaitBound = true;
+      const retry = () => this._bindGraphics();
+      window.addEventListener('DOMContentLoaded', retry, { once: true });
+      window.addEventListener('load', retry, { once: true });
+    }
   }
 
   resize() {
+    this._hasResized = true;
     const gp = window.GamesParkLandscape;
     const size = gp && typeof gp.getStageSize === 'function'
       ? gp.getStageSize(this.canvas)
@@ -22,7 +43,7 @@ export class SolarRenderer {
             height: this.canvas.clientHeight || rect.height || window.innerHeight,
           };
         })();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(320, Math.floor(size.width || window.innerWidth || 960));
     const h = Math.max(240, Math.floor(size.height || window.innerHeight || 540));
     if (this.canvas.width !== Math.floor(w * dpr) || this.canvas.height !== Math.floor(h * dpr)) {
@@ -62,6 +83,7 @@ export class SolarRenderer {
   }
 
   render(S) {
+    if (!this._gfxUnsub && window.GamesParkGraphics?.onChange) this._bindGraphics();
     const ctx = this.ctx;
     const W = this.viewW;
     const H = this.viewH;
@@ -177,6 +199,8 @@ export class SolarRenderer {
 
     ctx.restore();
     ctx.restore();
+
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, W, H, 'warm-rain');
   }
 
   _drawSunAndColumns(ctx, camX, camW, t) {
@@ -303,14 +327,25 @@ export class SolarRenderer {
   _drawMarbleColumn(ctx, m, t, isDragged) {
     ctx.save();
     const pulse = 0.7 + Math.sin(t * 5 + m.id) * 0.3;
-    // Zeus Celestial Telekinesis Halo
-    ctx.shadowColor = isDragged ? '#38bdf8' : '#7dd3fc';
-    ctx.shadowBlur = isDragged ? 22 : 12 * pulse;
+    window.GamesParkGraphics?.drawGlow(
+      ctx,
+      m.x + m.w * 0.5,
+      m.y + m.h * 0.5,
+      Math.max(m.w, m.h) * (isDragged ? 0.95 : 0.72),
+      isDragged ? '#38bdf8' : '#7dd3fc',
+      isDragged ? 0.52 : 0.32 * pulse
+    );
 
     ctx.fillStyle = '#e2e8f0';
     ctx.fillRect(m.x, m.y, m.w, m.h);
     ctx.fillStyle = '#f8fafc';
     ctx.fillRect(m.x, m.y, m.w, 10);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = isDragged ? 'rgba(56, 189, 248, 0.55)' : `rgba(125, 211, 252, ${0.32 * pulse})`;
+    ctx.lineWidth = isDragged ? 7 : 5;
+    ctx.strokeRect(m.x, m.y, m.w, m.h);
+    ctx.restore();
     ctx.strokeStyle = isDragged ? '#38bdf8' : '#0284c7';
     ctx.lineWidth = 3;
     ctx.strokeRect(m.x + 1.5, m.y + 1.5, m.w - 3, m.h - 3);
@@ -325,14 +360,29 @@ export class SolarRenderer {
 
   _drawZeusBeam(ctx, x1, y1, x2, y2, t) {
     ctx.save();
-    ctx.strokeStyle = '#7dd3fc';
-    ctx.lineWidth = 4;
-    ctx.shadowColor = '#38bdf8';
-    ctx.shadowBlur = 16;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
     const mx = (x1 + x2) * 0.5 + Math.sin(t * 32) * 14;
     const my = (y1 + y2) * 0.5 - 24;
+    window.GamesParkGraphics?.drawGlow(ctx, x2, y2, 26, '#38bdf8', 0.5);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.36)';
+    ctx.lineWidth = 13;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(mx, my, x2, y2);
+    ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(mx, my, x2, y2);
+    ctx.stroke();
+    ctx.strokeStyle = '#f0f9ff';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
     ctx.quadraticCurveTo(mx, my, x2, y2);
     ctx.stroke();
     ctx.restore();

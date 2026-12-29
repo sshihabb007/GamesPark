@@ -761,7 +761,10 @@
 
     function spawnParticles(x, y, count, opts) {
       const cfg = opts || {};
-      for (let i = 0; i < count; i++) {
+      const pScale = global.GamesParkGraphics?.getProfile?.()?.particleScale ?? 1;
+      const maxParticles = Math.max(24, Math.round(160 * pScale));
+      const scaledCount = Math.max(1, Math.round(count * pScale));
+      for (let i = 0; i < scaledCount; i++) {
         const angle = cfg.angle !== undefined
           ? cfg.angle + (Math.random() - 0.5) * (cfg.spread || Math.PI)
           : Math.random() * Math.PI * 2;
@@ -778,8 +781,8 @@
           gravity: cfg.gravity !== undefined ? cfg.gravity : 240
         });
       }
-      if (state.particles.length > 260) {
-        state.particles.splice(0, state.particles.length - 260);
+      if (state.particles.length > maxParticles) {
+        state.particles.splice(0, state.particles.length - maxParticles);
       }
     }
 

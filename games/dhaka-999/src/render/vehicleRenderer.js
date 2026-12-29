@@ -1,3 +1,14 @@
+import {
+  getQualityProfile,
+  drawGlow,
+  drawContactShadow,
+  drawVolumetricBeam,
+} from '../../../../js/gfx-2d.js';
+
+function clamp(v, lo, hi) {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
 function drawRoundedRect(ctx, x, y, w, h, r) {
   const rad = Math.min(r, w * 0.5, h * 0.5);
   ctx.beginPath();
@@ -10,6 +21,11 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
 }
 
 export function createVehicleRenderer() {
+  let prevAmbSpeed = 0;
+  let prevAmbElapsed = -1;
+  let smoothRoll = 0;
+  let smoothPitch = 0;
+
   function drawSirenPulse(ctx, amb, elapsed) {
     if (!amb.sirenOn) return;
     const cx = amb.x;
@@ -24,7 +40,6 @@ export function createVehicleRenderer() {
       const radius = 36 + phase * (maxR - 36);
       const alpha = (1 - phase) * (amb.boostActive ? 0.65 : 0.52);
 
-      // Soft outer halo ring (exact signature visual from screenshot!)
       ctx.strokeStyle = amb.boostActive
         ? `rgba(120, 226, 255, ${alpha})`
         : `rgba(255, 255, 255, ${alpha})`;
@@ -33,25 +48,46 @@ export function createVehicleRenderer() {
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Subtle inner shimmer fill
       if (i === 0) {
-        const grad = ctx.createRadialGradient(cx, cy, radius * 0.5, cx, cy, radius);
-        grad.addColorStop(0, 'rgba(255,255,255,0)');
-        grad.addColorStop(1, amb.boostActive
-          ? `rgba(88, 206, 255, ${alpha * 0.22})`
-          : `rgba(255, 255, 255, ${alpha * 0.18})`);
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlow(
+          ctx,
+          cx,
+          cy,
+          radius * 0.85,
+          amb.boostActive ? '#38BDF8' : '#E2F2FF',
+          alpha * (amb.boostActive ? 0.24 : 0.14)
+        );
       }
     }
     ctx.restore();
   }
 
-  function drawAmbulance(ctx, amb, elapsed, weather) {
+  function drawAmbulance(ctx, amb, elapsed, weather, input) {
+    const prof = getQualityProfile();
+    const isMoodWeather = weather === 'rain' || weather === 'overcast' || weather === 'haze';
     const blinkPhase = Math.floor(elapsed * (amb.boostActive ? 14 : 9)) % 2;
     const invulnFlash = amb.invulnTimer > 0 && Math.floor(elapsed * 20) % 2 === 0;
+    const redBright = amb.sirenOn && blinkPhase === 0;
+    const blueBright = amb.sirenOn && blinkPhase === 1;
+
+    const rawDt = prevAmbElapsed >= 0 ? elapsed - prevAmbElapsed : 0.016;
+    const dt = rawDt > 0.0005 && rawDt <= 0.25 ? rawDt : 0.016;
+    const accel = prevAmbElapsed >= 0 && rawDt > 0.0005 && rawDt <= 0.25
+      ? (amb.speed - prevAmbSpeed) / dt
+      : 0;
+    prevAmbSpeed = amb.speed || 0;
+    prevAmbElapsed = elapsed;
+
+    const isBraking = (Boolean(input && input.brake > 0.1) && (amb.speed || 0) > 25) || accel < -190;
+    const targetRoll = clamp((amb.angle || 0) * 2.2 + (amb.vx || 0) / 420, -1, 1);
+    const targetPitch = isBraking
+      ? -1
+      : amb.boostActive
+        ? 0.85
+        : clamp(accel / 560, -0.8, 0.6);
+    const damp = Math.min(1, dt * 14);
+    smoothRoll += (targetRoll - smoothRoll) * damp;
+    smoothPitch += (targetPitch - smoothPitch) * damp;
 
     ctx.save();
     ctx.translate(amb.x, -amb.y);
@@ -63,33 +99,51 @@ export function createVehicleRenderer() {
     const hw = w * 0.5;
     const hh = h * 0.5;
 
-    // Headlight cones in haze/overcast/rain
-    if (weather === 'rain' || weather === 'overcast' || weather === 'haze') {
-      const beamAlpha = weather === 'rain' ? 0.28 : 0.16;
-      const beamGrad = ctx.createLinearGradient(0, -hh, 0, -hh - 135);
-      beamGrad.addColorStop(0, `rgba(255, 248, 214, ${beamAlpha})`);
-      beamGrad.addColorStop(1, 'rgba(255, 248, 214, 0)');
-      ctx.fillStyle = beamGrad;
-      ctx.beginPath();
-      ctx.moveTo(-hw + 5, -hh);
-      ctx.lineTo(-hw - 26, -hh - 135);
-      ctx.lineTo(hw + 26, -hh - 135);
-      ctx.lineTo(hw - 5, -hh);
-      ctx.closePath();
-      ctx.fill();
+    // Volumetric twin headlight beams in rain/overcast/haze or during siren boost
+    if (isMoodWeather || amb.boostActive) {
+      const beamLen = weather === 'rain' ? 168 : weather === 'overcast' ? 148 : weather === 'haze' ? 140 : 126;
+      const spreadEnd = weather === 'rain' ? 34 : 26;
+      const beamAlpha = weather === 'rain'
+        ? 0.26
+        : weather === 'overcast'
+          ? 0.19
+          : weather === 'haze'
+            ? 0.16
+            : 0.13;
+      drawVolumetricBeam(ctx, -hw + 9, -hh, -hw - 10, -hh - beamLen, spreadEnd, 'rgba(255, 248, 214, 0.92)', beamAlpha);
+      drawVolumetricBeam(ctx, hw - 9, -hh, hw + 10, -hh - beamLen, spreadEnd, 'rgba(255, 248, 214, 0.92)', beamAlpha);
     }
 
-    // Ground drop shadow
-    ctx.fillStyle = 'rgba(18, 22, 32, 0.34)';
-    drawRoundedRect(ctx, -hw + 4, -hh + 5, w, h, 10);
-    ctx.fill();
+    // Grounded soft oval contact shadow (penumbra + tight ambient occlusion core)
+    drawContactShadow(ctx, 2.5, 4.5, hw * 1.18, hh * 1.06, 0.42);
+    drawContactShadow(ctx, 1, 2, hw * 0.96, hh * 0.95, 0.28);
 
-    // Wheels peeking subtly on sides
+    // Neon emergency underglow spill under chassis when siren boost is active
+    if (amb.boostActive) {
+      const pulse = 0.36 + 0.09 * Math.sin(elapsed * 18);
+      drawGlow(ctx, 0, 2, 64, '#38BDF8', pulse);
+      drawGlow(ctx, redBright ? -16 : 16, -2, 42, redBright ? '#FF2B44' : '#249BFF', 0.34);
+    } else if (amb.sirenOn && isMoodWeather && prof.bloomMode !== 'minimal') {
+      drawGlow(ctx, redBright ? -14 : 14, -4, 34, redBright ? '#FF2B44' : '#249BFF', 0.20);
+    }
+
+    // Wheels stay planted on asphalt while chassis suspends above
     ctx.fillStyle = '#20242C';
     ctx.fillRect(-hw - 2, -hh + 14, 4, 15);
     ctx.fillRect(hw - 2, -hh + 14, 4, 15);
     ctx.fillRect(-hw - 2, hh - 28, 4, 15);
     ctx.fillRect(hw - 2, hh - 28, 4, 15);
+
+    // Suspended chassis transform: steering body roll + brake nose-dip / boost squat
+    const puddleJitter = amb.inPuddle ? Math.sin(elapsed * 55) * 0.6 : 0;
+    const rollShiftX = smoothRoll * 3.0 + puddleJitter;
+    const pitchShiftY = smoothPitch * 2.2;
+    const scaleX = 1 - Math.abs(smoothRoll) * 0.042 + (smoothPitch < 0 ? -smoothPitch * 0.026 : -smoothPitch * 0.012);
+    const scaleY = 1 + (smoothPitch < 0 ? smoothPitch * 0.052 : smoothPitch * 0.032);
+
+    ctx.save();
+    ctx.translate(rollShiftX, pitchShiftY);
+    ctx.scale(scaleX, scaleY);
 
     // Sleek white body
     drawRoundedRect(ctx, -hw, -hh, w, h, 10);
@@ -108,9 +162,8 @@ export function createVehicleRenderer() {
     drawRoundedRect(ctx, -hw + 5, -hh + 11, w - 10, 15, 4);
     ctx.fillStyle = '#384354';
     ctx.fill();
-    // Windshield specular gleam
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.fillRect(-hw + 8, -hh + 13, 10, 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.24)';
+    ctx.fillRect(-hw + 8 - smoothRoll * 2.4, -hh + 13, 10, 4);
 
     // Side mirrors
     ctx.fillStyle = '#E5E9F0';
@@ -125,12 +178,12 @@ export function createVehicleRenderer() {
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Bold Red Medical Cross on Roof (exact screenshot hallmark!)
+    // Bold Red Medical Cross on Roof
     ctx.fillStyle = '#E53935';
     ctx.fillRect(-4.5, -6, 9, 24);
     ctx.fillRect(-12, 1.5, 24, 9);
 
-    // Bangladesh National Emergency Service "999" Stencil at rear!
+    // Bangladesh National Emergency Service "999" Stencil at rear
     ctx.fillStyle = '#1D5FD1';
     ctx.font = '800 10px system-ui, sans-serif';
     ctx.textAlign = 'center';
@@ -141,18 +194,28 @@ export function createVehicleRenderer() {
     ctx.fillStyle = '#FFF5B8';
     ctx.fillRect(-hw + 5, -hh - 1, 8, 3);
     ctx.fillRect(hw - 13, -hh - 1, 8, 3);
-    ctx.fillStyle = '#D92638';
+    ctx.fillStyle = isBraking ? '#FF3347' : '#D92638';
     ctx.fillRect(-hw + 5, hh - 2, 8, 3);
     ctx.fillRect(hw - 13, hh - 2, 8, 3);
 
-    // Emergency Roof Lightbar (Flashing Red & Blue + Soft Glow!)
+    // Emissive headlight & brake/taillight bloom halos (pre-baked glow sprites)
+    if (isMoodWeather || amb.boostActive) {
+      const hlAlpha = weather === 'rain' ? 0.56 : 0.38;
+      drawGlow(ctx, -hw + 9, -hh, 18, '#FFF4B8', hlAlpha);
+      drawGlow(ctx, hw - 9, -hh, 18, '#FFF4B8', hlAlpha);
+    }
+    if (isBraking || isMoodWeather) {
+      const tlR = isBraking ? 22 : 14;
+      const tlAlpha = isBraking ? 0.72 : (weather === 'rain' ? 0.44 : 0.28);
+      drawGlow(ctx, -hw + 9, hh, tlR, '#FF2B44', tlAlpha);
+      drawGlow(ctx, hw - 9, hh, tlR, '#FF2B44', tlAlpha);
+    }
+
+    // Emergency Roof Lightbar (Flashing Red & Blue + Pre-Baked Emissive Bloom)
     const barY = -hh + 26;
     drawRoundedRect(ctx, -14, barY - 3, 28, 6, 3);
     ctx.fillStyle = '#252A36';
     ctx.fill();
-
-    const redBright = amb.sirenOn && blinkPhase === 0;
-    const blueBright = amb.sirenOn && blinkPhase === 1;
 
     ctx.fillStyle = redBright ? '#FF2B44' : '#962230';
     ctx.fillRect(-13, barY - 2.2, 11, 4.4);
@@ -160,28 +223,25 @@ export function createVehicleRenderer() {
     ctx.fillRect(2, barY - 2.2, 11, 4.4);
 
     if (amb.sirenOn) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
       const glowX = redBright ? -8 : 8;
-      const glowRgb = redBright ? '255, 48, 72' : '36, 155, 255';
-      const glowR = amb.boostActive ? 42 : 28;
-      const grad = ctx.createRadialGradient(glowX, barY, 2, glowX, barY, glowR);
-      grad.addColorStop(0, `rgba(${glowRgb}, 0.65)`);
-      grad.addColorStop(1, `rgba(${glowRgb}, 0)`);
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(glowX, barY, glowR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      const glowColor = redBright ? '#FF2B44' : '#249BFF';
+      const coreColor = redBright ? '#FF9EB0' : '#A8E2FF';
+      const glowR = amb.boostActive ? 46 : 32;
+      drawGlow(ctx, glowX, barY, glowR, glowColor, amb.boostActive ? 0.84 : 0.68);
+      drawGlow(ctx, glowX, barY, glowR * 0.44, coreColor, 0.58);
+      drawGlow(ctx, -glowX, barY, 16, redBright ? '#249BFF' : '#FF2B44', 0.20);
     }
 
     ctx.restore();
+    ctx.restore();
   }
 
-  function drawTrafficVehicle(ctx, v, elapsed) {
+  function drawTrafficVehicle(ctx, v, elapsed, weather) {
+    const prof = getQualityProfile();
+    const isMoodWeather = weather === 'rain' || weather === 'overcast' || weather === 'haze';
+
     ctx.save();
     ctx.translate(v.x, -v.y);
-    // Northbound (dir===1) faces UP (screen -Y); Southbound oncoming (dir===-1) faces DOWN (rotated PI)
     const baseRot = v.dir === -1 ? Math.PI : 0;
     ctx.rotate(baseRot + (v.angle || 0));
 
@@ -190,10 +250,33 @@ export function createVehicleRenderer() {
     const hw = w * 0.5;
     const hh = h * 0.5;
 
-    // Ground drop shadow
-    ctx.fillStyle = 'rgba(18, 22, 32, 0.28)';
-    drawRoundedRect(ctx, -hw + 3, -hh + 4, w, h, 6);
-    ctx.fill();
+    // Subtle volumetric headlight beams for oncoming traffic in rain/overcast/haze (ultra/high)
+    if (
+      isMoodWeather &&
+      v.dir === -1 &&
+      v.type !== 'rickshaw' &&
+      prof.volumetricCones &&
+      (prof.tier === 'ultra' || prof.tier === 'high')
+    ) {
+      const beamLen = weather === 'rain' ? 88 : 70;
+      const beamAlpha = weather === 'rain' ? 0.14 : 0.09;
+      if (v.type === 'cng' || v.type === 'bike') {
+        drawVolumetricBeam(ctx, 0, -hh, 0, -hh - beamLen, 20, 'rgba(255, 245, 204, 0.88)', beamAlpha);
+      } else {
+        drawVolumetricBeam(ctx, -hw + 8, -hh, -hw + 2, -hh - beamLen, 18, 'rgba(255, 245, 204, 0.88)', beamAlpha);
+        drawVolumetricBeam(ctx, hw - 8, -hh, hw - 2, -hh - beamLen, 18, 'rgba(255, 245, 204, 0.88)', beamAlpha);
+      }
+    }
+
+    // Grounded soft oval contact shadow under every vehicle
+    drawContactShadow(ctx, 2.5, 4, hw * 1.16, hh * 1.05, 0.36);
+    drawContactShadow(ctx, 1, 2, hw * 0.94, hh * 0.94, 0.22);
+
+    // Subtle chassis lean offset when yielding/steering
+    const leanX = clamp((v.angle || 0) * 14, -2.2, 2.2);
+    if (Math.abs(leanX) > 0.15) {
+      ctx.translate(leanX, 0);
+    }
 
     switch (v.type) {
       case 'cng':
@@ -219,7 +302,36 @@ export function createVehicleRenderer() {
         break;
     }
 
-    // Blinking yield turn-signal indicator when parting for the ambulance siren!
+    // Pre-baked additive emissive bloom halos on headlights & taillights
+    if (isMoodWeather) {
+      const hlAlpha = weather === 'rain' ? 0.46 : weather === 'overcast' ? 0.32 : 0.26;
+      const tlAlpha = weather === 'rain' ? 0.44 : weather === 'overcast' ? 0.32 : 0.24;
+
+      if (v.type === 'cng' || v.type === 'bike') {
+        drawGlow(ctx, 0, -hh, 15, '#FFF4B8', hlAlpha);
+      } else if (v.type === 'rickshaw') {
+        drawGlow(ctx, 0, -hh + 4, 10, '#FFD480', hlAlpha * 0.65);
+      } else {
+        drawGlow(ctx, -hw + 8, -hh, 16, '#FFF4B8', hlAlpha);
+        drawGlow(ctx, hw - 8, -hh, 16, '#FFF4B8', hlAlpha);
+      }
+
+      if (v.type === 'bike' || v.type === 'rickshaw') {
+        drawGlow(ctx, 0, hh, 12, '#FF3347', tlAlpha);
+      } else {
+        drawGlow(ctx, -hw + 8, hh, 14, '#FF3347', tlAlpha);
+        drawGlow(ctx, hw - 8, hh, 14, '#FF3347', tlAlpha);
+      }
+    } else if (prof.tier === 'ultra' || prof.tier === 'high') {
+      if (v.type === 'bike' || v.type === 'rickshaw') {
+        drawGlow(ctx, 0, hh, 10, '#FF3347', 0.16);
+      } else {
+        drawGlow(ctx, -hw + 8, hh, 11, '#FF3347', 0.16);
+        drawGlow(ctx, hw - 8, hh, 11, '#FF3347', 0.16);
+      }
+    }
+
+    // Blinking yield turn-signal indicator when parting for the ambulance siren
     if (v.yielding && Math.floor(elapsed * 12) % 2 === 0) {
       const localSide = (v.yieldDir || 1) * (v.dir === -1 ? -1 : 1);
       const ix = localSide > 0 ? hw - 3 : -hw - 1;
@@ -228,6 +340,8 @@ export function createVehicleRenderer() {
       ctx.arc(ix + 2, -hh + 4, 4, 0, Math.PI * 2);
       ctx.arc(ix + 2, hh - 4, 4, 0, Math.PI * 2);
       ctx.fill();
+      drawGlow(ctx, ix + 2, -hh + 4, 14, '#FFB300', 0.52);
+      drawGlow(ctx, ix + 2, hh - 4, 14, '#FFB300', 0.52);
     }
 
     ctx.restore();
@@ -516,24 +630,22 @@ export function createVehicleRenderer() {
 
   function drawPickups(ctx, pickups, cam, elapsed) {
     if (!pickups) return;
-    for (const p of pickups) {
+    for (let i = 0; i < pickups.length; i += 1) {
+      const p = pickups[i];
       if (p.collected) continue;
       if (p.y < cam.visibleMinY || p.y > cam.visibleMaxY) continue;
       const bob = Math.sin(elapsed * 5 + p.id) * 3;
-      const py = -p.y + bob;
       const isMed = p.kind === 'medkit';
 
       ctx.save();
-      ctx.translate(p.x, py);
+      ctx.translate(p.x, -p.y);
+      drawContactShadow(ctx, 0, 8, 14 - bob * 0.4, 7.5 - bob * 0.2, 0.30);
 
-      // Pulsing outer aura
-      const pulseR = 22 + Math.sin(elapsed * 6 + p.id) * 4;
-      ctx.fillStyle = isMed ? 'rgba(46, 204, 113, 0.24)' : 'rgba(56, 189, 248, 0.26)';
-      ctx.beginPath();
-      ctx.arc(0, 0, pulseR, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.translate(0, bob);
 
-      // Badge body
+      const pulseR = 26 + Math.sin(elapsed * 6 + p.id) * 4;
+      drawGlow(ctx, 0, 0, pulseR, isMed ? '#2ECC71' : '#38BDF8', 0.44);
+
       ctx.fillStyle = '#FFFFFF';
       ctx.strokeStyle = isMed ? '#1E9E56' : '#0284C7';
       ctx.lineWidth = 2.8;
@@ -547,7 +659,6 @@ export function createVehicleRenderer() {
         ctx.fillRect(-3.5, -8.5, 7, 17);
         ctx.fillRect(-8.5, -3.5, 17, 7);
       } else {
-        // Lightning siren bolt
         ctx.fillStyle = '#0284C7';
         ctx.beginPath();
         ctx.moveTo(2, -9);

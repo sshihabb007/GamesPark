@@ -67,15 +67,45 @@ const sound = createSoundEngine();
 
 let viewWidth = window.innerWidth;
 let viewHeight = window.innerHeight;
-let dpr = Math.min(window.devicePixelRatio || 1, 2);
+let dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
 let accumulator = 0;
 let lastTimestamp = performance.now();
 let currentStageId = STAGES[0].id;
 let currentSeed = initialSeed;
 let menuScrollOffset = 0;
+let fpsGovernor = null;
+let graphicsWired = false;
+
+let cachedState = null;
+let cachedStateVersion = -1;
+const frameEvents = [];
+const menuCamera = { y: 0, shakeX: 0, shakeY: 0 };
+const menuAmbulance = {};
+const menuRenderState = {};
+
+function captureState(nextState) {
+  cachedState = nextState;
+  cachedStateVersion = typeof engine.getVersion === 'function' ? engine.getVersion() : -1;
+  return nextState;
+}
+
+function getFrameState() {
+  const version = typeof engine.getVersion === 'function' ? engine.getVersion() : -1;
+  if (cachedState && version >= 0 && version === cachedStateVersion) {
+    return cachedState;
+  }
+  return captureState(engine.getState());
+}
+
+function getStatusFast() {
+  if (typeof engine.getStatus === 'function') {
+    return engine.getStatus();
+  }
+  return getFrameState().status;
+}
 
 function resizeCanvas() {
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
   viewWidth = window.innerWidth;
   viewHeight = window.innerHeight;
   canvas.width = Math.max(1, Math.floor(viewWidth * dpr));
@@ -83,7 +113,29 @@ function resizeCanvas() {
   syncWatermarkPosition();
 }
 
+function wireGraphicsQuality() {
+  if (graphicsWired || !window.GamesParkGraphics) return;
+  graphicsWired = true;
+  window.GamesParkGraphics.onChange?.(() => {
+    resizeCanvas();
+  });
+  if (typeof window.GamesParkGraphics.createFpsGovernor === 'function') {
+    fpsGovernor = window.GamesParkGraphics.createFpsGovernor({
+      thresholdFps: 44,
+      windowMs: 2200,
+      onStepDown() {
+        resizeCanvas();
+      },
+    });
+  }
+  resizeCanvas();
+}
+
 resizeCanvas();
+wireGraphicsQuality();
+if (!graphicsWired) {
+  document.addEventListener('DOMContentLoaded', wireGraphicsQuality, { once: true });
+}
 window.addEventListener('resize', resizeCanvas);
 
 let lastPersistedScore = -1;
@@ -96,38 +148,38 @@ function startStage(stageId, seed = Date.now() % 1000000) {
   effectsRenderer.reset();
   input.clearAll();
   hud.recordRunStart(currentStageId);
-  engine.startStage(currentStageId, currentSeed);
+  const startedState = captureState(engine.startStage(currentStageId, currentSeed));
   hud.setSelectedStage(currentStageId);
   hud.forceRefreshStatus();
-  hud.sync(engine.getState());
+  hud.sync(startedState);
   syncWatermarkPosition();
 }
 
 function openMenu() {
-  const prevState = engine.getState();
+  const prevState = getFrameState();
   if (prevState.status === 'playing' || prevState.status === 'paused') {
     hud.recordLiveProgress(prevState, { immediate: true });
   }
   input.clearAll();
-  engine.returnToMenu();
+  const menuState = captureState(engine.returnToMenu());
   sound.setSuspended(true);
   hud.forceRefreshStatus();
-  hud.sync(engine.getState());
+  hud.sync(menuState);
 }
 
 function togglePause() {
-  const st = engine.getState();
-  if (st.status === 'playing') {
+  const status = getStatusFast();
+  if (status === 'playing') {
     engine.setPaused(true);
     input.clearAll();
     sound.setSuspended(true);
-    const pausedState = engine.getState();
+    const pausedState = getFrameState();
     hud.recordLiveProgress(pausedState, { immediate: true });
     hud.sync(pausedState);
-  } else if (st.status === 'paused') {
+  } else if (status === 'paused') {
     engine.setPaused(false);
     sound.setSuspended(false);
-    hud.sync(engine.getState());
+    hud.sync(getFrameState());
   }
 }
 
@@ -143,7 +195,7 @@ const hud = createHudController({
     sound.playEvent({ type: 'ui_click' });
     engine.setPaused(false);
     sound.setSuspended(false);
-    hud.sync(engine.getState());
+    hud.sync(getFrameState());
   },
   onRestart() {
     sound.unlock();
@@ -189,8 +241,8 @@ const input = createInputController({
     sound.unlock();
   },
   onTogglePause() {
-    const st = engine.getState();
-    if (st.status === 'playing' || st.status === 'paused') {
+    const status = getStatusFast();
+    if (status === 'playing' || status === 'paused') {
       togglePause();
     }
   },
@@ -211,8 +263,7 @@ const input = createInputController({
 
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Enter' && !e.repeat) {
-    const st = engine.getState();
-    if (st.status === 'menu') {
+    if (getStatusFast() === 'menu') {
       sound.unlock();
       sound.setSuspended(false);
       const chosenStageId = hud.getSelectedStageId() || currentStageId;
@@ -221,48 +272,54 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Restore saved settings & current stage selection
 const initialSave = hud.getSave();
 currentStageId = hud.getSelectedStageId() || initialSave.currentStageId || STAGES[0].id;
 sound.setMuted(initialSave.muted);
 input.setAutoGas(initialSave.autoGas);
 
-// Install Game-Anything window.__GA__ verification contract
 installGaBridge(engine, {
-  onReset(seed) {
+  onReset(seed, nextState) {
     currentSeed = seed;
     effectsRenderer.reset();
     input.clearAll();
     hud.forceRefreshStatus();
-    hud.sync(engine.getState());
+    const st = nextState ? captureState(nextState) : getFrameState();
+    hud.sync(st);
     syncWatermarkPosition();
   },
-  onStepEvents(events) {
+  onStepEvents(events, nextState) {
     const lang = hud.getLang();
     for (const evt of events) {
       effectsRenderer.emitEvent(evt, lang);
     }
-    hud.sync(engine.getState());
+    const st = nextState ? captureState(nextState) : getFrameState();
+    hud.sync(st);
+  },
+  onRestore(restoredState) {
+    effectsRenderer.reset();
+    input.clearAll();
+    hud.forceRefreshStatus();
+    const st = restoredState ? captureState(restoredState) : getFrameState();
+    hud.sync(st);
+    syncWatermarkPosition();
   },
 });
 
-// Android WebView lifecycle & Back button hooks
 window.__CARAMBU_LIFECYCLE__ = (phase) => {
   if (phase === 'pause') {
     sound.setSuspended(true);
-    const st = engine.getState();
-    if (st.status === 'playing') {
+    const status = getStatusFast();
+    if (status === 'playing') {
       engine.setPaused(true);
       input.clearAll();
-      const pausedState = engine.getState();
+      const pausedState = getFrameState();
       hud.recordLiveProgress(pausedState, { immediate: true });
       hud.sync(pausedState);
-    } else if (st.status === 'paused') {
-      hud.recordLiveProgress(st, { immediate: true });
+    } else if (status === 'paused') {
+      hud.recordLiveProgress(getFrameState(), { immediate: true });
     }
   } else if (phase === 'resume') {
-    const st = engine.getState();
-    if (st.status === 'playing') {
+    if (getStatusFast() === 'playing') {
       sound.setSuspended(false);
     }
     resizeCanvas();
@@ -270,16 +327,16 @@ window.__CARAMBU_LIFECYCLE__ = (phase) => {
 };
 
 window.__CARAMBU_BACK__ = () => {
-  const st = engine.getState();
-  if (st.status === 'playing') {
+  const status = getStatusFast();
+  if (status === 'playing') {
     togglePause();
     return 'handled';
   }
-  if (st.status === 'paused') {
+  if (status === 'paused') {
     togglePause();
     return 'handled';
   }
-  if (st.status === 'won' || st.status === 'lost') {
+  if (status === 'won' || status === 'lost') {
     openMenu();
     return 'handled';
   }
@@ -294,112 +351,119 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-hud.attachLifecycleFlush(() => engine.getState());
+hud.attachLifecycleFlush(() => getFrameState());
 
-// Render one complete frame
+function buildMenuRenderState(state) {
+  Object.assign(menuRenderState, state);
+  menuCamera.y = menuScrollOffset;
+  menuCamera.shakeX = 0;
+  menuCamera.shakeY = 0;
+  Object.assign(menuAmbulance, state.ambulance);
+  menuAmbulance.x = -45;
+  menuAmbulance.y = menuScrollOffset;
+  menuAmbulance.sirenOn = true;
+  menuAmbulance.boostActive = false;
+  menuRenderState.camera = menuCamera;
+  menuRenderState.ambulance = menuAmbulance;
+  menuRenderState.elapsed = menuScrollOffset / 120;
+  return menuRenderState;
+}
+
 function renderFrame(state) {
   const lang = hud.getLang();
   ctx.save();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // If on menu, animate a living Dhaka N3 background backdrop!
-  let renderState = state;
-  if (state.status === 'menu') {
-    renderState = {
-      ...state,
-      camera: { y: menuScrollOffset, shakeX: 0, shakeY: 0 },
-      ambulance: {
-        ...state.ambulance,
-        x: -45,
-        y: menuScrollOffset,
-        sirenOn: true,
-        boostActive: false,
-      },
-      elapsed: menuScrollOffset / 120,
-    };
-  }
-
+  const renderState = state.status === 'menu' ? buildMenuRenderState(state) : state;
+  const weather = renderState.stage?.weather;
+  const elapsed = renderState.elapsed || 0;
   const cam = worldRenderer.computeCamera(renderState, viewWidth, viewHeight);
 
-  // Clear background
   ctx.fillStyle = '#5A5D66';
   ctx.fillRect(0, 0, viewWidth, viewHeight);
 
-  // Transform into world space (world +Y goes UP on screen, so we draw using -worldY!)
   ctx.save();
   ctx.translate(cam.screenCenterX - cam.camX * cam.scale, cam.anchorScreenY + cam.camY * cam.scale);
   ctx.scale(cam.scale, cam.scale);
 
-  // 1. Road, river bridge, sidewalks, lane markings, curbs, puddles
   worldRenderer.drawRoadSurface(ctx, renderState, cam);
-
-  // 2. Dhaka rooftops, trees, awnings, stalls + Hospital Compound
   worldRenderer.drawCityscape(ctx, renderState, cam, lang);
   worldRenderer.drawHospitalCompound(ctx, renderState, cam, lang);
-
-  // 3. Skid marks & world ground decals
   effectsRenderer.drawWorldEffects(ctx);
+  vehicleRenderer.drawPickups(ctx, renderState.pickups, cam, elapsed);
+  vehicleRenderer.drawSirenPulse(ctx, renderState.ambulance, elapsed);
 
-  // 4. Pickups
-  vehicleRenderer.drawPickups(ctx, renderState.pickups, cam, renderState.elapsed || 0);
-
-  // 5. Siren pulse waves under vehicles
-  vehicleRenderer.drawSirenPulse(ctx, renderState.ambulance, renderState.elapsed || 0);
-
-  // 6. Traffic vehicles
   if (renderState.vehicles) {
-    for (const v of renderState.vehicles) {
+    for (let i = 0; i < renderState.vehicles.length; i += 1) {
+      const v = renderState.vehicles[i];
       if (v.y < cam.visibleMinY || v.y > cam.visibleMaxY) continue;
-      vehicleRenderer.drawTrafficVehicle(ctx, v, renderState.elapsed || 0);
+      vehicleRenderer.drawTrafficVehicle(ctx, v, elapsed, weather);
     }
   }
 
-  // 7. Player Ambulance 999
-  vehicleRenderer.drawAmbulance(ctx, renderState.ambulance, renderState.elapsed || 0, renderState.stage?.weather);
-
-  // 8. Festive bunting & N3 overhead highway gantries on top of traffic
+  vehicleRenderer.drawAmbulance(ctx, renderState.ambulance, elapsed, weather, renderState.input);
   worldRenderer.drawOverheadElements(ctx, renderState, cam, lang);
 
   ctx.restore();
 
-  // 9. Screen-space atmospheric rain, boost vignette, approaching hospital guide
   effectsRenderer.drawScreenOverlay(ctx, renderState, viewWidth, viewHeight, lang);
 
   ctx.restore();
 }
 
 function tickFrame(now) {
-  const rawDt = Math.min(0.05, Math.max(0, (now - lastTimestamp) / 1000));
+  const rawFrameDt = Math.max(0, (now - lastTimestamp) / 1000);
+  const rawDt = Math.min(0.05, rawFrameDt);
   lastTimestamp = now;
 
-  const stateBefore = engine.getState();
-  if (stateBefore.status === 'menu') {
+  if (fpsGovernor) {
+    fpsGovernor.sample(rawFrameDt);
+  }
+
+  const statusBefore = getStatusFast();
+  let steps = 0;
+  frameEvents.length = 0;
+
+  if (statusBefore === 'menu') {
     menuScrollOffset += rawDt * 120;
-  } else if (stateBefore.status === 'playing') {
+  } else if (statusBefore === 'playing') {
     engine.setInput(input.sample());
     accumulator += rawDt;
-    const lang = hud.getLang();
-    let steps = 0;
     while (accumulator >= FIXED_DT && steps < 4) {
       const events = engine.step(FIXED_DT);
-      const stepState = engine.getState();
-      effectsRenderer.update(FIXED_DT, stepState);
-      for (const evt of events) {
-        effectsRenderer.emitEvent(evt, lang);
-        sound.playEvent(evt);
-        if (evt.type === 'zone_advance') {
-          hud.recordZoneAdvance(stepState, evt.toZoneId);
-        }
+      for (let i = 0; i < events.length; i += 1) {
+        frameEvents.push(events[i]);
       }
       accumulator -= FIXED_DT;
-      steps++;
+      steps += 1;
+      if (getStatusFast() !== 'playing') {
+        accumulator = 0;
+        break;
+      }
     }
   } else {
     accumulator = 0;
-    effectsRenderer.update(rawDt, stateBefore);
   }
 
-  const state = engine.getState();
+  const state = getFrameState();
+
+  if (statusBefore === 'playing') {
+    if (steps > 0) {
+      const lang = hud.getLang();
+      effectsRenderer.update(FIXED_DT * steps, state);
+      for (let i = 0; i < frameEvents.length; i += 1) {
+        const evt = frameEvents[i];
+        effectsRenderer.emitEvent(evt, lang);
+        sound.playEvent(evt);
+        if (evt.type === 'zone_advance') {
+          hud.recordZoneAdvance(state, evt.toZoneId);
+        }
+      }
+    }
+  } else if (statusBefore !== 'menu') {
+    effectsRenderer.update(rawDt, state);
+  }
+
   if (state.status === 'playing') {
     const roundedScore = Math.round(state.score || 0);
     if (roundedScore > lastPersistedScore) {
@@ -421,23 +485,20 @@ function tickFrame(now) {
   requestAnimationFrame(tickFrame);
 }
 
-// Optional direct stage start via URL query (?stage=banani)
 if (autostartStage) {
   startStage(autostartStage, initialSeed);
 } else {
-  hud.sync(engine.getState());
+  hud.sync(getFrameState());
 }
 
-// Paint opening frame immediately and advertise readiness to GAMEany harness
-renderFrame(engine.getState());
+renderFrame(getFrameState());
 window.__GA_READY__ = true;
 requestAnimationFrame(tickFrame);
 
-// Async IndexedDB hydration (recovers richer/fresher progress if localStorage was cleared)
 hud.hydrate((recovered) => {
   sound.setMuted(recovered.muted);
   input.setAutoGas(recovered.autoGas);
-  if (engine.getState().status === 'menu') {
+  if (getStatusFast() === 'menu') {
     currentStageId = hud.getSelectedStageId() || recovered.currentStageId || STAGES[0].id;
   }
 });

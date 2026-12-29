@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "Dhaka Rain Rider: Monsoon Street",
+  "short_name": "Dhaka Rain Rider",
+  "description": "Ride a weathered Dhaka commuter motorcycle through rain-drenched Bangladeshi night streets with glowing Bengali shop signboards, rickshaws, green CNGs, and local buses.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#080c18",
+  "theme_color": "#f59e0b",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

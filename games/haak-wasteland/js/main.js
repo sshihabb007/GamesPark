@@ -89,7 +89,7 @@ const storage = createGameStorage({
 // DOM Elements
 // ==========================================================================
 const canvas = document.getElementById('game-canvas');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', { alpha: false });
 
 const hudHpCells = Array.from(document.querySelectorAll('#hud-hp-cells .hp-cell'));
 const hudEnergyFill = document.getElementById('hud-energy-fill');
@@ -220,7 +220,7 @@ function resizeCanvas() {
       })();
   viewW = Math.max(320, Math.round(size.width || window.innerWidth));
   viewH = Math.max(240, Math.round(size.height || window.innerHeight));
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(viewW * dpr);
   canvas.height = Math.round(viewH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -878,6 +878,20 @@ window.addEventListener('resize', resizeCanvas);
 window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 60));
 if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === 'function') {
   window.GamesParkLandscape.onChange(resizeCanvas);
+}
+let graphicsBound = false;
+function bindGraphicsQuality(reflow) {
+  if (graphicsBound) return;
+  if (window.GamesParkGraphics && typeof window.GamesParkGraphics.onChange === 'function') {
+    graphicsBound = true;
+    window.GamesParkGraphics.onChange(() => resizeCanvas());
+    if (reflow) resizeCanvas();
+  }
+}
+bindGraphicsQuality(false);
+if (!graphicsBound) {
+  window.addEventListener('DOMContentLoaded', () => bindGraphicsQuality(true), { once: true });
+  window.addEventListener('load', () => bindGraphicsQuality(true), { once: true });
 }
 resizeCanvas();
 syncOverlays();

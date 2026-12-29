@@ -51,7 +51,9 @@
         : { width: stageEl.clientWidth || global.innerWidth || 960, height: stageEl.clientHeight || global.innerHeight || 540 };
       this.cssW = Math.max(320, Math.round(size.width || global.innerWidth || 960));
       this.cssH = Math.max(240, Math.round(size.height || global.innerHeight || 540));
-      this.dpr = Math.min(global.devicePixelRatio || 1, 2);
+      this.dpr = (global.GamesParkGraphics && typeof global.GamesParkGraphics.getDpr === 'function')
+        ? global.GamesParkGraphics.getDpr(2)
+        : Math.min(global.devicePixelRatio || 1, 2);
 
       this.canvas.width = Math.round(this.cssW * this.dpr);
       this.canvas.height = Math.round(this.cssH * this.dpr);
@@ -76,6 +78,23 @@
       if (this.engine) {
         this.engine.setViewportSize(this.viewW, this.viewH);
       }
+    }
+
+    drawGlow(ctx, x, y, radius, color, alpha) {
+      if (global.GamesParkGraphics && typeof global.GamesParkGraphics.drawGlow === 'function') {
+        global.GamesParkGraphics.drawGlow(ctx, x, y, radius, color, alpha);
+        return;
+      }
+      const prevAlpha = ctx.globalAlpha;
+      const prevComp = ctx.globalCompositeOperation;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.max(0, Math.min(1, (alpha === undefined ? 0.45 : alpha) * 0.45));
+      ctx.fillStyle = color || '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(4, radius * 0.65), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = prevComp;
+      ctx.globalAlpha = prevAlpha;
     }
 
     render() {
@@ -460,20 +479,21 @@
         ctx.fillRect(sx + 72, 336, 80, 12);
         ctx.fillRect(sx + 66, 368, 86, 12);
 
-        // Dripping Hot-Pink & Violet Cyber Graffiti ("BEWARE", Neon Lips, Tags)
         ctx.save();
         ctx.font = '900 22px Impact, "Arial Black", sans-serif';
+        this.drawGlow(ctx, sx + 42, 292, 34, '#ff2a9d', 0.28);
+        this.drawGlow(ctx, sx + 178, 318, 34, '#ff2a9d', 0.28);
+        ctx.strokeStyle = 'rgba(255, 42, 157, 0.34)';
+        ctx.lineWidth = 5;
+        ctx.strokeText('NEON', sx + 12, 300);
+        ctx.strokeText('PUNK', sx + 148, 326);
         ctx.fillStyle = '#ff2a9d';
-        ctx.shadowColor = '#ff2a9d';
-        ctx.shadowBlur = 8;
         ctx.fillText('NEON', sx + 12, 300);
         ctx.fillText('PUNK', sx + 148, 326);
-        // Graffiti drips
         ctx.fillRect(sx + 24, 300, 3, 22);
         ctx.fillRect(sx + 52, 300, 3, 14);
         ctx.fillRect(sx + 162, 326, 4, 28);
         ctx.fillRect(sx + 194, 326, 3, 18);
-        // Violet spray tag left of stall
         ctx.strokeStyle = '#b44dff';
         ctx.lineWidth = 3.5;
         ctx.beginPath();
@@ -548,16 +568,20 @@
         const s = signs[i];
         if (s.x + s.w < camX - 80 || s.x > camX + this.viewW + 80) continue;
         const flick = Math.sin(t * 18 + i * 3.1) > -0.88 ? 1 : 0.45;
+        const cx = s.x + s.w * 0.5;
+        const cy = s.y + s.h * 0.5;
         ctx.save();
         ctx.globalAlpha = flick;
-        // Backing dark metal frame
+        this.drawGlow(ctx, cx, cy, Math.max(s.w, s.h) * 0.62, s.color, 0.34 * flick);
         ctx.fillStyle = 'rgba(9, 12, 22, 0.88)';
         ctx.fillRect(s.x, s.y, s.w, s.h);
 
-        // Glowing Neon Tube Frame
-        ctx.shadowColor = s.color;
-        ctx.shadowBlur = 16;
         ctx.strokeStyle = s.color;
+        ctx.globalAlpha = 0.28 * flick;
+        ctx.lineWidth = 10;
+        ctx.strokeRect(s.x + 3, s.y + 3, s.w - 6, s.h - 6);
+
+        ctx.globalAlpha = flick;
         ctx.lineWidth = 4;
         ctx.strokeRect(s.x + 3, s.y + 3, s.w - 6, s.h - 6);
 
@@ -565,15 +589,18 @@
         ctx.lineWidth = 1.2;
         ctx.strokeRect(s.x + 5, s.y + 5, s.w - 10, s.h - 10);
 
-        // Neon Typography ("ROCK", "CYBER", "BOUNTY")
         ctx.font = '900 32px Impact, "Arial Black", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.lineWidth = 4;
         ctx.strokeStyle = s.color;
-        ctx.strokeText(s.text, s.x + s.w * 0.5, s.y + s.h * 0.53);
+        ctx.globalAlpha = 0.32 * flick;
+        ctx.lineWidth = 8;
+        ctx.strokeText(s.text, cx, s.y + s.h * 0.53);
+        ctx.globalAlpha = flick;
+        ctx.lineWidth = 4;
+        ctx.strokeText(s.text, cx, s.y + s.h * 0.53);
         ctx.fillStyle = '#fff5f8';
-        ctx.fillText(s.text, s.x + s.w * 0.5, s.y + s.h * 0.53);
+        ctx.fillText(s.text, cx, s.y + s.h * 0.53);
         ctx.restore();
       }
     }
@@ -664,12 +691,15 @@
       const pulse = 0.65 + 0.35 * Math.sin(t * 8);
 
       ctx.save();
+      this.drawGlow(ctx, ex + 8, GROUND_Y - 48, open ? 56 : 30, color, open ? 0.36 * pulse : 0.18);
       ctx.fillStyle = '#111827';
       ctx.fillRect(ex - 26, GROUND_Y - 96, 68, 96);
       ctx.strokeStyle = color;
+      ctx.globalAlpha = open ? 0.32 * pulse : 0.2;
+      ctx.lineWidth = open ? 8 : 5;
+      ctx.strokeRect(ex - 24, GROUND_Y - 94, 64, 92);
+      ctx.globalAlpha = 1;
       ctx.lineWidth = 3;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = open ? 16 : 6;
       ctx.strokeRect(ex - 24, GROUND_Y - 94, 64, 92);
 
       if (open) {
@@ -738,11 +768,12 @@
           ctx.stroke();
         }
 
-        // Active tactical cover glow highlight when hunter crouches behind it!
         if (eng.player.inCover && eng.player.coverCrateId === c.id) {
+          this.drawGlow(ctx, c.x + c.w * 0.5, c.y + c.h * 0.5, Math.max(c.w, c.h) * 0.65, '#00f0ff', 0.22);
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.32)';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(c.x - 2, c.y - 2, c.w + 4, c.h + 4);
           ctx.strokeStyle = '#00f0ff';
-          ctx.shadowColor = '#00f0ff';
-          ctx.shadowBlur = 10;
           ctx.lineWidth = 2;
           ctx.strokeRect(c.x - 2, c.y - 2, c.w + 4, c.h + 4);
         }
@@ -800,15 +831,13 @@
         ctx.fill();
         ctx.globalAlpha = 1;
 
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 10;
+        this.drawGlow(ctx, pk.x + pk.w * 0.5, bobY + pk.h * 0.5, 24, color, 0.38);
         ctx.fillStyle = '#0d1626';
         ctx.fillRect(pk.x, bobY, pk.w, pk.h);
         ctx.strokeStyle = color;
         ctx.lineWidth = 2;
         ctx.strokeRect(pk.x, bobY, pk.w, pk.h);
 
-        // Simple icon glyph inside crate
         ctx.fillStyle = color;
         if (pk.kind === 'medkit') {
           ctx.fillRect(pk.x + 11, bobY + 4, 4, 12);
@@ -818,7 +847,6 @@
           ctx.fillRect(pk.x + 7, bobY + 12, 4, 5);
         }
 
-        ctx.shadowBlur = 0;
         ctx.font = '800 9px Consolas, monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffffff';
@@ -895,12 +923,9 @@
       ctx.fillStyle = '#ff6b2b';
       ctx.fillRect(-10, headY - 4, 6, 6);
       ctx.fillRect(-4, headY - 5, 7, 5);
-      // Glowing Electric Cyan Visor
+      this.drawGlow(ctx, 5, headY + 7, 13, '#00f0ff', 0.42);
       ctx.fillStyle = '#00f0ff';
-      ctx.shadowColor = '#00f0ff';
-      ctx.shadowBlur = 8;
       ctx.fillRect(1, headY + 5, 8, 4);
-      ctx.shadowBlur = 0;
 
       // Weapon in Hand (aligned precisely with laser sight beam)
       const gunY = p.crouching && !peeking ? torsoY + 2 : bodyTop + 13;
@@ -925,13 +950,11 @@
         ctx.fillRect(10 - recoil, gunY + 1, 8, 2);
       }
 
-      // Dynamic Muzzle Flash Bloom!
       if (p.muzzleTimer > 0) {
         const w = global.HuntdownEngine.WEAPONS[wId] || global.HuntdownEngine.WEAPONS.blaster;
         const mx = 22 - recoil;
         const my = gunY + 2;
-        ctx.shadowColor = w.color;
-        ctx.shadowBlur = 16;
+        this.drawGlow(ctx, mx + w.muzzleSize * 0.35, my, Math.max(18, w.muzzleSize * 1.15), w.color, 0.62);
         ctx.fillStyle = w.color;
         ctx.beginPath();
         ctx.moveTo(mx, my - w.muzzleSize * 0.45);
@@ -943,19 +966,16 @@
         ctx.beginPath();
         ctx.arc(mx + 4, my, w.muzzleSize * 0.22, 0, Math.PI * 2);
         ctx.fill();
-        ctx.shadowBlur = 0;
       }
 
       ctx.restore();
 
-      // Floating "IN COVER" Cyan Tactical Bracket above Hunter
       if (p.inCover) {
         ctx.save();
+        this.drawGlow(ctx, p.x + p.w * 0.5, p.y - 11, 18, '#00f0ff', 0.25);
         ctx.font = '900 9px Consolas, monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#00f0ff';
-        ctx.shadowColor = '#00f0ff';
-        ctx.shadowBlur = 6;
         ctx.fillText('[COVER]', p.x + p.w * 0.5, p.y - 8);
         ctx.restore();
       }
@@ -985,10 +1005,8 @@
       ctx.lineTo(ls.x2, ls.y2);
       ctx.stroke();
 
-      // Laser lock dot on target!
       if (ls.hitTarget) {
-        ctx.shadowColor = ls.color;
-        ctx.shadowBlur = 12;
+        this.drawGlow(ctx, ls.x2, ls.y2, 16, ls.color, 0.65);
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         ctx.arc(ls.x2, ls.y2, 3.6, 0, Math.PI * 2);
@@ -1031,10 +1049,8 @@
         ctx.fillStyle = '#0e111a';
         ctx.fillRect(1, e.y + 8, 6, 3); // cyber shades
 
-        // Iconic Glowing Mohawk Spikes
+        this.drawGlow(ctx, 0, e.y - 1, 15, e.mohawk, 0.32);
         ctx.fillStyle = flash ? '#ffffff' : e.mohawk;
-        ctx.shadowColor = e.mohawk;
-        ctx.shadowBlur = 7;
         ctx.beginPath();
         ctx.moveTo(-8, e.y + 6);
         ctx.lineTo(-10, e.y - 7);
@@ -1045,34 +1061,30 @@
         ctx.lineTo(7, e.y + 6);
         ctx.closePath();
         ctx.fill();
-        ctx.shadowBlur = 0;
 
-        // Punk Weapon
         ctx.fillStyle = '#263042';
         ctx.fillRect(5, e.y + 20, e.type === 'sniper' ? 20 : 14, 5);
 
         if (e.muzzleTimer > 0) {
+          this.drawGlow(ctx, 20, e.y + 22, 16, '#ffaa22', 0.55);
           ctx.fillStyle = '#ffaa22';
-          ctx.shadowColor = '#ffaa22';
-          ctx.shadowBlur = 10;
           ctx.beginPath();
           ctx.arc(20, e.y + 22, 6, 0, Math.PI * 2);
           ctx.fill();
-          ctx.shadowBlur = 0;
         }
 
-        // Ballistic Riot Shield for Shield Riot-Punks!
         if (e.hasShield && !e.shieldBroken) {
+          this.drawGlow(ctx, 15, e.y + e.h * 0.5, 24, '#00f0ff', 0.24);
           ctx.fillStyle = 'rgba(18, 34, 54, 0.92)';
           ctx.fillRect(10, e.y + 6, 10, e.h - 10);
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.28)';
+          ctx.lineWidth = 5;
+          ctx.strokeRect(10, e.y + 6, 10, e.h - 10);
           ctx.strokeStyle = '#00f0ff';
-          ctx.shadowColor = '#00f0ff';
-          ctx.shadowBlur = 8;
           ctx.lineWidth = 2;
           ctx.strokeRect(10, e.y + 6, 10, e.h - 10);
           ctx.fillStyle = '#7ef9ff';
           ctx.fillRect(12, e.y + 13, 6, 7);
-          ctx.shadowBlur = 0;
         }
 
         ctx.restore();
@@ -1099,15 +1111,20 @@
       const flash = b.hitFlash > 0;
       const overdrive = b.phase === 2;
 
-      // Laser-Telegraphed Targeting Beam before Burst Fire!
       if (b.state === 'telegraph') {
         ctx.save();
         const blink = 0.5 + 0.5 * Math.sin(t * 42);
         const endX = cx + Math.cos(b.aimAngle) * 760;
         const endY = cy + Math.sin(b.aimAngle) * 760;
+        this.drawGlow(ctx, cx, cy, 24, '#ff2a55', 0.45 * blink);
         ctx.strokeStyle = '#ff2a55';
-        ctx.shadowColor = '#ff2a55';
-        ctx.shadowBlur = 14;
+        ctx.globalAlpha = 0.16 + 0.18 * blink;
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+
         ctx.globalAlpha = 0.4 + 0.5 * blink;
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -1128,11 +1145,10 @@
       ctx.translate(cx, 0);
       ctx.scale(b.facing, 1);
 
-      // Jump thruster flames
       if (b.state === 'jump_rise' || b.state === 'intro_drop') {
+        this.drawGlow(ctx, -14, b.y + b.h + 6, 22, '#00f0ff', 0.46);
+        this.drawGlow(ctx, 14, b.y + b.h + 6, 22, '#00f0ff', 0.46);
         ctx.fillStyle = '#00f0ff';
-        ctx.shadowColor = '#00f0ff';
-        ctx.shadowBlur = 14;
         ctx.beginPath();
         ctx.moveTo(-22, b.y + b.h - 8);
         ctx.lineTo(-14, b.y + b.h + 24 + Math.random() * 14);
@@ -1141,7 +1157,6 @@
         ctx.lineTo(14, b.y + b.h + 24 + Math.random() * 14);
         ctx.lineTo(22, b.y + b.h - 8);
         ctx.fill();
-        ctx.shadowBlur = 0;
       }
 
       // Armored Mech Hydraulic Legs
@@ -1168,11 +1183,9 @@
       ctx.fillRect(-36, b.y + 15, 12, 4);
       ctx.fillRect(24, b.y + 15, 12, 4);
 
-      // Glowing Chest Reactor Core
       const coreColor = overdrive ? '#ff2a85' : '#00f0ff';
+      this.drawGlow(ctx, 0, b.y + 42, 28, coreColor, 0.55);
       ctx.fillStyle = coreColor;
-      ctx.shadowColor = coreColor;
-      ctx.shadowBlur = 14;
       ctx.beginPath();
       ctx.arc(0, b.y + 42, 10 + Math.sin(t * 12) * 1.5, 0, Math.PI * 2);
       ctx.fill();
@@ -1180,18 +1193,13 @@
       ctx.beginPath();
       ctx.arc(0, b.y + 42, 4.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowBlur = 0;
 
-      // Armored Mech Helmet & Blazing Red Cyclops Visor
       ctx.fillStyle = flash ? '#ffffff' : '#182233';
       ctx.fillRect(-18, b.y, 36, 20);
+      this.drawGlow(ctx, 2, b.y + 10, 20, '#ff1e4d', 0.52);
       ctx.fillStyle = overdrive ? '#ff69b4' : '#ff1e4d';
-      ctx.shadowColor = '#ff1e4d';
-      ctx.shadowBlur = 12;
       ctx.fillRect(-10, b.y + 7, 24, 6);
-      ctx.shadowBlur = 0;
 
-      // Twin Rotary Wrist Cannon
       ctx.fillStyle = '#121926';
       ctx.fillRect(20, b.y + 32, 30, 14);
       ctx.fillStyle = '#607799';
@@ -1199,9 +1207,8 @@
       ctx.fillRect(26, b.y + 40, 24, 3);
 
       if (b.muzzleTimer > 0) {
+        this.drawGlow(ctx, 54, b.y + 39, 32, '#ff2a55', 0.65);
         ctx.fillStyle = '#ff2a55';
-        ctx.shadowColor = '#ff2a55';
-        ctx.shadowBlur = 18;
         ctx.beginPath();
         ctx.arc(54, b.y + 39, 12, 0, Math.PI * 2);
         ctx.fill();
@@ -1222,11 +1229,18 @@
         const tailY = b.y - Math.sin(ang) * b.len;
 
         ctx.save();
-        ctx.shadowColor = b.color;
-        ctx.shadowBlur = 10;
+        this.drawGlow(ctx, b.x, b.y, b.weaponId === 'plasma' ? 18 : 13, b.color, 0.44);
         ctx.strokeStyle = b.color;
-        ctx.lineWidth = b.weaponId === 'plasma' ? 5 : 4;
         ctx.lineCap = 'round';
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = b.weaponId === 'plasma' ? 10 : 8;
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = b.weaponId === 'plasma' ? 5 : 4;
         ctx.beginPath();
         ctx.moveTo(tailX, tailY);
         ctx.lineTo(b.x, b.y);
@@ -1248,12 +1262,9 @@
         ctx.save();
         ctx.translate(a.x, a.y);
         ctx.rotate(a.angle);
-        ctx.shadowColor = '#00f0ff';
-        ctx.shadowBlur = 12;
-        // Handle
+        this.drawGlow(ctx, 4, -2, 22, '#00f0ff', 0.46);
         ctx.fillStyle = '#8ab4c8';
         ctx.fillRect(-3, -14, 5, 28);
-        // Neon Cyber-Axe Blade
         ctx.fillStyle = '#00f0ff';
         ctx.beginPath();
         ctx.moveTo(2, -13);
@@ -1272,8 +1283,7 @@
       for (let i = 0; i < eng.shockwaves.length; i++) {
         const s = eng.shockwaves[i];
         ctx.save();
-        ctx.shadowColor = s.color;
-        ctx.shadowBlur = 14;
+        this.drawGlow(ctx, s.x, s.y + s.h * 0.6, Math.max(s.w, s.h) * 0.85, s.color, 0.48);
         ctx.fillStyle = s.color;
         ctx.beginPath();
         ctx.moveTo(s.x - s.w * 0.5, s.y + s.h);
@@ -1351,39 +1361,46 @@
     }
 
     drawRain(ctx, eng, theme) {
+      const rainMult = (global.GamesParkGraphics && typeof global.GamesParkGraphics.getProfile === 'function')
+        ? global.GamesParkGraphics.getProfile().rainMultiplier
+        : 1;
+      const baseDensity = theme === 'subway' ? 40 : eng.rain.length;
+      const density = Math.max(1, Math.min(eng.rain.length, Math.round(baseDensity * rainMult)));
+      const wrapW = this.viewW + 60;
+      const wrapH = this.viewH + 40;
       ctx.save();
       ctx.lineWidth = theme === 'subway' ? 1 : 1.35;
-      const density = theme === 'subway' ? 40 : eng.rain.length;
+      ctx.strokeStyle = theme === 'subway' ? 'rgba(130, 245, 255, 0.18)' : 'rgba(135, 232, 255, 0.36)';
+      ctx.beginPath();
       for (let i = 0; i < density; i++) {
         const d = eng.rain[i];
-        const rx = d.x % (this.viewW + 60);
-        const ry = d.y % (this.viewH + 40);
-        ctx.strokeStyle = d.tint;
-        ctx.globalAlpha = theme === 'subway' ? d.alpha * 0.35 : d.alpha;
-        ctx.beginPath();
+        const rx = d.x % wrapW;
+        const ry = d.y % wrapH;
         ctx.moveTo(rx, ry);
         ctx.lineTo(rx - d.len * 0.25, ry + d.len);
-        ctx.stroke();
       }
+      ctx.stroke();
       ctx.restore();
     }
 
     drawPostAtmosphere(ctx, eng) {
-      // Subtle cyber scanline texture & edge vignette
-      const vig = ctx.createRadialGradient(
-        this.viewW * 0.5,
-        this.viewH * 0.5,
-        this.viewH * 0.35,
-        this.viewW * 0.5,
-        this.viewH * 0.5,
-        Math.max(this.viewW, this.viewH) * 0.72
-      );
-      vig.addColorStop(0, 'rgba(0,0,0,0)');
-      vig.addColorStop(1, 'rgba(3, 5, 14, 0.44)');
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, this.viewW, this.viewH);
+      if (global.GamesParkGraphics && typeof global.GamesParkGraphics.drawCinematicGrade === 'function') {
+        global.GamesParkGraphics.drawCinematicGrade(ctx, this.viewW, this.viewH, 'neon-night');
+      } else {
+        const vig = ctx.createRadialGradient(
+          this.viewW * 0.5,
+          this.viewH * 0.5,
+          this.viewH * 0.35,
+          this.viewW * 0.5,
+          this.viewH * 0.5,
+          Math.max(this.viewW, this.viewH) * 0.72
+        );
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(3, 5, 14, 0.44)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, this.viewW, this.viewH);
+      }
 
-      // Combat damage / explosion flash overlay
       if (eng.flashAlpha > 0.01) {
         ctx.fillStyle = eng.flashColor;
         ctx.globalAlpha = eng.flashAlpha;

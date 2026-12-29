@@ -1,5 +1,35 @@
-import { ROAD, PALETTE, WORLD_METERS_PER_UNIT } from '../config/constants.js';
+import { ROAD, PALETTE } from '../config/constants.js';
 import { SHOP_SIGNS } from '../config/i18n.js';
+import {
+  getQualityProfile,
+  getAsphaltPattern,
+  drawWetPuddleReflection,
+  drawContactShadow,
+  drawGlow,
+} from '../../../../js/gfx-2d.js';
+
+const PUDDLE_NEON_COLORS = [
+  'rgba(255, 138, 60, 0.42)',
+  'rgba(56, 178, 255, 0.44)',
+  'rgba(235, 76, 130, 0.42)',
+  'rgba(62, 214, 140, 0.40)',
+  'rgba(255, 198, 72, 0.40)',
+  'rgba(46, 208, 224, 0.42)',
+];
+
+const shadeCache = new Map();
+const puddleLight0 = { ox: 0, oy: 0, w: 0, h: 0, color: '' };
+const puddleLight1 = { ox: 0, oy: 0, w: 0, h: 0, color: '' };
+const PUDDLE_LIGHTS_EMPTY = [];
+const PUDDLE_LIGHTS_ONE = [puddleLight0];
+const PUDDLE_LIGHTS_TWO = [puddleLight0, puddleLight1];
+
+function getPuddleSkyTint(weather) {
+  if (weather === 'rain') return 'rgba(58, 114, 174, 0.48)';
+  if (weather === 'overcast') return 'rgba(108, 138, 172, 0.42)';
+  if (weather === 'haze') return 'rgba(206, 172, 132, 0.36)';
+  return 'rgba(116, 172, 222, 0.38)';
+}
 
 function hashInt(n) {
   let x = (n | 0) ^ 0x9e3779b9;
@@ -21,6 +51,19 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
 
 export function createWorldRenderer() {
   let smoothCameraX = 0;
+  let cachedRiverCtx = null;
+  let cachedRiverGrad = null;
+
+  function getRiverGradient(ctx) {
+    if (cachedRiverCtx === ctx && cachedRiverGrad) return cachedRiverGrad;
+    const grad = ctx.createLinearGradient(-1400, 0, 1400, 0);
+    grad.addColorStop(0, '#2F6E89');
+    grad.addColorStop(0.5, '#3E84A1');
+    grad.addColorStop(1, '#2D6782');
+    cachedRiverCtx = ctx;
+    cachedRiverGrad = grad;
+    return grad;
+  }
 
   function computeCamera(state, width, height) {
     const minPlayWidth = ROAD.width + ROAD.sidewalkWidth * 2 + 12; // ~528 logical px
@@ -91,31 +134,25 @@ export function createWorldRenderer() {
     const topY = -endY;
     const h = endY - startY;
 
-    // Turag River water spanning full width behind road
-    const riverGrad = ctx.createLinearGradient(cam.visibleMinX, topY, cam.visibleMaxX, topY);
-    riverGrad.addColorStop(0, '#2F6E89');
-    riverGrad.addColorStop(0.5, '#3E84A1');
-    riverGrad.addColorStop(1, '#2D6782');
-    ctx.fillStyle = riverGrad;
+    ctx.fillStyle = getRiverGradient(ctx);
     ctx.fillRect(cam.visibleMinX, topY, cam.visibleMaxX - cam.visibleMinX, h);
 
-    // Subtle animated water ripples
     ctx.strokeStyle = 'rgba(205, 240, 255, 0.22)';
     ctx.lineWidth = 2;
     const stepY = 48;
     const firstRipple = Math.floor(startY / stepY) * stepY;
+    ctx.beginPath();
     for (let ry = firstRipple; ry <= endY; ry += stepY) {
       if (ry < cam.visibleMinY || ry > cam.visibleMaxY) continue;
-      for (let side of [-1, 1]) {
+      for (let s = 0; s < 2; s += 1) {
+        const side = s === 0 ? -1 : 1;
         const baseX = side * (ROAD.halfWidth + 130) + Math.sin(elapsed * 1.4 + ry * 0.03) * 18;
-        ctx.beginPath();
         ctx.moveTo(baseX - 38, -ry);
         ctx.quadraticCurveTo(baseX, -ry - 6, baseX + 38, -ry);
-        ctx.stroke();
       }
     }
+    ctx.stroke();
 
-    // Small Bangladeshi country boats (nouka) gliding slowly under Tongi Bridge
     for (let i = 0; i < 4; i++) {
       const by = startY + (i + 0.5) * (h / 4);
       if (by < cam.visibleMinY || by > cam.visibleMaxY) continue;
@@ -123,6 +160,7 @@ export function createWorldRenderer() {
       const bx = side * (ROAD.halfWidth + 140 + ((elapsed * 14 + i * 70) % 140));
       ctx.save();
       ctx.translate(bx, -by);
+      drawContactShadow(ctx, 2, 4, 27, 9, 0.30);
       ctx.fillStyle = '#5D4037';
       ctx.beginPath();
       ctx.ellipse(0, 0, 26, 8, 0, 0, Math.PI * 2);
@@ -132,13 +170,11 @@ export function createWorldRenderer() {
       ctx.restore();
     }
 
-    // Concrete bridge deck & steel guardrails on edges
     const deckLeft = -(ROAD.halfWidth + 24);
     const deckWidth = ROAD.width + 48;
     ctx.fillStyle = '#7E848E';
     ctx.fillRect(deckLeft, topY, deckWidth, h);
 
-    // Bridge concrete parapets
     ctx.fillStyle = '#B8BEC8';
     ctx.fillRect(deckLeft, topY, 12, h);
     ctx.fillRect(ROAD.halfWidth + 12, topY, 12, h);
@@ -146,35 +182,28 @@ export function createWorldRenderer() {
     ctx.lineWidth = 2;
     ctx.strokeRect(deckLeft, topY, 12, h);
     ctx.strokeRect(ROAD.halfWidth + 12, topY, 12, h);
-
-    // Expansion joint stripes at bridge start and end
-    ctx.fillStyle = '#3B404B';
-    ctx.fillRect(-ROAD.halfWidth, -startY - 4, ROAD.width, 8);
-    ctx.fillRect(-ROAD.halfWidth, -endY - 4, ROAD.width, 8);
   }
 
   function drawRoadSurface(ctx, state, cam) {
     const stage = state.stage;
     const hospital = state.hospital;
+    const weather = stage?.weather || 'clear';
+    const isMoodWeather = weather === 'rain' || weather === 'overcast' || weather === 'haze';
+    const isWetRoad = weather === 'rain' || weather === 'overcast';
+    const prof = getQualityProfile();
     const minY = Math.floor(cam.visibleMinY / 40) * 40;
     const maxY = Math.ceil(cam.visibleMaxY / 40) * 40;
     const totalH = maxY - minY;
     const topY = -maxY;
 
-    // 1. Base ground grass / urban fill outside sidewalks
     ctx.fillStyle = PALETTE.groundGreen || '#7EA468';
     ctx.fillRect(cam.visibleMinX, topY, cam.visibleMaxX - cam.visibleMinX, totalH);
 
-    // 2. River bridge backdrop (if Tongi stage)
-    drawRiverBridge(ctx, stage, cam, state.elapsed || 0);
-
-    // 3. Sidewalks (left and right), skipped over river bridge & hospital opening
     const swW = ROAD.sidewalkWidth;
     ctx.fillStyle = PALETTE.sidewalk || '#D8C7A8';
     ctx.fillRect(-(ROAD.halfWidth + swW), topY, swW, totalH);
     ctx.fillRect(ROAD.halfWidth, topY, swW, totalH);
 
-    // Sidewalk paver tile grid
     ctx.strokeStyle = PALETTE.sidewalkLine || '#C4B18F';
     ctx.lineWidth = 1;
     const tile = 26;
@@ -195,20 +224,49 @@ export function createWorldRenderer() {
     }
     ctx.stroke();
 
-    // Redraw river over sidewalks inside bridge span so water goes cleanly under deck
     if (stage?.theme?.hasRiverBridge) {
       drawRiverBridge(ctx, stage, cam, state.elapsed || 0);
     }
 
-    // 4. Asphalt Highway
     ctx.fillStyle = PALETTE.asphalt || '#5A5D66';
     ctx.fillRect(-ROAD.halfWidth, topY, ROAD.width, totalH);
 
-    // Subtle darker tire-wear strips in all 4 lanes
     ctx.fillStyle = PALETTE.asphaltWear || '#52555E';
-    for (const cx of ROAD.laneCenters) {
+    for (let i = 0; i < ROAD.laneCenters.length; i += 1) {
+      const cx = ROAD.laneCenters[i];
       ctx.fillRect(cx - 22, topY, 12, totalH);
       ctx.fillRect(cx + 10, topY, 12, totalH);
+    }
+
+    const asphaltPat = getAsphaltPattern(ctx, isWetRoad ? 'wet' : 'dry');
+    if (asphaltPat) {
+      const prevAlpha = ctx.globalAlpha;
+      ctx.globalAlpha = weather === 'rain' ? 0.34 : weather === 'overcast' ? 0.24 : weather === 'haze' ? 0.18 : 0.14;
+      ctx.fillStyle = asphaltPat;
+      ctx.fillRect(-ROAD.halfWidth, topY, ROAD.width, totalH);
+      ctx.globalAlpha = prevAlpha;
+    }
+
+    if (isWetRoad && prof.tier !== 'eco') {
+      ctx.fillStyle = weather === 'rain' ? 'rgba(148, 198, 248, 0.065)' : 'rgba(154, 192, 232, 0.038)';
+      for (let i = 0; i < ROAD.laneCenters.length; i += 1) {
+        const cx = ROAD.laneCenters[i];
+        ctx.fillRect(cx - 20, topY, 8, totalH);
+        ctx.fillRect(cx + 12, topY, 8, totalH);
+      }
+    }
+
+    if (stage?.theme?.hasRiverBridge) {
+      const len = stage.roadLengthUnits || 8000;
+      const startY = len * (stage.theme.bridgeStartRatio ?? 0.16);
+      const endY = len * (stage.theme.bridgeEndRatio ?? 0.42);
+      ctx.fillStyle = '#3B404B';
+      if (startY >= cam.visibleMinY && startY <= cam.visibleMaxY) {
+        ctx.fillRect(-ROAD.halfWidth, -startY - 4, ROAD.width, 8);
+      }
+      if (endY >= cam.visibleMinY && endY <= cam.visibleMaxY) {
+        ctx.fillRect(-ROAD.halfWidth, -endY - 4, ROAD.width, 8);
+      }
     }
 
     // 5. Curbs (iconic black & yellow stripes — open at hospital driveway!)
@@ -281,22 +339,83 @@ export function createWorldRenderer() {
       }
     }
 
-    // 10. Rain Puddles on Asphalt
     if (state.puddles) {
-      for (const p of state.puddles) {
+      const skyTint = getPuddleSkyTint(weather);
+      const amb = state.ambulance;
+      const vehicles = state.vehicles;
+      const elapsed = state.elapsed || 0;
+      const sirenBlink = Math.floor(elapsed * (amb?.boostActive ? 14 : 9)) % 2;
+
+      for (let i = 0; i < state.puddles.length; i += 1) {
+        const p = state.puddles[i];
         if (p.y < cam.visibleMinY || p.y > cam.visibleMaxY) continue;
-        ctx.save();
-        ctx.translate(p.x, -p.y);
-        ctx.fillStyle = 'rgba(110, 152, 194, 0.52)';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, p.rx, p.ry, 0.15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(198, 226, 250, 0.35)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.ellipse(-p.rx * 0.2, -p.ry * 0.15, p.rx * 0.55, p.ry * 0.45, 0.15, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
+
+        let lightList = PUDDLE_LIGHTS_EMPTY;
+        if (isMoodWeather && prof.planarMode !== 'specular') {
+          const sideSign = p.x >= 0 ? 1 : -1;
+          const colorIdx = ((p.id || i) * 7 + (sideSign > 0 ? 1 : 0)) % PUDDLE_NEON_COLORS.length;
+          puddleLight0.ox = sideSign * p.rx * 0.32;
+          puddleLight0.oy = -p.ry * 0.14;
+          puddleLight0.w = p.rx * 0.62;
+          puddleLight0.h = p.ry * 0.7;
+          puddleLight0.color = PUDDLE_NEON_COLORS[colorIdx];
+          lightList = PUDDLE_LIGHTS_ONE;
+
+          let hasDynamicLight = false;
+          if (amb && amb.sirenOn) {
+            const adx = amb.x - p.x;
+            const ady = amb.y - p.y;
+            if (adx * adx + ady * ady <= 250 * 250) {
+              puddleLight1.ox = Math.max(-p.rx * 0.5, Math.min(p.rx * 0.5, adx * 0.12));
+              puddleLight1.oy = Math.max(-p.ry * 0.45, Math.min(p.ry * 0.45, -ady * 0.1));
+              puddleLight1.w = p.rx * 0.72;
+              puddleLight1.h = p.ry * 0.78;
+              puddleLight1.color = amb.boostActive
+                ? (sirenBlink === 0 ? 'rgba(56, 206, 255, 0.58)' : 'rgba(255, 48, 72, 0.52)')
+                : (sirenBlink === 0 ? 'rgba(255, 48, 72, 0.48)' : 'rgba(36, 155, 255, 0.52)');
+              hasDynamicLight = true;
+            }
+          }
+
+          if (!hasDynamicLight && vehicles) {
+            let bestDistSq = 185 * 185;
+            let bestVeh = null;
+            for (let j = 0; j < vehicles.length; j += 1) {
+              const v = vehicles[j];
+              const vdx = v.x - p.x;
+              const vdy = v.y - p.y;
+              const dSq = vdx * vdx + vdy * vdy;
+              if (dSq < bestDistSq) {
+                bestDistSq = dSq;
+                bestVeh = v;
+              }
+            }
+            if (bestVeh) {
+              const isHeadlightSide = bestVeh.dir === -1 ? bestVeh.y > p.y : bestVeh.y < p.y;
+              puddleLight1.ox = Math.max(-p.rx * 0.45, Math.min(p.rx * 0.45, (bestVeh.x - p.x) * 0.14));
+              puddleLight1.oy = Math.max(-p.ry * 0.4, Math.min(p.ry * 0.4, -(bestVeh.y - p.y) * 0.1));
+              puddleLight1.w = p.rx * 0.58;
+              puddleLight1.h = p.ry * 0.68;
+              puddleLight1.color = isHeadlightSide
+                ? 'rgba(255, 240, 182, 0.40)'
+                : 'rgba(248, 52, 74, 0.44)';
+              hasDynamicLight = true;
+            } else if (weather === 'rain') {
+              puddleLight1.ox = -sideSign * p.rx * 0.22;
+              puddleLight1.oy = p.ry * 0.2;
+              puddleLight1.w = p.rx * 0.48;
+              puddleLight1.h = p.ry * 0.55;
+              puddleLight1.color = 'rgba(255, 210, 140, 0.24)';
+              hasDynamicLight = true;
+            }
+          }
+
+          if (hasDynamicLight) {
+            lightList = PUDDLE_LIGHTS_TWO;
+          }
+        }
+
+        drawWetPuddleReflection(ctx, p.x, -p.y, p.rx, p.ry, skyTint, lightList);
       }
     }
 
@@ -331,7 +450,7 @@ export function createWorldRenderer() {
     ctx.restore();
   }
 
-  function drawBuilding(ctx, x, y, w, h, roofColor, wallDepth, seedVal, lang, showSign) {
+  function drawBuilding(ctx, x, y, w, h, roofColor, wallDepth, seedVal, lang, showSign, weather) {
     const facadeColor = shadeHex(roofColor, -34);
     const sideWallColor = shadeHex(roofColor, -52);
 
@@ -440,18 +559,25 @@ export function createWorldRenderer() {
       ctx.fill();
     }
 
-    // Bangladeshi bilingual shop signboard on roof (just like screenshot's shop tags!)
     if (showSign && SHOP_SIGNS.length > 0 && w >= 85) {
       const sign = SHOP_SIGNS[Math.floor(r1 * SHOP_SIGNS.length) % SHOP_SIGNS.length];
-      const label = lang === 'bn' ? sign.bn : sign.bn; // Authentic Bangla shop signs on rooftops!
+      const label = sign.bn;
       const sw = Math.min(w - 22, 68);
       const sh = 20;
       const sx = x + (w - sw) * 0.5;
       const sy = y + (h - sh) * 0.5;
+      const isNeonWeather = weather === 'rain' || weather === 'overcast' || weather === 'haze';
+
+      if (isNeonWeather) {
+        const neonR = weather === 'rain' ? 44 : 36;
+        const neonAlpha = weather === 'rain' ? 0.42 : weather === 'overcast' ? 0.28 : 0.22;
+        drawGlow(ctx, sx + sw * 0.5, sy + sh * 0.5, neonR, sign.bg, neonAlpha);
+      }
+
       drawRoundedRect(ctx, sx, sy, sw, sh, 5);
       ctx.fillStyle = sign.bg;
       ctx.fill();
-      ctx.strokeStyle = '#2A2F3D';
+      ctx.strokeStyle = isNeonWeather ? 'rgba(255, 255, 255, 0.55)' : '#2A2F3D';
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
@@ -505,6 +631,7 @@ export function createWorldRenderer() {
 
   function drawCityscape(ctx, state, cam, lang) {
     const stage = state.stage;
+    const weather = stage?.weather || 'clear';
     const hospital = state.hospital;
     const palette = stage?.theme?.roofPalette || PALETTE.roofs;
     const blockStep = 178;
@@ -521,7 +648,6 @@ export function createWorldRenderer() {
 
       const screenTop = -(b * blockStep + blockStep - 12);
 
-      // RIGHT SIDE (Urban Dhaka buildings + trees + awnings + stalls)
       const seedR = hashInt(b * 37 + stageSeed + 7);
       const bWidthR = 132 + Math.floor(hashInt(b * 19 + stageSeed) * 44);
       const bHeightR = 112 + Math.floor(hashInt(b * 53 + stageSeed) * 24);
@@ -529,13 +655,12 @@ export function createWorldRenderer() {
       const roofR = palette[Math.floor(seedR * palette.length) % palette.length];
       const showSignR = hashInt(b * 97 + stageSeed) > 0.32;
 
-      drawBuilding(ctx, rightEdge + 6, screenTop, bWidthR, bHeightR, roofR, wallR, seedR, lang, showSignR);
+      drawBuilding(ctx, rightEdge + 6, screenTop, bWidthR, bHeightR, roofR, wallR, seedR, lang, showSignR, weather);
 
-      // Second row deep building for wide desktop viewports
       if (cam.visibleMaxX > rightEdge + bWidthR + 24) {
         const seedR2 = hashInt(b * 83 + stageSeed + 99);
         const roofR2 = palette[Math.floor(seedR2 * palette.length) % palette.length];
-        drawBuilding(ctx, rightEdge + bWidthR + 18, screenTop + 10, 150, 120, roofR2, 26, seedR2, lang, false);
+        drawBuilding(ctx, rightEdge + bWidthR + 18, screenTop + 10, 150, 120, roofR2, 26, seedR2, lang, false, weather);
       }
 
       // Striped shop awning on sidewalk edge
@@ -585,12 +710,12 @@ export function createWorldRenderer() {
         const roofL = palette[Math.floor(seedL * palette.length) % palette.length];
         const showSignL = hashInt(b * 101 + stageSeed) > 0.45;
 
-        drawBuilding(ctx, leftEdge - 6 - bWidthL, screenTop, bWidthL, bHeightL, roofL, wallL, seedL, lang, showSignL);
+        drawBuilding(ctx, leftEdge - 6 - bWidthL, screenTop, bWidthL, bHeightL, roofL, wallL, seedL, lang, showSignL, weather);
 
         if (cam.visibleMinX < leftEdge - bWidthL - 24) {
           const seedL2 = hashInt(b * 89 + stageSeed + 211);
           const roofL2 = palette[Math.floor(seedL2 * palette.length) % palette.length];
-          drawBuilding(ctx, leftEdge - bWidthL - 168, screenTop + 14, 150, 118, roofL2, 24, seedL2, lang, false);
+          drawBuilding(ctx, leftEdge - bWidthL - 168, screenTop + 14, 150, 118, roofL2, 24, seedL2, lang, false, weather);
         }
 
         if (hashInt(b * 47 + stageSeed) > 0.45) {
@@ -644,7 +769,12 @@ export function createWorldRenderer() {
     drawParkedMiniAmbulance(ctx, courtLeft + 44, courtTop + courtH + 36);
 
     // Blue Hospital Cross Sign Totems near road entry
+    const weather = state.stage?.weather || 'clear';
+    const isMoodWeather = weather === 'rain' || weather === 'overcast' || weather === 'haze';
     for (const sy of [courtTop - 36, courtTop + courtH + 36]) {
+      if (isMoodWeather) {
+        drawGlow(ctx, courtRight - 29, sy, 38, '#249BFF', weather === 'rain' ? 0.40 : 0.26);
+      }
       drawRoundedRect(ctx, courtRight - 46, sy - 18, 34, 36, 5);
       ctx.fillStyle = '#2B6CB0';
       ctx.fill();
@@ -752,6 +882,7 @@ export function createWorldRenderer() {
 
     // Big Red Medical Cross '+' centered inside Drop-Off Bay
     const crossX = h.bayX + 8;
+    drawGlow(ctx, crossX, cy, 56, inBay ? '#4AF08E' : '#2ECC71', inBay ? 0.34 : (isMoodWeather ? 0.26 : 0.16));
     ctx.fillStyle = '#E53935';
     ctx.fillRect(crossX - 8, cy - 26, 16, 52);
     ctx.fillRect(crossX - 26, cy - 8, 52, 16);
@@ -820,6 +951,7 @@ export function createWorldRenderer() {
   function drawParkedMiniAmbulance(ctx, cx, cy) {
     ctx.save();
     ctx.translate(cx, cy);
+    drawContactShadow(ctx, 2, 3.5, 35, 19, 0.36);
     drawRoundedRect(ctx, -32, -16, 64, 32, 7);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
@@ -972,9 +1104,14 @@ export function createWorldRenderer() {
 
 function shadeHex(hex, amt) {
   if (!hex || hex[0] !== '#' || hex.length !== 7) return '#8B8E99';
+  const key = `${hex}|${amt}`;
+  const cached = shadeCache.get(key);
+  if (cached) return cached;
   const num = parseInt(hex.slice(1), 16);
   const r = Math.max(0, Math.min(255, ((num >> 16) & 255) + amt));
   const g = Math.max(0, Math.min(255, ((num >> 8) & 255) + amt));
   const b = Math.max(0, Math.min(255, (num & 255) + amt));
-  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+  const res = `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+  shadeCache.set(key, res);
+  return res;
 }

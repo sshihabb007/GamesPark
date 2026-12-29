@@ -499,15 +499,15 @@ function drawHangingCables(ctx, sec, t) {
       ctx.stroke();
 
       // Glowing crimson-pink catenary power loop
-      ctx.shadowColor = '#ff3878';
-      ctx.shadowBlur = 10;
-      ctx.strokeStyle = '#ff4d88';
-      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(x - 35, 22);
       ctx.quadraticCurveTo(x + 28 + sway, 246, x + 98, 28);
+      ctx.strokeStyle = 'rgba(255, 56, 120, 0.28)';
+      ctx.lineWidth = 6.5;
       ctx.stroke();
-      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#ff4d88';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
     }
   }
 
@@ -526,10 +526,6 @@ function drawHangingCables(ctx, sec, t) {
     if (st.live || st.warning || !cab.hazard) {
       const color = st.live ? '#ff3373' : st.warning ? '#ffb84d' : 'rgba(255, 62, 127, 0.55)';
       ctx.save();
-      ctx.strokeStyle = color;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = st.live ? 16 : 6;
-      ctx.lineWidth = st.live ? 3.2 : 1.8;
       ctx.beginPath();
       const segs = 12;
       for (let i = 0; i <= segs; i++) {
@@ -539,6 +535,12 @@ function drawHangingCables(ctx, sec, t) {
         if (i === 0) ctx.moveTo(cab.x, y);
         else ctx.lineTo(cab.x + jitter, y);
       }
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = st.live ? 0.3 : 0.22;
+      ctx.lineWidth = st.live ? 9 : 4.6;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = st.live ? 3.2 : 1.8;
       ctx.stroke();
       ctx.restore();
     }
@@ -691,10 +693,9 @@ function drawCheckpoints(ctx, sec, t) {
     ctx.lineWidth = 2;
     ctx.strokeRect(cp.x - 10, cp.y - 46, 20, 46);
 
-    ctx.shadowColor = col;
-    ctx.shadowBlur = active ? 16 : 5;
-    ctx.fillStyle = col;
     const bob = Math.sin(t * 4) * 3;
+    window.GamesParkGraphics?.drawGlow(ctx, cp.x, cp.y - 56 + bob, active ? 24 : 12, col, active ? 0.55 : 0.28);
+    ctx.fillStyle = col;
     ctx.beginPath();
     ctx.moveTo(cp.x, cp.y - 68 + bob);
     ctx.lineTo(cp.x + 8, cp.y - 56 + bob);
@@ -752,11 +753,10 @@ function drawSwitches(ctx, sec, t) {
     ctx.strokeRect(sw.x - 16, sw.y - 16, 32, 32);
 
     // Pull lever ring
-    ctx.shadowColor = col;
-    ctx.shadowBlur = 12;
+    const pullOffset = sw.activated ? 10 : Math.sin(t * 5) * 2;
+    window.GamesParkGraphics?.drawGlow(ctx, sw.x, sw.y + pullOffset, 18, col, 0.48);
     ctx.strokeStyle = col;
     ctx.lineWidth = 3;
-    const pullOffset = sw.activated ? 10 : Math.sin(t * 5) * 2;
     ctx.beginPath();
     ctx.arc(sw.x, sw.y + pullOffset, 7, 0, Math.PI * 2);
     ctx.stroke();
@@ -778,9 +778,8 @@ function drawAnchors(ctx, sec, t) {
     ctx.stroke();
 
     // Rotating glowing diamond frame
+    window.GamesParkGraphics?.drawGlow(ctx, 0, 0, 22, '#5cf2ff', 0.45);
     ctx.rotate(t * 1.1);
-    ctx.shadowColor = '#5cf2ff';
-    ctx.shadowBlur = 12;
     ctx.strokeStyle = '#75f6ff';
     ctx.lineWidth = 2.6;
     ctx.strokeRect(-9, -9, 18, 18);
@@ -897,13 +896,13 @@ function drawEnemies(ctx, sec, t) {
       ctx.stroke();
 
       // Optic core eye
-      ctx.fillStyle = e.stunTimer > 0 ? '#5cf2ff' : '#ff3d73';
-      ctx.shadowColor = ctx.fillStyle;
-      ctx.shadowBlur = 10;
+      const droneEyeCol = e.stunTimer > 0 ? '#5cf2ff' : '#ff3d73';
+      const droneEyeX = e.x + (e.vx >= 0 ? 5 : -5);
+      window.GamesParkGraphics?.drawGlow(ctx, droneEyeX, y - 2, 14, droneEyeCol, 0.5);
+      ctx.fillStyle = droneEyeCol;
       ctx.beginPath();
-      ctx.arc(e.x + (e.vx >= 0 ? 5 : -5), y - 2, 4.5, 0, Math.PI * 2);
+      ctx.arc(droneEyeX, y - 2, 4.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowBlur = 0;
 
       // Electric stun arcs
       if (e.stunTimer > 0) drawStunArcs(ctx, e.x, y, 22, t);
@@ -922,13 +921,13 @@ function drawEnemies(ctx, sec, t) {
       ctx.fillStyle = '#252b44';
       ctx.fillRect(e.facing > 0 ? e.x + 4 : e.x - 26, e.y - 30, 22, 7);
       // Laser eye
-      ctx.fillStyle = e.stunTimer > 0 ? '#5cf2ff' : '#ff4070';
-      ctx.shadowColor = ctx.fillStyle;
-      ctx.shadowBlur = 8;
+      const turretEyeCol = e.stunTimer > 0 ? '#5cf2ff' : '#ff4070';
+      const turretEyeX = e.x + e.facing * 7;
+      window.GamesParkGraphics?.drawGlow(ctx, turretEyeX, e.y - 26, 12, turretEyeCol, 0.48);
+      ctx.fillStyle = turretEyeCol;
       ctx.beginPath();
-      ctx.arc(e.x + e.facing * 7, e.y - 26, 3.8, 0, Math.PI * 2);
+      ctx.arc(turretEyeX, e.y - 26, 3.8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowBlur = 0;
       if (e.stunTimer > 0) drawStunArcs(ctx, e.x, e.y - 20, 22, t);
     }
     ctx.restore();
@@ -997,8 +996,7 @@ function drawBoss(ctx, b, t) {
 
   // Glowing core (cyan Exposed Grapple Core vs crimson battle visor)
   const coreCol = b.coreExposed ? '#5cf2ff' : b.phase === 'stunned' ? '#ffe159' : '#ff336f';
-  ctx.shadowColor = coreCol;
-  ctx.shadowBlur = b.coreExposed ? 22 : 12;
+  window.GamesParkGraphics?.drawGlow(ctx, 0, 0, b.coreExposed ? 42 : 26, coreCol, b.coreExposed ? 0.65 : 0.48);
   ctx.fillStyle = coreCol;
   ctx.beginPath();
   ctx.arc(0, 0, b.coreExposed ? 18 + Math.sin(t * 14) * 3 : 13, 0, Math.PI * 2);
@@ -1009,7 +1007,6 @@ function drawBoss(ctx, b, t) {
     ctx.lineWidth = 2.5;
     ctx.strokeRect(-14, -14, 28, 28);
   }
-  ctx.shadowBlur = 0;
 
   if (b.phase === 'stunned') {
     drawStunArcs(ctx, 0, 0, 48, t);
@@ -1043,10 +1040,6 @@ function drawHookTether(ctx, state, t) {
 
   ctx.save();
   // Electric neon-pink outer arc wave
-  ctx.strokeStyle = '#ff4488';
-  ctx.shadowColor = '#ff4488';
-  ctx.shadowBlur = 12;
-  ctx.lineWidth = 2.4;
   ctx.beginPath();
   const steps = 14;
   const dx = tx - sx;
@@ -1062,19 +1055,26 @@ function drawHookTether(ctx, state, t) {
     if (i === 0) ctx.moveTo(px, py);
     else ctx.lineTo(px, py);
   }
+  ctx.strokeStyle = 'rgba(255, 68, 136, 0.32)';
+  ctx.lineWidth = 7.5;
+  ctx.stroke();
+  ctx.strokeStyle = '#ff4488';
+  ctx.lineWidth = 2.4;
   ctx.stroke();
 
   // Inner brilliant cyan-white tether beam
-  ctx.strokeStyle = '#9cfaff';
-  ctx.shadowColor = '#5cf2ff';
-  ctx.shadowBlur = 14;
-  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(sx, sy);
   ctx.lineTo(tx, ty);
+  ctx.strokeStyle = 'rgba(92, 242, 255, 0.32)';
+  ctx.lineWidth = 9;
+  ctx.stroke();
+  ctx.strokeStyle = '#9cfaff';
+  ctx.lineWidth = 3;
   ctx.stroke();
 
   // Energy claw latch burst at target
+  window.GamesParkGraphics?.drawGlow(ctx, tx, ty, 18, '#5cf2ff', 0.55);
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.arc(tx, ty, 6, 0, Math.PI * 2);
@@ -1200,13 +1200,11 @@ function drawPlayer(ctx, state, t) {
 
   // Glowing yellow-amber / cyan visor eyes (matching both screenshots!)
   const eyeCol = p.hook.active || p.slashTimer > 0 ? '#68f8ff' : '#ffe44d';
-  ctx.shadowColor = eyeCol;
-  ctx.shadowBlur = 8;
+  window.GamesParkGraphics?.drawGlow(ctx, dir * 5.2, -11.5, 11, eyeCol, 0.45);
   ctx.fillStyle = eyeCol;
   ctx.beginPath();
   ctx.ellipse(dir * 5.2, -11.5, 2.7, 1.8, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.shadowBlur = 0;
 
   ctx.restore();
 
@@ -1223,13 +1221,14 @@ function drawPlayer(ctx, state, t) {
     ctx.globalAlpha = Math.max(0, 1 - progress * 0.72);
 
     // Outer plasma glow wake
-    ctx.strokeStyle = '#3395ff';
-    ctx.shadowColor = '#5cf2ff';
-    ctx.shadowBlur = 18;
-    ctx.lineWidth = 14 * (1 - progress * 0.45);
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.arc(0, 0, 44, Math.min(startA, endA), Math.max(startA, endA));
+    ctx.strokeStyle = 'rgba(92, 242, 255, 0.3)';
+    ctx.lineWidth = 24 * (1 - progress * 0.45);
+    ctx.stroke();
+    ctx.strokeStyle = '#3395ff';
+    ctx.lineWidth = 14 * (1 - progress * 0.45);
     ctx.stroke();
 
     // Inner razor-white cyan blade core
@@ -1248,8 +1247,7 @@ function drawProjectiles(ctx, state) {
   for (const pr of state.projectiles) {
     ctx.save();
     const col = pr.fromPlayer ? '#5cf2ff' : '#ff4070';
-    ctx.shadowColor = col;
-    ctx.shadowBlur = 12;
+    window.GamesParkGraphics?.drawGlow(ctx, pr.x, pr.y, pr.fromPlayer ? 18 : 15, col, 0.55);
     ctx.fillStyle = col;
     ctx.beginPath();
     ctx.arc(pr.x, pr.y, pr.fromPlayer ? 7 : 6, 0, Math.PI * 2);
@@ -1282,9 +1280,6 @@ function drawHookReticle(ctx, state, t) {
   const col = target.kind === 'switch' ? '#ffde59' : target.kind === 'boss' ? '#5cf2ff' : target.kind === 'enemy' ? '#ff5c93' : '#5cf2ff';
 
   ctx.strokeStyle = col;
-  ctx.shadowColor = col;
-  ctx.shadowBlur = 10;
-  ctx.lineWidth = 2;
   const r = 18 * pulse;
   // 4 corner targeting brackets
   const len = 6;
@@ -1293,9 +1288,13 @@ function drawHookReticle(ctx, state, t) {
   ctx.moveTo(r - len, -r); ctx.lineTo(r, -r); ctx.lineTo(r, -r + len);
   ctx.moveTo(r, r - len); ctx.lineTo(r, r); ctx.lineTo(r - len, r);
   ctx.moveTo(-r + len, r); ctx.lineTo(-r, r); ctx.lineTo(-r, r - len);
+  ctx.globalAlpha = 0.28;
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.shadowBlur = 0;
   ctx.fillStyle = col;
   ctx.font = '800 9px system-ui, sans-serif';
   ctx.textAlign = 'center';
@@ -1339,6 +1338,10 @@ function drawForegroundRebar(ctx, sec, cam, worldW) {
 }
 
 function drawScreenVignette(ctx, theme, w, h) {
+  if (window.GamesParkGraphics?.drawCinematicGrade) {
+    window.GamesParkGraphics.drawCinematicGrade(ctx, w, h, theme === 'overpass' ? 'default' : 'neon-night');
+    return;
+  }
   const g = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
   g.addColorStop(0, 'rgba(0,0,0,0)');
   g.addColorStop(1, theme === 'overpass' ? 'rgba(10, 14, 28, 0.34)' : 'rgba(4, 6, 14, 0.56)');

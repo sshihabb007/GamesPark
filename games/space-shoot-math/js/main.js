@@ -797,6 +797,20 @@ storage.attachLifecycleFlush(() => {
 });
 
 window.addEventListener('resize', resizeWorld);
+let graphicsBound = false;
+function bindGraphicsQuality(reflow) {
+  if (graphicsBound) return;
+  if (window.GamesParkGraphics && typeof window.GamesParkGraphics.onChange === 'function') {
+    graphicsBound = true;
+    window.GamesParkGraphics.onChange(() => resizeWorld());
+    if (reflow) resizeWorld();
+  }
+}
+bindGraphicsQuality(false);
+if (!graphicsBound) {
+  window.addEventListener('DOMContentLoaded', () => bindGraphicsQuality(true), { once: true });
+  window.addEventListener('load', () => bindGraphicsQuality(true), { once: true });
+}
 
 // ==========================================================================
 // Game-Anything v1 API (window.__GA__)

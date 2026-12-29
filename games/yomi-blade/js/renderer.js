@@ -15,6 +15,10 @@ export class YomiRenderer {
     this.height = 540;
     this.dpr = 1;
     this.grainCanvas = this.buildFilmGrainTile(128);
+    this.grainPattern = this.ctx ? this.ctx.createPattern(this.grainCanvas, 'repeat') : null;
+    this.vignetteGrad = null;
+    this.vignetteW = 0;
+    this.vignetteH = 0;
     this.rainDrops = this.buildRainField(185);
     this.bgBuildings = this.buildVillageProfile();
     this.bambooStalks = this.buildBambooGrove();
@@ -118,12 +122,16 @@ export class YomiRenderer {
   resize(cssWidth, cssHeight) {
     const w = Math.max(320, Math.floor(cssWidth || window.innerWidth || 960));
     const h = Math.max(240, Math.floor(cssHeight || window.innerHeight || 540));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    const dpr = gfx && typeof gfx.getDpr === 'function'
+      ? gfx.getDpr(2)
+      : Math.min(window.devicePixelRatio || 1, 2);
     this.width = w;
     this.height = h;
     this.dpr = dpr;
     this.canvas.width = Math.floor(w * dpr);
     this.canvas.height = Math.floor(h * dpr);
+    this.vignetteGrad = null;
   }
 
   computeMetrics(S) {
@@ -749,11 +757,14 @@ export class YomiRenderer {
     ctx.save();
     ctx.translate(p.x, 0);
 
-    // Ground contact shadow
-    ctx.fillStyle = 'rgba(4, 4, 4, 0.72)';
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 30, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (typeof window !== 'undefined' && window.GamesParkGraphics && typeof window.GamesParkGraphics.drawContactShadow === 'function') {
+      window.GamesParkGraphics.drawContactShadow(ctx, 0, 2, 30, 6, 0.72);
+    } else {
+      ctx.fillStyle = 'rgba(4, 4, 4, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 30, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.scale(p.dir, 1);
 
@@ -1050,11 +1061,14 @@ export class YomiRenderer {
     const alpha = e.state === 'dead' ? clamp(1 - (e.deathTimer - 1.4) / 1.2, 0, 1) : 1;
     ctx.globalAlpha = alpha;
 
-    // Ground contact shadow
-    ctx.fillStyle = 'rgba(4, 4, 4, 0.68)';
-    ctx.beginPath();
-    ctx.ellipse(0, 2, e.isBoss ? 34 : 26, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (typeof window !== 'undefined' && window.GamesParkGraphics && typeof window.GamesParkGraphics.drawContactShadow === 'function') {
+      window.GamesParkGraphics.drawContactShadow(ctx, 0, 2, e.isBoss ? 34 : 26, 6, 0.68);
+    } else {
+      ctx.fillStyle = 'rgba(4, 4, 4, 0.68)';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, e.isBoss ? 34 : 26, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.save();
     ctx.scale(e.dir, 1);
@@ -1627,21 +1641,23 @@ export class YomiRenderer {
 
   drawRain(ctx, S, m, t) {
     const { w, h } = m;
-    const count = Math.min(this.rainDrops.length, Math.round(135 * (S.act.rainDensity || 1)));
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    const rainMult = gfx && typeof gfx.getProfile === 'function' ? gfx.getProfile().rainMultiplier : 1;
+    const count = Math.max(1, Math.min(this.rainDrops.length, Math.round(135 * (S.act.rainDensity || 1) * rainMult)));
     const slantX = -0.34;
     ctx.save();
     ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(244, 244, 240, 0.28)';
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
     for (let i = 0; i < count; i++) {
       const d = this.rainDrops[i];
       const ry = ((d.y + t * d.speed * 1.32) % 1.12 - 0.06) * h;
       const rx = ((d.x - t * d.speed * 0.36) % 1.15 + 1.15) % 1.15 * w - w * 0.06;
-      ctx.strokeStyle = `rgba(244, 244, 240, ${d.alpha})`;
-      ctx.lineWidth = d.width;
-      ctx.beginPath();
       ctx.moveTo(rx, ry);
       ctx.lineTo(rx + d.len * slantX, ry + d.len);
-      ctx.stroke();
     }
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -1677,21 +1693,23 @@ export class YomiRenderer {
 
   drawFilmPostProcess(ctx, m, t, barH) {
     const { w, h } = m;
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    const prof = gfx && typeof gfx.getProfile === 'function' ? gfx.getProfile() : null;
 
-    // 1. Subtle 35mm monochrome film grain
-    ctx.save();
-    const ox = -Math.floor((Math.sin(t * 97.3) * 0.5 + 0.5) * 96);
-    const oy = -Math.floor((Math.cos(t * 73.1) * 0.5 + 0.5) * 96);
-    const pat = ctx.createPattern(this.grainCanvas, 'repeat');
-    if (pat) {
+    if (!this.grainPattern && this.grainCanvas) {
+      this.grainPattern = ctx.createPattern(this.grainCanvas, 'repeat');
+    }
+    if (this.grainPattern && (!prof || prof.tier !== 'eco')) {
+      ctx.save();
+      const ox = -Math.floor((Math.sin(t * 97.3) * 0.5 + 0.5) * 96);
+      const oy = -Math.floor((Math.cos(t * 73.1) * 0.5 + 0.5) * 96);
       ctx.globalAlpha = 0.4;
       ctx.translate(ox, oy);
-      ctx.fillStyle = pat;
+      ctx.fillStyle = this.grainPattern;
       ctx.fillRect(-ox, -oy, w + 128, h + 128);
+      ctx.restore();
     }
-    ctx.restore();
 
-    // 2. Occasional hair-thin 35mm film scratch flicker
     if (Math.sin(t * 17.3) > 0.92) {
       const sx = ((Math.sin(t * 41.7) * 0.5 + 0.5) * w);
       ctx.strokeStyle = 'rgba(244, 244, 240, 0.14)';
@@ -1702,15 +1720,22 @@ export class YomiRenderer {
       ctx.stroke();
     }
 
-    // 3. Deep Kurosawa lens vignette
-    const vig = ctx.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vig.addColorStop(0.68, 'rgba(5, 5, 5, 0.24)');
-    vig.addColorStop(1, 'rgba(4, 4, 4, 0.78)');
-    ctx.fillStyle = vig;
+    if (!this.vignetteGrad || this.vignetteW !== w || this.vignetteH !== h) {
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vig.addColorStop(0.68, 'rgba(5, 5, 5, 0.24)');
+      vig.addColorStop(1, 'rgba(4, 4, 4, 0.78)');
+      this.vignetteGrad = vig;
+      this.vignetteW = w;
+      this.vignetteH = h;
+    }
+    ctx.fillStyle = this.vignetteGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // 4. Subtle widescreen cinema letterbox framing
+    if (gfx && typeof gfx.drawCinematicGrade === 'function') {
+      gfx.drawCinematicGrade(ctx, w, h, 'default');
+    }
+
     if (barH > 0) {
       ctx.fillStyle = '#040404';
       ctx.fillRect(0, 0, w, barH);

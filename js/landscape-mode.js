@@ -793,7 +793,7 @@
     if (!target || typeof target.closest !== 'function') return false;
     if (
       target.closest(
-        '#btn-hub, .standalone-hub-link, .hud-hub-btn, .hud-btn--hub, .gp-pwa-banner, #gp-pwa-modal, .dev-watermark, [data-gp-haptics-toggle]'
+        '#btn-hub, .standalone-hub-link, .hud-hub-btn, .hud-btn--hub, .gp-pwa-banner, #gp-pwa-modal, .dev-watermark, [data-gp-haptics-toggle], [data-gp-quality-toggle], [data-gp-fx-toggle]'
       )
     ) {
       return false;

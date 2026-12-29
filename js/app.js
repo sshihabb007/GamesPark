@@ -14,6 +14,7 @@ import {
 
 const THEME_KEY = 'mhs_arcade_theme_v1';
 const HAPTICS_KEY = 'mhs_arcade_haptics_v1';
+const QUALITY_KEY = 'mhs_arcade_quality_v1';
 const FAV_KEY = 'mhs_arcade_favs_v1';
 const RECENT_KEY = 'mhs_arcade_recent_v1';
 const TAG_VARIANTS = ['tag-blue', 'tag-purple', 'tag-green', 'tag-orange', 'tag-pink'];
@@ -206,12 +207,15 @@ function initTheme() {
 function syncHubPrefsFromStorage() {
   let savedTheme = 'dark';
   let savedHaptics = 'on';
+  let savedQuality = 'auto';
   try {
     savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
     savedHaptics = localStorage.getItem(HAPTICS_KEY) || 'on';
+    savedQuality = localStorage.getItem(QUALITY_KEY) || 'auto';
   } catch {}
   applyTheme(savedTheme, false);
   window.GamesParkHaptics?.setEnabled(savedHaptics !== 'off', { persist: false, broadcast: true });
+  window.GamesParkGraphics?.setMode(savedQuality, { persist: false, broadcast: true, toast: false });
   favorites = new Set(readJsonList(FAV_KEY));
   recents = readJsonList(RECENT_KEY);
 }
@@ -815,10 +819,17 @@ function openTheatre(gameId) {
       const enabled = window.GamesParkHaptics
         ? window.GamesParkHaptics.isEnabled()
         : (localStorage.getItem(HAPTICS_KEY) !== 'off');
+      const qualityMode = window.GamesParkGraphics
+        ? window.GamesParkGraphics.getMode()
+        : (localStorage.getItem(QUALITY_KEY) || 'auto');
       const targetOrigin =
         location.origin && location.origin !== 'null' ? location.origin : '*';
       theatreIframe.contentWindow?.postMessage(
         { type: 'GAMESPARK_HAPTICS_CHANGE', enabled },
+        targetOrigin
+      );
+      theatreIframe.contentWindow?.postMessage(
+        { type: 'GAMESPARK_QUALITY_CHANGE', mode: qualityMode },
         targetOrigin
       );
     } catch {}
@@ -977,6 +988,13 @@ window.addEventListener('message', async (event) => {
     const enabled = Boolean(msg.enabled);
     persistDurableValue(HAPTICS_KEY, enabled ? 'on' : 'off');
     window.GamesParkHaptics?.setEnabled(enabled, { persist: false, broadcast: false });
+    return;
+  }
+
+  if (msg.type === 'GAMESPARK_QUALITY_CHANGE') {
+    const mode = typeof msg.mode === 'string' ? msg.mode : 'auto';
+    persistDurableValue(QUALITY_KEY, mode);
+    window.GamesParkGraphics?.setMode(mode, { persist: false, broadcast: false, toast: false });
     return;
   }
 
@@ -1307,13 +1325,19 @@ hydrateAllFromCache(ALL_GAME_SAVE_KEYS)
   .catch(() => {});
 
 function bindHapticsVaultSync() {
-  if (!window.GamesParkHaptics || typeof window.GamesParkHaptics.onChange !== 'function') return;
-  window.GamesParkHaptics.onChange((enabled) => {
-    persistDurableValue(HAPTICS_KEY, enabled ? 'on' : 'off');
-  });
+  if (window.GamesParkHaptics && typeof window.GamesParkHaptics.onChange === 'function') {
+    window.GamesParkHaptics.onChange((enabled) => {
+      persistDurableValue(HAPTICS_KEY, enabled ? 'on' : 'off');
+    });
+  }
+  if (window.GamesParkGraphics && typeof window.GamesParkGraphics.onChange === 'function') {
+    window.GamesParkGraphics.onChange((profile) => {
+      persistDurableValue(QUALITY_KEY, profile.mode || 'auto');
+    });
+  }
 }
 
-if (window.GamesParkHaptics) {
+if (window.GamesParkHaptics || window.GamesParkGraphics) {
   bindHapticsVaultSync();
 } else {
   window.addEventListener('DOMContentLoaded', bindHapticsVaultSync, { once: true });

@@ -515,6 +515,23 @@
     global.addEventListener('orientationchange', function () {
       global.setTimeout(handleResize, 60);
     });
+    var graphicsBound = false;
+    function bindGraphicsQuality(reflow) {
+      if (graphicsBound) return;
+      if (global.GamesParkGraphics && typeof global.GamesParkGraphics.onChange === 'function') {
+        graphicsBound = true;
+        global.GamesParkGraphics.onChange(function () {
+          handleResize();
+        });
+        if (reflow) handleResize();
+      }
+    }
+    bindGraphicsQuality(false);
+    if (!graphicsBound) {
+      global.addEventListener('load', function () {
+        bindGraphicsQuality(true);
+      }, { once: true });
+    }
 
     var lastTs = 0;
     function frame(ts) {

@@ -911,6 +911,23 @@
     if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === 'function') {
       window.GamesParkLandscape.onChange(handleResize);
     }
+    var graphicsBound = false;
+    function bindGraphicsQuality(reflow) {
+      if (graphicsBound) return;
+      if (window.GamesParkGraphics && typeof window.GamesParkGraphics.onChange === 'function') {
+        graphicsBound = true;
+        window.GamesParkGraphics.onChange(function () {
+          handleResize();
+        });
+        if (reflow) handleResize();
+      }
+    }
+    bindGraphicsQuality(false);
+    if (!graphicsBound) {
+      window.addEventListener('load', function () {
+        bindGraphicsQuality(true);
+      }, { once: true });
+    }
 
     // Main animation loop (runs continuously even on Ready screen for live noir rain & gliding blue bird)
     var lastTs = 0;

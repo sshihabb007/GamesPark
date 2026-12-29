@@ -23,7 +23,7 @@ export class PrismRenderer {
   resize(cssWidth, cssHeight) {
     const w = Math.max(320, cssWidth || 960);
     const h = Math.max(240, cssHeight || 600);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
     this.dpr = dpr;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
@@ -186,6 +186,8 @@ export class PrismRenderer {
     }
 
     ctx.restore();
+
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, this.viewW, this.viewH, 'default');
 
     // Boss HP Bar at bottom-center if King Magma Bowser is visible in World 8!
     const boss = S.enemies.find((e) => e.type === 'bowser' && e.alive);
@@ -944,7 +946,7 @@ export class PrismRenderer {
       for (let x = -8; x <= 8; x += 6) ctx.fillRect(x, 8, 2, 9);
     } else if (e.type === 'bowser') {
       if (e.dir > 0) ctx.scale(-1, 1);
-      if (e.hitFlash > 0 && Math.floor(t * 25) % 2 === 0) ctx.filter = 'brightness(2.3)';
+      const isFlash = e.hitFlash > 0 && Math.floor(t * 25) % 2 === 0;
       // Spiked emerald magma shell
       ctx.fillStyle = '#1b9e4b';
       ctx.beginPath();
@@ -987,7 +989,25 @@ export class PrismRenderer {
       ctx.fill();
       ctx.fillStyle = '#ff2626';
       ctx.fillRect(-20, -20, 6, 6);
-      ctx.filter = 'none';
+      if (isFlash) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.72;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(10, 4, 25, 29, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(-6, 8, 21, 27, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(-30, -24, 26, 20, 8);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-8, -22, 16, Math.PI, 0);
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     ctx.restore();

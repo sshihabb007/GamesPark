@@ -82,7 +82,7 @@ export function createRenderer(canvas) {
         })();
     cssW = Math.max(300, Math.round(stageSize.width || window.innerWidth));
     cssH = Math.max(240, Math.round(stageSize.height || window.innerHeight));
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -834,8 +834,14 @@ export function createRenderer(canvas) {
     // Molten glow if Heavy charging or Empowered
     const glowingBlade = p.state === 'heavy' || p.empoweredTimer > 0 || p.attackWasEmpowered;
     if (glowingBlade) {
-      ctx.shadowColor = p.empoweredTimer > 0 ? '#ffd85c' : '#ff7b1c';
-      ctx.shadowBlur = 16;
+      window.GamesParkGraphics?.drawGlow(
+        ctx,
+        32,
+        0,
+        26,
+        p.empoweredTimer > 0 ? '#ffd85c' : '#ff7b1c',
+        0.45
+      );
     }
 
     // Hilt & Crossguard
@@ -1180,8 +1186,7 @@ export function createRenderer(canvas) {
       ctx.translate(f * 14, -70 + bob);
       ctx.rotate(swAngle);
       if (isP2 || isTel) {
-        ctx.shadowColor = '#ff5418';
-        ctx.shadowBlur = 18;
+        window.GamesParkGraphics?.drawGlow(ctx, 50, 0, 34, '#ff5418', 0.48);
       }
       ctx.fillStyle = '#c48a3e';
       ctx.fillRect(-4, -15, 8, 30);
@@ -1249,13 +1254,15 @@ export function createRenderer(canvas) {
       ctx.scale(scale, scale);
 
       if (pr.kind === 'arrow') {
-        ctx.strokeStyle = '#ff9824';
-        ctx.shadowColor = '#ff6614';
-        ctx.shadowBlur = 10;
-        ctx.lineWidth = 3;
+        window.GamesParkGraphics?.drawGlow(ctx, 0, 0, 18, '#ff6614', 0.45);
         ctx.beginPath();
         ctx.moveTo(-dir * 20, 0);
         ctx.lineTo(dir * 14, 0);
+        ctx.strokeStyle = 'rgba(255, 102, 20, 0.36)';
+        ctx.lineWidth = 7;
+        ctx.stroke();
+        ctx.strokeStyle = '#ff9824';
+        ctx.lineWidth = 3;
         ctx.stroke();
         ctx.fillStyle = '#fff3b8';
         ctx.beginPath();
@@ -1279,12 +1286,14 @@ export function createRenderer(canvas) {
       } else {
         // Boss Ember Crescent Wave
         ctx.globalCompositeOperation = 'lighter';
-        ctx.strokeStyle = '#ff9224';
-        ctx.shadowColor = '#ff4810';
-        ctx.shadowBlur = 14;
-        ctx.lineWidth = 7;
+        window.GamesParkGraphics?.drawGlow(ctx, dir * 10, 0, 28, '#ff4810', 0.38);
         ctx.beginPath();
         ctx.arc(-dir * 12, 0, 26, dir > 0 ? -0.95 : Math.PI - 0.95, dir > 0 ? 0.95 : Math.PI + 0.95);
+        ctx.strokeStyle = 'rgba(255, 72, 16, 0.36)';
+        ctx.lineWidth = 14;
+        ctx.stroke();
+        ctx.strokeStyle = '#ff9224';
+        ctx.lineWidth = 7;
         ctx.stroke();
         ctx.strokeStyle = '#fff5c4';
         ctx.lineWidth = 2.6;
@@ -1567,12 +1576,16 @@ export function createRenderer(canvas) {
     ctx.restore();
 
     // Cinematic dark gothic edge vignette
-    const vig = ctx.createRadialGradient(cssW * 0.5, cssH * 0.48, Math.min(cssW, cssH) * 0.34, cssW * 0.5, cssH * 0.5, Math.max(cssW, cssH) * 0.74);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(0.72, 'rgba(10, 4, 2, 0.24)');
-    vig.addColorStop(1, 'rgba(6, 2, 1, 0.72)');
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, cssW, cssH);
+    if (window.GamesParkGraphics?.drawCinematicGrade) {
+      window.GamesParkGraphics.drawCinematicGrade(ctx, cssW, cssH, 'warm-rain');
+    } else {
+      const vig = ctx.createRadialGradient(cssW * 0.5, cssH * 0.48, Math.min(cssW, cssH) * 0.34, cssW * 0.5, cssH * 0.5, Math.max(cssW, cssH) * 0.74);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(0.72, 'rgba(10, 4, 2, 0.24)');
+      vig.addColorStop(1, 'rgba(6, 2, 1, 0.72)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, cssW, cssH);
+    }
 
     // Low-HP crimson pulse edge warning
     if (state.status === 'playing' && state.player.hp > 0 && state.player.hp <= state.player.maxHp * 0.3) {

@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: oddmar-viking
 const CACHE_PREFIX = 'gamespark-pwa-oddmar-viking-';
-const CACHE_NAME = 'gamespark-pwa-oddmar-viking-v4';
+const CACHE_NAME = 'gamespark-pwa-oddmar-viking-v5';
 
 const PRECACHE_ASSETS = [
   './',

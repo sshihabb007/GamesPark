@@ -819,6 +819,47 @@
         touch-action: manipulation;
       }
 
+      /* Injected Game HUD Graphics Quality / Anti-Lag Button */
+      .gp-hud-quality-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        flex-shrink: 0;
+        cursor: pointer;
+        touch-action: manipulation;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        line-height: 1;
+        padding: 0 7px;
+        min-width: 38px;
+      }
+      .gp-hud-quality-btn[data-gp-quality-tier="ultra"] {
+        border-color: rgba(56, 189, 248, 0.55) !important;
+        color: #38bdf8 !important;
+      }
+      .gp-hud-quality-btn[data-gp-quality-tier="high"] {
+        border-color: rgba(52, 211, 153, 0.55) !important;
+        color: #34d399 !important;
+      }
+      .gp-hud-quality-btn[data-gp-quality-tier="medium"] {
+        border-color: rgba(251, 191, 36, 0.55) !important;
+        color: #fbbf24 !important;
+      }
+      .gp-hud-quality-btn[data-gp-quality-tier="eco"] {
+        border-color: rgba(244, 114, 182, 0.55) !important;
+        color: #f472b6 !important;
+      }
+      html[data-gp-quality="eco"] .hud,
+      html[data-gp-quality="eco"] .hud *,
+      html[data-gp-quality="eco"] .overlay-card,
+      html[data-gp-quality="eco"] .gp-pwa-modal-backdrop {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+
       .gp-hud-haptics-btn svg {
         width: 17px;
         height: 17px;
@@ -1788,12 +1829,541 @@
   });
 
   // =========================================================================
+  // Global Graphics Quality, Anti-Lag Governor & Fast 2D FX Helpers
+  // =========================================================================
+  const QUALITY_KEY = 'mhs_arcade_quality_v1';
+  const QUALITY_MODES = ['auto', 'ultra', 'high', 'medium', 'eco'];
+  const QUALITY_ORDER = ['ultra', 'high', 'medium', 'eco'];
+  const QUALITY_PROFILES = {
+    ultra: {
+      tier: 'ultra',
+      label: 'Ultra',
+      shortLabel: 'ULT',
+      dprCap: 2.0,
+      shadowBlurAllowed: false,
+      planarMode: 'half-res',
+      bloomMode: 'quarter-pass',
+      rainMultiplier: 1.0,
+      instanceScale: 1.0,
+      particleScale: 1.0,
+      windshieldDrops: true,
+      volumetricCones: true,
+      motionBlur: true,
+      cinematicGrade: true,
+      shadowMapSize: 1024,
+    },
+    high: {
+      tier: 'high',
+      label: 'High',
+      shortLabel: 'HI',
+      dprCap: 1.5,
+      shadowBlurAllowed: false,
+      planarMode: 'fake',
+      bloomMode: 'sprites',
+      rainMultiplier: 0.78,
+      instanceScale: 0.78,
+      particleScale: 0.85,
+      windshieldDrops: true,
+      volumetricCones: true,
+      motionBlur: true,
+      cinematicGrade: true,
+      shadowMapSize: 512,
+    },
+    medium: {
+      tier: 'medium',
+      label: 'Medium',
+      shortLabel: 'MED',
+      dprCap: 1.2,
+      shadowBlurAllowed: false,
+      planarMode: 'fake',
+      bloomMode: 'sprites',
+      rainMultiplier: 0.5,
+      instanceScale: 0.55,
+      particleScale: 0.6,
+      windshieldDrops: false,
+      volumetricCones: true,
+      motionBlur: true,
+      cinematicGrade: true,
+      shadowMapSize: 0,
+    },
+    eco: {
+      tier: 'eco',
+      label: 'Eco Anti-Lag',
+      shortLabel: 'ECO',
+      dprCap: 1.0,
+      shadowBlurAllowed: false,
+      planarMode: 'specular',
+      bloomMode: 'minimal',
+      rainMultiplier: 0.25,
+      instanceScale: 0.35,
+      particleScale: 0.35,
+      windshieldDrops: false,
+      volumetricCones: false,
+      motionBlur: false,
+      cinematicGrade: false,
+      shadowMapSize: 0,
+    },
+  };
+
+  const qualityListeners = new Set();
+  const glowSpriteCache = new Map();
+  let cachedHwTier = null;
+  let autoStepDownOffset = 0;
+
+  function normalizeQualityMode(val) {
+    const v = typeof val === 'string' ? val.trim().toLowerCase() : '';
+    return QUALITY_MODES.includes(v) ? v : 'auto';
+  }
+
+  function detectHardwareTier() {
+    if (cachedHwTier) return cachedHwTier;
+    try {
+      const cores = Number(navigator.hardwareConcurrency) || 4;
+      const mem = Number(navigator.deviceMemory) || 0;
+      const touch =
+        (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) ||
+        (navigator.maxTouchPoints || 0) > 1;
+      const smallScreen = Math.min(window.innerWidth || 1280, window.innerHeight || 720) < 600;
+      const isMobile = touch && smallScreen;
+
+      let rendererName = '';
+      try {
+        const probeCanvas = document.createElement('canvas');
+        const gl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
+        if (gl) {
+          const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+          if (dbg) {
+            rendererName = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '').toLowerCase();
+          }
+          const lose = gl.getExtension('WEBGL_lose_context');
+          if (lose) lose.loseContext();
+        }
+      } catch {
+        // Ignore probe failures
+      }
+
+      const isSoftwareGpu = /swiftshader|llvmpipe|software|basic render/i.test(rendererName);
+      const isDiscreteDesktopGpu = /nvidia|geforce|rtx|gtx|radeon rx|apple m[1-9]/i.test(rendererName);
+
+      if (isSoftwareGpu) {
+        cachedHwTier = 'eco';
+      } else if (isMobile) {
+        if ((mem > 0 && mem <= 3) || cores <= 4) cachedHwTier = 'eco';
+        else cachedHwTier = 'medium';
+      } else if (isDiscreteDesktopGpu && cores >= 6 && (mem === 0 || mem >= 8)) {
+        cachedHwTier = 'ultra';
+      } else if (cores >= 4 && (mem === 0 || mem >= 4)) {
+        cachedHwTier = 'high';
+      } else {
+        cachedHwTier = 'medium';
+      }
+    } catch {
+      cachedHwTier = 'high';
+    }
+    return cachedHwTier;
+  }
+
+  function readStoredQualityMode() {
+    try {
+      return normalizeQualityMode(localStorage.getItem(QUALITY_KEY));
+    } catch {
+      return 'auto';
+    }
+  }
+
+  let qualityMode = readStoredQualityMode();
+
+  function getEffectiveQualityTier() {
+    if (qualityMode !== 'auto') return qualityMode;
+    const baseIdx = Math.max(0, QUALITY_ORDER.indexOf(detectHardwareTier()));
+    const idx = Math.min(QUALITY_ORDER.length - 1, baseIdx + autoStepDownOffset);
+    return QUALITY_ORDER[idx];
+  }
+
+  function getQualityProfile() {
+    const tier = getEffectiveQualityTier();
+    return Object.assign({ mode: qualityMode }, QUALITY_PROFILES[tier] || QUALITY_PROFILES.high);
+  }
+
+  function applyQualityDocumentAttrs() {
+    try {
+      const tier = getEffectiveQualityTier();
+      document.documentElement.setAttribute('data-gp-quality', tier);
+      document.documentElement.setAttribute('data-gp-quality-mode', qualityMode);
+    } catch {
+      // Ignore early DOM errors
+    }
+  }
+
+  function broadcastQualityState(mode) {
+    const targetOrigin =
+      window.location && window.location.origin && window.location.origin !== 'null'
+        ? window.location.origin
+        : '*';
+    const payload = { type: 'GAMESPARK_QUALITY_CHANGE', mode: normalizeQualityMode(mode) };
+    try {
+      if (inIframe && window.parent) {
+        window.parent.postMessage(payload, targetOrigin);
+      } else if (isHub) {
+        const frame = document.getElementById('theatre-iframe');
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.postMessage(payload, targetOrigin);
+        }
+      }
+    } catch {
+      // Ignore cross-origin frame messaging errors
+    }
+  }
+
+  function syncQualityButtons() {
+    const prof = getQualityProfile();
+    const isAuto = prof.mode === 'auto';
+    const shortText = isAuto ? `AUTO` : prof.shortLabel;
+    const titleText = isAuto
+      ? `Graphics: Auto (${prof.label}) — tap to cycle`
+      : `Graphics: ${prof.label} — tap to cycle`;
+    const buttons = document.querySelectorAll('[data-gp-quality-toggle]');
+    for (let i = 0; i < buttons.length; i += 1) {
+      const btn = buttons[i];
+      btn.setAttribute('data-gp-quality-mode', prof.mode);
+      btn.setAttribute('data-gp-quality-tier', prof.tier);
+      btn.setAttribute('aria-label', titleText);
+      btn.setAttribute('title', titleText);
+      const lbl = btn.querySelector('[data-gp-quality-label]');
+      if (lbl) {
+        lbl.textContent = isAuto ? `GFX: ${prof.shortLabel}` : `GFX: ${prof.shortLabel}`;
+      } else {
+        btn.textContent = shortText;
+      }
+    }
+  }
+
+  function notifyQualityListeners() {
+    const prof = getQualityProfile();
+    for (const cb of qualityListeners) {
+      try {
+        cb(prof);
+      } catch {
+        // Keep other subscribers running
+      }
+    }
+  }
+
+  function setQualityMode(nextMode, opts) {
+    const options = opts && typeof opts === 'object' ? opts : {};
+    const normalized = normalizeQualityMode(nextMode);
+    const prevTier = getEffectiveQualityTier();
+    const changed = normalized !== qualityMode;
+    qualityMode = normalized;
+    if (normalized === 'auto') {
+      autoStepDownOffset = 0;
+    }
+
+    if (options.persist !== false) {
+      try {
+        localStorage.setItem(QUALITY_KEY, normalized);
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+
+    applyQualityDocumentAttrs();
+    syncQualityButtons();
+
+    if (options.broadcast !== false) {
+      broadcastQualityState(normalized);
+    }
+
+    if (options.toast) {
+      const p = getQualityProfile();
+      showToast(
+        normalized === 'auto'
+          ? `Graphics: Auto (${p.label})`
+          : `Graphics: ${p.label}`
+      );
+    }
+
+    if (changed || prevTier !== getEffectiveQualityTier()) {
+      notifyQualityListeners();
+    }
+    return getQualityProfile();
+  }
+
+  function cycleQualityMode() {
+    const idx = QUALITY_MODES.indexOf(qualityMode);
+    const next = QUALITY_MODES[(idx + 1) % QUALITY_MODES.length];
+    return setQualityMode(next, { persist: true, broadcast: true, toast: true });
+  }
+
+  function stepDownAutoQuality(reason) {
+    if (qualityMode !== 'auto') return false;
+    const prev = getEffectiveQualityTier();
+    const baseIdx = Math.max(0, QUALITY_ORDER.indexOf(detectHardwareTier()));
+    if (baseIdx + autoStepDownOffset >= QUALITY_ORDER.length - 1) return false;
+    autoStepDownOffset += 1;
+    const next = getEffectiveQualityTier();
+    if (next === prev) return false;
+    applyQualityDocumentAttrs();
+    syncQualityButtons();
+    if (reason) {
+      showToast(`Anti-Lag: Auto-tuned to ${QUALITY_PROFILES[next].label}`);
+    }
+    notifyQualityListeners();
+    return true;
+  }
+
+  function onQualityChange(cb) {
+    if (typeof cb !== 'function') return () => {};
+    qualityListeners.add(cb);
+    return () => {
+      qualityListeners.delete(cb);
+    };
+  }
+
+  function createFpsGovernor(opts) {
+    const cfg = opts && typeof opts === 'object' ? opts : {};
+    const thresholdFps = Number(cfg.thresholdFps) || 44;
+    const windowMs = Number(cfg.windowMs) || 2200;
+    let frames = 0;
+    let elapsedMs = 0;
+    let lowStreak = 0;
+    let lastFps = 60;
+    return {
+      sample(dtSec) {
+        if (!Number.isFinite(dtSec) || dtSec <= 0 || dtSec > 0.25) return lastFps;
+        frames += 1;
+        elapsedMs += dtSec * 1000;
+        if (elapsedMs >= windowMs) {
+          lastFps = (frames * 1000) / elapsedMs;
+          frames = 0;
+          elapsedMs = 0;
+          if (lastFps < thresholdFps) {
+            lowStreak += 1;
+            if (lowStreak >= 1) {
+              lowStreak = 0;
+              const stepped = stepDownAutoQuality(cfg.silent ? '' : 'fps');
+              if (stepped && typeof cfg.onStepDown === 'function') {
+                try { cfg.onStepDown(getQualityProfile(), lastFps); } catch {}
+              }
+            }
+          } else {
+            lowStreak = 0;
+          }
+        }
+        return lastFps;
+      },
+      getFps() {
+        return Math.round(lastFps);
+      },
+    };
+  }
+
+  function getEffectiveDpr(maxDpr) {
+    const raw = Math.min(window.devicePixelRatio || 1, Number(maxDpr) || 2);
+    return Math.min(raw, getQualityProfile().dprCap);
+  }
+
+  function getGlowSprite(color, radius) {
+    const r = Math.max(8, Math.min(128, Math.round((Number(radius) || 24) / 4) * 4));
+    const key = `${String(color || '#ffffff')}|${r}`;
+    const existing = glowSpriteCache.get(key);
+    if (existing) return existing;
+    if (glowSpriteCache.size >= 96) {
+      const oldest = glowSpriteCache.keys().next().value;
+      if (oldest !== undefined) glowSpriteCache.delete(oldest);
+    }
+    const size = r * 2;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const gctx = c.getContext('2d');
+    if (gctx) {
+      const grad = gctx.createRadialGradient(r, r, 0, r, r, r);
+      grad.addColorStop(0, String(color || '#ffffff'));
+      grad.addColorStop(0.38, String(color || '#ffffff'));
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      gctx.fillStyle = grad;
+      gctx.fillRect(0, 0, size, size);
+    }
+    glowSpriteCache.set(key, c);
+    return c;
+  }
+
+  function drawGlow(ctx, x, y, radius, color, alpha) {
+    const prof = getQualityProfile();
+    if (prof.bloomMode === 'minimal' && (alpha === undefined || alpha < 0.35)) return;
+    const r = Math.max(4, Number(radius) || 18);
+    const sprite = getGlowSprite(color, Math.min(64, r));
+    const prevAlpha = ctx.globalAlpha;
+    const prevComp = ctx.globalCompositeOperation;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha === undefined ? 0.55 : alpha));
+    ctx.drawImage(sprite, x - r, y - r, r * 2, r * 2);
+    ctx.globalCompositeOperation = prevComp;
+    ctx.globalAlpha = prevAlpha;
+  }
+
+  function drawContactShadow(ctx, x, y, rx, ry, alpha) {
+    const prevAlpha = ctx.globalAlpha;
+    ctx.save();
+    ctx.globalAlpha = alpha === undefined ? 0.42 : alpha;
+    ctx.fillStyle = '#050810';
+    ctx.beginPath();
+    ctx.ellipse(x, y, Math.max(2, rx), Math.max(1.5, ry), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.globalAlpha = prevAlpha;
+  }
+
+  function drawVolumetricBeam(ctx, x1, y1, x2, y2, spreadEnd, color, alpha) {
+    if (!getQualityProfile().volumetricCones) return;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len;
+    const ny = dx / len;
+    const startW = Math.max(2, spreadEnd * 0.16);
+    const prevComp = ctx.globalCompositeOperation;
+    const prevAlpha = ctx.globalAlpha;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = alpha === undefined ? 0.24 : alpha;
+    const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+    grad.addColorStop(0, color || 'rgba(255,244,210,0.9)');
+    grad.addColorStop(1, 'rgba(255,244,210,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(x1 + nx * startW, y1 + ny * startW);
+    ctx.lineTo(x2 + nx * spreadEnd, y2 + ny * spreadEnd);
+    ctx.lineTo(x2 - nx * spreadEnd, y2 - ny * spreadEnd);
+    ctx.lineTo(x1 - nx * startW, y1 - ny * startW);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalCompositeOperation = prevComp;
+    ctx.globalAlpha = prevAlpha;
+  }
+
+  function drawBatchedRain(ctx, drops, color, lineWidth) {
+    if (!drops || !drops.length) return;
+    const count = Math.max(1, Math.floor(drops.length * getQualityProfile().rainMultiplier));
+    ctx.save();
+    ctx.strokeStyle = color || 'rgba(186,220,255,0.38)';
+    ctx.lineWidth = lineWidth || 1.2;
+    ctx.beginPath();
+    for (let i = 0; i < count; i += 1) {
+      const d = drops[i];
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x + (d.vx || -3), d.y + (d.len || d.vy || 14));
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCinematicGrade(ctx, w, h, preset) {
+    if (!getQualityProfile().cinematicGrade) return;
+    ctx.save();
+    const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+    if (preset === 'warm-rain') {
+      grad.addColorStop(0, 'rgba(255,196,120,0.03)');
+      grad.addColorStop(1, 'rgba(8,14,26,0.34)');
+    } else if (preset === 'neon-night') {
+      grad.addColorStop(0, 'rgba(56,189,248,0.03)');
+      grad.addColorStop(1, 'rgba(6,8,20,0.36)');
+    } else {
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(1, 'rgba(4,8,16,0.28)');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+
+  function injectGameQualityButton() {
+    if (isHub) return;
+    if (document.querySelector('[data-gp-quality-toggle]')) {
+      syncQualityButtons();
+      return;
+    }
+    const anchorBtn =
+      document.querySelector('#btn-haptics') ||
+      document.querySelector('#btn-mute, #btn-sound, button[id*="mute"]');
+    if (!anchorBtn || !anchorBtn.parentNode) return;
+
+    ensureStyles();
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btn-quality';
+    btn.setAttribute('data-gp-quality-toggle', 'hud');
+
+    const inherited = [];
+    for (let i = 0; i < anchorBtn.classList.length; i += 1) {
+      const cls = anchorBtn.classList[i];
+      if (!/^(is-muted|muted|active|is-active|is-off|sound-off|is-haptics-off|gp-hud-haptics-btn)$/i.test(cls)) {
+        inherited.push(cls);
+      }
+    }
+    inherited.push('gp-hud-quality-btn');
+    btn.className = inherited.join(' ');
+
+    const stopOnly = (e) => e.stopPropagation();
+    btn.addEventListener('pointerdown', stopOnly);
+    btn.addEventListener('touchstart', stopOnly, { passive: true });
+
+    anchorBtn.parentNode.insertBefore(btn, anchorBtn);
+    syncQualityButtons();
+  }
+
+  applyQualityDocumentAttrs();
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const qualityBtn = target.closest('[data-gp-quality-toggle]');
+    if (!qualityBtn) return;
+    event.preventDefault();
+    event.stopPropagation();
+    cycleQualityMode();
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === QUALITY_KEY) {
+      setQualityMode(event.newValue || 'auto', {
+        persist: false,
+        broadcast: false,
+        toast: false,
+      });
+    }
+  });
+
+  window.addEventListener('message', (event) => {
+    if (
+      event.origin &&
+      event.origin !== 'null' &&
+      window.location &&
+      window.location.origin &&
+      window.location.origin !== 'null' &&
+      event.origin !== window.location.origin
+    ) {
+      return;
+    }
+    const msg = event.data;
+    if (!msg || typeof msg !== 'object' || msg.type !== 'GAMESPARK_QUALITY_CHANGE') return;
+    setQualityMode(msg.mode || 'auto', {
+      persist: true,
+      broadcast: false,
+      toast: false,
+    });
+  });
+
+  // =========================================================================
   // Boot Once DOM Is Ready
   // =========================================================================
   function onDomReady() {
     syncInstallButtons();
     injectGameHapticsButton();
     syncHapticsButtons();
+    injectGameQualityButton();
+    syncQualityButtons();
     mountStandaloneGameBanner();
   }
 
@@ -1821,5 +2391,27 @@
     toggle: toggleHaptics,
     vibrate: vibrateHaptics,
     onChange: onHapticsChange,
+  };
+
+  window.GamesParkGraphics = {
+    KEY: QUALITY_KEY,
+    MODES: QUALITY_MODES.slice(),
+    getMode: () => qualityMode,
+    getEffectiveTier: getEffectiveQualityTier,
+    getProfile: getQualityProfile,
+    detectHardwareTier,
+    setMode: setQualityMode,
+    cycle: cycleQualityMode,
+    stepDownAuto: stepDownAutoQuality,
+    onChange: onQualityChange,
+    createFpsGovernor,
+    getDpr: getEffectiveDpr,
+    getGlowSprite,
+    drawGlow,
+    drawContactShadow,
+    drawVolumetricBeam,
+    drawBatchedRain,
+    drawCinematicGrade,
+    showNotice: showToast,
   };
 })();

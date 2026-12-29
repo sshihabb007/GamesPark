@@ -309,8 +309,24 @@ function addFloat(state, x, y, text, color) {
   state.floatTexts.push({ x, y, vy: -52, text, color, life: 0.85, maxLife: 0.85 });
 }
 
+function getParticleScale() {
+  const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+  return gfx && typeof gfx.getProfile === 'function' ? gfx.getProfile().particleScale : 1;
+}
+
+function getMaxParticles() {
+  return Math.max(24, Math.round(160 * getParticleScale()));
+}
+
 function burstParticles(state, x, y, color, count, speed = 180) {
-  for (let i = 0; i < count; i++) {
+  const scale = getParticleScale();
+  const maxParticles = Math.max(24, Math.round(160 * scale));
+  const scaledCount = Math.max(1, Math.min(maxParticles, Math.round(count * scale)));
+  const overflow = state.particles.length + scaledCount - maxParticles;
+  if (overflow > 0) {
+    state.particles.splice(0, Math.min(state.particles.length, overflow));
+  }
+  for (let i = 0; i < scaledCount; i++) {
     const ang = Math.random() * Math.PI * 2;
     const spd = (0.3 + Math.random() * 0.85) * speed;
     state.particles.push({
@@ -594,7 +610,10 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
         dmg: 22,
       });
     }
-    // Shell casing particle
+    const maxParticles = getMaxParticles();
+    if (state.particles.length >= maxParticles) {
+      state.particles.splice(0, state.particles.length - maxParticles + 1);
+    }
     state.particles.push({
       x: p.x + p.facing * 6,
       y: p.y - 38,

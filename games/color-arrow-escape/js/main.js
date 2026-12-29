@@ -1190,6 +1190,21 @@ window.addEventListener('keydown', (e) => {
 
 window.addEventListener('resize', resizeCanvas);
 
+let gfxQualityBound = false;
+function bindGraphicsQuality() {
+  if (gfxQualityBound || !window.GamesParkGraphics || typeof window.GamesParkGraphics.onChange !== 'function') return;
+  gfxQualityBound = true;
+  window.GamesParkGraphics.onChange(() => {
+    resizeCanvas();
+  });
+  resizeCanvas();
+}
+bindGraphicsQuality();
+if (!gfxQualityBound) {
+  window.addEventListener('DOMContentLoaded', bindGraphicsQuality, { once: true });
+  window.addEventListener('load', bindGraphicsQuality, { once: true });
+}
+
 storage.attachLifecycleFlush(() => {
   if (hasActiveSession && S.status === 'playing') {
     return syncSaveFromLiveBoard({ touch: true });

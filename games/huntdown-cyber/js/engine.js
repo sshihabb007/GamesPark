@@ -1171,8 +1171,7 @@
         p.onGround = true;
       }
 
-      // Footstep rain puddle droplets
-      if (p.onGround && Math.abs(p.vx) > 150 && Math.random() < 0.25) {
+      if (p.onGround && Math.abs(p.vx) > 150 && Math.random() < 0.25 && this.particles.length < this.getMaxParticles()) {
         this.particles.push({
           x: p.x + p.w * 0.5 - p.facing * 6,
           y: p.y + p.h - 2,
@@ -2076,8 +2075,24 @@
       }
     }
 
+    getMaxParticles() {
+      const scale = (global.GamesParkGraphics && typeof global.GamesParkGraphics.getProfile === 'function')
+        ? global.GamesParkGraphics.getProfile().particleScale
+        : 1;
+      return Math.max(24, Math.round(160 * scale));
+    }
+
     spawnSparks(x, y, color, count, dirBias) {
-      for (let i = 0; i < count; i++) {
+      const scale = (global.GamesParkGraphics && typeof global.GamesParkGraphics.getProfile === 'function')
+        ? global.GamesParkGraphics.getProfile().particleScale
+        : 1;
+      const maxParticles = Math.max(24, Math.round(160 * scale));
+      const scaledCount = Math.max(1, Math.min(maxParticles, Math.round(count * scale)));
+      const overflow = this.particles.length + scaledCount - maxParticles;
+      if (overflow > 0) {
+        this.particles.splice(0, Math.min(this.particles.length, overflow));
+      }
+      for (let i = 0; i < scaledCount; i++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = 70 + Math.random() * 230;
         this.particles.push({

@@ -293,17 +293,23 @@ export function drawStyledTile(ctx, {
       ctx.fill();
       ctx.globalAlpha = alpha;
 
-      // Glowing outer neon tube
+      // Outer soft neon bloom layers + crisp neon tube
       ctx.save();
-      ctx.shadowColor = pal.hex;
-      ctx.shadowBlur = Math.max(7, span * 0.55);
       traceTilePath(ctx, isHex, cx, cy, s * 0.9);
       ctx.strokeStyle = pal.hex;
+      ctx.globalAlpha = alpha * 0.22;
+      ctx.lineWidth = Math.max(5.5, span * 0.44);
+      ctx.stroke();
+
+      ctx.globalAlpha = alpha * 0.42;
+      ctx.lineWidth = Math.max(3.6, span * 0.28);
+      ctx.stroke();
+
+      ctx.globalAlpha = alpha;
       ctx.lineWidth = Math.max(2.2, span * 0.17);
       ctx.stroke();
 
       // Hot inner core filament
-      ctx.shadowBlur = 0;
       traceTilePath(ctx, isHex, cx, cy, s * 0.9);
       ctx.strokeStyle = pal.rim;
       ctx.lineWidth = Math.max(0.9, span * 0.055);
@@ -606,8 +612,11 @@ export function drawStyledTile(ctx, {
     ctx.globalAlpha = alpha * (0.24 + highlightPulse * 0.28);
     ctx.fill();
 
-    ctx.shadowColor = highlightColor || '#72ecff';
-    ctx.shadowBlur = 14;
+    ctx.strokeStyle = highlightColor || '#72ecff';
+    ctx.globalAlpha = alpha * (0.3 + highlightPulse * 0.26);
+    ctx.lineWidth = Math.max(5.5, span * 0.36);
+    ctx.stroke();
+
     ctx.strokeStyle = '#ffffff';
     ctx.globalAlpha = alpha * (0.65 + highlightPulse * 0.35);
     ctx.lineWidth = Math.max(2, span * 0.14);
@@ -621,6 +630,14 @@ export function drawStyledTile(ctx, {
 // ==========================================================================
 // Main Board + VFX + Drag Renderer Class
 // ==========================================================================
+function getTierDpr(maxDpr = 2) {
+  const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+  if (gfx && typeof gfx.getDpr === 'function') {
+    return gfx.getDpr(maxDpr);
+  }
+  return Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, maxDpr);
+}
+
 export class BlockBusterRenderer {
   constructor(boardCanvas, dragCanvas) {
     this.boardCanvas = boardCanvas;
@@ -629,8 +646,12 @@ export class BlockBusterRenderer {
     this.dragCtx = dragCanvas.getContext('2d');
 
     this.boardCssSize = 420;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dragCssW = typeof window !== 'undefined' ? window.innerWidth : 420;
+    this.dragCssH = typeof window !== 'undefined' ? window.innerHeight : 720;
+    this.dpr = getTierDpr(2);
     this.layout = null;
+    this._dragOverlayDirty = false;
+    this._traySizes = new WeakMap();
 
     // Juice / VFX state
     this.time = 0;
@@ -652,7 +673,7 @@ export class BlockBusterRenderer {
   }
 
   resizeBoard(cssSize, mode) {
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = getTierDpr(2);
     this.boardCssSize = Math.max(240, Math.floor(cssSize));
 
     this.boardCanvas.style.width = `${this.boardCssSize}px`;
@@ -660,14 +681,31 @@ export class BlockBusterRenderer {
     this.boardCanvas.width = Math.round(this.boardCssSize * this.dpr);
     this.boardCanvas.height = Math.round(this.boardCssSize * this.dpr);
 
-    // Resize full-viewport floating drag canvas
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+    this.dragCssW = vw;
+    this.dragCssH = vh;
     this.dragCanvas.width = Math.round(vw * this.dpr);
     this.dragCanvas.height = Math.round(vh * this.dpr);
+    this._dragOverlayDirty = false;
+    this._traySizes = new WeakMap();
 
     this.layout = this.computeLayout(mode, this.boardCssSize);
     return this.layout;
+  }
+
+  invalidateTrayMetrics() {
+    this._traySizes = new WeakMap();
+  }
+
+  clearDragOverlay() {
+    if (!this._dragOverlayDirty) return;
+    const ctx = this.dragCtx;
+    ctx.save();
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, this.dragCssW, this.dragCssH);
+    ctx.restore();
+    this._dragOverlayDirty = false;
   }
 
   computeLayout(mode, cssSize) {
@@ -1199,14 +1237,17 @@ export class BlockBusterRenderer {
         highlightColor: clearGlowHex,
       });
 
-      // Fiery red/amber blast hazard overlay when Bomb targets this occupied tile
       if (willBlast) {
         ctx.save();
+        if (window.GamesParkGraphics && typeof window.GamesParkGraphics.drawGlow === 'function') {
+          window.GamesParkGraphics.drawGlow(ctx, pt.x, pt.y, layout.drawSize * 0.78, '#ff5268', 0.24 + pulse * 0.16);
+        }
         traceTilePath(ctx, isHex, pt.x, pt.y, layout.drawSize * 1.01);
         ctx.fillStyle = `rgba(255, 62, 88, ${0.28 + pulse * 0.24})`;
         ctx.fill();
-        ctx.shadowColor = '#ff5268';
-        ctx.shadowBlur = 12;
+        ctx.strokeStyle = `rgba(255, 82, 104, ${0.42 + pulse * 0.25})`;
+        ctx.lineWidth = 6;
+        ctx.stroke();
         ctx.strokeStyle = '#ffd426';
         ctx.lineWidth = 2.4;
         ctx.stroke();
@@ -1348,10 +1389,20 @@ export class BlockBusterRenderer {
   // ========================================================================
   // 3-Piece Tray Canvas Renderer
   // ========================================================================
-  renderTraySlot(canvas, piece, skinId, isUnfit = false) {
-    const rect = canvas.getBoundingClientRect();
-    const w = Math.max(60, Math.round(rect.width));
-    const h = Math.max(60, Math.round(rect.height));
+  renderTraySlot(canvas, piece, skinId, isUnfit = false, forceMeasure = false) {
+    let cached = this._traySizes.get(canvas);
+    if (forceMeasure || !cached) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        cached = {
+          w: Math.max(60, Math.round(rect.width)),
+          h: Math.max(60, Math.round(rect.height)),
+        };
+        this._traySizes.set(canvas, cached);
+      }
+    }
+    const w = cached ? cached.w : 60;
+    const h = cached ? cached.h : 60;
     const dpr = this.dpr;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
@@ -1412,17 +1463,16 @@ export class BlockBusterRenderer {
   // Full-Viewport Floating Drag Overlay Renderer (Piece or Bomb)
   // ========================================================================
   renderDragOverlay(dragState, skinId) {
-    const ctx = this.dragCtx;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    ctx.save();
-    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.clearRect(0, 0, vw, vh);
-
     if (!dragState || !dragState.active) {
-      ctx.restore();
+      this.clearDragOverlay();
       return;
     }
+
+    const ctx = this.dragCtx;
+    this._dragOverlayDirty = true;
+    ctx.save();
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, this.dragCssW, this.dragCssH);
 
     if (dragState.kind === 'piece' && dragState.piece && this.layout) {
       const piece = dragState.piece;
@@ -1433,11 +1483,24 @@ export class BlockBusterRenderer {
       const offsetX = dragState.visualX - metrics.midX;
       const offsetY = dragState.visualY - metrics.midY;
 
-      // Soft lift drop shadow
       ctx.save();
-      ctx.shadowColor = 'rgba(4, 7, 18, 0.55)';
-      ctx.shadowBlur = 18;
-      ctx.shadowOffsetY = 10;
+      ctx.fillStyle = 'rgba(4, 7, 18, 0.28)';
+      for (let i = 0; i < piece.cells.length; i++) {
+        const [a, b] = piece.cells[i];
+        let cx;
+        let cy;
+        if (isHex) {
+          const pt = axialToPixel(a, b, unit);
+          cx = offsetX + pt.x;
+          cy = offsetY + pt.y;
+        } else {
+          cx = offsetX + a * unit;
+          cy = offsetY + b * unit;
+        }
+        traceTilePath(ctx, isHex, cx, cy + 10, drawSize * 1.04);
+        ctx.fill();
+      }
+      ctx.restore();
 
       for (let i = 0; i < piece.cells.length; i++) {
         const [a, b] = piece.cells[i];
@@ -1463,17 +1526,21 @@ export class BlockBusterRenderer {
           scale: 1.02,
         });
       }
-      ctx.restore();
     } else if (dragState.kind === 'bomb') {
       const x = dragState.visualX;
       const y = dragState.visualY;
       const pulse = 0.5 + 0.5 * Math.sin(this.time * 12);
 
       ctx.save();
-      ctx.shadowColor = 'rgba(255, 82, 104, 0.75)';
-      ctx.shadowBlur = 22;
+      if (window.GamesParkGraphics && typeof window.GamesParkGraphics.drawGlow === 'function') {
+        window.GamesParkGraphics.drawGlow(ctx, x, y, 36, '#ff5268', 0.56);
+      } else {
+        ctx.fillStyle = 'rgba(255, 82, 104, 0.28)';
+        ctx.beginPath();
+        ctx.arc(x, y, 28, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      // Bomb body
       const bg = ctx.createRadialGradient(x - 6, y - 6, 3, x, y, 22);
       bg.addColorStop(0, '#5a2e9c');
       bg.addColorStop(0.7, '#221340');
@@ -1486,8 +1553,6 @@ export class BlockBusterRenderer {
       ctx.lineWidth = 2.4;
       ctx.stroke();
 
-      // Fuse & glowing spark
-      ctx.shadowBlur = 0;
       ctx.strokeStyle = '#ffd426';
       ctx.lineWidth = 3;
       ctx.lineCap = 'round';
@@ -1511,11 +1576,8 @@ export class BlockBusterRenderer {
   }
 }
 
-// ==========================================================================
-// Live Skin Swatch Preview Renderer (for "Pick Your Skin" Modal)
-// ==========================================================================
 export function renderSkinSwatch(canvas, skinId, mode = 'square', time = 0) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = getTierDpr(2);
   const w = 148;
   const h = 74;
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {

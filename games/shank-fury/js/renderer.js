@@ -10,10 +10,13 @@ const INK = '#0a0605';
 export class ShankRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.vw = 960;
     this.vh = 540;
     this.dpr = 1;
+    this._hasResized = false;
+    this._gfxUnsub = null;
+    this._gfxWaitBound = false;
     this.dust = Array.from({ length: 42 }, (_, i) => ({
       x: (i * 197) % 1400,
       y: (i * 89) % 620,
@@ -21,17 +24,36 @@ export class ShankRenderer {
       spd: 18 + (i % 5) * 9,
       phase: i * 0.6,
     }));
+    this._bindGraphics();
   }
 
-  resize(width, height) {
+  _bindGraphics() {
+    if (this._gfxUnsub) return;
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    if (gfx && typeof gfx.onChange === 'function') {
+      this._gfxUnsub = gfx.onChange(() => this.resize());
+      if (this._hasResized) this.resize();
+      return;
+    }
+    if (!this._gfxWaitBound && typeof window !== 'undefined') {
+      this._gfxWaitBound = true;
+      const retry = () => this._bindGraphics();
+      window.addEventListener('DOMContentLoaded', retry, { once: true });
+      window.addEventListener('load', retry, { once: true });
+    }
+  }
+
+  resize(width = this.vw, height = this.vh) {
+    this._hasResized = true;
     this.vw = Math.max(320, Math.round(width || window.innerWidth));
     this.vh = Math.max(240, Math.round(height || window.innerHeight));
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = Math.round(this.vw * this.dpr);
     this.canvas.height = Math.round(this.vh * this.dpr);
   }
 
   render(S) {
+    if (!this._gfxUnsub && window.GamesParkGraphics?.onChange) this._bindGraphics();
     const ctx = this.ctx;
     if (!ctx) return;
 
@@ -136,6 +158,10 @@ export class ShankRenderer {
     this._drawHitsCounter(ctx, S, vw, vh);
     this._drawBossBar(ctx, S, vw, vh);
     this._drawAdvanceArrow(ctx, S, vw, vh);
+
+    if (S.counterFlashTimer <= 0) {
+      window.GamesParkGraphics?.drawCinematicGrade(ctx, vw, vh, 'warm-rain');
+    }
 
     ctx.restore();
   }
@@ -1529,13 +1555,6 @@ export class ShankRenderer {
       const vig = ctx.createRadialGradient(vw * 0.5, vh * 0.5, vw * 0.2, vw * 0.5, vh * 0.5, vw * 0.72);
       vig.addColorStop(0, 'rgba(255, 255, 255, 0)');
       vig.addColorStop(1, `rgba(224, 24, 30, ${a})`);
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, vw, vh);
-    } else {
-      // Subtle graphic-novel warm noir vignette
-      const vig = ctx.createRadialGradient(vw * 0.5, vh * 0.48, vw * 0.3, vw * 0.5, vh * 0.5, vw * 0.76);
-      vig.addColorStop(0, 'rgba(0,0,0,0)');
-      vig.addColorStop(1, 'rgba(10, 5, 3, 0.46)');
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, vw, vh);
     }

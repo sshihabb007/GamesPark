@@ -296,8 +296,17 @@ function addPopup(S, x, y, text, color = '#ffe566') {
 }
 
 function spawnParticles(S, x, y, color, count = 8, speed = 180) {
-  for (let i = 0; i < count; i++) {
-    const a = (i / count) * Math.PI * 2 + (i % 2) * 0.25;
+  const particleScale =
+    typeof window !== 'undefined' && window.GamesParkGraphics
+      ? window.GamesParkGraphics.getProfile().particleScale
+      : 1;
+  const maxParticles = Math.max(16, Math.floor(160 * particleScale));
+  const emitCount = Math.min(maxParticles, Math.max(1, Math.round(count * particleScale)));
+  if (S.particles.length + emitCount > maxParticles) {
+    S.particles.splice(0, S.particles.length + emitCount - maxParticles);
+  }
+  for (let i = 0; i < emitCount; i++) {
+    const a = (i / emitCount) * Math.PI * 2 + (i % 2) * 0.25;
     const sp = speed * (0.55 + (i % 3) * 0.25);
     S.particles.push({
       x,

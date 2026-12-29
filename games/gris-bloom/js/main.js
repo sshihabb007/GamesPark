@@ -803,6 +803,20 @@ function resize() {
 
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 60));
+let graphicsBound = false;
+function bindGraphicsQuality(reflow) {
+  if (graphicsBound) return;
+  if (window.GamesParkGraphics && typeof window.GamesParkGraphics.onChange === 'function') {
+    graphicsBound = true;
+    window.GamesParkGraphics.onChange(() => resize());
+    if (reflow) resize();
+  }
+}
+bindGraphicsQuality(false);
+if (!graphicsBound) {
+  window.addEventListener('DOMContentLoaded', () => bindGraphicsQuality(true), { once: true });
+  window.addEventListener('load', () => bindGraphicsQuality(true), { once: true });
+}
 
 // ==================== window.__GA__ Contract (v1) ====================
 function getPublicState() {

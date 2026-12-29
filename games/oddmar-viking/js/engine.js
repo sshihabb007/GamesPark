@@ -564,6 +564,29 @@ function addPopup(S, x, y, text, color = '#ffe57a') {
   S.popups.push({ x, y, vy: -44, text, color, age: 0, life: 0.9 });
 }
 
+function getParticleBudget() {
+  const scale =
+    typeof window !== 'undefined' && window.GamesParkGraphics
+      ? window.GamesParkGraphics.getProfile().particleScale
+      : 1;
+  return { scale, max: Math.max(24, Math.floor(160 * scale)) };
+}
+
+function trimParticles(S, maxParticles) {
+  let excess = S.particles.length - maxParticles;
+  if (excess <= 0) return;
+  for (let i = 0; i < S.particles.length && excess > 0; i++) {
+    if (S.particles[i].kind !== 'pollen') {
+      S.particles.splice(i, 1);
+      i--;
+      excess--;
+    }
+  }
+  if (excess > 0) {
+    S.particles.splice(0, excess);
+  }
+}
+
 function spawnParticles(S, x, y, count, opts = {}) {
   const {
     kind = 'spark',
@@ -578,7 +601,10 @@ function spawnParticles(S, x, y, count, opts = {}) {
     angleMin = 0,
     angleMax = Math.PI * 2,
   } = opts;
-  for (let i = 0; i < count; i++) {
+  const budget = getParticleBudget();
+  const emitCount = Math.min(budget.max, Math.max(1, Math.round(count * budget.scale)));
+  trimParticles(S, Math.max(0, budget.max - emitCount));
+  for (let i = 0; i < emitCount; i++) {
     const a = angleMin + Math.random() * (angleMax - angleMin);
     const sp = speedMin + Math.random() * (speedMax - speedMin);
     S.particles.push({
@@ -938,6 +964,8 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
       p.squashX = 0.84;
       p.squashY = 1.26;
       if (Math.random() < 0.65) {
+        const budget = getParticleBudget();
+        trimParticles(S, Math.max(0, budget.max - 1));
         S.particles.push({
           kind: 'spark',
           x: p.x + (Math.random() - 0.5) * 20,

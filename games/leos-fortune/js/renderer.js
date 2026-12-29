@@ -168,7 +168,7 @@
   }
 
   function createRenderer(canvas, engine) {
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var assets = buildProceduralAssets(ctx);
     var viewW = 960;
     var viewH = 540;
@@ -177,7 +177,9 @@
     function resize(cssW, cssH) {
       viewW = Math.max(240, cssW || canvas.clientWidth || 960);
       viewH = Math.max(200, cssH || canvas.clientHeight || 540);
-      dpr = Math.min(global.devicePixelRatio || 1, 2);
+      dpr = (global.GamesParkGraphics && typeof global.GamesParkGraphics.getDpr === 'function')
+        ? global.GamesParkGraphics.getDpr(2)
+        : Math.min(global.devicePixelRatio || 1, 2);
       var targetW = Math.round(viewW * dpr);
       var targetH = Math.round(viewH * dpr);
       if (canvas.width !== targetW || canvas.height !== targetH) {
@@ -1705,14 +1707,18 @@
       ctx.restore();
 
       // Cinematic warm-edged vignette
-      var vig = ctx.createRadialGradient(
-        viewW * 0.5, viewH * 0.48, Math.min(viewW, viewH) * 0.34,
-        viewW * 0.5, viewH * 0.5, Math.max(viewW, viewH) * 0.74
-      );
-      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      vig.addColorStop(1, 'rgba(4, 7, 5, 0.56)');
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, viewW, viewH);
+      if (global.GamesParkGraphics && typeof global.GamesParkGraphics.drawCinematicGrade === 'function') {
+        global.GamesParkGraphics.drawCinematicGrade(ctx, viewW, viewH, 'warm-rain');
+      } else {
+        var vig = ctx.createRadialGradient(
+          viewW * 0.5, viewH * 0.48, Math.min(viewW, viewH) * 0.34,
+          viewW * 0.5, viewH * 0.5, Math.max(viewW, viewH) * 0.74
+        );
+        vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        vig.addColorStop(1, 'rgba(4, 7, 5, 0.56)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, viewW, viewH);
+      }
     }
 
     /* ================= MASTER FRAME RENDER ================= */

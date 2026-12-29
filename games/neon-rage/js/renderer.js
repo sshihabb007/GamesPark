@@ -40,7 +40,7 @@ const SKYLINE_TOWERS = [
 export class NeonRageRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.cssW = 960;
     this.cssH = 540;
     this.dpr = 1;
@@ -48,14 +48,21 @@ export class NeonRageRenderer {
     this.viewW = 960;
     this.viewH = 540;
     this.offsetY = 0;
+    this.vignetteGrad = null;
+    this.vignetteW = 0;
+    this.vignetteH = 0;
   }
 
   resize(w, h) {
     this.cssW = Math.max(320, Math.floor(w || window.innerWidth));
     this.cssH = Math.max(240, Math.floor(h || window.innerHeight));
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    this.dpr = gfx && typeof gfx.getDpr === 'function'
+      ? gfx.getDpr(2)
+      : Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = Math.round(this.cssW * this.dpr);
     this.canvas.height = Math.round(this.cssH * this.dpr);
+    this.vignetteGrad = null;
 
     const insets = window.GamesParkLandscape && typeof window.GamesParkLandscape.getSafePlayInsets === 'function'
       ? window.GamesParkLandscape.getSafePlayInsets()
@@ -747,10 +754,18 @@ export class NeonRageRenderer {
 
   drawShadow(ctx, x, y, radiusX, radiusY, z = 0) {
     const scale = Math.max(0.45, 1 - z / 380);
+    const rx = radiusX * scale;
+    const ry = radiusY * scale;
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    if (gfx && typeof gfx.drawContactShadow === 'function') {
+      gfx.drawContactShadow(ctx, x, y + 3, rx * 1.16, ry * 1.16, 0.22);
+      gfx.drawContactShadow(ctx, x, y + 3, rx, ry, 0.56);
+      return;
+    }
     ctx.save();
     ctx.fillStyle = 'rgba(5, 2, 14, 0.58)';
     ctx.beginPath();
-    ctx.ellipse(x, y + 3, radiusX * scale, radiusY * scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + 3, rx, ry, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -948,8 +963,16 @@ export class NeonRageRenderer {
     ctx.scale(scale, scale);
 
     if (electrified) {
-      ctx.shadowColor = '#ffe94d';
-      ctx.shadowBlur = 18;
+      const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+      if (gfx && typeof gfx.drawGlow === 'function') {
+        gfx.drawGlow(ctx, 0, -6, 36, '#ffe94d', 0.62);
+        gfx.drawGlow(ctx, 0, 8, 26, '#00f0ff', 0.32);
+      } else {
+        ctx.fillStyle = 'rgba(255, 233, 77, 0.28)';
+        ctx.beginPath();
+        ctx.arc(0, -4, 28, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // Neck & headstock
@@ -1716,21 +1739,29 @@ export class NeonRageRenderer {
     ctx.save();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
-    // Subtle neon-noir edge vignette
-    const vig = ctx.createRadialGradient(
-      this.cssW * 0.5,
-      this.cssH * 0.5,
-      Math.min(this.cssW, this.cssH) * 0.34,
-      this.cssW * 0.5,
-      this.cssH * 0.5,
-      Math.max(this.cssW, this.cssH) * 0.72
-    );
-    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vig.addColorStop(1, 'rgba(7, 3, 18, 0.42)');
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, this.cssW, this.cssH);
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    if (gfx && typeof gfx.drawCinematicGrade === 'function') {
+      gfx.drawCinematicGrade(ctx, this.cssW, this.cssH, 'neon-night');
+    } else {
+      if (!this.vignetteGrad || this.vignetteW !== this.cssW || this.vignetteH !== this.cssH) {
+        const vig = ctx.createRadialGradient(
+          this.cssW * 0.5,
+          this.cssH * 0.5,
+          Math.min(this.cssW, this.cssH) * 0.34,
+          this.cssW * 0.5,
+          this.cssH * 0.5,
+          Math.max(this.cssW, this.cssH) * 0.72
+        );
+        vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        vig.addColorStop(1, 'rgba(7, 3, 18, 0.42)');
+        this.vignetteGrad = vig;
+        this.vignetteW = this.cssW;
+        this.vignetteH = this.cssH;
+      }
+      ctx.fillStyle = this.vignetteGrad;
+      ctx.fillRect(0, 0, this.cssW, this.cssH);
+    }
 
-    // Electric Special / Second Wind Screen Flash
     if (S.flashAlpha > 0.01) {
       ctx.globalAlpha = S.flashAlpha * 0.45;
       ctx.fillStyle = S.flashColor;

@@ -3,7 +3,7 @@
 // Never hijacks individual game SW scopes (./games/*), cross-origin requests, or .apk downloads.
 
 const CACHE_PREFIX = 'gamespark-hub-static-';
-const CACHE_NAME = `${CACHE_PREFIX}v3.3.0`;
+const CACHE_NAME = `${CACHE_PREFIX}v3.4.0`;
 
 const PRECACHE_ASSETS = [
   './',
@@ -16,6 +16,9 @@ const PRECACHE_ASSETS = [
   './js/save-vault.js',
   './js/pwa-install.js',
   './js/landscape-mode.js',
+  './js/gfx-2d.js',
+  './js/three-cinema.js',
+  './js/vendor/three.module.min.mjs',
   './assets/hub-icon.png',
   './assets/hub-icon.svg',
   './assets/hub-icon-192.png',
@@ -28,6 +31,7 @@ const PRECACHE_ASSETS = [
   './assets/covers/dead-cells-crypt.jpg',
   './assets/covers/dead-rain.jpg',
   './assets/covers/dhaka-999.jpg',
+  './assets/covers/dhaka-rain-moto.jpg',
   './assets/covers/ebenezer-ghosts.jpg',
   './assets/covers/grayland-flight.jpg',
   './assets/covers/grimvalor-souls.jpg',
@@ -41,9 +45,11 @@ const PRECACHE_ASSETS = [
   './assets/covers/lost-words.jpg',
   './assets/covers/neon-rage.jpg',
   './assets/covers/never-alone.jpg',
+  './assets/covers/night-highway-racing.jpg',
   './assets/covers/ninja-arashi.jpg',
   './assets/covers/nyxquest-wings.jpg',
   './assets/covers/oddmar-viking.jpg',
+  './assets/covers/rainy-forest-offroad.jpg',
   './assets/covers/shank-fury.jpg',
   './assets/covers/space-shoot-math.jpg',
   './assets/covers/super-mario.jpg',

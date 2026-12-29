@@ -313,7 +313,10 @@ function rectsOverlap(a, b) {
 }
 
 function spawnParticles(S, x, y, count, color, speed = 220, grav = 520, life = 0.45, size = 4) {
-  for (let i = 0; i < count; i++) {
+  const pScale = typeof window !== 'undefined' ? (window.GamesParkGraphics?.getProfile?.()?.particleScale ?? 1) : 1;
+  const maxParticles = Math.max(24, Math.round(160 * pScale));
+  const scaledCount = Math.max(1, Math.round(count * pScale));
+  for (let i = 0; i < scaledCount; i++) {
     const ang = Math.random() * Math.PI * 2;
     const sp = speed * (0.35 + Math.random() * 0.75);
     S.particles.push({
@@ -326,6 +329,9 @@ function spawnParticles(S, x, y, count, color, speed = 220, grav = 520, life = 0
       size: size * (0.65 + Math.random() * 0.7),
       grav,
     });
+  }
+  if (S.particles.length > maxParticles) {
+    S.particles.splice(0, S.particles.length - maxParticles);
   }
 }
 

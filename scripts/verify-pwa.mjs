@@ -51,6 +51,9 @@ async function main() {
     'js/app.js',
     'js/catalog.js',
     'js/save-vault.js',
+    'js/gfx-2d.js',
+    'js/three-cinema.js',
+    'js/vendor/three.module.min.mjs',
   ]) {
     const abs = path.join(ROOT, rel);
     try {
@@ -176,12 +179,26 @@ async function main() {
     }
   }
 
-  // 4. Verify all 30 games in catalog.js, their manifests, orientations, and SW precaches
+  // 4. Verify all games in catalog.js match games/* dirs, manifests, orientations, and SW precaches
   const validOrientations = new Set(['landscape', 'portrait', 'any']);
-  if (!Array.isArray(GAME_CATALOG) || GAME_CATALOG.length !== 30) {
-    fail(`catalog.js expected 30 games, got ${Array.isArray(GAME_CATALOG) ? GAME_CATALOG.length : 'non-array'}`);
+  const diskGameDirs = fs
+    .readdirSync(path.join(ROOT, 'games'), { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort();
+  if (!Array.isArray(GAME_CATALOG) || GAME_CATALOG.length < 30) {
+    fail(`catalog.js expected >= 30 games, got ${Array.isArray(GAME_CATALOG) ? GAME_CATALOG.length : 'non-array'}`);
   } else {
-    pass(`catalog.js exports ${GAME_CATALOG.length} games`);
+    const catalogIds = GAME_CATALOG.map((g) => g.id).sort();
+    const missingFromCatalog = diskGameDirs.filter((d) => !catalogIds.includes(d));
+    const missingOnDisk = catalogIds.filter((id) => !diskGameDirs.includes(id));
+    if (missingFromCatalog.length || missingOnDisk.length) {
+      fail(
+        `catalog.js / games/ mismatch: uncataloged=[${missingFromCatalog.join(',')}], missingDirs=[${missingOnDisk.join(',')}]`
+      );
+    } else {
+      pass(`catalog.js exports ${GAME_CATALOG.length} games matching all ${diskGameDirs.length} games/ directories`);
+    }
   }
 
   let gameSwOk = 0;

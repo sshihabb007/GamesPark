@@ -526,7 +526,10 @@ function spawnParticles(S, x, y, count, opts = {}) {
     shape = 'shard',
   } = opts;
 
-  for (let i = 0; i < count; i++) {
+  const pScale = typeof window !== 'undefined' ? (window.GamesParkGraphics?.getProfile?.()?.particleScale ?? 1) : 1;
+  const maxParticles = Math.max(24, Math.round(160 * pScale));
+  const scaledCount = Math.max(1, Math.round(count * pScale));
+  for (let i = 0; i < scaledCount; i++) {
     const a = baseAngle + (S.rng() - 0.5) * spread;
     const spd = speedMin + S.rng() * (speedMax - speedMin);
     const life = lifeMin + S.rng() * (lifeMax - lifeMin);
@@ -545,8 +548,8 @@ function spawnParticles(S, x, y, count, opts = {}) {
       shape,
     });
   }
-  if (S.particles.length > 260) {
-    S.particles.splice(0, S.particles.length - 260);
+  if (S.particles.length > maxParticles) {
+    S.particles.splice(0, S.particles.length - maxParticles);
   }
 }
 

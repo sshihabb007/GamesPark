@@ -2,7 +2,7 @@
   "id": "./",
   "name": "GamesPark — MHS Arcade",
   "short_name": "GamesPark",
-  "description": "Offline-ready 30-game HTML5 arcade hub spanning Action, Platformer, Metroidvania, Puzzle, Endless & Flight, Arcade Math, and Driving with durable Save Vault progress caching, standalone per-game PWAs, and signed offline Android APKs.",
+  "description": "Offline-ready 33-game HTML5 & 3D WebGL arcade hub spanning 3D Driving, Action, Platformer, Metroidvania, Puzzle, Endless & Flight, and Arcade Math with durable Save Vault progress caching, 4-tier Anti-Lag graphics scaling, standalone per-game PWAs, and signed offline Android APKs.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -3,10 +3,13 @@
 export class CitadelRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.viewW = 960;
     this.viewH = 540;
     this.dpr = 1;
+    this._hasResized = false;
+    this._gfxUnsub = null;
+    this._gfxWaitBound = false;
     // Ambient floating desert dust motes
     this.motes = Array.from({ length: 42 }, (_, i) => ({
       x: (i * 197) % 1400,
@@ -15,12 +18,30 @@ export class CitadelRenderer {
       sp: 12 + (i % 5) * 6,
       phase: i * 0.7,
     }));
+    this._bindGraphics();
   }
 
-  resize(width, height) {
+  _bindGraphics() {
+    if (this._gfxUnsub) return;
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    if (gfx && typeof gfx.onChange === 'function') {
+      this._gfxUnsub = gfx.onChange(() => this.resize());
+      if (this._hasResized) this.resize();
+      return;
+    }
+    if (!this._gfxWaitBound && typeof window !== 'undefined') {
+      this._gfxWaitBound = true;
+      const retry = () => this._bindGraphics();
+      window.addEventListener('DOMContentLoaded', retry, { once: true });
+      window.addEventListener('load', retry, { once: true });
+    }
+  }
+
+  resize(width = this.viewW, height = this.viewH) {
+    this._hasResized = true;
     const w = Math.max(320, Math.round(width));
     const h = Math.max(240, Math.round(height));
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(2, window.devicePixelRatio || 1);
     this.viewW = w;
     this.viewH = h;
     this.canvas.width = Math.round(w * this.dpr);
@@ -28,6 +49,7 @@ export class CitadelRenderer {
   }
 
   render(S) {
+    if (!this._gfxUnsub && window.GamesParkGraphics?.onChange) this._bindGraphics();
     const ctx = this.ctx;
     const L = S.layout;
     const pal = L.def.palette;
@@ -206,11 +228,7 @@ export class CitadelRenderer {
       ctx.globalAlpha = 1;
     }
 
-    const vig = ctx.createRadialGradient(w * 0.5, h * 0.48, h * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(18, 8, 3, 0.42)');
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, w, h);
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, w, h, 'warm-rain');
 
     ctx.restore();
   }
@@ -575,14 +593,21 @@ export class CitadelRenderer {
 
     // Parry golden-cyan shield aura
     if (!isGhost && (p.parryTimer > 0 || p.parrySuccessTimer > 0)) {
-      ctx.strokeStyle = p.parrySuccessTimer > 0 ? '#ffe478' : '#58f5ff';
-      ctx.lineWidth = p.parrySuccessTimer > 0 ? 5.5 : 3.2;
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = p.parrySuccessTimer > 0 ? '#ffc400' : '#35efff';
+      const parryGlow = p.parrySuccessTimer > 0 ? '#ffc400' : '#35efff';
+      window.GamesParkGraphics?.drawGlow(ctx, 26, -36, 44, parryGlow, p.parrySuccessTimer > 0 ? 0.52 : 0.36);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = p.parrySuccessTimer > 0 ? 'rgba(255, 196, 0, 0.36)' : 'rgba(53, 239, 255, 0.32)';
+      ctx.lineWidth = p.parrySuccessTimer > 0 ? 13 : 9;
       ctx.beginPath();
       ctx.arc(8, -36, 36, -1.25, 1.25);
       ctx.stroke();
-      ctx.shadowBlur = 0;
+      ctx.restore();
+      ctx.strokeStyle = p.parrySuccessTimer > 0 ? '#ffe478' : '#58f5ff';
+      ctx.lineWidth = p.parrySuccessTimer > 0 ? 5.5 : 3.2;
+      ctx.beginPath();
+      ctx.arc(8, -36, 36, -1.25, 1.25);
+      ctx.stroke();
     }
 
     const running = p.onGround && Math.abs(p.vx) > 25;
@@ -758,33 +783,43 @@ export class CitadelRenderer {
     ctx.translate(sl.x, sl.y);
     ctx.scale(sl.facing, 1);
 
-    ctx.globalAlpha = Math.min(1, t * 1.45);
-    ctx.shadowBlur = 18;
-    ctx.shadowColor = sl.kind === 'parry' ? '#ffd95a' : '#26ecff';
+    const alpha = Math.min(1, t * 1.45);
+    ctx.globalAlpha = alpha;
 
     const startA = sl.kind === 'air' ? -Math.PI * 0.95 : sl.kind === 'combo2' ? 0.9 : -1.25;
     const endA = sl.kind === 'air' ? Math.PI * 0.85 : sl.kind === 'combo2' ? -1.25 : 1.05;
+    const minA = Math.min(startA, endA);
+    const maxA = Math.max(startA, endA);
+
+    ctx.lineCap = 'round';
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = sl.kind === 'parry' ? 'rgba(255, 217, 90, 0.3)' : 'rgba(38, 236, 255, 0.3)';
+    ctx.lineWidth = 28 * t;
+    ctx.beginPath();
+    ctx.arc(8, 0, sl.radius, minA, maxA);
+    ctx.stroke();
+    ctx.restore();
 
     // Outer electric-cyan / gold crescent
     ctx.strokeStyle = sl.kind === 'parry' ? '#ffda66' : '#00c8ff';
     ctx.lineWidth = 16 * t;
-    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(8, 0, sl.radius, Math.min(startA, endA), Math.max(startA, endA));
+    ctx.arc(8, 0, sl.radius, minA, maxA);
     ctx.stroke();
 
     // Inner bright cyan core
     ctx.strokeStyle = sl.kind === 'parry' ? '#fff7d1' : '#7ef8ff';
     ctx.lineWidth = 8 * t;
     ctx.beginPath();
-    ctx.arc(8, 0, sl.radius - 3, Math.min(startA, endA) + 0.08, Math.max(startA, endA) - 0.08);
+    ctx.arc(8, 0, sl.radius - 3, minA + 0.08, maxA - 0.08);
     ctx.stroke();
 
     // Crisp white specular edge
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 3 * t;
     ctx.beginPath();
-    ctx.arc(8, 0, sl.radius + 2, Math.min(startA, endA) + 0.14, Math.max(startA, endA) - 0.14);
+    ctx.arc(8, 0, sl.radius + 2, minA + 0.14, maxA - 0.14);
     ctx.stroke();
 
     ctx.restore();
@@ -920,9 +955,8 @@ export class CitadelRenderer {
       ctx.save();
       ctx.translate(gx, gy);
       ctx.scale(pulse, pulse);
+      window.GamesParkGraphics?.drawGlow(ctx, 0, 0, 26, '#ffb700', 0.65);
       ctx.fillStyle = '#ffe566';
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = '#ffb700';
       ctx.beginPath();
       for (let i = 0; i < 8; i++) {
         const ang = (i * Math.PI) / 4;
@@ -961,8 +995,15 @@ export class CitadelRenderer {
       const dir = pr.vx >= 0 ? 1 : -1;
       ctx.translate(pr.x + pr.w / 2, pr.y + pr.h / 2);
       ctx.scale(dir, 1);
-      ctx.shadowBlur = 18;
-      ctx.shadowColor = '#32f1ff';
+      window.GamesParkGraphics?.drawGlow(ctx, 10, 0, 40, '#32f1ff', 0.48);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(50, 241, 255, 0.35)';
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.arc(-8, 0, 28, -1.1, 1.1);
+      ctx.stroke();
+      ctx.restore();
       ctx.strokeStyle = '#4bf6ff';
       ctx.lineWidth = 9;
       ctx.beginPath();
@@ -982,9 +1023,8 @@ export class CitadelRenderer {
       ctx.arc(0, 0, 9, 0, Math.PI * 2);
       ctx.stroke();
     } else if (pr.kind === 'shockwave') {
+      window.GamesParkGraphics?.drawGlow(ctx, pr.x + pr.w * 0.5, pr.y + pr.h * 0.6, Math.max(pr.w, pr.h) * 0.9, '#ff8c24', 0.45);
       ctx.fillStyle = '#f5b841';
-      ctx.shadowBlur = 12;
-      ctx.shadowColor = '#ff8c24';
       ctx.beginPath();
       ctx.moveTo(pr.x, pr.y + pr.h);
       ctx.lineTo(pr.x + pr.w * 0.5, pr.y);

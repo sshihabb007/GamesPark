@@ -689,6 +689,20 @@ if (typeof ResizeObserver === 'function' && worldStageEl) {
 if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === 'function') {
   window.GamesParkLandscape.onChange(handleViewportResize);
 }
+let graphicsBound = false;
+function bindGraphicsQuality(reflow) {
+  if (graphicsBound) return;
+  if (window.GamesParkGraphics && typeof window.GamesParkGraphics.onChange === 'function') {
+    graphicsBound = true;
+    window.GamesParkGraphics.onChange(() => handleViewportResize());
+    if (reflow) handleViewportResize();
+  }
+}
+bindGraphicsQuality(false);
+if (!graphicsBound) {
+  window.addEventListener('DOMContentLoaded', () => bindGraphicsQuality(true), { once: true });
+  window.addEventListener('load', () => bindGraphicsQuality(true), { once: true });
+}
 
 // ==========================================================================
 // Main Animation Loop

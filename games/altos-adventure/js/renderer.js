@@ -114,7 +114,7 @@ function mixRGB(c1, c2, t, alpha = 1) {
 export class AlpineRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.width = 960;
     this.height = 540;
     this.dpr = 1;
@@ -145,7 +145,10 @@ export class AlpineRenderer {
   resize(cssW, cssH) {
     this.width = Math.max(320, Math.floor(cssW));
     this.height = Math.max(240, Math.floor(cssH));
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    this.dpr = gfx && typeof gfx.getDpr === 'function'
+      ? gfx.getDpr(2)
+      : Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.floor(this.width * this.dpr);
     this.canvas.height = Math.floor(this.height * this.dpr);
   }
@@ -616,10 +619,19 @@ export class AlpineRenderer {
     const bob = Math.sin(elapsedSec * 4.5 + c.x * 0.03) * 3.5;
     ctx.translate(c.x, c.y + bob);
     if (c.isFeather) {
-      // Glowing cyan hover feather
-      ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 14;
+      if (typeof window !== 'undefined' && window.GamesParkGraphics && typeof window.GamesParkGraphics.drawGlow === 'function') {
+        window.GamesParkGraphics.drawGlow(ctx, 0, 0, 26, '#38bdf8', 0.58);
+      } else {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.rotate(-0.45 + Math.sin(elapsedSec * 3) * 0.15);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 17, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = '#7dd3fc';
       ctx.beginPath();
       ctx.ellipse(0, 0, 14, 5.5, 0, 0, Math.PI * 2);
@@ -703,12 +715,26 @@ export class AlpineRenderer {
     const boosted = r.boostTimer > 0 || r.grinding !== null;
 
     ctx.save();
-    if (boosted) {
-      ctx.shadowColor = r.grinding ? '#38bdf8' : '#fde047';
-      ctx.shadowBlur = 14;
-    }
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+
+    if (boosted) {
+      const glowColor = r.grinding ? '#38bdf8' : '#fde047';
+      if (typeof window !== 'undefined' && window.GamesParkGraphics && typeof window.GamesParkGraphics.drawGlow === 'function') {
+        window.GamesParkGraphics.drawGlow(ctx, nodes[0].x, nodes[0].y, 24, glowColor, 0.42);
+      }
+      const prevComp = ctx.globalCompositeOperation;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = r.grinding ? 'rgba(56, 189, 248, 0.34)' : 'rgba(253, 224, 71, 0.34)';
+      ctx.lineWidth = 13;
+      ctx.beginPath();
+      ctx.moveTo(nodes[0].x, nodes[0].y);
+      for (let i = 1; i < nodes.length; i++) {
+        ctx.lineTo(nodes[i].x, nodes[i].y);
+      }
+      ctx.stroke();
+      ctx.globalCompositeOperation = prevComp;
+    }
 
     for (let i = 0; i < nodes.length - 1; i++) {
       const t = i / (nodes.length - 1);
@@ -795,30 +821,37 @@ export class AlpineRenderer {
   }
 
   _drawSnowfall(ctx, W, H, state) {
-    const activeCount = Math.floor(lerp(58, 185, state.stormIntensity));
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    const rainMult = gfx && typeof gfx.getProfile === 'function' ? gfx.getProfile().rainMultiplier : 1;
+    const activeCount = Math.max(1, Math.min(this.snow.length, Math.floor(lerp(58, 185, state.stormIntensity) * rainMult)));
     const t = state.elapsedSec;
     const windSpeed = lerp(0.06, 0.55, state.stormIntensity);
 
     ctx.save();
-    for (let i = 0; i < activeCount; i++) {
-      const f = this.snow[i];
-      const sx = (((f.x - t * windSpeed * f.depth) % 1) + 1) % 1 * W;
-      const sy = (((f.y + t * f.speed * f.depth) % 1) + 1) % 1 * H;
-      const drift = Math.sin(t * 2 + f.phase) * 6;
-      ctx.fillStyle = `rgba(255, 255, 255, ${(0.35 + f.depth * 0.45).toFixed(2)})`;
-      if (state.stormIntensity > 0.55) {
-        // Slanted blizzard streaks
-        ctx.strokeStyle = `rgba(240, 248, 255, ${(0.28 + f.depth * 0.35).toFixed(2)})`;
-        ctx.lineWidth = f.r * 0.75;
-        ctx.beginPath();
-        ctx.moveTo(sx + drift, sy);
-        ctx.lineTo(sx + drift - 12 * state.stormIntensity, sy + 6);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(sx + drift, sy, f.r, 0, Math.PI * 2);
-        ctx.fill();
+    if (state.stormIntensity > 0.55) {
+      const streakDx = -12 * state.stormIntensity;
+      ctx.strokeStyle = 'rgba(240, 248, 255, 0.52)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < activeCount; i++) {
+        const f = this.snow[i];
+        const sx = (((f.x - t * windSpeed * f.depth) % 1) + 1) % 1 * W + Math.sin(t * 2 + f.phase) * 6;
+        const sy = (((f.y + t * f.speed * f.depth) % 1) + 1) % 1 * H;
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + streakDx, sy + 6);
       }
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+      ctx.beginPath();
+      for (let i = 0; i < activeCount; i++) {
+        const f = this.snow[i];
+        const sx = (((f.x - t * windSpeed * f.depth) % 1) + 1) % 1 * W + Math.sin(t * 2 + f.phase) * 6;
+        const sy = (((f.y + t * f.speed * f.depth) % 1) + 1) % 1 * H;
+        ctx.moveTo(sx + f.r, sy);
+        ctx.arc(sx, sy, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
     }
     ctx.restore();
   }

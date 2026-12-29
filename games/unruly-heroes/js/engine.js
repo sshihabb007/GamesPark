@@ -628,8 +628,22 @@ export class UnrulyEngine {
     });
   }
 
+  _trimParticles(maxParticles) {
+    let excess = this.particles.length - maxParticles;
+    for (let i = 0; i < this.particles.length && excess > 0; i += 1) {
+      if (!this.particles[i].ambient) {
+        this.particles.splice(i, 1);
+        i -= 1;
+        excess -= 1;
+      }
+    }
+  }
+
   spawnBurst(x, y, count, colors, speed = 190, gravity = 460, sizeRange = [3, 7]) {
-    for (let i = 0; i < count; i += 1) {
+    const pScale = typeof window !== 'undefined' ? (window.GamesParkGraphics?.getProfile?.()?.particleScale ?? 1) : 1;
+    const maxParticles = Math.max(24, Math.round(160 * pScale));
+    const scaledCount = Math.max(1, Math.round(count * pScale));
+    for (let i = 0; i < scaledCount; i += 1) {
       const a = Math.random() * Math.PI * 2;
       const spd = speed * (0.35 + Math.random() * 0.85);
       this.particles.push({
@@ -648,6 +662,7 @@ export class UnrulyEngine {
         ambient: false,
       });
     }
+    this._trimParticles(maxParticles);
   }
 
   step(dt = FIXED_DT) {
@@ -1700,21 +1715,25 @@ export class UnrulyEngine {
       sw.life -= dt;
       sw.x += sw.vx * dt;
       if (Math.random() < 0.5) {
-        this.particles.push({
-          kind: 'spark',
-          x: sw.x,
-          y: sw.y - 8,
-          vx: -sw.vx * 0.15 + (Math.random() - 0.5) * 40,
-          vy: -80 - Math.random() * 90,
-          gravity: 340,
-          size: 3 + Math.random() * 3.5,
-          rot: 0,
-          vrot: 4,
-          life: 0.3,
-          maxLife: 0.3,
-          color: Math.random() < 0.5 ? '#ffe57f' : '#ff5722',
-          ambient: false,
-        });
+        const pScale = typeof window !== 'undefined' ? (window.GamesParkGraphics?.getProfile?.()?.particleScale ?? 1) : 1;
+        const maxParticles = Math.max(24, Math.round(160 * pScale));
+        if (this.particles.length < maxParticles) {
+          this.particles.push({
+            kind: 'spark',
+            x: sw.x,
+            y: sw.y - 8,
+            vx: -sw.vx * 0.15 + (Math.random() - 0.5) * 40,
+            vy: -80 - Math.random() * 90,
+            gravity: 340,
+            size: 3 + Math.random() * 3.5,
+            rot: 0,
+            vrot: 4,
+            life: 0.3,
+            maxLife: 0.3,
+            color: Math.random() < 0.5 ? '#ffe57f' : '#ff5722',
+            ambient: false,
+          });
+        }
       }
 
       if (

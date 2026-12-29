@@ -3,6 +3,17 @@
 // rail-slither exit animation, lunge/bonk rebound, broken pink heart VFX, glowing Hint ray,
 // smooth zoom/pan camera, hit-testing, and victory confetti.
 
+const BOARD_SHADOW_DARK = [
+  { dy: 12, spread: 8, alpha: 0.14 },
+  { dy: 7, spread: 4, alpha: 0.18 },
+  { dy: 3, spread: 1, alpha: 0.22 },
+];
+const BOARD_SHADOW_LIGHT = [
+  { dy: 12, spread: 8, alpha: 0.035 },
+  { dy: 7, spread: 4, alpha: 0.045 },
+  { dy: 3, spread: 1, alpha: 0.055 },
+];
+
 const THEMES = {
   light: {
     backdrop: '#eef2f7',
@@ -159,7 +170,7 @@ function drawRoundedRectPath(ctx, x, y, w, h, r) {
 export class MazeRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.dpr = 1;
     this.width = 800;
     this.height = 600;
@@ -213,7 +224,10 @@ export class MazeRenderer {
     this.height = Math.max(240, height);
     this.topInset = topInset;
     this.bottomInset = bottomInset;
-    this.dpr = Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+    const gfx = typeof window !== 'undefined' ? window.GamesParkGraphics : null;
+    this.dpr = gfx && typeof gfx.getDpr === 'function'
+      ? gfx.getDpr(2)
+      : Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
     this.canvas.width = Math.round(this.width * this.dpr);
     this.canvas.height = Math.round(this.height * this.dpr);
     this.canvas.style.width = `${this.width}px`;
@@ -560,11 +574,24 @@ export class MazeRenderer {
     const cardH = gridH + pad * 2;
     const cardRadius = clamp(cell * 0.72, 12, 24);
 
-    // 2. Gallery-white / Midnight Dark board card with soft elevation
+    // 2. Gallery-white / Midnight Dark board card with crisp layered elevation
     ctx.save();
-    ctx.shadowColor = palette.boardShadow;
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetY = 8;
+    const shadowLayers = this.theme === 'dark' ? BOARD_SHADOW_DARK : BOARD_SHADOW_LIGHT;
+    ctx.fillStyle = this.theme === 'dark' ? '#000000' : '#0f172a';
+    for (let i = 0; i < shadowLayers.length; i++) {
+      const sl = shadowLayers[i];
+      ctx.globalAlpha = sl.alpha;
+      drawRoundedRectPath(
+        ctx,
+        cardX - sl.spread,
+        cardY + sl.dy - sl.spread * 0.4,
+        cardW + sl.spread * 2,
+        cardH + sl.spread * 1.4,
+        cardRadius + sl.spread * 0.5
+      );
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
     drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, cardRadius);
     ctx.fillStyle = palette.boardFill;
     ctx.fill();
@@ -824,9 +851,16 @@ export class MazeRenderer {
     if (isHinted) {
       const pulse = 0.65 + 0.35 * Math.sin(this.timeSec * 7.2);
       ctx.save();
-      ctx.shadowColor = palette.hintRay;
-      ctx.shadowBlur = 14 + 8 * pulse;
+      if (typeof window !== 'undefined' && window.GamesParkGraphics && typeof window.GamesParkGraphics.drawGlow === 'function') {
+        window.GamesParkGraphics.drawGlow(ctx, headPx.x, headPx.y, Math.max(18, cell * 0.9), palette.hintRay, 0.3 * pulse);
+      }
       traceRoundedPath(ctx, shaftPts, cornerR);
+      ctx.strokeStyle = palette.hintRay;
+      ctx.globalAlpha = alpha * (0.14 + 0.1 * pulse);
+      ctx.lineWidth = strokeW * (3.1 + 0.45 * pulse);
+      ctx.stroke();
+
+      ctx.globalAlpha = alpha;
       ctx.strokeStyle = palette.hintGlow;
       ctx.lineWidth = strokeW * (2.25 + 0.35 * pulse);
       ctx.stroke();
@@ -915,9 +949,14 @@ export class MazeRenderer {
     ctx.translate(cx, cy);
     ctx.scale(scale, scale);
 
-    // Subtle soft glow behind broken heart
-    ctx.shadowColor = 'rgba(244, 63, 94, 0.35)';
-    ctx.shadowBlur = 12;
+    if (typeof window !== 'undefined' && window.GamesParkGraphics && typeof window.GamesParkGraphics.drawGlow === 'function') {
+      window.GamesParkGraphics.drawGlow(ctx, 0, 4, 34, '#f43f5e', fade * 0.42);
+    } else {
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+      ctx.beginPath();
+      ctx.arc(0, 4, 24, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Left cracked half
     ctx.save();

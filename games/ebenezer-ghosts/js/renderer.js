@@ -3,7 +3,7 @@
 export class GothicRenderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: false });
     this.viewW = 960;
     this.viewH = 540;
   }
@@ -19,7 +19,7 @@ export class GothicRenderer {
             height: this.canvas.clientHeight || rect.height || window.innerHeight,
           };
         })();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(320, Math.floor(stageSize.width || window.innerWidth));
     const h = Math.max(240, Math.floor(stageSize.height || window.innerHeight));
     if (this.canvas.width !== Math.floor(w * dpr) || this.canvas.height !== Math.floor(h * dpr)) {
@@ -152,7 +152,9 @@ export class GothicRenderer {
     // Falling Winter Snowflakes (even lightly inside drafty halls, dense outdoors!)
     ctx.save();
     ctx.fillStyle = '#e0f2fe';
-    const snowLimit = S.chapter.interior ? 26 : S.snowflakes.length;
+    const baseSnowLimit = S.chapter.interior ? 26 : S.snowflakes.length;
+    const rainMul = window.GamesParkGraphics?.getProfile().rainMultiplier ?? 1;
+    const snowLimit = Math.min(S.snowflakes.length, Math.max(8, Math.round(baseSnowLimit * rainMul)));
     for (let i = 0; i < snowLimit; i++) {
       const sf = S.snowflakes[i];
       const rx = (sf.x / 1400) * W;
@@ -163,6 +165,8 @@ export class GothicRenderer {
       ctx.fill();
     }
     ctx.restore();
+
+    window.GamesParkGraphics?.drawCinematicGrade(ctx, W, H, 'neon-night');
   }
 
   _drawLondonSkyline(ctx, camX, camW, t) {
@@ -535,9 +539,8 @@ export class GothicRenderer {
     ctx.save();
     ctx.translate(p.x, p.y);
     if (p.phaseTimer > 0) {
+      window.GamesParkGraphics?.drawGlow(ctx, 0, -32, 34, '#38e8ff', 0.45);
       ctx.globalAlpha = 0.62;
-      ctx.shadowColor = '#38e8ff';
-      ctx.shadowBlur = 18;
     } else if (p.invuln > 0 && Math.floor(t * 16) % 2 === 0) {
       ctx.globalAlpha = 0.45;
     }
