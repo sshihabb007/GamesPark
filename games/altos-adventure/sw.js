@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: altos-adventure
 const CACHE_PREFIX = 'gamespark-pwa-altos-adventure-';
-const CACHE_NAME = 'gamespark-pwa-altos-adventure-v5';
+const CACHE_NAME = 'gamespark-pwa-altos-adventure-v6';
 
 const PRECACHE_ASSETS = [
   './',

@@ -188,8 +188,8 @@ let lastFlushedScore = 0;
 let lastFlushedStage = clampStage(S.chapter.id);
 let endRetryStageIndex = 0;
 
-const keys = { left: false, right: false, jump: false, cane: false, ghost: false, phase: false };
-const touches = { left: false, right: false, jump: false, cane: false, ghost: false, phase: false };
+const keys = { left: false, right: false, down: false, jump: false, cane: false, ghost: false, phase: false };
+const touches = { left: false, right: false, down: false, jump: false, cane: false, ghost: false, phase: false };
 const pointerMap = new Map();
 
 function currentStageNum() {
@@ -477,6 +477,7 @@ function readInput() {
   return {
     left: keys.left || touches.left,
     right: keys.right || touches.right,
+    down: keys.down || touches.down,
     jump: keys.jump || touches.jump,
     cane: keys.cane || touches.cane,
     ghost: keys.ghost || touches.ghost,
@@ -497,6 +498,7 @@ window.addEventListener('keydown', (e) => {
   if (c === 'Enter' && uiPhase === 'ready') { startRun(); return; }
   if (c === 'ArrowLeft' || c === 'KeyA') keys.left = true;
   if (c === 'ArrowRight' || c === 'KeyD') keys.right = true;
+  if (c === 'ArrowDown' || c === 'KeyS') keys.down = true;
   if (c === 'ArrowUp' || c === 'KeyW' || c === 'Space') keys.jump = true;
   if (c === 'KeyJ' || c === 'KeyZ') keys.cane = true;
   if (c === 'KeyK' || c === 'KeyE' || c === 'KeyX') keys.ghost = true;
@@ -507,6 +509,7 @@ window.addEventListener('keyup', (e) => {
   const c = e.code;
   if (c === 'ArrowLeft' || c === 'KeyA') keys.left = false;
   if (c === 'ArrowRight' || c === 'KeyD') keys.right = false;
+  if (c === 'ArrowDown' || c === 'KeyS') keys.down = false;
   if (c === 'ArrowUp' || c === 'KeyW' || c === 'Space') keys.jump = false;
   if (c === 'KeyJ' || c === 'KeyZ') keys.cane = false;
   if (c === 'KeyK' || c === 'KeyE' || c === 'KeyX') keys.ghost = false;

@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: ebenezer-ghosts
 const CACHE_PREFIX = 'gamespark-pwa-ebenezer-ghosts-';
-const CACHE_NAME = 'gamespark-pwa-ebenezer-ghosts-v5';
+const CACHE_NAME = 'gamespark-pwa-ebenezer-ghosts-v6';
 
 const PRECACHE_ASSETS = [
   './',

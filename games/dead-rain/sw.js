@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: dead-rain
 const CACHE_PREFIX = 'gamespark-pwa-dead-rain-';
-const CACHE_NAME = 'gamespark-pwa-dead-rain-v5';
+const CACHE_NAME = 'gamespark-pwa-dead-rain-v6';
 
 const PRECACHE_ASSETS = [
   './',

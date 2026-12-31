@@ -81,13 +81,14 @@
         <div class="dpad-cluster">
           <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">◀</button>
           <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">▶</button>
+          <button type="button" class="pad-btn gp-dpad-virtual-dir" data-touch="down" aria-hidden="true" tabindex="-1"></button>
         </div>
         <div class="action-cluster">
-          <button type="button" class="pad-btn pad-btn--cast" data-touch="cast" aria-label="Cast nearest magic word">
+          <button type="button" class="pad-btn pad-btn--cast" data-touch="cast" data-gp-arc-slot="arc-1" aria-label="Cast nearest magic word">
             <span class="pad-icon">✦</span>
             <small>CAST</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="primary" aria-label="Jump">
             <span class="pad-icon">▲</span>
             <small>JUMP</small>
           </button>

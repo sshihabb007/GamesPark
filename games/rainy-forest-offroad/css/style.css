@@ -374,6 +374,31 @@ body.modal-open .hud-telemetry {
   white-space: nowrap;
 }
 
+.hud-btn--pill {
+  padding: 0 9px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  white-space: nowrap;
+}
+
+.hud-btn--pill.is-active {
+  border-color: rgba(16, 185, 129, 0.85);
+  background: rgba(6, 78, 59, 0.82);
+  color: #a7f3d0;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.34);
+}
+
+.hud-btn--pill.is-hood {
+  border-color: rgba(245, 158, 11, 0.82);
+  background: rgba(120, 53, 15, 0.78);
+  color: #fef3c7;
+}
+
+#hud-speed-unit.is-reverse {
+  color: #fda4af;
+}
+
 /* Bespoke Forest-Teal & Amber Styling for FX Layers Drawer */
 .gp-fx-wrap {
   top: max(68px, env(safe-area-inset-top, 0px) + 64px) !important;
@@ -499,12 +524,35 @@ body.modal-open .gp-fx-wrap {
   display: flex;
 }
 
-.dpad-cluster,
-.action-cluster {
+.dpad-cluster {
   display: flex;
   align-items: center;
   gap: 10px;
   pointer-events: none;
+}
+
+.action-cluster {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-items: end;
+  align-items: end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.action-cluster .pad-btn--boost {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.action-cluster .pad-btn--brake {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.action-cluster .pad-btn--gas {
+  grid-column: 2;
+  grid-row: 2;
 }
 
 .pad-btn {
@@ -538,19 +586,45 @@ body.modal-open .gp-fx-wrap {
   line-height: 1;
 }
 
+.pad-btn--gas {
+  width: 72px;
+  height: 72px;
+  border-color: rgba(45, 212, 191, 0.85);
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.88), rgba(13, 94, 88, 0.92));
+  color: #ecfdf5;
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.34), 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+
 .pad-btn--brake {
-  border-color: rgba(244, 63, 94, 0.65);
-  background: rgba(88, 16, 30, 0.78);
+  width: 62px;
+  height: 62px;
+  border-color: rgba(244, 63, 94, 0.68);
+  background: rgba(88, 16, 30, 0.82);
   color: #fecdd3;
 }
 
 .pad-btn--boost {
-  width: 72px;
-  height: 72px;
+  width: 64px;
+  height: 64px;
   border-color: rgba(245, 158, 11, 0.85);
   background: linear-gradient(145deg, rgba(234, 88, 12, 0.88), rgba(146, 64, 14, 0.92));
   color: #fffbeb;
   box-shadow: 0 0 20px rgba(245, 158, 11, 0.35), 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .action-cluster:not(.gp-moba-arc) .pad-btn--gas {
+  width: 68px;
+  height: 68px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .action-cluster:not(.gp-moba-arc) .pad-btn--brake,
+html.gp-landscape-active[data-gp-form="phone"] .action-cluster:not(.gp-moba-arc) .pad-btn--boost {
+  width: 60px;
+  height: 60px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .action-cluster:not(.gp-moba-arc) {
+  gap: 8px;
 }
 
 .pad-btn.is-pressed,
@@ -781,42 +855,161 @@ body.modal-open .gp-fx-wrap {
 }
 
 /* =========================================================================
-   Responsive Compact Mobile-Landscape Tuning
+   Responsive Compact Mobile-Landscape Tuning (Zero HUD Overlap at 844x390)
    ========================================================================= */
-@media (max-width: 880px) {
+@media (max-width: 960px), (max-height: 480px) {
+  .hud-top {
+    gap: 5px;
+    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  }
+
+  .hud-left,
+  .hud-right {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
   .hud-rig-card {
-    min-width: 158px;
-    padding: 4px 8px 5px 6px;
+    flex-shrink: 0;
+    min-width: 112px;
+    max-width: 122px;
+    padding: 3px 6px 4px;
+    gap: 4px;
+    border-radius: 9px;
   }
 
   .rig-badge {
-    width: 26px;
-    height: 26px;
-    flex-basis: 26px;
-    font-size: 9.5px;
+    display: none;
+  }
+
+  .rig-meters {
+    gap: 2px;
+  }
+
+  .meter-row {
+    font-size: 8px;
+    gap: 3px;
+  }
+
+  .meter-track {
+    height: 4px;
   }
 
   .hud-center {
-    min-width: 132px;
+    min-width: 0;
+    max-width: 126px;
+    gap: 2px;
+  }
+
+  .stage-pill {
+    padding: 2px 7px;
+    gap: 4px;
+    font-size: 9px;
   }
 
   .stage-progress-track,
   .stability-row {
-    width: 132px;
+    width: 112px;
+    font-size: 8px;
+    gap: 4px;
+  }
+
+  .stage-progress-track,
+  .stability-track {
+    height: 4px;
   }
 
   .hud-telemetry {
-    gap: 6px;
-    padding: 4px 8px;
+    gap: 5px;
+    padding: 3px 6px;
+    border-radius: 9px;
+  }
+
+  .tele-item:nth-child(2) {
+    display: none;
+  }
+
+  .tele-label {
+    font-size: 7.5px;
   }
 
   .tele-val {
-    font-size: 11.5px;
+    font-size: 10.5px;
+  }
+
+  .tele-val small {
+    font-size: 7.5px;
+  }
+
+  .hud-btn-group {
+    gap: 3px;
+  }
+
+  .hud-top .hud-btn {
+    min-width: 30px;
+    min-height: 30px;
+    height: 30px;
+    padding: 0 5px;
+    border-radius: 8px;
+    font-size: 9.5px;
+  }
+
+  .hud-top .hud-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .hud-top .hud-hub-btn {
+    flex-shrink: 0;
+    padding: 0 7px;
+    font-size: 9.5px;
+  }
+
+  .hud-top .hud-btn--pill {
+    flex-shrink: 0;
+    padding: 0 6px;
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
   }
 
   .gp-fx-wrap {
     top: max(56px, env(safe-area-inset-top, 0px) + 52px) !important;
+    left: max(8px, env(safe-area-inset-left, 0px) + 6px) !important;
   }
+
+  .gp-fx-toggle-btn {
+    padding: 4px 9px !important;
+    font-size: 10px !important;
+  }
+}
+
+/* Override landscape-mode.css phone rules cleanly so 3-zone HUD + FX chip never collide */
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top {
+  align-items: flex-start !important;
+  gap: 4px !important;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-center {
+  max-width: 126px !important;
+  overflow: visible !important;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn {
+  min-width: 28px !important;
+  min-height: 28px !important;
+  height: 28px !important;
+  padding: 0 5px !important;
+  font-size: 9px !important;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn--pill {
+  padding: 0 6px !important;
+  font-size: 8.5px !important;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .gp-fx-wrap {
+  top: max(54px, calc(var(--gp-hud-pad-top, 6px) + 48px)) !important;
+  left: var(--gp-hud-pad-left, 10px) !important;
 }
 
 @media (max-width: 640px), (max-height: 460px) {
@@ -836,13 +1029,5 @@ body.modal-open .gp-fx-wrap {
   .ready-stats,
   .stats-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .hud-rig-card {
-    min-width: 138px;
-  }
-
-  .tele-item:nth-child(2) {
-    display: none;
   }
 }

@@ -564,12 +564,13 @@ export class ShankRenderer {
     }
 
     ctx.translate(p.x, p.y);
-    ctx.scale(p.dir, 1);
+    ctx.scale(p.dir, p.crouching ? 0.76 : 1);
 
     const runCycle = p.action === 'run' ? Math.sin(p.animTime * 15) : 0;
     const idleBob = p.action === 'idle' ? Math.sin(p.animTime * 5.2) * 2.5 : 0;
     const atkProg = p.actionDur > 0 ? 1 - p.actionTimer / p.actionDur : 0;
     const lean =
+      p.action === 'crouch' ? 0.22 :
       p.action === 'run' ? 0.14 :
       p.action === 'knife' ? 0.24 :
       p.action === 'machete' ? -0.1 + atkProg * 0.44 :

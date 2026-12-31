@@ -355,23 +355,30 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
     events.push({ type: 'flap', count: p.maxFlaps - p.flaps });
   }
 
-  // Updraft Thermals over scorching sand
+  // Updraft Thermals over scorching sand (holding Down dives cleanly through thermals!)
+  const fastDive = !p.grounded && !!input.down;
   let inThermal = false;
   for (const th of state.temple.thermals) {
     if (p.x > th.x && p.x < th.x + th.w && p.y > th.topY && p.y <= SAND_Y) {
       inThermal = true;
-      p.vy -= th.force * dt;
-      if (p.vy < -320) p.vy = -320;
+      if (!fastDive) {
+        p.vy -= th.force * dt;
+        if (p.vy < -320) p.vy = -320;
+      }
       p.flaps = p.maxFlaps;
       if (!p.inThermal) events.push({ type: 'thermal' });
     }
   }
   p.inThermal = inThermal;
 
-  // Glide when holding flap in air while descending
-  p.gliding = !p.grounded && !!input.flap && p.vy > 0;
-  const maxFall = p.gliding ? GLIDE_MAX_FALL : 680;
-  p.vy = Math.min(maxFall, p.vy + GRAVITY * dt);
+  // Glide when holding flap in air while descending; fast-dive when holding Down
+  p.gliding = !p.grounded && !!input.flap && !fastDive && p.vy > 0;
+  const maxFall = fastDive ? 840 : (p.gliding ? GLIDE_MAX_FALL : 680);
+  const gravMult = fastDive ? 1.95 : 1.0;
+  p.vy = Math.min(maxFall, p.vy + GRAVITY * gravMult * dt);
+  if (fastDive && p.vy > 260 && Math.random() < 0.35) {
+    burst(state, p.x, p.y - 18, '#fde68a', 1, 65);
+  }
 
   // Zeus Telekinesis Power Key (auto-levitates nearest marble column into its bridge slot!)
   if (zeusPressed && p.zeusCd <= 0) {

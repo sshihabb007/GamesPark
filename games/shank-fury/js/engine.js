@@ -374,6 +374,7 @@ export function createGameState({ seed = 2026, zoneIndex = 0 } = {}) {
     bossIntroShown: false,
 
     prevInput: {
+      down: false,
       jump: false,
       knife: false,
       machete: false,
@@ -429,6 +430,7 @@ export function loadZoneIntoState(S, zoneIndex, { resetScore = false, preserveHp
     h: 108,
     dir: 1,
     onGround: true,
+    crouching: false,
     coyoteTimer: 0,
     jumpBuffer: 0,
     counterBuffer: 0,
@@ -1386,12 +1388,14 @@ export function stepSimulation(S, input, rawDt = FIXED_DT) {
   }
 
   // Rising edge input detection
+  const justDown = Boolean(input.down) && !S.prevInput.down;
   const justJump = Boolean(input.jump) && !S.prevInput.jump;
   const justKnife = Boolean(input.knife) && !S.prevInput.knife;
   const justMachete = Boolean(input.machete) && !S.prevInput.machete;
   const justCounter = Boolean(input.counter) && !S.prevInput.counter;
   const justGrenade = Boolean(input.grenade) && !S.prevInput.grenade;
 
+  S.prevInput.down = Boolean(input.down);
   S.prevInput.jump = Boolean(input.jump);
   S.prevInput.knife = Boolean(input.knife);
   S.prevInput.machete = Boolean(input.machete);
@@ -1414,12 +1418,14 @@ export function stepSimulation(S, input, rawDt = FIXED_DT) {
     // Queue next attack during end of current attack for fluid combos
     const inAttack = p.action === 'knife' || p.action === 'machete' || p.action === 'whip' || p.action === 'counter' || p.action === 'grenade';
 
-    // Counter always has instant cancel priority when an enemy flashes ! (including tail of hurt stun!)
+    // Counter always has instant cancel priority when an enemy flashes ! (including Counter-Duck via Down!)
     const canRevengeCounter = p.action !== 'dead' && (p.action !== 'hurt' || p.actionTimer <= 0.15);
-    if (p.counterBuffer > 0 && findCounterableEnemy(S) && canRevengeCounter) {
+    if ((p.counterBuffer > 0 || justDown) && findCounterableEnemy(S) && canRevengeCounter) {
       p.counterBuffer = 0;
+      p.crouching = false;
       triggerCounterOrWhip(S, events);
     } else if (inAttack) {
+      p.crouching = false;
       if (justKnife) p.queuedAction = 'knife';
       else if (justMachete) p.queuedAction = 'machete';
       else if (justCounter) p.queuedAction = 'counter';
@@ -1450,6 +1456,7 @@ export function stepSimulation(S, input, rawDt = FIXED_DT) {
         else if (nextAct === 'grenade') triggerGrenadeToss(S, events);
       }
     } else if (p.action === 'hurt') {
+      p.crouching = false;
       p.actionTimer -= dt;
       if (p.actionTimer <= 0) {
         p.action = p.onGround ? 'idle' : 'jump';
@@ -1458,14 +1465,24 @@ export function stepSimulation(S, input, rawDt = FIXED_DT) {
       if (moveAxis !== 0) p.dir = moveAxis;
 
       if (justCounter) {
+        p.crouching = false;
         triggerCounterOrWhip(S, events);
       } else if (justGrenade && p.grenades > 0) {
+        p.crouching = false;
         triggerGrenadeToss(S, events);
       } else if (justMachete) {
+        p.crouching = false;
         triggerMacheteAttack(S, events);
       } else if (justKnife) {
+        p.crouching = false;
         triggerKnifeAttack(S, events);
+      } else if (p.onGround && input.down && p.jumpBuffer <= 0) {
+        p.crouching = true;
+        p.action = 'crouch';
+        p.vx *= Math.pow(0.002, dt);
+        if (Math.abs(p.vx) < 8) p.vx = 0;
       } else {
+        p.crouching = false;
         const targetVx = moveAxis * MOVE_SPEED;
         const accel = p.onGround ? 18 : 11;
         p.vx += (targetVx - p.vx) * Math.min(1, dt * accel);
@@ -1486,14 +1503,15 @@ export function stepSimulation(S, input, rawDt = FIXED_DT) {
       }
     }
 
-    // Player gravity & ground collision
+    // Player gravity & ground collision (with Down fast-fall)
     const wasOnGround = p.onGround;
     if (p.onGround) {
       p.coyoteTimer = 0.1;
     } else {
       p.coyoteTimer = Math.max(0, p.coyoteTimer - dt);
       const isAirSlash = (p.action === 'knife' || p.action === 'machete' || p.action === 'whip') && p.vy > -100;
-      p.vy += (isAirSlash ? AIR_ATTACK_GRAVITY : GRAVITY) * dt;
+      const fastFall = input.down && p.vy > -180 ? GRAVITY * 1.15 : 0;
+      p.vy = Math.min(1180, p.vy + ((isAirSlash ? AIR_ATTACK_GRAVITY : GRAVITY) + fastFall) * dt);
     }
 
     p.x += p.vx * dt;

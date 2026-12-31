@@ -1129,7 +1129,10 @@ function drawPlayer(ctx, state, t) {
   const bodyLean = p.dashTimer > 0 ? dir * 0.25 : p.wallSlide !== 0 ? 0 : (p.vx / 325) * 0.12;
 
   ctx.save();
-  ctx.translate(cx, p.y + 18);
+  ctx.translate(cx, p.y + (p.crouching ? 24 : 18));
+  if (p.crouching) {
+    ctx.scale(1.06, 0.78);
+  }
   ctx.rotate(bodyLean);
 
   // Legs

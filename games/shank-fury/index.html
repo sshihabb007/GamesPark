@@ -95,26 +95,29 @@
       <div id="touch-controls" class="touch-controls" aria-label="Touch brawler controls">
         <div class="dpad-cluster">
           <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left"><span>◀</span><small>LEFT</small></button>
+          <button type="button" class="pad-btn gp-dpad-virtual-dir" data-touch="down" tabindex="-1" aria-label="Crouch or Fast-Fall"></button>
           <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right"><span>▶</span><small>RIGHT</small></button>
+        </div>
+        <div class="gp-moba-util-slot" aria-label="Utility controls">
+          <button type="button" class="pad-btn pad-btn--grenade" data-touch="grenade" data-gp-moba-util="1" aria-label="Toss Frag Grenade">
+            <span id="touch-gren-count">3</span><small>GREN</small>
+          </button>
         </div>
         <div class="action-grid">
           <div class="action-row action-row--top">
-            <button type="button" class="pad-btn pad-btn--grenade" data-touch="grenade" aria-label="Toss Frag Grenade">
-              <span id="touch-gren-count">3</span><small>GREN</small>
-            </button>
-            <button type="button" id="touch-btn-counter" class="pad-btn pad-btn--counter" data-touch="counter" aria-label="Counter or Chain Whip">
+            <button type="button" id="touch-btn-counter" class="pad-btn pad-btn--counter" data-touch="counter" data-gp-arc-slot="arc-3" aria-label="Counter or Chain Whip">
               <span>!</span><small>WHIP</small>
+            </button>
+            <button type="button" class="pad-btn pad-btn--knife" data-touch="knife" data-gp-arc-slot="arc-2" aria-label="Dual Knives Chain">
+              <span>J</span><small>KNIFE</small>
             </button>
           </div>
           <div class="action-row action-row--bottom">
-            <button type="button" class="pad-btn pad-btn--knife" data-touch="knife" aria-label="Dual Knives Chain">
-              <span>J</span><small>KNIFE</small>
-            </button>
-            <button type="button" class="pad-btn pad-btn--machete" data-touch="machete" aria-label="Heavy Machete Launcher">
-              <span>K</span><small>LAUNCH</small>
-            </button>
-            <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
+            <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="arc-1" aria-label="Jump">
               <span>▲</span><small>JUMP</small>
+            </button>
+            <button type="button" class="pad-btn pad-btn--machete" data-touch="machete" data-gp-arc-slot="primary" aria-label="Heavy Machete Launcher">
+              <span>K</span><small>LAUNCH</small>
             </button>
           </div>
         </div>

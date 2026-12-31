@@ -77,27 +77,29 @@
       <!-- Multi-Touch Virtual Gamepad (Auto on Touch / <=960px, Toggleable in HUD) -->
       <div id="touch-controls" class="touch-controls" aria-label="Touch action controls">
         <div class="dpad-cluster">
-          <button type="button" class="pad-btn pad-btn--roll" data-touch="roll" aria-label="Dodge Roll">
-            <span>💨</span><small>ROLL</small>
-          </button>
           <div class="dpad-row">
             <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left"><span>◀</span><small>LEFT</small></button>
             <button type="button" class="pad-btn pad-btn--drop" data-touch="down" aria-label="Drop Through Platform"><span>▼</span><small>DROP</small></button>
             <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right"><span>▶</span><small>RIGHT</small></button>
           </div>
         </div>
-        <div class="action-cluster">
-          <button type="button" id="touch-btn-grenade" class="pad-btn pad-btn--grenade" data-touch="grenade" aria-label="Throw Grenade">
+        <div class="gp-moba-util-slot" aria-label="Utility controls">
+          <button type="button" id="touch-btn-grenade" class="pad-btn pad-btn--grenade" data-touch="grenade" data-gp-moba-util="1" aria-label="Throw Grenade">
             <span>💣</span><small>BOMB</small>
           </button>
-          <button type="button" id="touch-btn-bow" class="pad-btn pad-btn--bow" data-touch="bow" aria-label="Shoot Bow">
+        </div>
+        <div class="action-cluster">
+          <button type="button" id="touch-btn-bow" class="pad-btn pad-btn--bow" data-touch="bow" data-gp-arc-slot="arc-3" aria-label="Shoot Bow">
             <span>🏹</span><small>BOW</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--slash" data-touch="slash" aria-label="Sword Combo">
-            <span>⚔</span><small>SLASH</small>
+          <button type="button" class="pad-btn pad-btn--roll" data-touch="roll" data-gp-arc-slot="arc-2" aria-label="Dodge Roll">
+            <span>💨</span><small>ROLL</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="arc-1" aria-label="Jump">
             <span>▲</span><small>JUMP</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--slash" data-touch="slash" data-gp-arc-slot="primary" aria-label="Sword Combo">
+            <span>⚔</span><small>SLASH</small>
           </button>
         </div>
       </div>

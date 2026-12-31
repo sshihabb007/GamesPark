@@ -104,6 +104,7 @@ export function createGameState({ seed = 4071, demo = true } = {}) {
       airTime: 0,
       flipAccum: 0,
       flipping: false,
+      tucking: false,
       currentFlips: 0,
       grinding: null, // { type: 'bunting'|'roof', ref, progress, tickTimer }
       boostTimer: 0,
@@ -576,8 +577,12 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
   }
 
   const effInput = state.demo ? computeDemoInput(state) : input;
-  const hold = Boolean(effInput && (effInput.hold || effInput.jump));
+  const hold = Boolean(effInput && (effInput.hold || effInput.jump || effInput.up));
+  const leanBack = Boolean(effInput && effInput.left);
+  const tuck = Boolean(effInput && (effInput.tuck || effInput.right));
+  const fastDrop = Boolean(effInput && effInput.down);
   const r = state.rider;
+  r.tucking = tuck || fastDrop;
   const justPressed = hold && !r.prevHold;
   r.prevHold = hold;
 
@@ -657,7 +662,8 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
   if (r.grinding) {
     // Grinding bunting rope or village rooftop!
     const g = r.grinding;
-    r.vx = clamp(r.vx + 90 * dt, targetMinSpeed + 45, MAX_SPEED + 110);
+    const grindAccel = tuck ? 155 : 90;
+    r.vx = clamp(r.vx + grindAccel * dt, targetMinSpeed + 45, MAX_SPEED + 110);
     r.x += r.vx * dt;
     r.boostEnergy = clamp(r.boostEnergy + dt * 0.24, 0, 1);
     r.boostTimer = Math.max(r.boostTimer, 0.8);
@@ -731,10 +737,12 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
       r.coyoteTimer = 0.13;
       r.airTime = 0;
     } else {
-      // Slope-driven downhill acceleration
+      // Slope-driven downhill acceleration (+ gentle tuck surge / lean-back carve)
       const slopeBoost = Math.sin(surf.angle) * 420;
-      r.vx += (slopeBoost + (targetMinSpeed - r.vx) * 2.1) * dt;
-      r.vx = clamp(r.vx, BASE_SPEED * 0.85, MAX_SPEED + (r.boostTimer > 0 ? 110 : 0));
+      const tuckBoost = (tuck || fastDrop) ? 165 : (leanBack ? -115 : 0);
+      const speedCap = MAX_SPEED + (r.boostTimer > 0 ? 110 : (tuck || fastDrop ? 55 : 0));
+      r.vx += (slopeBoost + tuckBoost + (targetMinSpeed - r.vx) * 2.1) * dt;
+      r.vx = clamp(r.vx, BASE_SPEED * 0.82, speedCap);
       r.x += r.vx * dt;
 
       const nextChasm = isOverChasm(state, r.x);
@@ -770,14 +778,18 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
     r.airTime += dt;
     if (r.coyoteTimer > 0) r.coyoteTimer = Math.max(0, r.coyoteTimer - dt);
 
-    r.vx = clamp(r.vx + (targetMinSpeed - r.vx) * 0.35 * dt, BASE_SPEED * 0.8, MAX_SPEED + 115);
-    r.vy += GRAVITY * dt;
+    const airSpeedAdd = tuck ? 85 * dt : (leanBack ? -45 * dt : 0);
+    r.vx = clamp(r.vx + airSpeedAdd + (targetMinSpeed - r.vx) * 0.35 * dt, BASE_SPEED * 0.8, MAX_SPEED + 115);
+    const downforceMult = fastDrop ? 1.82 : (tuck && !hold && !leanBack ? 1.38 : 1.0);
+    r.vy += GRAVITY * downforceMult * dt;
     r.x += r.vx * dt;
     r.y += r.vy * dt;
 
-    if (hold && r.airTime > 0.06) {
+    const wantsFlip = (hold || leanBack) && !fastDrop && r.airTime > 0.06;
+    if (wantsFlip) {
       r.flipping = true;
-      const dAngle = BACKFLIP_RATE * dt;
+      const flipRateMult = hold && leanBack ? 1.14 : (hold ? 1.0 : 0.84);
+      const dAngle = BACKFLIP_RATE * flipRateMult * dt;
       r.angle -= dAngle;
       r.flipAccum += dAngle;
 
@@ -806,11 +818,13 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
       }
     } else {
       r.flipping = false;
-      // Gentle upright stabilization when not holding flip
+      // Gentle upright stabilization when not holding flip (faster when tucking/fast-dropping)
       const surf = sampleTerrain(state, r.x);
       const diff = normalizeAngle(surf.angle - r.angle);
-      if (Math.abs(diff) < 1.35) {
-        r.angle += diff * Math.min(1, dt * 6.5);
+      const stabTol = fastDrop || tuck ? 2.1 : 1.35;
+      const stabRate = fastDrop ? 12.0 : (tuck ? 9.5 : 6.5);
+      if (Math.abs(diff) < stabTol) {
+        r.angle += diff * Math.min(1, dt * stabRate);
       }
     }
 

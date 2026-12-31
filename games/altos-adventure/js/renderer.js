@@ -777,7 +777,7 @@ export class AlpineRenderer {
     ctx.stroke();
 
     // Rider crouch / flip pose
-    const tuck = r.flipping ? 5 : 0;
+    const tuck = r.flipping || r.tucking ? 5 : 0;
     ctx.strokeStyle = '#112233';
     ctx.lineWidth = 4.6;
     ctx.lineJoin = 'round';

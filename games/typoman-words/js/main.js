@@ -412,6 +412,10 @@
       const inp = engine.state.input;
       if (code === 'ArrowLeft' || key === 'a') inp.left = true;
       if (code === 'ArrowRight' || key === 'd') inp.right = true;
+      if (code === 'ArrowDown' || key === 's') {
+        inp.down = true;
+        if (!e.repeat) inp.grabPressed = true;
+      }
       if ((code === 'ArrowUp' || code === 'Space' || key === 'w') && !e.repeat) {
         inp.jump = true;
         inp.jumpPressed = true;
@@ -430,6 +434,7 @@
       const inp = engine.state.input;
       if (code === 'ArrowLeft' || key === 'a') inp.left = false;
       if (code === 'ArrowRight' || key === 'd') inp.right = false;
+      if (code === 'ArrowDown' || key === 's') inp.down = false;
       if (code === 'ArrowUp' || code === 'Space' || key === 'w') inp.jump = false;
     }
 
@@ -438,6 +443,7 @@
     function clearAllTouchAndKeys() {
       engine.state.input.left = false;
       engine.state.input.right = false;
+      engine.state.input.down = false;
       engine.state.input.jump = false;
       activePointers.clear();
       touchButtons.forEach(function (b) { b.classList.remove('is-pressed'); });
@@ -466,7 +472,10 @@
       const inp = engine.state.input;
       if (control === 'left') inp.left = true;
       else if (control === 'right') inp.right = true;
-      else if (control === 'jump') {
+      else if (control === 'down') {
+        inp.down = true;
+        inp.grabPressed = true;
+      } else if (control === 'jump') {
         inp.jump = true;
         inp.jumpPressed = true;
       } else if (control === 'grab') {
@@ -480,14 +489,17 @@
       const inp = engine.state.input;
       let leftHeld = false;
       let rightHeld = false;
+      let downHeld = false;
       let jumpHeld = false;
       activePointers.forEach(function (ctrl) {
         if (ctrl === 'left') leftHeld = true;
         if (ctrl === 'right') rightHeld = true;
+        if (ctrl === 'down') downHeld = true;
         if (ctrl === 'jump') jumpHeld = true;
       });
       inp.left = leftHeld;
       inp.right = rightHeld;
+      inp.down = downHeld;
       inp.jump = jumpHeld;
     }
 

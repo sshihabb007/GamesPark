@@ -370,11 +370,15 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
   const jumpPressed = !!input.jump && !state.prevInput.jump;
   const shurikenPressed = !!input.shuriken && !state.prevInput.shuriken;
   const dashPressed = !!input.dash && !state.prevInput.dash;
-  state.prevInput = { jump: !!input.jump, shuriken: !!input.shuriken, dash: !!input.dash };
+  const downPressed = !!input.down && !state.prevInput.down;
+  state.prevInput = { jump: !!input.jump, shuriken: !!input.shuriken, dash: !!input.dash, down: !!input.down };
 
   if (p.invuln > 0) p.invuln -= dt;
   if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
   if (p.shurikenCd > 0) p.shurikenCd -= dt;
+  if (p.dropTimer > 0) p.dropTimer = Math.max(0, p.dropTimer - dt);
+  if (p.slideCd > 0) p.slideCd = Math.max(0, p.slideCd - dt);
+  if (p.slideTimer > 0) p.slideTimer = Math.max(0, p.slideTimer - dt);
 
   const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
   if (dir !== 0 && p.dashTimer <= 0) p.facing = dir;
@@ -408,6 +412,24 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
     events.push({ type: 'shuriken' });
   }
 
+  // Down input: drop-through rope bridges, nimble low slide on ground, fast-fall in air
+  if (downPressed && p.dashTimer <= 0) {
+    const onBridge = p.grounded && state.realm.bridges.some(
+      (br) => p.x > br.x && p.x < br.x + br.w && Math.abs(p.y - br.y) <= 10
+    );
+    if (onBridge) {
+      p.dropTimer = 0.24;
+      p.grounded = false;
+      p.y += 4;
+      p.vy = Math.max(p.vy, 140);
+    } else if (p.grounded && !(p.slideCd > 0)) {
+      p.slideTimer = 0.19;
+      p.slideCd = 0.44;
+      p.vx = p.facing * 430;
+      burst(state, p.x, p.y - 6, '#e2e8f0', 6, 130);
+    }
+  }
+
   // Horizontal & Vertical Physics
   if (p.dashTimer > 0) {
     p.dashTimer -= dt;
@@ -415,13 +437,19 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
     p.vy = 0;
     state.afterimages.push({ x: p.x, y: p.y, facing: p.facing, life: 0.22, maxLife: 0.22 });
   } else {
-    const targetVx = dir * 305;
-    const accel = p.grounded ? 2300 : 1450;
-    if (p.vx < targetVx) p.vx = Math.min(targetVx, p.vx + accel * dt);
-    else if (p.vx > targetVx) p.vx = Math.max(targetVx, p.vx - accel * dt);
+    if (p.slideTimer > 0) {
+      p.vx = p.facing * 430;
+      state.afterimages.push({ x: p.x, y: p.y, facing: p.facing, life: 0.14, maxLife: 0.14 });
+    } else {
+      const targetVx = dir * 305;
+      const accel = p.grounded ? 2300 : 1450;
+      if (p.vx < targetVx) p.vx = Math.min(targetVx, p.vx + accel * dt);
+      else if (p.vx > targetVx) p.vx = Math.max(targetVx, p.vx - accel * dt);
+    }
 
     // Jump / Wall-Jump / Double-Jump
     if (jumpPressed) {
+      p.slideTimer = 0;
       if (p.grounded) {
         p.vy = -590;
         p.grounded = false;
@@ -445,8 +473,10 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
       }
     }
 
-    const slideCap = p.wallDir !== 0 && p.vy > 0 ? 135 : 880;
-    p.vy = Math.min(slideCap, p.vy + GRAVITY * dt);
+    const fastFall = !p.grounded && !!input.down;
+    const slideCap = fastFall ? 1080 : (p.wallDir !== 0 && p.vy > 0 ? 135 : 880);
+    const gravMult = fastFall ? 1.85 : 1.0;
+    p.vy = Math.min(slideCap, p.vy + GRAVITY * gravMult * dt);
   }
 
   // Move X & Collide against Solid Walls (for Wall-Slide!)
@@ -488,6 +518,7 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
     }
   }
   for (const br of state.realm.bridges) {
+    if (p.dropTimer > 0) continue;
     if (p.x > br.x && p.x < br.x + br.w) {
       if (p.vy >= 0 && prevY <= br.y + 12 && p.y >= br.y) {
         p.y = br.y;

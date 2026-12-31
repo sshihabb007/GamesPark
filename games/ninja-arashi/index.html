@@ -72,15 +72,16 @@
         <div class="pad-group">
           <button type="button" class="pad-btn" data-touch="left" aria-label="Run Left"><span>◀</span><small>LEFT</small></button>
           <button type="button" class="pad-btn" data-touch="right" aria-label="Run Right"><span>▶</span><small>RIGHT</small></button>
+          <button type="button" class="pad-btn gp-dpad-virtual-dir" data-touch="down" aria-hidden="true" tabindex="-1"></button>
         </div>
         <div class="pad-group">
-          <button type="button" class="pad-btn pad-btn--shuriken" data-touch="shuriken" aria-label="Throw Shuriken">
+          <button type="button" class="pad-btn pad-btn--shuriken" data-touch="shuriken" data-gp-arc-slot="arc-2" aria-label="Throw Shuriken">
             <span>✦</span><small>STAR</small>
           </button>
-          <button type="button" id="touch-btn-dash" class="pad-btn pad-btn--dash" data-touch="dash" aria-label="Lightning Dash Slash">
+          <button type="button" id="touch-btn-dash" class="pad-btn pad-btn--dash" data-touch="dash" data-gp-arc-slot="arc-1" aria-label="Lightning Dash Slash">
             <span>⚡</span><small>DASH</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Double Jump or Wall Jump">
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="primary" aria-label="Double Jump or Wall Jump">
             <span>▲</span><small>JUMP</small>
           </button>
         </div>

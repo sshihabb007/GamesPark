@@ -87,6 +87,10 @@ const endBest = document.getElementById('end-best');
 const endKills = document.getElementById('end-kills');
 const endStreak = document.getElementById('end-streak');
 const keypadEl = document.getElementById('touch-keypad');
+const touchControlsEl = document.getElementById('touch-controls');
+const touchKeypadBtn = touchControlsEl ? touchControlsEl.querySelector('[data-touch="keypad"]') : null;
+const touchFireBtn = touchControlsEl ? touchControlsEl.querySelector('[data-touch="fire"]') : null;
+const touchClearBtn = touchControlsEl ? touchControlsEl.querySelector('[data-touch="clear"]') : null;
 const hudRightGroup = document.querySelector('.hud-right-group');
 const devWatermark = document.querySelector('.dev-watermark');
 
@@ -217,6 +221,10 @@ let rafId = 0;
 let lastFrameMs = 0;
 let hitFlashTimer = 0;
 let wrongFlashTimer = 0;
+let targetedAsteroidId = null;
+const dpadHeld = { left: false, right: false, up: false, down: false };
+let clearHoldTimer = null;
+let clearHoldFired = false;
 
 function persistSave() {
   saveData.options = {
@@ -353,13 +361,17 @@ function setKeypadVisible(visible, isManual = false) {
   document.body.classList.toggle('keypad-open', show);
   if (isManual) document.body.classList.toggle('keypad-forced-off', !show);
   btnKeypad.setAttribute('aria-pressed', String(show));
+  if (touchKeypadBtn) {
+    touchKeypadBtn.setAttribute('aria-pressed', String(show));
+    touchKeypadBtn.classList.toggle('is-active', show);
+  }
   requestAnimationFrame(() => resizeWorld());
 }
 
 function resizeWorld() {
   const rect = worldEl.getBoundingClientRect();
   renderer.resize(rect.width || window.innerWidth, rect.height || window.innerHeight);
-  renderer.render(S, 0);
+  renderer.render(S, 0, { targetedId: targetedAsteroidId });
   syncWatermarkPosition();
 }
 
@@ -367,16 +379,20 @@ function setUiPhase(next) {
   const prev = uiPhase;
   uiPhase = next;
   document.documentElement.dataset.gaState = next;
+  document.body.classList.toggle('modal-open', next !== 'playing');
   overlayReady.hidden = next !== 'ready';
   overlayPause.hidden = next !== 'paused';
   overlayEnd.hidden = next !== 'ended';
   btnPause.hidden = next !== 'playing';
   if (btnRestart) btnRestart.hidden = next !== 'playing';
   if (next === 'ready') {
+    targetedAsteroidId = null;
     refreshReadyUi();
   } else if (next === 'paused' && prev === 'playing') {
     syncProgressFromState({ inProgress: true, touch: true });
     persistSave();
+  } else if (next === 'playing') {
+    window.GamesParkLandscape?.refresh?.();
   }
   syncWatermarkPosition();
   requestAnimationFrame(() => resizeWorld());
@@ -608,6 +624,226 @@ function submitBuffer() {
 }
 
 // ==========================================================================
+// Phone MOBA 4-Way Left Circle D-Pad (Aim / Target-Lock) & Right Action Arc
+// ==========================================================================
+function getActiveMeteors() {
+  return S.asteroids.filter((a) => a.state === 'active');
+}
+
+function bearingToAsteroid(a) {
+  const dx = a.x - 0.5;
+  const dy = Math.max(0.05, 0.87 - a.y);
+  return Math.max(-1.05, Math.min(1.05, Math.atan2(dx, dy)));
+}
+
+function getLockedAsteroid() {
+  if (targetedAsteroidId == null) return null;
+  const found = S.asteroids.find((a) => a.id === targetedAsteroidId && a.state === 'active');
+  if (!found) {
+    targetedAsteroidId = null;
+    return null;
+  }
+  return found;
+}
+
+function selectTargetByDirection(dir) {
+  if (uiPhase !== 'playing' || S.status !== 'playing') return null;
+  const active = getActiveMeteors();
+  if (!active.length) {
+    targetedAsteroidId = null;
+    return null;
+  }
+  const current = getLockedAsteroid();
+  let chosen = null;
+
+  if (dir === 'left' || dir === 'right') {
+    const sorted = active.slice().sort((a, b) => a.x - b.x || b.y - a.y);
+    if (!current) {
+      chosen = dir === 'left' ? sorted[0] : sorted[sorted.length - 1];
+    } else {
+      const idx = sorted.findIndex((a) => a.id === current.id);
+      const nextIdx =
+        dir === 'left'
+          ? (idx <= 0 ? sorted.length - 1 : idx - 1)
+          : (idx >= sorted.length - 1 ? 0 : idx + 1);
+      chosen = sorted[nextIdx];
+    }
+  } else if (dir === 'up') {
+    const sorted = active.slice().sort((a, b) => a.y - b.y || Math.abs(a.x - 0.5) - Math.abs(b.x - 0.5));
+    if (!current) {
+      chosen = sorted[0];
+    } else {
+      const idx = sorted.findIndex((a) => a.id === current.id);
+      chosen = sorted[(idx + 1) % sorted.length];
+    }
+  } else if (dir === 'down') {
+    const sorted = active.slice().sort((a, b) => b.y - a.y || Math.abs(a.x - 0.5) - Math.abs(b.x - 0.5));
+    chosen = sorted[0];
+  }
+
+  if (chosen) {
+    targetedAsteroidId = chosen.id;
+    S.ship.targetAngle = bearingToAsteroid(chosen);
+    haptic('key');
+  }
+  return chosen;
+}
+
+function updateDpadTurretAndLock(dtSec) {
+  if (uiPhase !== 'playing' || S.status !== 'playing') return;
+  const dpadVec =
+    window.GamesParkLandscape && typeof window.GamesParkLandscape.getDpadVector === 'function'
+      ? window.GamesParkLandscape.getDpadVector()
+      : null;
+  const active = getActiveMeteors();
+
+  if (dpadVec && dpadVec.active && dpadVec.mag > 0.1) {
+    const desiredAngle = Math.max(-1.05, Math.min(1.05, dpadVec.x * 1.05));
+    S.ship.targetAngle += (desiredAngle - S.ship.targetAngle) * Math.min(1, dtSec * 14);
+    if (active.length) {
+      let best = null;
+      let bestScore = Infinity;
+      const preferY = 0.42 + dpadVec.y * 0.34;
+      for (let i = 0; i < active.length; i++) {
+        const a = active[i];
+        const angDiff = Math.abs(bearingToAsteroid(a) - S.ship.targetAngle);
+        const yDiff = Math.abs(a.y - preferY) * 0.45;
+        const score = angDiff + yDiff;
+        if (score < bestScore) {
+          bestScore = score;
+          best = a;
+        }
+      }
+      if (best) {
+        targetedAsteroidId = best.id;
+      }
+    }
+    return;
+  }
+
+  const heldX = (dpadHeld.right ? 1 : 0) - (dpadHeld.left ? 1 : 0);
+  if (heldX !== 0) {
+    S.ship.targetAngle = Math.max(-1.05, Math.min(1.05, S.ship.targetAngle + heldX * dtSec * 2.2));
+  }
+
+  const locked = getLockedAsteroid();
+  if (locked) {
+    S.ship.targetAngle = bearingToAsteroid(locked);
+  }
+}
+
+function fireMobaAction() {
+  if (uiPhase !== 'playing' || S.status !== 'playing') return;
+  sound.unlock();
+
+  if (inputBuffer.length > 0) {
+    submitBuffer();
+    return;
+  }
+
+  let target = getLockedAsteroid();
+  if (!target) {
+    const active = getActiveMeteors();
+    if (active.length) {
+      target = active.reduce((best, a) => {
+        const diff = Math.abs(bearingToAsteroid(a) - S.ship.angle);
+        const bestDiff = Math.abs(bearingToAsteroid(best) - S.ship.angle);
+        return diff < bestDiff ? a : best;
+      }, active[0]);
+      targetedAsteroidId = target.id;
+    }
+  }
+
+  if (target) {
+    const angle = bearingToAsteroid(target);
+    S.ship.targetAngle = angle;
+    S.ship.angle = angle;
+    S.ship.recoil = 0.72;
+    renderer.fireQuickPulse(angle, { x: target.x, y: target.y });
+  } else {
+    S.ship.recoil = 0.6;
+    renderer.fireQuickPulse(S.ship.angle, null);
+  }
+  sound.playLaser(1);
+  haptic('laser');
+}
+
+if (touchControlsEl) {
+  ['left', 'right', 'up', 'down'].forEach((dir) => {
+    const btn = touchControlsEl.querySelector(`[data-touch="${dir}"]`);
+    if (!btn) return;
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sound.unlock();
+      dpadHeld[dir] = true;
+      btn.classList.add('is-pressed');
+      selectTargetByDirection(dir);
+    });
+    const release = () => {
+      dpadHeld[dir] = false;
+      btn.classList.remove('is-pressed');
+    };
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('lostpointercapture', release);
+  });
+
+  if (touchFireBtn) {
+    touchFireBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sound.unlock();
+      touchFireBtn.classList.add('is-pressed');
+      fireMobaAction();
+    });
+    const releaseFire = () => touchFireBtn.classList.remove('is-pressed');
+    touchFireBtn.addEventListener('pointerup', releaseFire);
+    touchFireBtn.addEventListener('pointercancel', releaseFire);
+  }
+
+  if (touchClearBtn) {
+    touchClearBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sound.unlock();
+      touchClearBtn.classList.add('is-pressed');
+      clearHoldFired = false;
+      clearTimeout(clearHoldTimer);
+      clearHoldTimer = setTimeout(() => {
+        clearHoldFired = true;
+        clearDigits();
+      }, 340);
+    });
+    const releaseClear = (e) => {
+      touchClearBtn.classList.remove('is-pressed');
+      clearTimeout(clearHoldTimer);
+      if (e.type === 'pointerup' && !clearHoldFired) {
+        if (inputBuffer.length > 0) {
+          backspaceDigit();
+        } else {
+          targetedAsteroidId = null;
+          haptic('key');
+        }
+      }
+      clearHoldFired = false;
+    };
+    touchClearBtn.addEventListener('pointerup', releaseClear);
+    touchClearBtn.addEventListener('pointercancel', releaseClear);
+  }
+
+  if (touchKeypadBtn) {
+    touchKeypadBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sound.unlock();
+      touchKeypadBtn.classList.add('is-pressed');
+      setKeypadVisible(!document.body.classList.contains('keypad-open'), true);
+      haptic('key');
+    });
+    const releaseKp = () => touchKeypadBtn.classList.remove('is-pressed');
+    touchKeypadBtn.addEventListener('pointerup', releaseKp);
+    touchKeypadBtn.addEventListener('pointercancel', releaseKp);
+  }
+}
+
+// ==========================================================================
 // Event Wiring (Keyboard, Keypad, Option Pills, Pause/Resume, Android Back)
 // ==========================================================================
 window.addEventListener('keydown', (e) => {
@@ -676,6 +912,15 @@ const activeKeypadPointers = new Map();
 function clearKeypadPressed() {
   activeKeypadPointers.clear();
   keypadEl.querySelectorAll('.kp-btn.is-pressed').forEach((b) => b.classList.remove('is-pressed'));
+  dpadHeld.left = false;
+  dpadHeld.right = false;
+  dpadHeld.up = false;
+  dpadHeld.down = false;
+  clearTimeout(clearHoldTimer);
+  clearHoldFired = false;
+  if (touchControlsEl) {
+    touchControlsEl.querySelectorAll('.pad-btn.is-pressed').forEach((b) => b.classList.remove('is-pressed'));
+  }
 }
 
 keypadEl.addEventListener('pointerdown', (e) => {
@@ -864,13 +1109,14 @@ function frame(now) {
   if (uiPhase === 'playing' && S.status === 'playing') {
     const evs = tickState(S, dtMs);
     if (evs.length) handleGameEvents(evs);
+    updateDpadTurretAndLock(dtMs / 1000);
     syncHud();
   } else if (uiPhase === 'ready') {
     // Gentle idle star twinkle clock on title screen
     S.timeMs += dtMs;
   }
 
-  renderer.render(S, dtMs / 1000);
+  renderer.render(S, dtMs / 1000, { targetedId: targetedAsteroidId });
   rafId = requestAnimationFrame(frame);
 }
 
@@ -880,7 +1126,7 @@ resizeWorld();
 syncAnswerBox();
 syncHud();
 setUiPhase('ready');
-renderer.render(S, 0);
+renderer.render(S, 0, { targetedId: targetedAsteroidId });
 window.__GA_READY__ = true;
 rafId = requestAnimationFrame(frame);
 

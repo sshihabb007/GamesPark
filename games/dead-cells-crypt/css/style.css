@@ -322,6 +322,18 @@ body.touch-open .touch-controls {
   pointer-events: auto;
 }
 
+.gp-moba-util-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.gp-moba-util-slot .pad-btn {
+  pointer-events: auto;
+}
+
 .pad-btn {
   width: 58px;
   height: 58px;
@@ -353,9 +365,9 @@ body.touch-open .touch-controls {
 }
 
 .pad-btn--roll {
-  width: 58px;
-  height: 48px;
-  border-radius: 14px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
   background: rgba(24, 108, 134, 0.72);
   border-color: rgba(62, 242, 255, 0.72);
 }
@@ -931,15 +943,16 @@ html.gp-landscape-active[data-gp-form="phone"] #touch-controls .dpad-cluster:has
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 0;
+  pointer-events: none;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .dpad-row {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .dpad-row:not(.gp-dpad-host) {
   align-items: flex-end;
   gap: 6px;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--dir {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .dpad-row:not(.gp-dpad-host) .pad-btn--dir {
   width: 56px;
   height: 56px;
   min-width: 56px;
@@ -947,7 +960,7 @@ html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--dir {
   font-size: 1.12rem;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--drop {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .dpad-row:not(.gp-dpad-host) .pad-btn--drop {
   width: 48px;
   height: 48px;
   min-width: 48px;
@@ -955,23 +968,7 @@ html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--drop {
   font-size: 0.94rem;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--roll {
-  width: 82px;
-  height: 42px;
-  min-width: 82px;
-  min-height: 42px;
-  border-radius: 999px;
-  flex-direction: row;
-  gap: 5px;
-  font-size: 0.9rem;
-}
-
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--roll small {
-  margin-top: 0;
-  font-size: 0.58rem;
-}
-
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .action-cluster {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .action-cluster:not(.gp-moba-arc) {
   display: grid;
   grid-template-columns: repeat(2, auto);
   grid-template-rows: auto auto;
@@ -981,7 +978,7 @@ html.gp-landscape-active[data-gp-form="phone"] #touch-controls .action-cluster {
   row-gap: 6px;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--grenade {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .action-cluster:not(.gp-moba-arc) .pad-btn--roll {
   grid-column: 1;
   grid-row: 1;
   width: 48px;
@@ -991,7 +988,7 @@ html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--grenade
   font-size: 0.96rem;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--bow {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .action-cluster:not(.gp-moba-arc) .pad-btn--bow {
   grid-column: 2;
   grid-row: 1;
   width: 50px;
@@ -1002,7 +999,7 @@ html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--bow {
   margin-bottom: 4px;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--slash {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .action-cluster:not(.gp-moba-arc) .pad-btn--slash {
   grid-column: 1;
   grid-row: 2;
   width: 56px;
@@ -1012,7 +1009,7 @@ html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--slash {
   font-size: 1.12rem;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--jump {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .action-cluster:not(.gp-moba-arc) .pad-btn--jump {
   grid-column: 2;
   grid-row: 2;
   width: 60px;
@@ -1081,20 +1078,12 @@ html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--drop {
   font-size: 1.12rem;
 }
 
-html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--roll {
-  width: 96px;
-  height: 52px;
-  min-width: 96px;
-  min-height: 52px;
-  border-radius: 999px;
-  flex-direction: row;
-  gap: 6px;
-  font-size: 1.05rem;
-}
-
-html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--roll small {
-  margin-top: 0;
-  font-size: 0.66rem;
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .gp-moba-util-slot .pad-btn--grenade {
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  min-height: 64px;
+  font-size: 1.2rem;
 }
 
 html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .action-cluster {
@@ -1107,14 +1096,22 @@ html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .action-cluster 
   row-gap: 12px;
 }
 
-html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--grenade {
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .action-cluster .pad-btn--roll {
   grid-column: 1;
   grid-row: 1;
   width: 64px;
   height: 64px;
   min-width: 64px;
   min-height: 64px;
+  border-radius: 50%;
+  flex-direction: column;
+  gap: 0;
   font-size: 1.2rem;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .action-cluster .pad-btn--roll small {
+  margin-top: 2px;
+  font-size: 0.56rem;
 }
 
 html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--bow {
@@ -1128,7 +1125,7 @@ html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--bow {
   margin-bottom: 8px;
 }
 
-html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--slash {
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--jump {
   grid-column: 1;
   grid-row: 2;
   width: 72px;
@@ -1138,7 +1135,7 @@ html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--slash 
   font-size: 1.38rem;
 }
 
-html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--jump {
+html.gp-landscape-active[data-gp-form="tablet"] #touch-controls .pad-btn--slash {
   grid-column: 2;
   grid-row: 2;
   width: 74px;

@@ -816,18 +816,37 @@ html:not([data-ga-state="playing"]) .touch-keypad {
 }
 
 @media (max-height: 460px) {
+  .hud-top {
+    padding: calc(env(safe-area-inset-top, 0px) + 5px) calc(env(safe-area-inset-right, 0px) + 10px) 0 calc(env(safe-area-inset-left, 0px) + 10px);
+    align-items: center;
+  }
+  .hud-right-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+  .hud-icon-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+  }
+  .hud-icon-btn.hud-btn--hub {
+    width: auto;
+    padding: 0 10px;
+  }
   .touch-keypad {
-    padding: 6px calc(env(safe-area-inset-right, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + 6px) calc(env(safe-area-inset-left, 0px) + 12px);
+    padding: 5px calc(env(safe-area-inset-right, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + 6px) calc(env(safe-area-inset-left, 0px) + 12px);
   }
   .keypad-grid {
     max-width: 680px;
     grid-template-columns: repeat(6, 1fr);
-    gap: 6px;
+    gap: 5px;
   }
   .kp-btn {
-    min-height: 48px;
-    height: 48px;
-    font-size: 1.15rem;
+    min-height: 40px;
+    height: 40px;
+    font-size: 1.08rem;
   }
   .hud-cockpit {
     bottom: 2%;
@@ -1049,5 +1068,227 @@ html:not([data-ga-state="playing"]) .touch-keypad {
   .hud-chip {
     padding: 3px 7px;
     font-size: 0.68rem;
+  }
+}
+
+/* ==========================================================================
+   Phone MOBA 4-Way Left Circle D-Pad (Aim/Target-Lock) + Right Action Arc
+   Scoped strictly to phones (html.gp-dpad-phone) during active gameplay.
+   Zero overlap with keyboard typing, direct keypad tapping, or desktop UI.
+   ========================================================================== */
+#touch-controls.touch-controls {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 14;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 max(10px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html.gp-dpad-phone[data-ga-state="playing"] #touch-controls.touch-controls {
+  display: flex;
+}
+
+html.gp-dpad-phone body.modal-open #touch-controls.touch-controls {
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+#touch-controls .dpad-cluster,
+#touch-controls .action-cluster {
+  pointer-events: none;
+}
+
+#touch-controls .pad-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 50%;
+  border: 2px solid rgba(148, 212, 255, 0.55);
+  background: radial-gradient(circle at 35% 28%, rgba(30, 58, 102, 0.84), rgba(8, 16, 34, 0.92));
+  color: #f0f9ff;
+  font-family: var(--font-sans);
+  font-weight: 900;
+  pointer-events: auto;
+  touch-action: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), inset 0 1px 6px rgba(255, 255, 255, 0.16);
+  transition: transform 75ms ease, filter 85ms ease, border-color 90ms ease, box-shadow 90ms ease;
+}
+
+#touch-controls .pad-btn-icon {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+#touch-controls .pad-btn-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+#touch-controls .pad-btn--fire {
+  border-color: rgba(110, 242, 255, 0.92);
+  background: radial-gradient(circle at 35% 28%, rgba(38, 186, 255, 0.88), rgba(14, 74, 152, 0.94));
+  color: #f5feff;
+  box-shadow:
+    0 0 0 2px rgba(78, 242, 255, 0.3),
+    0 0 22px rgba(78, 242, 255, 0.46),
+    0 8px 22px rgba(0, 0, 0, 0.52);
+}
+
+#touch-controls .pad-btn--fire .pad-btn-icon {
+  font-size: 1.25rem;
+}
+
+#touch-controls .pad-btn--clear {
+  border-color: rgba(255, 130, 156, 0.78);
+  background: radial-gradient(circle at 35% 28%, rgba(190, 44, 82, 0.78), rgba(74, 16, 36, 0.92));
+  color: #ffe4eb;
+}
+
+#touch-controls .pad-btn--keypad {
+  border-color: rgba(167, 139, 250, 0.78);
+  background: radial-gradient(circle at 35% 28%, rgba(92, 64, 186, 0.8), rgba(26, 22, 64, 0.92));
+  color: #ede9fe;
+}
+
+#touch-controls .pad-btn--keypad.is-active {
+  border-color: #7ef6ff;
+  box-shadow: 0 0 16px rgba(78, 242, 255, 0.55), 0 6px 16px rgba(0, 0, 0, 0.48);
+  color: #e0fcff;
+}
+
+#touch-controls .pad-btn:active,
+#touch-controls .pad-btn.is-pressed {
+  transform: scale(0.92);
+  filter: brightness(1.22);
+  border-color: #ffffff;
+}
+
+/* Compact dock sizing when keypad is open so MOBA controls never block keys, top HUD, or ship */
+html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls.touch-controls {
+  padding-bottom: 6px;
+}
+
+html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp-circle-dpad {
+  --gp-dpad-size: 138px;
+  --gp-dpad-puck: 52px;
+}
+
+html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .action-cluster.gp-moba-arc {
+  width: 146px !important;
+  min-width: 146px !important;
+  height: 142px !important;
+  min-height: 142px !important;
+}
+
+html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp-moba-arc [data-gp-arc-slot="primary"] {
+  right: 2px !important;
+  bottom: 2px !important;
+  width: 70px !important;
+  height: 70px !important;
+  min-width: 70px !important;
+  min-height: 70px !important;
+}
+
+html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-1"] {
+  right: 82px !important;
+  bottom: 4px !important;
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+}
+
+html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-2"] {
+  right: 60px !important;
+  bottom: 80px !important;
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+}
+
+/* Portrait Phone (390x844): elevate answer/combo pill cleanly above D-Pad & MOBA arc */
+@media (max-width: 600px) {
+  html.gp-dpad-phone[data-ga-state="playing"] #touch-controls .gp-circle-dpad {
+    --gp-dpad-size: 142px;
+    --gp-dpad-puck: 54px;
+  }
+
+  html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp-circle-dpad {
+    --gp-dpad-size: 138px;
+    --gp-dpad-puck: 52px;
+  }
+
+  html.gp-dpad-phone[data-ga-state="playing"] #touch-controls .action-cluster.gp-moba-arc {
+    width: 146px !important;
+    min-width: 146px !important;
+    height: 142px !important;
+    min-height: 142px !important;
+  }
+
+  html.gp-dpad-phone[data-ga-state="playing"] #touch-controls .gp-moba-arc [data-gp-arc-slot="primary"] {
+    right: 2px !important;
+    bottom: 2px !important;
+    width: 70px !important;
+    height: 70px !important;
+    min-width: 70px !important;
+    min-height: 70px !important;
+  }
+
+  html.gp-dpad-phone[data-ga-state="playing"] #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-1"] {
+    right: 82px !important;
+    bottom: 4px !important;
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+  }
+
+  html.gp-dpad-phone[data-ga-state="playing"] #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-2"] {
+    right: 60px !important;
+    bottom: 80px !important;
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+  }
+
+  html.gp-dpad-phone[data-ga-state="playing"] .hud-cockpit {
+    bottom: 168px;
+    grid-template-columns: auto auto;
+    gap: 10px;
+  }
+
+  html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open .hud-cockpit {
+    bottom: 160px;
+  }
+
+  html.gp-dpad-phone[data-ga-state="playing"] .hud-cockpit .ship-spacer {
+    display: none;
+  }
+
+  html.gp-dpad-phone[data-ga-state="playing"] .hud-cockpit .combo-ring-wrap {
+    margin-left: 0;
+  }
+}
+
+/* Landscape Phone (844x390): cockpit sits neatly in the center gap between D-Pad & MOBA arc */
+@media (max-height: 460px) {
+  html.gp-dpad-phone[data-ga-state="playing"] .hud-cockpit {
+    bottom: 8px;
   }
 }

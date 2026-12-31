@@ -429,10 +429,14 @@ export function createGameState({ actIndex = 0 } = {}) {
       hp: 3,
       maxHp: 3,
       onGround: false,
+      onLedge: false,
+      crouching: false,
+      dropTimer: 0,
       coyoteTimer: 0,
       jumpBuffer: 0,
       jumpHeldPrev: false,
       actionHeldPrev: false,
+      downHeldPrev: false,
       parachuteOpen: false,
       parachuteAmount: 0,
       vineId: null,
@@ -558,12 +562,15 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
   const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
   const jumpPressed = Boolean(input.jump && !p.jumpHeldPrev);
   const actionPressed = Boolean(input.action && !p.actionHeldPrev);
+  const downHeld = Boolean(input.down);
+  const downPressed = Boolean(downHeld && !p.downHeldPrev);
 
   if (moveDir !== 0) p.facing = moveDir;
   if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
   if (p.vineGrabCooldown > 0) p.vineGrabCooldown = Math.max(0, p.vineGrabCooldown - dt);
   if (p.flareCooldown > 0) p.flareCooldown = Math.max(0, p.flareCooldown - dt);
   if (p.flarePulseTimer > 0) p.flarePulseTimer = Math.max(0, p.flarePulseTimer - dt);
+  if (p.dropTimer > 0) p.dropTimer = Math.max(0, p.dropTimer - dt);
   if (S.comboTimer > 0) {
     S.comboTimer -= dt;
     if (S.comboTimer <= 0) S.combo = 0;
@@ -623,6 +630,8 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
       p.vx = Math.cos(v.angle) * v.angVel * v.len;
       p.vy = -Math.sin(v.angle) * v.angVel * v.len;
       p.onGround = false;
+      p.onLedge = false;
+      p.crouching = false;
       p.parachuteOpen = false;
 
       if (jumpPressed) {
@@ -633,9 +642,24 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
         p.vy = Math.min(-420, -Math.abs(v.angVel) * v.len * 0.45 - 390);
         events.push({ type: 'vine_launch' });
         spawnBurst(S, tipX, tipY, '#74c824', 8, 130);
+      } else if (downPressed) {
+        p.vineId = null;
+        p.vineGrabCooldown = 0.35;
+        p.vy = Math.max(p.vy, 120);
       }
     }
   } else {
+    if (downPressed && p.onGround && p.onLedge) {
+      p.dropTimer = 0.24;
+      p.onGround = false;
+      p.onLedge = false;
+      p.coyoteTimer = 0;
+      p.y += 4;
+      p.vy = Math.max(p.vy, 175);
+      spawnBurst(S, p.x + p.w * 0.5, p.y + p.h, '#93c5fd', 5, 85);
+    }
+    p.crouching = Boolean(p.onGround && downHeld);
+
     // Jump buffer & coyote time
     if (jumpPressed) p.jumpBuffer = 0.13;
     else if (p.jumpBuffer > 0) p.jumpBuffer = Math.max(0, p.jumpBuffer - dt);
@@ -644,7 +668,7 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
     else if (p.coyoteTimer > 0) p.coyoteTimer = Math.max(0, p.coyoteTimer - dt);
 
     // Horizontal acceleration
-    const maxSpeed = p.parachuteOpen ? 250 : 292;
+    const maxSpeed = p.crouching ? 132 : (p.parachuteOpen ? 250 : 292);
     const accel = p.onGround ? 1950 : (p.parachuteOpen ? 1250 : 1420);
     const drag = p.onGround ? 1850 : 480;
 
@@ -660,6 +684,8 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
     if (p.jumpBuffer > 0 && p.coyoteTimer > 0) {
       p.vy = -545;
       p.onGround = false;
+      p.onLedge = false;
+      p.crouching = false;
       p.coyoteTimer = 0;
       p.jumpBuffer = 0;
       p.parachuteOpen = false;
@@ -673,7 +699,7 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
     }
 
     // Parachute Glide (hold Jump while descending OR hold dedicated Glide button in mid-air)
-    const wantsChute = !p.onGround && (input.glide || (input.jump && p.vy > 18));
+    const wantsChute = !p.onGround && (input.glide || (!downHeld && input.jump && p.vy > 18));
     if (wantsChute && !p.parachuteOpen) {
       p.parachuteOpen = true;
       events.push({ type: 'parachute' });
@@ -718,9 +744,11 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
         if (p.vy > 82) p.vy = 82;
       }
     } else {
-      p.vy += 1320 * dt;
-      if (inThermal) p.vy -= inThermal.lift * 0.28 * dt;
-      if (p.vy > 720) p.vy = 720;
+      const fastDrop = !p.onGround && downHeld;
+      p.vy += (fastDrop ? 2450 : 1320) * dt;
+      if (inThermal && !fastDrop) p.vy -= inThermal.lift * 0.28 * dt;
+      const maxFall = fastDrop ? 840 : 720;
+      if (p.vy > maxFall) p.vy = maxFall;
     }
 
     // Horizontal motion + platform side collisions
@@ -739,20 +767,23 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
     const prevBottom = p.y + p.h;
     p.y += p.vy * dt;
     p.onGround = false;
+    p.onLedge = false;
 
     for (const pl of lvl.platforms) {
       if (p.x + p.w - 4 > pl.x && p.x + 4 < pl.x + pl.w) {
         if (pl.style === 'ledge') {
-          if (p.vy >= 0 && prevBottom <= pl.y + 10 && p.y + p.h >= pl.y) {
+          if (p.dropTimer <= 0 && p.vy >= 0 && prevBottom <= pl.y + 10 && p.y + p.h >= pl.y) {
             p.y = pl.y - p.h;
             p.vy = 0;
             p.onGround = true;
+            p.onLedge = true;
           }
         } else {
           if (p.vy >= 0 && prevBottom <= pl.y + 16 && p.y + p.h >= pl.y) {
             p.y = pl.y - p.h;
             p.vy = 0;
             p.onGround = true;
+            p.onLedge = false;
           } else if (p.vy < 0 && p.y <= pl.y + pl.h && p.y + p.h > pl.y + pl.h) {
             p.y = pl.y + pl.h;
             p.vy = 0;
@@ -950,6 +981,7 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
 
   p.jumpHeldPrev = Boolean(input.jump);
   p.actionHeldPrev = Boolean(input.action);
+  p.downHeldPrev = downHeld;
 
   return events;
 }

@@ -243,8 +243,8 @@ let accumulator = 0;
 let lastNow = 0;
 let bannerTimer = null;
 
-const keys = { left: false, right: false, jump: false, polarity: false, blink: false };
-const touches = { left: false, right: false, jump: false, polarity: false, blink: false };
+const keys = { left: false, right: false, down: false, jump: false, polarity: false, blink: false };
+const touches = { left: false, right: false, down: false, jump: false, polarity: false, blink: false };
 const activePointers = new Map();
 
 function haptic(ms) {
@@ -341,8 +341,8 @@ function syncHud() {
 }
 
 function clearTransientInputs() {
-  keys.left = keys.right = keys.jump = keys.polarity = keys.blink = false;
-  touches.left = touches.right = touches.jump = touches.polarity = touches.blink = false;
+  keys.left = keys.right = keys.down = keys.jump = keys.polarity = keys.blink = false;
+  touches.left = touches.right = touches.down = touches.jump = touches.polarity = touches.blink = false;
   activePointers.clear();
   document.querySelectorAll('.pad-btn.is-pressed').forEach((el) => el.classList.remove('is-pressed'));
 }
@@ -551,6 +551,10 @@ window.addEventListener('keydown', (e) => {
     case 'KeyD':
       keys.right = true;
       break;
+    case 'ArrowDown':
+    case 'KeyS':
+      keys.down = true;
+      break;
     case 'Space':
     case 'ArrowUp':
     case 'KeyW':
@@ -580,6 +584,10 @@ window.addEventListener('keyup', (e) => {
     case 'ArrowRight':
     case 'KeyD':
       keys.right = false;
+      break;
+    case 'ArrowDown':
+    case 'KeyS':
+      keys.down = false;
       break;
     case 'Space':
     case 'ArrowUp':
@@ -643,6 +651,7 @@ function syncTouchControlsVisibility() {
 function recomputeTouchFlags() {
   touches.left = false;
   touches.right = false;
+  touches.down = false;
   touches.jump = false;
   touches.polarity = false;
   touches.blink = false;
@@ -763,6 +772,7 @@ function readMergedInput() {
   return {
     left: keys.left || touches.left,
     right: keys.right || touches.right,
+    down: keys.down || touches.down,
     jump: keys.jump || touches.jump,
     polarity: keys.polarity || touches.polarity,
     blink: keys.blink || touches.blink,

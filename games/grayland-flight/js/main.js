@@ -712,20 +712,25 @@
     });
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
-    // Dedicated Touch Control Buttons (with setPointerCapture & clean release-all)
+    // Dedicated Touch Control Buttons (multi-pointer safe for MOBA Arc + 4-Way Circle D-Pad)
     var holdResetters = [];
     function bindHoldButton(btn, onDown, onUp, vibMs) {
       if (!btn) return;
-      var activePid = null;
+      var activePids = new Set();
       function endHold(e) {
-        if (activePid === null) return;
-        if (e && e.pointerId !== undefined && e.pointerId !== activePid) return;
-        activePid = null;
+        if (activePids.size === 0) return;
+        if (e && e.pointerId !== undefined) {
+          if (!activePids.has(e.pointerId)) return;
+          activePids.delete(e.pointerId);
+        } else {
+          activePids.clear();
+        }
+        if (activePids.size > 0) return;
         btn.classList.remove('is-pressed', 'pressed');
         if (onUp) onUp();
       }
       holdResetters.push(function () {
-        activePid = null;
+        activePids.clear();
         btn.classList.remove('is-pressed', 'pressed');
       });
       btn.addEventListener('pointerdown', function (e) {
@@ -733,20 +738,32 @@
         e.stopPropagation();
         audio.unlock();
         haptic(vibMs || 12);
-        activePid = e.pointerId;
+        var pid = e.pointerId !== undefined ? e.pointerId : -1;
+        var wasEmpty = activePids.size === 0;
+        activePids.add(pid);
         try {
           btn.setPointerCapture(e.pointerId);
         } catch (_) {
           /* ignore */
         }
         btn.classList.add('is-pressed', 'pressed');
-        onDown();
+        if (wasEmpty || !onUp) onDown();
       });
       btn.addEventListener('pointerup', endHold);
       btn.addEventListener('pointercancel', endHold);
       btn.addEventListener('lostpointercapture', endHold);
       btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     }
+
+    var touchSlowHeld = false;
+    var touchSurgeHeld = false;
+    function syncTouchPace() {
+      engine.setPace(touchSurgeHeld && !touchSlowHeld ? 1 : touchSlowHeld && !touchSurgeHeld ? -1 : 0);
+    }
+    holdResetters.push(function () {
+      touchSlowHeld = false;
+      touchSurgeHeld = false;
+    });
 
     bindHoldButton(
       btnTouchFlap,
@@ -768,14 +785,14 @@
     );
     bindHoldButton(
       btnTouchSlow,
-      function () { engine.setPace(-1); },
-      function () { engine.setPace(0); },
+      function () { touchSlowHeld = true; syncTouchPace(); },
+      function () { touchSlowHeld = false; syncTouchPace(); },
       10
     );
     bindHoldButton(
       btnTouchSurge,
-      function () { engine.setPace(1); },
-      function () { engine.setPace(0); },
+      function () { touchSurgeHeld = true; syncTouchPace(); },
+      function () { touchSurgeHeld = false; syncTouchPace(); },
       10
     );
 

@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="stylesheet" href="styles/main.css" />
   <link rel="stylesheet" href="../../css/landscape-mode.css" />
-  <script src="../../js/landscape-mode.js" data-gp-mode="dpad-only"></script>
+  <script src="../../js/landscape-mode.js"></script>
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -135,13 +135,13 @@
 
         <!-- Right Touch Cluster: Brake / Gas / Siren Boost -->
         <div class="touch-cluster touch-right">
-          <button id="ctrl-brake" class="ctrl-pad pedal-brake" type="button" data-ga-action="brake" aria-label="Brake">
+          <button id="ctrl-brake" class="ctrl-pad pedal-brake" type="button" data-ga-action="brake" data-gp-arc-slot="arc-1" aria-label="Brake">
             <span id="ctrl-brake-label">BRAKE</span>
           </button>
-          <button id="ctrl-gas" class="ctrl-pad pedal-gas" type="button" data-ga-action="accelerate" aria-label="Accelerate">
+          <button id="ctrl-gas" class="ctrl-pad pedal-gas" type="button" data-ga-action="accelerate" data-gp-arc-slot="primary" aria-label="Accelerate">
             <span id="ctrl-gas-label">GAS</span>
           </button>
-          <button id="ctrl-boost" class="ctrl-pad pedal-boost" type="button" data-ga-action="siren-boost" aria-label="Siren Boost">
+          <button id="ctrl-boost" class="ctrl-pad pedal-boost" type="button" data-ga-action="siren-boost" data-gp-arc-slot="arc-2" aria-label="Siren Boost">
             <span class="boost-icon" aria-hidden="true">⚡</span>
             <span id="ctrl-boost-label">999</span>
           </button>

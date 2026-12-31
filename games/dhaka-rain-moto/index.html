@@ -51,12 +51,12 @@
               <div class="corridor-fill" id="hud-progress-fill" style="width:0%"></div>
             </div>
           </div>
-          <div class="instance-pill" id="hud-instances" title="Live Recycled InstancedMesh Props & WebGL Draw Calls">♻ 0 Props · 0 DC</div>
+          <div class="instance-pill" id="hud-instances" title="Live Streamed InstancedMesh Props & WebGL Draw Calls">♻ 0 Props · 0 DC</div>
         </div>
 
         <div class="hud-right">
           <div class="telemetry-cluster">
-            <div class="speed-chip">
+            <div class="speed-chip" id="hud-speed-chip">
               <strong id="hud-speed">0</strong>
               <span id="hud-speed-unit">km/h</span>
             </div>
@@ -69,6 +69,8 @@
           <div class="hud-combo-pill" id="hud-combo" hidden>x1 PASS</div>
 
           <div class="hud-btn-group">
+            <button type="button" id="btn-autogas" class="hud-btn hud-btn--pill" aria-label="Toggle Auto-Gas Cruise" aria-pressed="false" title="Auto-Gas Cruise (G)">AUTO-GAS</button>
+            <button type="button" id="btn-cam" class="hud-btn hud-btn--pill" aria-label="Switch Camera View" title="Camera View: Chase / Rider (C)">CAM: CHASE</button>
             <button type="button" id="btn-lang" class="hud-btn hud-btn--lang" aria-label="Switch Language English or Bangla" title="English / বাংলা (L)">বাং</button>
             <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle Audio" aria-pressed="false" title="Mute / Unmute (M)">
               <svg id="icon-snd-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -103,25 +105,33 @@
       <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab" title="Mehedi Hasan Shihab"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
 
       <div id="touch-controls" class="touch-controls" aria-label="Motorcycle touch controls">
-        <div class="steer-cluster dpad-cluster" role="group" aria-label="Steer Left and Right">
-          <button type="button" class="pad-btn pad-btn--steer" data-touch="left" aria-label="Steer Left">
-            <span class="pad-icon" aria-hidden="true">◀</span>
-            <span class="pad-sub" id="touch-left-label">LEFT</span>
+        <div class="steer-cluster dpad-cluster" role="group" aria-label="4-Way Steering and Throttle Pad">
+          <button type="button" class="pad-btn pad-btn--dir pad-btn--up" data-touch="up" aria-label="Accelerate Forward">
+            <span class="pad-icon" aria-hidden="true">▲</span>
           </button>
-          <button type="button" class="pad-btn pad-btn--steer" data-touch="right" aria-label="Steer Right">
+          <button type="button" class="pad-btn pad-btn--dir pad-btn--left" data-touch="left" aria-label="Steer Left">
+            <span class="pad-icon" aria-hidden="true">◀</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--dir pad-btn--right" data-touch="right" aria-label="Steer Right">
             <span class="pad-icon" aria-hidden="true">▶</span>
-            <span class="pad-sub" id="touch-right-label">RIGHT</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--dir pad-btn--down" data-touch="down" aria-label="Brake or Reverse">
+            <span class="pad-icon" aria-hidden="true">▼</span>
           </button>
         </div>
 
-        <div class="action-cluster" role="group" aria-label="Brake and Boost Controls">
-          <button type="button" class="pad-btn pad-btn--brake" data-touch="brake" aria-label="Brake">
+        <div class="action-cluster moba-arc-cluster" role="group" aria-label="Gas, Brake and Boost Controls">
+          <button type="button" class="pad-btn pad-btn--boost" data-touch="boost" data-gp-arc-slot="arc-2" aria-label="Throttle Boost">
+            <strong id="touch-boost-icon">⚡</strong>
+            <span id="touch-boost-label">BOOST</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--brake" data-touch="brake" data-gp-arc-slot="arc-1" aria-label="Brake and Reverse">
             <strong id="touch-brake-icon">■</strong>
             <span id="touch-brake-label">BRAKE</span>
           </button>
-          <button type="button" class="pad-btn pad-btn--boost" data-touch="boost" aria-label="Throttle Boost">
-            <strong id="touch-boost-icon">⚡</strong>
-            <span id="touch-boost-label">BOOST</span>
+          <button type="button" class="pad-btn pad-btn--gas" data-touch="accel" data-gp-arc-slot="primary" aria-label="Manual Gas Throttle">
+            <strong id="touch-gas-icon">▲</strong>
+            <span id="touch-gas-label">GAS</span>
           </button>
         </div>
       </div>
@@ -129,18 +139,20 @@
       <section id="overlay-ready" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
         <div class="modal-card modal-card--hero">
           <div class="ready-head-row">
-            <span class="title-kicker" id="ready-kicker">3D MONSOON CINEMA · 5 DHAKA CORRIDORS + ENDLESS</span>
+            <span class="title-kicker" id="ready-kicker">3D WORLD-SPACE MONSOON · 5 DHAKA CORRIDORS + 8 LIVE FX</span>
             <button type="button" id="btn-ready-lang" class="mini-lang-btn">বাংলা / EN</button>
           </div>
           <h1 id="ready-title" class="game-title" data-ga-copy="title">DHAKA RAIN RIDER</h1>
-          <p class="modal-sub" id="ready-sub" data-ga-goal>Weave through cycle rickshaws, green CNGs, and twin-beam local buses on neon-drenched flooded Dhaka streets. Collect glowing fuel cans ("তেল") and chain close-pass combos!</p>
+          <p class="modal-sub" id="ready-sub" data-ga-goal>Launch from standstill down curving rain-drenched Dhaka avenues with live 3D Rider IK &amp; wind scarf. Modulate manual throttle, brake/reverse &amp; boost through rickshaws, CNGs, and twin-beam buses while collecting glowing fuel cans ("তেল")!</p>
 
           <div class="corridor-selector" id="corridor-selector" role="radiogroup" aria-label="Select Dhaka Night Corridor"></div>
 
           <div class="controls-grid">
+            <div class="ctrl-chip"><b>W / ▲ · GAS</b><span id="ctrl-gas-txt">Manual Throttle</span></div>
+            <div class="ctrl-chip"><b>S / ▼ · BRAKE</b><span id="ctrl-brake-txt">Brake &amp; Reverse</span></div>
             <div class="ctrl-chip"><b>A/D · ◀▶</b><span id="ctrl-steer-txt">Steer &amp; Lean</span></div>
-            <div class="ctrl-chip"><b>Space · W</b><span id="ctrl-boost-txt">Throttle / Boost</span></div>
-            <div class="ctrl-chip"><b>S · ▼</b><span id="ctrl-brake-txt">Brake</span></div>
+            <div class="ctrl-chip"><b>Space · Shift</b><span id="ctrl-boost-txt">Monsoon Boost</span></div>
+            <div class="ctrl-chip"><b>G · C</b><span id="ctrl-cam-txt">Auto-Gas · Rider Cam</span></div>
             <div class="ctrl-chip"><b>L · M · P</b><span id="ctrl-util-txt">বাংলা · Audio · Pause</span></div>
           </div>
 

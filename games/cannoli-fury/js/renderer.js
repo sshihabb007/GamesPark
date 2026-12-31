@@ -763,7 +763,7 @@ export class ComicRenderer {
 
     // Legs & Spats Shoes (expressive 1940s graphic-novel stance)
     ctx.save();
-    ctx.scale(1.16, 1.16);
+    ctx.scale(1.16, p.crouching ? 0.84 : 1.16);
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.5;
     const leg1X = stride * 9 - 5;

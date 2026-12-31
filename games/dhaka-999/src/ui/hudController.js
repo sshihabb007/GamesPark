@@ -542,6 +542,7 @@ export function createHudController(callbacks) {
       el.overlayPause.classList.toggle('hidden', state.status !== 'paused');
       el.overlayResult.classList.toggle('hidden', state.status !== 'won' && state.status !== 'lost');
       el.hud.classList.toggle('hidden', state.status === 'menu');
+      document.body.classList.toggle('modal-open', state.status !== 'playing');
 
       if (state.status === 'paused' && state.stage) {
         const z = lang === 'bn' ? state.stage.nameBn : state.stage.nameEn;

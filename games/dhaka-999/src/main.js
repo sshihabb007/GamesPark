@@ -38,6 +38,7 @@ document.querySelectorAll('.dev-watermark, .dev-credit a').forEach((link) => {
 
 function syncWatermarkPosition() {
   if (!devWatermark || !hudEl || !hudTopEl || hudEl.classList.contains('hidden')) return;
+  if (document.documentElement.classList.contains('gp-landscape-active')) return;
   const appTop = appEl ? appEl.getBoundingClientRect().top : 0;
   const hudRight = hudTopEl.querySelector('.hud-right');
   const routePill = hudTopEl.querySelector('.route-pill');
@@ -106,8 +107,9 @@ function getStatusFast() {
 
 function resizeCanvas() {
   dpr = window.GamesParkGraphics?.getDpr(2) ?? Math.min(window.devicePixelRatio || 1, 2);
-  viewWidth = window.innerWidth;
-  viewHeight = window.innerHeight;
+  const stage = window.GamesParkLandscape?.getStageSize?.(appEl || canvas);
+  viewWidth = stage?.width || window.innerWidth;
+  viewHeight = stage?.height || window.innerHeight;
   canvas.width = Math.max(1, Math.floor(viewWidth * dpr));
   canvas.height = Math.max(1, Math.floor(viewHeight * dpr));
   syncWatermarkPosition();
@@ -137,6 +139,7 @@ if (!graphicsWired) {
   document.addEventListener('DOMContentLoaded', wireGraphicsQuality, { once: true });
 }
 window.addEventListener('resize', resizeCanvas);
+window.GamesParkLandscape?.onChange?.(() => resizeCanvas());
 
 let lastPersistedScore = -1;
 

@@ -80,32 +80,33 @@
         <div class="touch-left">
           <div class="dpad-row">
             <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left"><span>◀</span><small>LEFT</small></button>
-            <button type="button" class="pad-btn pad-btn--drop" data-touch="down" aria-label="Drop Through Catwalk"><span>▼</span><small>DROP</small></button>
+            <button type="button" class="pad-btn pad-btn--drop" data-touch="down" aria-label="Crouch or Drop Through Catwalk"><span>▼</span><small>CROUCH</small></button>
             <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right"><span>▶</span><small>RIGHT</small></button>
           </div>
-          <div class="sub-row">
-            <button type="button" class="pad-btn pad-btn--dash" data-touch="dash" aria-label="Roll Dash">
-              <span>💨</span>
-              <small>ROLL</small>
-            </button>
-            <button type="button" class="pad-btn pad-btn--weapon" data-touch="weapon" aria-label="Switch Weapon">
-              <span id="touch-wpn-label">GUN</span>
-              <small>SWAP</small>
-            </button>
-          </div>
+        </div>
+
+        <div class="gp-moba-util-slot" aria-label="Utility controls">
+          <button type="button" class="pad-btn pad-btn--weapon" data-touch="weapon" data-gp-moba-util="1" aria-label="Switch Weapon">
+            <span id="touch-wpn-label">GUN</span>
+            <small>SWAP</small>
+          </button>
         </div>
 
         <div class="touch-right">
           <div class="action-grid">
-            <button type="button" class="pad-btn pad-btn--grenade" data-touch="grenade" aria-label="Throw Dynamite Grenade">
+            <button type="button" class="pad-btn pad-btn--grenade" data-touch="grenade" data-gp-arc-slot="arc-3" aria-label="Throw Dynamite Grenade">
               <span>TNT</span>
               <small>BOMB</small>
             </button>
-            <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
+            <button type="button" class="pad-btn pad-btn--dash" data-touch="dash" data-gp-arc-slot="arc-2" aria-label="Roll Dash">
+              <span>💨</span>
+              <small>ROLL</small>
+            </button>
+            <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="arc-1" aria-label="Jump">
               <span>UP</span>
               <small>JUMP</small>
             </button>
-            <button type="button" class="pad-btn pad-btn--fire" data-touch="fire" aria-label="Fire Weapon">
+            <button type="button" class="pad-btn pad-btn--fire" data-touch="fire" data-gp-arc-slot="primary" aria-label="Fire Weapon">
               <span>FIRE</span>
               <small>360°</small>
             </button>

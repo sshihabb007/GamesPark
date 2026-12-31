@@ -262,6 +262,8 @@ export function createGameState(stageIndex = 0) {
       athra: 45,
       maxAthra: 100,
       onGround: true,
+      onLedge: false,
+      crouching: false,
       coyote: 0.12,
       wallSide: 0,      // -1 left wall, 1 right wall
       jumpsLeft: 2,
@@ -287,7 +289,7 @@ export function createGameState(stageIndex = 0) {
     afterimages: [],  // dash ghosts
     particles: [],    // dust, sparks, sandstone debris
     popups: [],       // floating PARRY / damage / combo texts
-    prevInp: { jump: false, attack: false, parry: false, dash: false, surge: false },
+    prevInp: { down: false, jump: false, attack: false, parry: false, dash: false, surge: false },
   };
   for (let i = 0; i < 8; i++) {
     S.player.scarf.push({ x: S.player.x + 12 - i * 6, y: S.player.y + 18 });
@@ -487,12 +489,14 @@ export function stepSimulation(S, inp, dt = FIXED_DT) {
   const L = S.layout;
 
   // Edge triggers
+  const justDown = Boolean(inp.down) && !S.prevInp.down;
   const justJump = Boolean(inp.jump) && !S.prevInp.jump;
   const justAttack = Boolean(inp.attack) && !S.prevInp.attack;
   const justParry = Boolean(inp.parry) && !S.prevInp.parry;
   const justDash = Boolean(inp.dash) && !S.prevInp.dash;
   const justSurge = Boolean(inp.surge) && !S.prevInp.surge;
   S.prevInp = {
+    down: Boolean(inp.down),
     jump: Boolean(inp.jump),
     attack: Boolean(inp.attack),
     parry: Boolean(inp.parry),
@@ -525,12 +529,16 @@ export function stepSimulation(S, inp, dt = FIXED_DT) {
     p.facing = moveDir;
   }
 
-  // Drop down through thin cyan ledges
-  if (inp.down && justJump && p.onGround) {
+  // Drop down through thin cyan ledges (Down+Jump OR Down tap on ledge) or crouch on solid floor
+  if (((inp.down && justJump) || (justDown && p.onLedge)) && p.onGround) {
     p.dropTimer = 0.24;
     p.onGround = false;
+    p.onLedge = false;
+    p.crouching = false;
     p.y += 4;
+    p.vy = Math.max(p.vy, 95);
   } else if (justJump) {
+    p.crouching = false;
     if (p.wallSide !== 0 && !p.onGround) {
       // Acrobatic Persian Wall-Kick!
       p.vx = -p.wallSide * 390;
@@ -647,6 +655,7 @@ export function stepSimulation(S, inp, dt = FIXED_DT) {
   }
 
   // Velocity integration
+  p.crouching = Boolean(inp.down) && p.onGround && !p.onLedge && p.dashTimer <= 0 && p.dropTimer <= 0;
   if (p.dashTimer > 0) {
     p.dashTimer = Math.max(0, p.dashTimer - dt);
     p.vy = 0;
@@ -654,14 +663,15 @@ export function stepSimulation(S, inp, dt = FIXED_DT) {
       S.afterimages.push({ x: p.x, y: p.y, facing: p.facing, life: 0.22, maxLife: 0.22 });
     }
   } else {
-    const targetVx = moveDir * 355;
+    const targetVx = moveDir * (p.crouching ? 155 : 355);
     const accel = p.onGround ? 2800 : 1850;
     if (p.vx < targetVx) p.vx = Math.min(targetVx, p.vx + accel * dt);
     else if (p.vx > targetVx) p.vx = Math.max(targetVx, p.vx - accel * dt);
 
-    // Wall slide slowdown
-    const maxFallSpeed = (p.wallSide !== 0 && p.vy > 0) ? 165 : MAX_FALL;
-    p.vy = Math.min(maxFallSpeed, p.vy + GRAVITY * dt);
+    // Wall slide slowdown & Down fast-fall
+    const fastFall = !p.onGround && inp.down && p.vy > -180 ? GRAVITY * 0.75 : 0;
+    const maxFallSpeed = (p.wallSide !== 0 && p.vy > 0 && !inp.down) ? 165 : MAX_FALL;
+    p.vy = Math.min(maxFallSpeed, p.vy + (GRAVITY + fastFall) * dt);
   }
 
   // Running sand puffs
@@ -743,6 +753,7 @@ export function stepSimulation(S, inp, dt = FIXED_DT) {
   p.y += p.vy * dt;
   const wasOnGround = p.onGround;
   p.onGround = false;
+  p.onLedge = false;
 
   for (const s of L.solids) {
     if (rectsOverlap(p, s)) {
@@ -764,6 +775,7 @@ export function stepSimulation(S, inp, dt = FIXED_DT) {
           p.y = lg.y - p.h;
           p.vy = 0;
           p.onGround = true;
+          p.onLedge = true;
         }
       }
     }
@@ -774,6 +786,7 @@ export function stepSimulation(S, inp, dt = FIXED_DT) {
           p.y = c.y - p.h;
           p.vy = 0;
           p.onGround = true;
+          p.onLedge = true;
           if (c.state === 'idle') {
             c.state = 'shaking';
             c.timer = 0.65;

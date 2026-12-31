@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: gris-bloom
 const CACHE_PREFIX = 'gamespark-pwa-gris-bloom-';
-const CACHE_NAME = 'gamespark-pwa-gris-bloom-v5';
+const CACHE_NAME = 'gamespark-pwa-gris-bloom-v6';
 
 const PRECACHE_ASSETS = [
   './',

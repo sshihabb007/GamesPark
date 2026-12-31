@@ -189,7 +189,7 @@ export function createGameState(chapterIndex = 0) {
     particles: [],
     floatTexts: [],
     snowflakes: [],
-    prevInput: { jump: false, cane: false, ghost: false, phase: false },
+    prevInput: { jump: false, cane: false, ghost: false, phase: false, down: false },
   };
   for (let i = 0; i < 95; i++) {
     state.snowflakes.push({
@@ -227,6 +227,8 @@ export function loadChapter(state, chapterIndex, preserve = true) {
     spirit: 100,
     maxSpirit: 100,
     grounded: true,
+    onOneWay: false,
+    dropTimer: 0,
     coyote: 0,
     invuln: 0,
     caneTimer: 0,
@@ -339,11 +341,14 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
   const canePressed = !!input.cane && !state.prevInput.cane;
   const ghostPressed = !!input.ghost && !state.prevInput.ghost;
   const phasePressed = !!input.phase && !state.prevInput.phase;
+  const downHeld = !!input.down;
+  const downPressed = downHeld && !state.prevInput.down;
   state.prevInput = {
     jump: !!input.jump,
     cane: !!input.cane,
     ghost: !!input.ghost,
     phase: !!input.phase,
+    down: downHeld,
   };
 
   if (p.invuln > 0) p.invuln -= dt;
@@ -351,6 +356,7 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
   if (p.caneCd > 0) p.caneCd -= dt;
   if (p.phaseTimer > 0) p.phaseTimer -= dt;
   if (p.phaseCd > 0) p.phaseCd -= dt;
+  if (p.dropTimer > 0) p.dropTimer = Math.max(0, p.dropTimer - dt);
   if (ally.lungeTimer > 0) ally.lungeTimer -= dt;
   if (ally.cd > 0) ally.cd -= dt;
 
@@ -359,8 +365,20 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
   const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
   if (dir !== 0 && p.phaseTimer <= 0) p.facing = dir;
 
+  let droppedFromLedge = false;
+  if (downPressed && p.grounded && p.onOneWay && p.phaseTimer <= 0) {
+    p.dropTimer = 0.22;
+    p.grounded = false;
+    p.onOneWay = false;
+    p.coyote = 0;
+    p.y += 4;
+    p.vy = Math.max(p.vy, 180);
+    droppedFromLedge = true;
+    burst(state, p.x, p.y - 6, '#38e8ff', 6, 95);
+  }
+
   // Spectral Phase-Dash (passes cleanly through spectral barrier gates!)
-  if (phasePressed && p.phaseCd <= 0 && p.spirit >= 18) {
+  if ((phasePressed || (downPressed && !droppedFromLedge && p.grounded)) && p.phaseCd <= 0 && p.spirit >= 18) {
     p.spirit -= 18;
     p.phaseTimer = 0.28;
     p.phaseCd = 0.55;
@@ -390,10 +408,16 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
     if (jumpPressed && p.coyote > 0) {
       p.vy = -610;
       p.grounded = false;
+      p.onOneWay = false;
       p.coyote = 0;
       events.push({ type: 'jump' });
     }
-    p.vy = Math.min(860, p.vy + GRAVITY * dt);
+    const fallGravity = !p.grounded && downHeld ? GRAVITY * 2.15 : GRAVITY;
+    const maxFallSpeed = !p.grounded && downHeld ? 980 : 860;
+    p.vy = Math.min(maxFallSpeed, p.vy + fallGravity * dt);
+    if (!p.grounded && downHeld && p.vy > 280 && Math.random() < 0.35) {
+      burst(state, p.x, p.y - 24, '#67e8f9', 1, 45);
+    }
   }
 
   const prevX = p.x;
@@ -416,6 +440,7 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
 
   // Platforms
   p.grounded = false;
+  p.onOneWay = false;
   for (const plat of state.chapter.platforms) {
     if (p.x + p.w * 0.4 > plat.x && p.x - p.w * 0.4 < plat.x + plat.w) {
       if (plat.solid) {
@@ -423,11 +448,13 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
           p.y = plat.y;
           p.vy = 0;
           p.grounded = true;
+          p.onOneWay = false;
         }
-      } else if (p.vy >= 0 && prevY <= plat.y + 8 && p.y >= plat.y) {
+      } else if (p.dropTimer <= 0 && p.vy >= 0 && prevY <= plat.y + 8 && p.y >= plat.y) {
         p.y = plat.y;
         p.vy = 0;
         p.grounded = true;
+        p.onOneWay = true;
       }
     }
   }

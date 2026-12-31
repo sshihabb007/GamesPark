@@ -17,6 +17,8 @@
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+  <script src="../../js/landscape-mode.js" data-gp-mode="dpad-only"></script>
 </head>
 <body class="bb-body select-none">
   <div id="app" class="bb-app flex flex-col items-center justify-between" data-ga-world data-ga-art-stage>
@@ -79,6 +81,15 @@
             <circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/>
           </svg>
           <span id="hud-bombs" class="bb-bomb-badge bb-tabular">3</span>
+        </button>
+
+        <button type="button" id="btn-touch-toggle" class="bb-icon-btn bb-btn-touch-toggle" title="Toggle MOBA D-Pad Cursor (G)" aria-label="Toggle MOBA D-Pad cursor" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="5"/>
+            <path d="M6 12h4M8 10v4"/>
+            <circle cx="15.5" cy="11" r="0.9" fill="currentColor" stroke="none"/>
+            <circle cx="17.8" cy="13.2" r="0.9" fill="currentColor" stroke="none"/>
+          </svg>
         </button>
 
         <button type="button" id="btn-restart" class="bb-icon-btn" title="Restart Current Mode" aria-label="Restart game">
@@ -190,6 +201,31 @@
         </div>
       </section>
     </main>
+
+    <!-- Toggleable MOBA 4-Way Left Circle D-Pad Grid Cursor + Right Action Arc (Hidden by default) -->
+    <div id="touch-controls" class="touch-controls is-forced-off" aria-label="Block Buster MOBA D-Pad cursor controls">
+      <div class="dpad-cluster" role="group" aria-label="4-Way Grid Cursor Pad">
+        <button type="button" class="pad-btn pad-btn--dir" data-touch="up" aria-label="Move Cursor Up">▲</button>
+        <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Cursor Left">◀</button>
+        <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Cursor Right">▶</button>
+        <button type="button" class="pad-btn pad-btn--dir" data-touch="down" aria-label="Move Cursor Down">▼</button>
+      </div>
+
+      <div class="action-cluster" role="group" aria-label="Place, Next Piece and Bomb Actions">
+        <button type="button" class="pad-btn pad-btn--place" data-touch="place" data-gp-arc-slot="primary" aria-label="Place Selected Piece or Detonate Bomb">
+          <span class="pad-btn-icon" aria-hidden="true">✦</span>
+          <span class="pad-btn-label" id="touch-place-label">PLACE</span>
+        </button>
+        <button type="button" class="pad-btn pad-btn--next" data-touch="next" data-gp-arc-slot="arc-1" aria-label="Next Tray Piece or Rotate">
+          <span class="pad-btn-icon" aria-hidden="true">↻</span>
+          <span class="pad-btn-label">NEXT</span>
+        </button>
+        <button type="button" class="pad-btn pad-btn--bomb" data-touch="bomb" data-gp-arc-slot="arc-2" aria-label="Arm or Cancel Bomb">
+          <span class="pad-btn-icon" aria-hidden="true">💣</span>
+          <span class="pad-btn-label">BOMB</span>
+        </button>
+      </div>
+    </div>
 
     <!-- Full-Stage Floating Drag Canvas (prevents clipping between tray & board) -->
     <canvas id="drag-canvas" class="bb-drag-canvas" aria-hidden="true"></canvas>

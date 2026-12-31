@@ -561,13 +561,17 @@ html.gp-landscape-active[data-gp-form="phone"] .modal-actions--end button {
   width: auto;
 }
 
-html.gp-landscape-active #touch-controls .pad-group:first-child {
+.gp-dpad-virtual-dir {
+  display: none !important;
+}
+
+html.gp-landscape-active #touch-controls .pad-group:first-child:not(.gp-dpad-host) {
   display: flex;
   align-items: flex-end;
   gap: 12px;
 }
 
-html.gp-landscape-active #touch-controls .pad-group:last-child {
+html.gp-landscape-active #touch-controls .pad-group:last-child:not(.gp-moba-arc) {
   display: grid;
   grid-template-columns: auto auto;
   grid-template-rows: auto auto;
@@ -576,66 +580,66 @@ html.gp-landscape-active #touch-controls .pad-group:last-child {
   gap: 8px 10px;
 }
 
-html.gp-landscape-active #touch-controls .pad-btn--zeus {
+html.gp-landscape-active #touch-controls .pad-group:last-child:not(.gp-moba-arc) .pad-btn--zeus {
   grid-column: 1;
   grid-row: 1;
   transform: translate(6px, 4px);
 }
 
-html.gp-landscape-active #touch-controls .pad-btn--fire {
+html.gp-landscape-active #touch-controls .pad-group:last-child:not(.gp-moba-arc) .pad-btn--fire {
   grid-column: 1;
   grid-row: 2;
   transform: translateX(-6px);
 }
 
-html.gp-landscape-active #touch-controls .pad-btn--wing {
+html.gp-landscape-active #touch-controls .pad-group:last-child:not(.gp-moba-arc) .pad-btn--wing {
   grid-column: 2;
   grid-row: 1 / span 2;
   align-self: end;
   transform: translateY(-6px);
 }
 
-html.gp-landscape-active #touch-controls .pad-btn--zeus.is-active,
-html.gp-landscape-active #touch-controls .pad-btn--zeus.pressed {
+html.gp-landscape-active #touch-controls .pad-group:last-child:not(.gp-moba-arc) .pad-btn--zeus.is-active,
+html.gp-landscape-active #touch-controls .pad-group:last-child:not(.gp-moba-arc) .pad-btn--zeus.pressed {
   transform: translate(6px, 4px) scale(0.92);
 }
 
-html.gp-landscape-active #touch-controls .pad-btn--fire.is-active,
-html.gp-landscape-active #touch-controls .pad-btn--fire.pressed {
+html.gp-landscape-active #touch-controls .pad-group:last-child:not(.gp-moba-arc) .pad-btn--fire.is-active,
+html.gp-landscape-active #touch-controls .pad-group:last-child:not(.gp-moba-arc) .pad-btn--fire.pressed {
   transform: translateX(-6px) scale(0.92);
 }
 
-html.gp-landscape-active #touch-controls .pad-btn--wing.is-active,
-html.gp-landscape-active #touch-controls .pad-btn--wing.pressed {
+html.gp-landscape-active #touch-controls .pad-group:last-child:not(.gp-moba-arc) .pad-btn--wing.is-active,
+html.gp-landscape-active #touch-controls .pad-group:last-child:not(.gp-moba-arc) .pad-btn--wing.pressed {
   transform: translateY(-6px) scale(0.92);
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group:first-child .pad-btn {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group:first-child:not(.gp-dpad-host) .pad-btn {
   width: 56px;
   height: 56px;
   min-width: 54px;
   min-height: 54px;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group:last-child {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group:last-child:not(.gp-moba-arc) {
   gap: 6px 8px;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--zeus {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group:last-child:not(.gp-moba-arc) .pad-btn--zeus {
   width: 48px;
   height: 48px;
   min-width: 48px;
   min-height: 48px;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--fire {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group:last-child:not(.gp-moba-arc) .pad-btn--fire {
   width: 52px;
   height: 52px;
   min-width: 50px;
   min-height: 50px;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-btn--wing {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .pad-group:last-child:not(.gp-moba-arc) .pad-btn--wing {
   width: 60px;
   height: 60px;
   min-width: 58px;

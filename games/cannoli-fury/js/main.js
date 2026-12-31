@@ -508,7 +508,7 @@ function readMergedInput() {
     dash: keys.dash || touches.dash || gDash,
     reload: keys.reload,
     aimUp: keys.aimUp,
-    aimDown: keys.aimDown,
+    aimDown: keys.aimDown || touches.down || gDown,
     selectWeapon: sel,
   };
 }
@@ -809,6 +809,7 @@ function getState() {
       grenades: p.ammo[2],
       aimAngle: Number(p.aimAngle.toFixed(3)),
       onGround: p.onGround,
+      crouching: Boolean(p.crouching),
     },
     enemiesRemaining: S.enemies.filter((e) => e.hp > 0).length + S.stage.enemySpawns.filter((sp) => !sp.spawned).length,
     barrelsRemaining: S.stage.barrels.filter((b) => !b.exploded).length,

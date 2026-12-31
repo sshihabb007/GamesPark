@@ -76,6 +76,8 @@ const btnEndRestart = document.getElementById('btn-end-restart');
 const btnEndTitle = document.getElementById('btn-end-title');
 const touchControls = document.getElementById('touch-controls');
 const touchJumpBtn = document.getElementById('touch-jump-btn');
+const touchTuckBtn = document.getElementById('touch-tuck-btn');
+const touchPadButtons = touchControls ? Array.from(touchControls.querySelectorAll('[data-touch]')) : [];
 
 const renderer = new AlpineRenderer(canvas);
 const audio = new AlpineAudio();
@@ -215,13 +217,34 @@ let accumulator = 0;
 let lastNow = 0;
 let bannerTimer = 0;
 
-// Unified Hold Input (Keyboard + Canvas Pointer + Touch Button)
-let keyHold = false;
+// Unified Hold & 4-Way D-Pad / Tuck Input (Keyboard + Canvas Pointer + Multi-Touch Buttons)
+const keys = { hold: false, left: false, right: false, down: false, tuck: false };
+const touches = { action: false, up: false, left: false, right: false, down: false, tuck: false };
 const activeCanvasPointers = new Set();
-const activeButtonPointers = new Set();
+const activeTouchPointers = new Map();
 
-function isHoldingAction() {
-  return keyHold || activeCanvasPointers.size > 0 || activeButtonPointers.size > 0;
+function syncTouchButtonStates() {
+  for (const k of Object.keys(touches)) touches[k] = false;
+  for (const entry of activeTouchPointers.values()) {
+    if (entry.act in touches) touches[entry.act] = true;
+  }
+  touchPadButtons.forEach((btn) => {
+    const act = btn.dataset.touch;
+    const active = Boolean(touches[act]);
+    btn.classList.toggle('is-active', active);
+    btn.classList.toggle('pressed', active);
+  });
+}
+
+function readMergedInput() {
+  const playing = uiPhase === 'playing';
+  return {
+    hold: playing && (keys.hold || activeCanvasPointers.size > 0 || touches.action || touches.up),
+    left: playing && (keys.left || touches.left),
+    right: playing && (keys.right || touches.right),
+    down: playing && (keys.down || touches.down),
+    tuck: playing && (keys.tuck || touches.tuck),
+  };
 }
 
 function showBanner(msg, dur = 2.0) {
@@ -269,10 +292,7 @@ function startRun(seed = Math.floor(Date.now() % 100000)) {
   }
   audio.unlock();
   audio.playStart();
-  keyHold = false;
-  activeCanvasPointers.clear();
-  activeButtonPointers.clear();
-  touchJumpBtn.classList.remove('is-active');
+  releaseHeldInputs();
   S = createGameState({ seed, demo: false });
   runSavedLlamas = 0;
   runSavedFlips = 0;
@@ -298,10 +318,7 @@ function resetToReady() {
   if (!S.demo && (uiPhase === 'playing' || uiPhase === 'paused')) {
     flushRunSave({ inProgress: true });
   }
-  keyHold = false;
-  activeCanvasPointers.clear();
-  activeButtonPointers.clear();
-  touchJumpBtn.classList.remove('is-active');
+  releaseHeldInputs();
   S = createGameState({ seed: 4071, demo: true });
   accumulator = 0;
   setUiPhase('ready');
@@ -419,27 +436,32 @@ canvas.addEventListener('pointerup', releaseCanvasPtr);
 canvas.addEventListener('pointercancel', releaseCanvasPtr);
 canvas.addEventListener('lostpointercapture', releaseCanvasPtr);
 
-// Dedicated tactile Touch Action Button with setPointerCapture
-touchJumpBtn.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  if (uiPhase !== 'playing') return;
-  audio.unlock();
-  haptic(10);
-  activeButtonPointers.add(e.pointerId);
-  touchJumpBtn.classList.add('is-active');
-  try { touchJumpBtn.setPointerCapture(e.pointerId); } catch {}
+// Dedicated Tactile Touch Buttons (MOBA Arc + 4-Way Circle D-Pad) with Multi-Pointer Safety
+touchPadButtons.forEach((btn) => {
+  const act = btn.dataset.touch;
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (uiPhase !== 'playing') return;
+    audio.unlock();
+    haptic(act === 'action' || act === 'up' ? 10 : 8);
+    activeTouchPointers.set(e.pointerId, { act, btn });
+    syncTouchButtonStates();
+    try { btn.setPointerCapture(e.pointerId); } catch {}
+  });
+  const releaseBtnPtr = (e) => {
+    if (!activeTouchPointers.has(e.pointerId)) return;
+    activeTouchPointers.delete(e.pointerId);
+    syncTouchButtonStates();
+  };
+  btn.addEventListener('pointerup', releaseBtnPtr);
+  btn.addEventListener('pointercancel', releaseBtnPtr);
+  btn.addEventListener('lostpointercapture', releaseBtnPtr);
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
 });
 
 window.addEventListener('pointerdown', () => audio.unlock(), { once: true, passive: true });
 window.addEventListener('touchstart', () => audio.unlock(), { once: true, passive: true });
-const releaseBtnPtr = (e) => {
-  activeButtonPointers.delete(e.pointerId);
-  if (activeButtonPointers.size === 0) touchJumpBtn.classList.remove('is-active');
-};
-touchJumpBtn.addEventListener('pointerup', releaseBtnPtr);
-touchJumpBtn.addEventListener('pointercancel', releaseBtnPtr);
-touchJumpBtn.addEventListener('lostpointercapture', releaseBtnPtr);
 
 // Keyboard Controls
 window.addEventListener('keydown', (e) => {
@@ -455,8 +477,19 @@ window.addEventListener('keydown', (e) => {
     }
     if (uiPhase === 'playing') {
       audio.unlock();
-      keyHold = true;
+      keys.hold = true;
     }
+  } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+    e.preventDefault();
+    if (uiPhase === 'playing') keys.left = true;
+  } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+    e.preventDefault();
+    if (uiPhase === 'playing') keys.right = true;
+  } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+    e.preventDefault();
+    if (uiPhase === 'playing') keys.down = true;
+  } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+    if (uiPhase === 'playing') keys.tuck = true;
   } else if (e.code === 'Escape' || e.code === 'KeyP') {
     if (uiPhase === 'playing') setUiPhase('paused');
     else if (uiPhase === 'paused') setUiPhase('playing');
@@ -471,15 +504,25 @@ window.addEventListener('keydown', (e) => {
 
 window.addEventListener('keyup', (e) => {
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-    keyHold = false;
+    keys.hold = false;
+  } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+    keys.left = false;
+  } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+    keys.right = false;
+  } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+    keys.down = false;
+  } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+    keys.tuck = false;
   }
 });
 
 function releaseHeldInputs() {
-  keyHold = false;
+  for (const k of Object.keys(keys)) keys[k] = false;
   activeCanvasPointers.clear();
-  activeButtonPointers.clear();
-  touchJumpBtn.classList.remove('is-active');
+  activeTouchPointers.clear();
+  syncTouchButtonStates();
+  if (touchJumpBtn) touchJumpBtn.classList.remove('is-active', 'pressed');
+  if (touchTuckBtn) touchTuckBtn.classList.remove('is-active', 'pressed');
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -617,7 +660,7 @@ function loop(now) {
 
   if (uiPhase === 'playing' || uiPhase === 'ready') {
     accumulator += dt;
-    const inp = { hold: uiPhase === 'playing' && isHoldingAction() };
+    const inp = readMergedInput();
     while (accumulator >= FIXED_DT) {
       const evs = stepSimulation(S, inp, FIXED_DT);
       if (uiPhase === 'playing' && evs.length) {

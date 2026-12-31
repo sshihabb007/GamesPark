@@ -6,6 +6,7 @@ import {
   createWetReflectionStreak,
   createVolumetricBeam,
   createLicensePlateTexture,
+  createWheelTextures,
 } from '../../../js/three-cinema.js';
 
 function mulberry32(seed) {
@@ -365,13 +366,13 @@ export function createOffroadSUV(pbrTextures) {
   root.add(chassisGroup);
 
   const paintMat = new THREE.MeshStandardMaterial({
-    color: 0xf4681c,
+    color: 0xff7426,
     map: pbrTextures.suvPaint.map,
     normalMap: pbrTextures.suvPaint.normalMap,
     normalScale: new THREE.Vector2(0.55, 0.55),
     roughnessMap: pbrTextures.suvPaint.roughnessMap,
     roughness: 0.34,
-    metalness: 0.38,
+    metalness: 0.35,
     envMapIntensity: 1.25,
   });
 
@@ -403,7 +404,7 @@ export function createOffroadSUV(pbrTextures) {
   const headLightMat = new THREE.MeshStandardMaterial({
     color: 0xfff8dc,
     emissive: 0xffe49c,
-    emissiveIntensity: 2.3,
+    emissiveIntensity: 1.85,
     roughness: 0.15,
     metalness: 0.1,
   });
@@ -411,8 +412,16 @@ export function createOffroadSUV(pbrTextures) {
   const tailLightMat = new THREE.MeshStandardMaterial({
     color: 0xff2244,
     emissive: 0xff1638,
-    emissiveIntensity: 2.2,
+    emissiveIntensity: 1.65,
     roughness: 0.2,
+    metalness: 0.1,
+  });
+
+  const reverseLightMat = new THREE.MeshStandardMaterial({
+    color: 0xcbd5e1,
+    emissive: 0xf8fafc,
+    emissiveIntensity: 0.05,
+    roughness: 0.18,
     metalness: 0.1,
   });
 
@@ -551,6 +560,14 @@ export function createOffroadSUV(pbrTextures) {
   const detailedTaillightsMesh = new THREE.Mesh(mergeGeometries(tailLightParts), tailLightMat);
   detailedGroup.add(detailedTaillightsMesh);
 
+  // Twin white LED reverse lights integrated into lower rear light clusters
+  const reverseLightParts = [
+    box(0.20, 0.11, 0.10, -0.84, 0.82, 2.19),
+    box(0.20, 0.11, 0.10, 0.84, 0.82, 2.19),
+  ];
+  const detailedReverseLightsMesh = new THREE.Mesh(mergeGeometries(reverseLightParts), reverseLightMat);
+  detailedGroup.add(detailedReverseLightsMesh);
+
   // Rear license plate "FOREST 4X4"
   const plateTex = createLicensePlateTexture('FOREST 4X4', '#f8fafc', '#0f172a', '#ea580c');
   const plateMat = new THREE.MeshStandardMaterial({
@@ -595,7 +612,7 @@ export function createOffroadSUV(pbrTextures) {
   blockyGroup.add(blockyBody, blockyCab, blockyLights, blockyTails);
 
   // ------------------------------------------------------------------
-  // 3. Four Independently Articulating Off-Road Wheels (Instanced)
+  // 3. Four Independently Articulating Off-Road Wheels + Motion Blur Hubs
   // ------------------------------------------------------------------
   const detailedTireGeo = buildDetailedTireGeometry();
   const detailedRimGeo = buildDetailedRimGeometry();
@@ -605,7 +622,33 @@ export function createOffroadSUV(pbrTextures) {
   const detailedRimInst = new THREE.InstancedMesh(detailedRimGeo, rimMat, 4);
   const blockyWheelInst = new THREE.InstancedMesh(blockyWheelGeo, blockyCabMat, 4);
   blockyWheelInst.visible = false;
-  root.add(detailedTireInst, detailedRimInst, blockyWheelInst);
+
+  const wheelBlurTextures = createWheelTextures();
+  const hubDiscGeo = new THREE.CircleGeometry(0.31, 18);
+  const hubCrispMat = new THREE.MeshStandardMaterial({
+    map: wheelBlurTextures.crisp,
+    roughness: 0.4,
+    metalness: 0.65,
+    transparent: true,
+    opacity: 0.92,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+  });
+  const hubBlurMat = new THREE.MeshStandardMaterial({
+    map: wheelBlurTextures.blurred,
+    roughness: 0.35,
+    metalness: 0.6,
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
+  const hubCrispInst = new THREE.InstancedMesh(hubDiscGeo, hubCrispMat, 4);
+  const hubBlurInst = new THREE.InstancedMesh(hubDiscGeo, hubBlurMat, 4);
+  hubBlurInst.visible = false;
+  root.add(detailedTireInst, detailedRimInst, blockyWheelInst, hubCrispInst, hubBlurInst);
 
   const wheelCoords = [
     [-1.02, 0.47, -1.32],
@@ -615,74 +658,162 @@ export function createOffroadSUV(pbrTextures) {
   ];
 
   // ------------------------------------------------------------------
-  // 4. Grounded Contact Shadow, Volumetric Light Cones, Bloom & Reflections
+  // 4. Underbody AO + 4 Per-Tire Contact Shadows, Cones, Bloom & Reflections
   // ------------------------------------------------------------------
-  const contactShadow = createContactShadowDecal(2.9, 5.2, 0.88);
+  const contactShadow = createContactShadowDecal(2.75, 4.95, 0.72);
   root.add(contactShadow);
 
+  const tireShadows = [];
+  for (let i = 0; i < 4; i += 1) {
+    const ts = createContactShadowDecal(0.86, 1.32, 0.82);
+    ts.position.set(wheelCoords[i][0], 0.032, wheelCoords[i][2]);
+    ts.renderOrder = 2;
+    root.add(ts);
+    tireShadows.push(ts);
+  }
+
   const fogBeamsGroup = new THREE.Group();
-  const beamL = createVolumetricBeam(0xfff1cc, 22, 3.6, 0.24);
+  const beamL = createVolumetricBeam(0xfff1cc, 22, 3.6, 0.22);
   beamL.position.set(-0.72, 1.0, -2.14);
   beamL.rotation.x = -0.055;
-  const beamR = createVolumetricBeam(0xfff1cc, 22, 3.6, 0.24);
+  const beamR = createVolumetricBeam(0xfff1cc, 22, 3.6, 0.22);
   beamR.position.set(0.72, 1.0, -2.14);
   beamR.rotation.x = -0.055;
-  const beamRoof = createVolumetricBeam(0xffd07a, 27, 5.6, 0.16);
+  const beamRoof = createVolumetricBeam(0xffd07a, 27, 5.4, 0.13);
   beamRoof.position.set(0, 2.08, -0.78);
   beamRoof.rotation.x = -0.105;
   fogBeamsGroup.add(beamL, beamR, beamRoof);
   chassisGroup.add(fogBeamsGroup);
 
   const bloomGroup = new THREE.Group();
-  const tailHaloL = createEmissiveHalo(0xff1e3a, 1.85, 0.86);
+  const tailHaloL = createEmissiveHalo(0xff1e3a, 1.25, 0.54);
   tailHaloL.position.set(-0.84, 1.06, 2.28);
-  const tailHaloR = createEmissiveHalo(0xff1e3a, 1.85, 0.86);
+  const tailHaloR = createEmissiveHalo(0xff1e3a, 1.25, 0.54);
   tailHaloR.position.set(0.84, 1.06, 2.28);
-  const roofHaloL = createEmissiveHalo(0xffe08a, 2.15, 0.68);
+  const revHaloL = createEmissiveHalo(0xf8fafc, 1.15, 0.72);
+  revHaloL.position.set(-0.84, 0.82, 2.30);
+  revHaloL.visible = false;
+  const revHaloR = createEmissiveHalo(0xf8fafc, 1.15, 0.72);
+  revHaloR.position.set(0.84, 0.82, 2.30);
+  revHaloR.visible = false;
+  const headHaloL = createEmissiveHalo(0xfff1c8, 1.4, 0.52);
+  headHaloL.position.set(-0.72, 1.00, -2.24);
+  const headHaloR = createEmissiveHalo(0xfff1c8, 1.4, 0.52);
+  headHaloR.position.set(0.72, 1.00, -2.24);
+  const roofHaloL = createEmissiveHalo(0xffe08a, 1.75, 0.45);
   roofHaloL.position.set(-0.48, 2.08, -0.82);
-  const roofHaloR = createEmissiveHalo(0xffe08a, 2.15, 0.68);
+  const roofHaloR = createEmissiveHalo(0xffe08a, 1.75, 0.45);
   roofHaloR.position.set(0.48, 2.08, -0.82);
-  bloomGroup.add(tailHaloL, tailHaloR, roofHaloL, roofHaloR);
+  bloomGroup.add(tailHaloL, tailHaloR, revHaloL, revHaloR, headHaloL, headHaloR, roofHaloL, roofHaloR);
   chassisGroup.add(bloomGroup);
 
   const reflectGroup = new THREE.Group();
-  const tailStreakL = createWetReflectionStreak(0xff1e3a, 1.25, 6.4, 0.46);
-  tailStreakL.position.set(-0.84, 0.04, 4.9);
-  const tailStreakR = createWetReflectionStreak(0xff1e3a, 1.25, 6.4, 0.46);
-  tailStreakR.position.set(0.84, 0.04, 4.9);
+  const tailStreakL = createWetReflectionStreak(0xff1e3a, 1.05, 5.2, 0.16);
+  tailStreakL.position.set(-0.84, 0.04, 4.4);
+  const tailStreakR = createWetReflectionStreak(0xff1e3a, 1.05, 5.2, 0.16);
+  tailStreakR.position.set(0.84, 0.04, 4.4);
   reflectGroup.add(tailStreakL, tailStreakR);
   root.add(reflectGroup);
 
   const dummy = new THREE.Object3D();
+  const hubDummy = new THREE.Object3D();
   const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+  const hubEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+  const hubQuat = new THREE.Quaternion();
+  const spinQuat = new THREE.Quaternion();
+  const xAxis = new THREE.Vector3(1, 0, 0);
+  const yAxis = new THREE.Vector3(0, 1, 0);
+  const steerQuat = new THREE.Quaternion();
 
-  function updateWheels(spinRad, steerRad, wheelBounces) {
+  let detailedEnabled = true;
+  let isHoodView = false;
+
+  function setHoodMode(hood) {
+    isHoodView = Boolean(hood);
+    beamRoof.visible = !isHoodView;
+    roofHaloL.visible = !isHoodView;
+    roofHaloR.visible = !isHoodView;
+    beamL.material.uniforms.uOpacity.value = isHoodView ? 0.14 : 0.22;
+    beamR.material.uniforms.uOpacity.value = isHoodView ? 0.14 : 0.22;
+  }
+
+  function updateWheels(
+    spinRad,
+    steerRad,
+    wheelLocalYs,
+    wheelGroundRelYs = null,
+    speedRatio = 0,
+    blurEnabled = true
+  ) {
+    const blurBlend = blurEnabled
+      ? Math.max(0, Math.min(1, (Math.abs(speedRatio) - 0.28) / 0.56))
+      : 0;
+    hubCrispMat.opacity = 0.92 * (1 - blurBlend * 0.88);
+    hubBlurMat.opacity = blurBlend * 0.94;
+    hubCrispInst.visible = detailedEnabled && hubCrispMat.opacity > 0.03;
+    hubBlurInst.visible = detailedEnabled && hubBlurMat.opacity > 0.03;
+
     for (let i = 0; i < 4; i += 1) {
       const c = wheelCoords[i];
       const isFront = i < 2;
-      const bounce = wheelBounces ? wheelBounces[i] || 0 : 0;
-      dummy.position.set(c[0], c[1] + bounce, c[2]);
-      euler.set(-spinRad, isFront ? steerRad * 0.45 : 0, 0, 'YXZ');
+      const isLeft = i % 2 === 0;
+      const wy =
+        wheelLocalYs && Number.isFinite(wheelLocalYs[i]) ? wheelLocalYs[i] : c[1];
+      const steerAngle = isFront ? steerRad * 0.48 : 0;
+
+      dummy.position.set(c[0], wy, c[2]);
+      euler.set(-spinRad, steerAngle, 0, 'YXZ');
       dummy.quaternion.setFromEuler(euler);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       detailedTireInst.setMatrixAt(i, dummy.matrix);
       detailedRimInst.setMatrixAt(i, dummy.matrix);
       blockyWheelInst.setMatrixAt(i, dummy.matrix);
+
+      // Outer hubcap disc facing -X (left wheels) or +X (right wheels), rotating with wheel spin + steering
+      const sideSign = isLeft ? -1 : 1;
+      const hubOff = 0.198 * sideSign;
+      const cosS = Math.cos(steerAngle);
+      const sinS = Math.sin(steerAngle);
+      hubDummy.position.set(c[0] + hubOff * cosS, wy, c[2] - hubOff * sinS);
+      steerQuat.setFromAxisAngle(yAxis, steerAngle);
+      spinQuat.setFromAxisAngle(xAxis, -spinRad);
+      hubEuler.set(0, isLeft ? -Math.PI * 0.5 : Math.PI * 0.5, 0, 'YXZ');
+      hubQuat.setFromEuler(hubEuler);
+      hubDummy.quaternion.copy(steerQuat).multiply(spinQuat).multiply(hubQuat);
+      hubDummy.scale.set(1, 1, 1);
+      hubDummy.updateMatrix();
+      hubCrispInst.setMatrixAt(i, hubDummy.matrix);
+      hubBlurInst.setMatrixAt(i, hubDummy.matrix);
+
+      // Grounded per-tire contact shadow following terrain height under each tire
+      const ts = tireShadows[i];
+      const gy =
+        wheelGroundRelYs && Number.isFinite(wheelGroundRelYs[i]) ? wheelGroundRelYs[i] : 0;
+      ts.position.set(c[0], gy + 0.032, c[2]);
+      ts.rotation.y = steerAngle * 0.85;
     }
     detailedTireInst.instanceMatrix.needsUpdate = true;
     detailedRimInst.instanceMatrix.needsUpdate = true;
     blockyWheelInst.instanceMatrix.needsUpdate = true;
+    hubCrispInst.instanceMatrix.needsUpdate = true;
+    hubBlurInst.instanceMatrix.needsUpdate = true;
   }
 
   function applyFx(fx, profile) {
     const isDet = Boolean(fx.geometry);
+    detailedEnabled = isDet;
     detailedGroup.visible = isDet;
     detailedTireInst.visible = isDet;
     detailedRimInst.visible = isDet;
+    hubCrispInst.visible = isDet && hubCrispMat.opacity > 0.03;
+    hubBlurInst.visible = isDet && hubBlurMat.opacity > 0.03;
     blockyGroup.visible = !isDet;
     blockyWheelInst.visible = !isDet;
     contactShadow.visible = isDet;
+    for (let i = 0; i < 4; i += 1) {
+      tireShadows[i].visible = isDet;
+    }
 
     const pbrOn = Boolean(fx.pbr);
     paintMat.map = pbrOn ? pbrTextures.suvPaint.map : null;
@@ -716,50 +847,73 @@ export function createOffroadSUV(pbrTextures) {
     reflectGroup.visible = Boolean(fx.reflections);
   }
 
-  function updateLights({ braking = false, diffLock = false, inMud = false, bloomOn = true, reflectOn = true }) {
-    const tailPower = bloomOn ? (braking ? 4.4 : 2.2) : (braking ? 1.15 : 0.55);
+  function updateLights({
+    braking = false,
+    reversing = false,
+    diffLock = false,
+    inMud = false,
+    bloomOn = true,
+    reflectOn = true,
+  }) {
+    const tailPower = bloomOn ? (braking ? 3.2 : 1.6) : (braking ? 1.05 : 0.55);
     tailLightMat.emissiveIntensity = tailPower;
 
-    const headPower = bloomOn ? (diffLock ? 3.5 : 2.3) : 0.65;
+    const revPower = reversing ? (bloomOn ? 3.2 : 1.35) : 0.04;
+    reverseLightMat.emissiveIntensity = revPower;
+
+    const headPower = bloomOn ? (diffLock ? 2.65 : 1.85) : 0.65;
     headLightMat.emissiveIntensity = headPower;
 
     if (bloomOn) {
-      const tailScale = braking ? 2.65 : 1.75;
+      const tailScale = braking ? 1.85 : 1.2;
       tailHaloL.scale.set(tailScale, tailScale, 1);
       tailHaloR.scale.set(tailScale, tailScale, 1);
-      tailHaloL.material.opacity = braking ? 0.98 : 0.76;
-      tailHaloR.material.opacity = braking ? 0.98 : 0.76;
+      tailHaloL.material.opacity = braking ? 0.72 : 0.46;
+      tailHaloR.material.opacity = braking ? 0.72 : 0.46;
 
-      const roofScale = diffLock ? 3.05 : 2.05;
-      roofHaloL.scale.set(roofScale, roofScale, 1);
-      roofHaloR.scale.set(roofScale, roofScale, 1);
-      roofHaloL.material.opacity = diffLock ? 0.92 : 0.62;
-      roofHaloR.material.opacity = diffLock ? 0.92 : 0.62;
+      revHaloL.visible = reversing;
+      revHaloR.visible = reversing;
+
+      roofHaloL.visible = !isHoodView;
+      roofHaloR.visible = !isHoodView;
+      if (!isHoodView) {
+        const roofScale = diffLock ? 2.25 : 1.65;
+        roofHaloL.scale.set(roofScale, roofScale, 1);
+        roofHaloR.scale.set(roofScale, roofScale, 1);
+        roofHaloL.material.opacity = diffLock ? 0.68 : 0.44;
+        roofHaloR.material.opacity = diffLock ? 0.68 : 0.44;
+      }
     }
 
     if (reflectOn) {
-      const streakOp = (inMud ? 0.74 : 0.42) * (braking ? 1.45 : 1.0) * (bloomOn ? 1.15 : 0.6);
-      const clampedOp = Math.min(0.95, streakOp);
+      const streakOp = (inMud ? 0.2 : 0.13) * (braking ? 1.45 : 1.0) * (bloomOn ? 1.08 : 0.55);
+      const clampedOp = Math.min(0.32, streakOp);
       tailStreakL.material.opacity = clampedOp;
       tailStreakR.material.opacity = clampedOp;
-      const streakLen = braking ? 1.25 : 1.0;
+      const streakLen = braking ? 1.18 : 1.0;
       tailStreakL.scale.set(1, 1, streakLen);
       tailStreakR.scale.set(1, 1, streakLen);
     }
 
-    beamRoof.material.uniforms.uOpacity.value = diffLock ? 0.25 : 0.15;
+    beamRoof.visible = !isHoodView;
+    beamRoof.material.uniforms.uOpacity.value = diffLock ? 0.18 : 0.12;
   }
 
-  updateWheels(0, 0, [0, 0, 0, 0]);
+  updateWheels(0, 0, [0.47, 0.47, 0.47, 0.47], [0, 0, 0, 0], 0, true);
 
   return {
     root,
     chassisGroup,
+    contactShadow,
+    wheelCoords,
+    setHoodMode,
     updateWheels,
     applyFx,
     updateLights,
     dispose() {
       plateTex.dispose();
+      wheelBlurTextures.crisp.dispose();
+      wheelBlurTextures.blurred.dispose();
     },
   };
 }
@@ -856,22 +1010,35 @@ export function buildFallenLogGeometry() {
 export function buildWoodenBridgeGeometry() {
   const parts = [];
   const length = 15.0;
-  const width = 9.4;
+  const width = 9.6;
   const plankCount = 16;
   const step = length / plankCount;
   for (let i = 0; i < plankCount; i += 1) {
     const z = -length * 0.5 + (i + 0.5) * step;
-    parts.push(box(width, 0.16, step * 0.82, 0, 0.11, z));
+    parts.push(box(width, 0.16, step * 0.84, 0, 0.11, z));
   }
+  // Sloped timber approach ramps so tires climb onto the deck seamlessly
+  parts.push(box(width, 0.16, 1.85, 0, 0.0, -length * 0.5 - 0.82, 0.13, 0, 0));
+  parts.push(box(width, 0.16, 1.85, 0, 0.0, length * 0.5 + 0.82, -0.13, 0, 0));
+
+  // Heavy longitudinal stringer beams under deck
+  parts.push(box(0.32, 0.36, length + 1.6, -width * 0.36, -0.14, 0));
+  parts.push(box(0.32, 0.36, length + 1.6, 0, -0.14, 0));
+  parts.push(box(0.32, 0.36, length + 1.6, width * 0.36, -0.14, 0));
+
+  // Guard curbs & side timber rails
   parts.push(box(0.34, 0.28, length, -width * 0.46, 0.28, 0));
   parts.push(box(0.34, 0.28, length, width * 0.46, 0.28, 0));
   parts.push(box(0.18, 0.14, length, -width * 0.48, 0.92, 0));
   parts.push(box(0.18, 0.14, length, width * 0.48, 0.92, 0));
 
+  // Bridge posts + deep creek support pilings reaching into the carved ravine bed
   for (let p = -1; p <= 1; p += 1) {
     const pz = p * (length * 0.42);
     parts.push(box(0.24, 1.05, 0.24, -width * 0.48, 0.55, pz));
     parts.push(box(0.24, 1.05, 0.24, width * 0.48, 0.55, pz));
+    parts.push(cyl(0.22, 0.26, 2.75, 7, -width * 0.38, -1.42, pz));
+    parts.push(cyl(0.22, 0.26, 2.75, 7, width * 0.38, -1.42, pz));
   }
   return mergeGeometries(parts);
 }

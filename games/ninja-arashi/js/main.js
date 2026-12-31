@@ -187,8 +187,8 @@ let lastFlushedScore = 0;
 let lastFlushedStage = clampStage(S.realm.id);
 let endRetryStageIndex = 0;
 
-const keys = { left: false, right: false, jump: false, shuriken: false, dash: false };
-const touches = { left: false, right: false, jump: false, shuriken: false, dash: false };
+const keys = { left: false, right: false, down: false, jump: false, shuriken: false, dash: false };
+const touches = { left: false, right: false, down: false, jump: false, shuriken: false, dash: false };
 const pointerMap = new Map();
 
 function currentStageNum() {
@@ -485,6 +485,7 @@ function readInput() {
   return {
     left: keys.left || touches.left,
     right: keys.right || touches.right,
+    down: keys.down || touches.down,
     jump: keys.jump || touches.jump,
     shuriken: keys.shuriken || touches.shuriken,
     dash: keys.dash || touches.dash,
@@ -504,6 +505,7 @@ window.addEventListener('keydown', (e) => {
   if (c === 'Enter' && uiPhase === 'ready') { startRun(); return; }
   if (c === 'ArrowLeft' || c === 'KeyA') keys.left = true;
   if (c === 'ArrowRight' || c === 'KeyD') keys.right = true;
+  if (c === 'ArrowDown' || c === 'KeyS') keys.down = true;
   if (c === 'ArrowUp' || c === 'KeyW' || c === 'Space') keys.jump = true;
   if (c === 'KeyJ' || c === 'KeyZ') keys.shuriken = true;
   if (c === 'KeyK' || c === 'KeyE' || c === 'ShiftLeft' || c === 'ShiftRight') keys.dash = true;
@@ -513,6 +515,7 @@ window.addEventListener('keyup', (e) => {
   const c = e.code;
   if (c === 'ArrowLeft' || c === 'KeyA') keys.left = false;
   if (c === 'ArrowRight' || c === 'KeyD') keys.right = false;
+  if (c === 'ArrowDown' || c === 'KeyS') keys.down = false;
   if (c === 'ArrowUp' || c === 'KeyW' || c === 'Space') keys.jump = false;
   if (c === 'KeyJ' || c === 'KeyZ') keys.shuriken = false;
   if (c === 'KeyK' || c === 'KeyE' || c === 'ShiftLeft' || c === 'ShiftRight') keys.dash = false;

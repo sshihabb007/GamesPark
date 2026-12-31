@@ -13,6 +13,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+  <script src="../../js/landscape-mode.js" data-gp-mode="dpad-only"></script>
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -102,6 +104,31 @@
             <circle class="combo-arc" id="combo-arc" cx="30" cy="30" r="25" />
           </svg>
           <span class="combo-value" id="combo-value">×1</span>
+        </div>
+      </div>
+
+      <!-- Phone MOBA 4-Way Left Circle D-Pad (Aim / Target-Lock) + Right Action Arc -->
+      <div id="touch-controls" class="touch-controls" aria-label="Starship touch controls">
+        <div class="dpad-cluster" role="group" aria-label="4-Way Aim and Target-Lock Pad">
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="up" aria-label="Aim Up and Target Higher Meteor">▲</button>
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Aim Left and Target Left Meteor">◀</button>
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Aim Right and Target Right Meteor">▶</button>
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="down" aria-label="Aim Down and Target Closest Meteor">▼</button>
+        </div>
+
+        <div class="action-cluster" role="group" aria-label="Fire, Clear and Keypad Actions">
+          <button type="button" class="pad-btn pad-btn--fire" data-touch="fire" data-gp-arc-slot="primary" aria-label="Fire at Locked Meteor or Submit Answer">
+            <span class="pad-btn-icon" aria-hidden="true">◎</span>
+            <span class="pad-btn-label">FIRE</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--clear" data-touch="clear" data-gp-arc-slot="arc-1" aria-label="Backspace or Clear Answer">
+            <span class="pad-btn-icon" aria-hidden="true">⌫</span>
+            <span class="pad-btn-label">CLEAR</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--keypad" data-touch="keypad" data-gp-arc-slot="arc-2" aria-label="Toggle Numeric Keypad" aria-pressed="false">
+            <span class="pad-btn-icon" aria-hidden="true">⌨</span>
+            <span class="pad-btn-label">KEYPAD</span>
+          </button>
         </div>
       </div>
 

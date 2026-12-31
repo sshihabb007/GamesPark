@@ -880,6 +880,7 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
   if (p.slamCooldown > 0) p.slamCooldown = Math.max(0, p.slamCooldown - dt);
   if (p.axeCooldown > 0) p.axeCooldown = Math.max(0, p.axeCooldown - dt);
   if (p.axeTimer > 0) p.axeTimer = Math.max(0, p.axeTimer - dt);
+  if (p.dropTimer > 0) p.dropTimer = Math.max(0, p.dropTimer - dt);
 
   // Recover squash & stretch smoothly
   p.squashX += (1 - p.squashX) * Math.min(1, dt * 13);
@@ -898,6 +899,26 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
     const drag = p.onGround ? GROUND_DRAG : 520;
     if (Math.abs(p.vx) <= drag * dt) p.vx = 0;
     else p.vx -= Math.sign(p.vx) * drag * dt;
+  }
+
+  // Safe drop-through from elevated longship decks when pressing Down over lower ground/mushrooms
+  if (p.onGround && downJustPressed && !p.slamming) {
+    const standingShip = S.stage.platforms.find(
+      (plat) => plat.style === 'ship' && p.x + p.w * 0.42 > plat.x && p.x - p.w * 0.42 < plat.x + plat.w && Math.abs(p.y - plat.y) <= 10
+    );
+    if (standingShip) {
+      const hasFloorBelow = S.stage.platforms.some(
+        (other) => other !== standingShip && other.y > standingShip.y + 18 && p.x > other.x + 8 && p.x < other.x + other.w - 8
+      ) || S.mushrooms.some(
+        (m) => m.y > standingShip.y + 18 && Math.abs(p.x - m.x) <= m.capW * 0.65
+      );
+      if (hasFloorBelow) {
+        p.dropTimer = 0.24;
+        p.onGround = false;
+        p.y += 6;
+        p.vy = 110;
+      }
+    }
   }
 
   p.crouching = p.onGround && downPressed && moveDir === 0 && !p.slamming;
@@ -1066,6 +1087,7 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
   p.onGround = false;
   if (!bouncedMushroom && p.vy >= 0) {
     for (const plat of S.stage.platforms) {
+      if (p.dropTimer > 0 && plat.style === 'ship') continue;
       if (p.x + p.w * 0.42 > plat.x && p.x - p.w * 0.42 < plat.x + plat.w) {
         if (prevY <= plat.y + 14 && p.y >= plat.y) {
           p.y = plat.y;

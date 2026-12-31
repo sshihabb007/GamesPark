@@ -31,6 +31,19 @@ export function createInputController({ canvas, elements, onFirstGesture, onTogg
     if (onFirstGesture) onFirstGesture();
   }
 
+  const SYNTH_DPAD_POINTER_IDS = new Set([9101, 9102, 9103, 9104]);
+
+  function isSyntheticDpadPointer(pointerId) {
+    return SYNTH_DPAD_POINTER_IDS.has(pointerId);
+  }
+
+  function hasDirectPointer(slot) {
+    for (const pid of pointerButtons[slot]) {
+      if (!isSyntheticDpadPointer(pid)) return true;
+    }
+    return false;
+  }
+
   function bindHoldButton(el, slot) {
     if (!el) return;
     const setVisual = () => {
@@ -40,10 +53,14 @@ export function createInputController({ canvas, elements, onFirstGesture, onTogg
     const down = (e) => {
       e.preventDefault();
       notifyGesture();
-      haptic(slot === 'boost' ? 18 : 10);
-      pointerButtons[slot].add(e.pointerId ?? 'mouse');
-      tapUntil[slot] = performance.now() + 140;
-      if (el.setPointerCapture && e.pointerId !== undefined) {
+      const pid = e.pointerId ?? 'mouse';
+      const synthetic = isSyntheticDpadPointer(pid);
+      if (!synthetic) {
+        haptic(slot === 'boost' ? 18 : 10);
+        tapUntil[slot] = performance.now() + 140;
+      }
+      pointerButtons[slot].add(pid);
+      if (!synthetic && el.setPointerCapture && e.pointerId !== undefined) {
         try {
           el.setPointerCapture(e.pointerId);
         } catch {}
@@ -74,17 +91,24 @@ export function createInputController({ canvas, elements, onFirstGesture, onTogg
 
   // Direct smooth thumb-drag steering on canvas (great one-hand option on Android!)
   if (canvas) {
+    const getCanvasX = (e) => {
+      if (window.GamesParkLandscape && typeof window.GamesParkLandscape.mapPointer === 'function') {
+        return window.GamesParkLandscape.mapPointer(canvas, e).x;
+      }
+      return e.clientX;
+    };
+
     canvas.addEventListener('pointerdown', (e) => {
       notifyGesture();
       if (canvasDragPointerId !== null) return;
       canvasDragPointerId = e.pointerId;
-      canvasDragStartX = e.clientX;
+      canvasDragStartX = getCanvasX(e);
       canvasDragSteer = 0;
     });
 
     canvas.addEventListener('pointermove', (e) => {
       if (e.pointerId !== canvasDragPointerId) return;
-      const dx = e.clientX - canvasDragStartX;
+      const dx = getCanvasX(e) - canvasDragStartX;
       const deadZone = 10;
       if (Math.abs(dx) < deadZone) {
         canvasDragSteer = 0;
@@ -167,20 +191,50 @@ export function createInputController({ canvas, elements, onFirstGesture, onTogg
 
   function sample() {
     const now = performance.now();
-    const steerLeft = keys.has('ArrowLeft') || keys.has('KeyA') || pointerButtons.left.size > 0 || tapUntil.left > now;
-    const steerRight = keys.has('ArrowRight') || keys.has('KeyD') || pointerButtons.right.size > 0 || tapUntil.right > now;
-    let steer = 0;
-    if (steerLeft && !steerRight) steer = -1;
-    else if (steerRight && !steerLeft) steer = 1;
-    else if (canvasDragPointerId !== null) steer = canvasDragSteer;
+    const dpadVec =
+      window.GamesParkLandscape && typeof window.GamesParkLandscape.getDpadVector === 'function'
+        ? window.GamesParkLandscape.getDpadVector()
+        : null;
+    const dpadActive = Boolean(dpadVec && dpadVec.active);
 
-    const manualGas = keys.has('ArrowUp') || keys.has('KeyW') || pointerButtons.gas.size > 0 || tapUntil.gas > now;
-    const manualBrake = keys.has('ArrowDown') || keys.has('KeyS') || pointerButtons.brake.size > 0 || tapUntil.brake > now;
+    const directSteerLeft = keys.has('ArrowLeft') || keys.has('KeyA') || hasDirectPointer('left') || tapUntil.left > now;
+    const directSteerRight = keys.has('ArrowRight') || keys.has('KeyD') || hasDirectPointer('right') || tapUntil.right > now;
+    const synthSteerLeft = pointerButtons.left.size > 0;
+    const synthSteerRight = pointerButtons.right.size > 0;
+
+    let steer = 0;
+    if (directSteerLeft && !directSteerRight) {
+      steer = -1;
+    } else if (directSteerRight && !directSteerLeft) {
+      steer = 1;
+    } else if (dpadActive) {
+      if (Math.abs(dpadVec.x) > 0.04) {
+        steer = Math.max(-1, Math.min(1, dpadVec.x));
+      } else if (dpadVec.dirs?.left && !dpadVec.dirs?.right) {
+        steer = -1;
+      } else if (dpadVec.dirs?.right && !dpadVec.dirs?.left) {
+        steer = 1;
+      }
+    } else if (synthSteerLeft && !synthSteerRight) {
+      steer = -1;
+    } else if (synthSteerRight && !synthSteerLeft) {
+      steer = 1;
+    } else if (canvasDragPointerId !== null) {
+      steer = canvasDragSteer;
+    }
+
+    const directGas = keys.has('ArrowUp') || keys.has('KeyW') || hasDirectPointer('gas') || tapUntil.gas > now;
+    const directBrake = keys.has('ArrowDown') || keys.has('KeyS') || hasDirectPointer('brake') || tapUntil.brake > now;
+    const dpadGas = dpadActive && (dpadVec.y < -0.22 || dpadVec.dirs?.up)
+      ? Math.min(1, Math.max(0.72, -dpadVec.y))
+      : (!dpadActive && pointerButtons.gas.size > 0 ? 1 : 0);
+    const dpadBrake = dpadActive && (dpadVec.y > 0.22 || dpadVec.dirs?.down)
+      ? Math.min(1, Math.max(0.72, dpadVec.y))
+      : (!dpadActive && pointerButtons.brake.size > 0 ? 1 : 0);
     const boost = keys.has('Space') || keys.has('ShiftLeft') || keys.has('ShiftRight') || pointerButtons.boost.size > 0 || tapUntil.boost > now;
 
-    const brake = manualBrake ? 1 : 0;
-    // Smart auto-gas cruises smoothly unless player brakes!
-    const throttle = manualBrake ? 0 : (manualGas ? 1 : (autoGas ? 0.78 : 0));
+    const brake = directBrake ? 1 : dpadBrake;
+    const throttle = brake > 0 ? 0 : (directGas ? 1 : (dpadGas > 0 ? dpadGas : (autoGas ? 0.78 : 0)));
 
     return { steer, throttle, brake, boost };
   }

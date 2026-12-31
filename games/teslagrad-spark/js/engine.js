@@ -761,9 +761,12 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
   const jumpPressed = Boolean(input.jump) && !S.prevInputs.jump;
   const polarityPressed = Boolean(input.polarity) && !S.prevInputs.polarity;
   const blinkPressed = Boolean(input.blink) && !S.prevInputs.blink;
+  const downHeld = Boolean(input.down);
+  const downPressed = downHeld && !S.prevInputs.down;
   S.prevInputs.jump = Boolean(input.jump);
   S.prevInputs.polarity = Boolean(input.polarity);
   S.prevInputs.blink = Boolean(input.blink);
+  S.prevInputs.down = downHeld;
 
   // Cooldowns & timers
   if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
@@ -808,14 +811,22 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
   const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
   if (moveDir !== 0) p.facing = moveDir;
 
-  // Blink-Dash trigger (phases safely through electric barrier grates & drones!)
-  if (blinkPressed && p.blinkCooldown <= 0 && p.blinkTimer <= 0) {
+  // Blink-Dash trigger (phases safely through electric barrier grates & drones; supports downward magnetic blink!)
+  const wantsDownBlink = (blinkPressed && downHeld && !p.onGround) || (downPressed && !p.onGround && p.vy > 180 && p.blinkCooldown <= 0 && !p.inFieldMode);
+  if ((blinkPressed || wantsDownBlink) && p.blinkCooldown <= 0 && p.blinkTimer <= 0) {
     p.blinkTimer = 0.14;
     p.blinkCooldown = 0.65;
-    p.blinkDirX = moveDir !== 0 ? moveDir : p.facing;
-    p.blinkDirY = 0;
-    p.vx = p.blinkDirX * 980;
-    p.vy = 0;
+    if (wantsDownBlink) {
+      p.blinkDirX = moveDir * 0.32;
+      p.blinkDirY = 1;
+      p.vx = p.blinkDirX * 920;
+      p.vy = 860;
+    } else {
+      p.blinkDirX = moveDir !== 0 ? moveDir : p.facing;
+      p.blinkDirY = 0;
+      p.vx = p.blinkDirX * 980;
+      p.vy = 0;
+    }
     p.invulnTimer = Math.max(p.invulnTimer, 0.22);
     S.shakeTimer = 0.1;
     S.shakeMag = 3;
@@ -823,7 +834,7 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
     const cy = p.y + p.h * 0.5;
     const col = p.polarity === 'blue' ? COLORS.blueGlow : COLORS.redGlow;
     spawnParticles(S, cx, cy, 16, col, 90, 260, 0.34, 3.8);
-    spawnArc(S, cx, cy, cx + p.blinkDirX * 96, cy, '#ffffff', 0.2);
+    spawnArc(S, cx, cy, cx + p.blinkDirX * 96, cy + p.blinkDirY * 88, '#ffffff', 0.2);
     events.push({ type: 'blink' });
   }
 
@@ -852,25 +863,25 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
 
       // Emitter dir points AWAY from coil (repel direction)
       if (f.dir === 'up') {
-        if (sign > 0) {
+        if (sign > 0 && !downHeld) {
           // SAME polarity over floor coil -> smooth buoyant levitation UP!
           hoveringUp = true;
           const distFromTop = Math.max(0, pcy - f.curY);
           const nearTopFactor = Math.min(1, distFromTop / 72);
           const targetVy = -300 * str * nearTopFactor + Math.sin(S.elapsedSec * 7.5) * 18;
           fieldFy += (targetVy - p.vy) * 9.5;
-        } else {
+        } else if (sign < 0) {
           // OPPOSITE polarity -> pull downward toward floor coil
           fieldFy += 920 * str;
         }
       } else if (f.dir === 'down') {
-        if (sign < 0) {
+        if (sign < 0 && !downHeld) {
           // OPPOSITE polarity under ceiling coil -> ATTRACT smoothly UP to glide along ceiling!
           clingingCeiling = true;
           const distFromCoil = Math.max(0, pcy - (f.curY + 34));
           const targetVy = distFromCoil > 18 ? -325 * str : Math.sin(S.elapsedSec * 6.8) * 18;
           fieldFy += (targetVy - p.vy) * 9.8;
-        } else {
+        } else if (sign > 0) {
           // SAME polarity under ceiling coil -> repel downward
           fieldFy += 860 * str;
         }
@@ -899,8 +910,8 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
   // Movement & Gravity integration
   if (p.blinkTimer > 0) {
     p.blinkTimer = Math.max(0, p.blinkTimer - dt);
-    p.vx = p.blinkDirX * 980;
-    p.vy = 0;
+    p.vx = p.blinkDirX * (p.blinkDirY ? 920 : 980);
+    p.vy = p.blinkDirY ? p.blinkDirY * 860 : 0;
     S.afterimages.push({
       x: p.x,
       y: p.y,
@@ -911,6 +922,8 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
     });
     if (p.blinkTimer <= 0) {
       p.vx = p.blinkDirX * 210;
+      if (p.blinkDirY) p.vy = 260;
+      p.blinkDirY = 0;
     }
   } else {
     const maxSpeed = 280;
@@ -958,17 +971,18 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
       p.vy *= 0.88;
     }
 
-    // Gravity + Vertical magnetic forces
+    // Gravity + Vertical magnetic forces (+ downward fast-fall when holding Down)
     if (!hoveringUp && !clingingCeiling) {
-      p.vy += 1180 * dt;
+      const fastFallMult = downHeld && !p.onGround ? 1.85 : 1.0;
+      p.vy += 1180 * fastFallMult * dt;
     }
     p.vy += fieldFy * dt;
 
-    // Wall slide cap
-    if (p.onWall !== 0 && p.vy > 190 && moveDir === p.onWall && !hoveringUp) {
+    // Wall slide cap (holding Down releases wall-slide for quick drop)
+    if (p.onWall !== 0 && p.vy > 190 && moveDir === p.onWall && !hoveringUp && !downHeld) {
       p.vy = 190;
     }
-    p.vy = Math.max(-540, Math.min(640, p.vy));
+    p.vy = Math.max(-540, Math.min(downHeld ? 760 : 640, p.vy));
   }
 
   // Axis-separated AABB collision resolution against solids + closed doors
@@ -1004,9 +1018,11 @@ export function stepSimulation(S, input, dt = FIXED_DT) {
         p.y = c.y - p.h;
         p.vy = 0;
         p.onGround = true;
+        if (p.blinkTimer > 0 && p.blinkDirY > 0) { p.blinkTimer = 0; p.blinkDirY = 0; }
       } else if (p.vy < 0) {
         p.y = c.y + c.h;
         p.vy = 0;
+        if (p.blinkTimer > 0 && p.blinkDirY < 0) { p.blinkTimer = 0; p.blinkDirY = 0; }
       }
     }
   }

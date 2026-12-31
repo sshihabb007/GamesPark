@@ -152,8 +152,8 @@ let bannerTimer = null;
 let userToggledTouch = null;
 
 // Live Input State
-const keys = { left: false, right: false, jump: false, glide: false, action: false };
-const touches = { left: false, right: false, jump: false, glide: false, action: false };
+const keys = { left: false, right: false, down: false, jump: false, glide: false, action: false };
+const touches = { left: false, right: false, down: false, jump: false, glide: false, action: false };
 const activePointers = new Map();
 
 function haptic(ms = 12) {
@@ -516,6 +516,10 @@ function setKeyFlag(code, down) {
     case 'KeyD':
       keys.right = down;
       return true;
+    case 'ArrowDown':
+    case 'KeyS':
+      keys.down = down;
+      return true;
     case 'Space':
     case 'ArrowUp':
     case 'KeyW':
@@ -563,14 +567,14 @@ window.addEventListener('keyup', (e) => {
 });
 
 window.addEventListener('blur', () => {
-  keys.left = keys.right = keys.jump = keys.glide = keys.action = false;
+  keys.left = keys.right = keys.down = keys.jump = keys.glide = keys.action = false;
   activePointers.clear();
   recomputeTouches();
 });
 
 // Multi-Touch Virtual Controls with setPointerCapture
 function recomputeTouches() {
-  touches.left = touches.right = touches.jump = touches.glide = touches.action = false;
+  touches.left = touches.right = touches.down = touches.jump = touches.glide = touches.action = false;
   const activeSet = new Set(activePointers.values());
   for (const name of activeSet) {
     if (name in touches) touches[name] = true;
@@ -644,7 +648,7 @@ btnMute.addEventListener('click', toggleMute);
 if (btnRestart) {
   btnRestart.addEventListener('click', () => {
     audio.unlock();
-    keys.left = keys.right = keys.jump = keys.glide = keys.action = false;
+    keys.left = keys.right = keys.down = keys.jump = keys.glide = keys.action = false;
     activePointers.clear();
     recomputeTouches();
     startExpedition(uiPhase === 'ready' ? selectedAct : S.actIndex);
@@ -666,7 +670,7 @@ document.querySelectorAll('.dev-watermark').forEach((el) => {
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    keys.left = keys.right = keys.jump = keys.glide = keys.action = false;
+    keys.left = keys.right = keys.down = keys.jump = keys.glide = keys.action = false;
     activePointers.clear();
     recomputeTouches();
     if (uiPhase === 'playing') {
@@ -693,6 +697,7 @@ function readMergedInput() {
   return {
     left: keys.left || touches.left,
     right: keys.right || touches.right,
+    down: keys.down || touches.down,
     jump: keys.jump || touches.jump,
     glide: keys.glide || touches.glide,
     action: keys.action || touches.action,

@@ -178,6 +178,7 @@ export class MazeRenderer {
     this.theme = 'light';
     this.peekEnabled = true;
     this.hoveredArrowId = null;
+    this.focusedArrowId = null;
 
     // Camera state (zoom 0.85 .. 2.6, pan in CSS pixels)
     this.minZoom = 0.85;
@@ -217,6 +218,10 @@ export class MazeRenderer {
 
   setHoveredArrow(id) {
     this.hoveredArrowId = id;
+  }
+
+  setFocusedArrow(id) {
+    this.focusedArrowId = id;
   }
 
   resize(width, height, topInset = 76, bottomInset = 86) {
@@ -644,10 +649,11 @@ export class MazeRenderer {
       }
     }
 
-    // 5. Render arrows: active arrows first, then hinted/hovered, then escaping arrows on top!
+    // 5. Render arrows: active arrows first, then hovered/focused/hinted, then escaping arrows on top!
     const escaping = [];
     let hintedArrow = null;
     let hoveredArrow = null;
+    let focusedArrow = null;
 
     for (let i = 0; i < state.arrows.length; i++) {
       const a = state.arrows[i];
@@ -660,21 +666,28 @@ export class MazeRenderer {
         hintedArrow = a;
         continue;
       }
+      if (this.focusedArrowId === a.id) {
+        focusedArrow = a;
+        continue;
+      }
       if (this.peekEnabled && this.hoveredArrowId === a.id) {
         hoveredArrow = a;
         continue;
       }
-      this.drawArrow(ctx, a, ox, oy, cell, palette, false, false);
+      this.drawArrow(ctx, a, ox, oy, cell, palette, false, false, false);
     }
 
     if (hoveredArrow) {
-      this.drawArrow(ctx, hoveredArrow, ox, oy, cell, palette, true, false);
+      this.drawArrow(ctx, hoveredArrow, ox, oy, cell, palette, true, false, false);
+    }
+    if (focusedArrow) {
+      this.drawArrow(ctx, focusedArrow, ox, oy, cell, palette, false, false, true);
     }
     if (hintedArrow) {
-      this.drawArrow(ctx, hintedArrow, ox, oy, cell, palette, false, true);
+      this.drawArrow(ctx, hintedArrow, ox, oy, cell, palette, false, true, this.focusedArrowId === hintedArrow.id);
     }
     for (let i = 0; i < escaping.length; i++) {
-      this.drawArrow(ctx, escaping[i], ox, oy, cell, palette, false, false);
+      this.drawArrow(ctx, escaping[i], ox, oy, cell, palette, false, false, false);
     }
 
     // 6. Bonk impact rings
@@ -779,7 +792,7 @@ export class MazeRenderer {
     ctx.restore();
   }
 
-  drawArrow(ctx, arrow, ox, oy, cell, palette, isHovered, isHinted) {
+  drawArrow(ctx, arrow, ox, oy, cell, palette, isHovered, isHinted, isFocused = false) {
     const color = this.theme === 'dark' ? arrow.darkColor : arrow.color;
     const strokeW = clamp(cell * 0.23, 2.5, 11.5);
     const cornerR = cell * 0.25;
@@ -883,6 +896,26 @@ export class MazeRenderer {
       ctx.lineWidth = strokeW * 2.3;
       ctx.stroke();
       ctx.restore();
+    } else if (isFocused) {
+      const pulse = 0.55 + 0.45 * Math.sin(this.timeSec * 8.2);
+      const focusColor = this.theme === 'dark' ? '#38bdf8' : '#2563eb';
+      ctx.save();
+      if (typeof window !== 'undefined' && window.GamesParkGraphics && typeof window.GamesParkGraphics.drawGlow === 'function') {
+        window.GamesParkGraphics.drawGlow(ctx, headPx.x, headPx.y, Math.max(18, cell * 0.95), focusColor, 0.34 * pulse);
+      }
+      traceRoundedPath(ctx, shaftPts, cornerR);
+      ctx.strokeStyle = focusColor;
+      ctx.globalAlpha = alpha * (0.28 + 0.2 * pulse);
+      ctx.lineWidth = strokeW * (2.6 + 0.35 * pulse);
+      ctx.stroke();
+
+      ctx.globalAlpha = alpha * (0.8 + 0.2 * pulse);
+      ctx.strokeStyle = this.theme === 'dark' ? '#fef08a' : '#0ea5e9';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(headPx.x, headPx.y, Math.max(9, cell * (0.48 + 0.08 * pulse)), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     } else if (isHovered) {
       ctx.save();
       traceRoundedPath(ctx, shaftPts, cornerR);
@@ -895,7 +928,7 @@ export class MazeRenderer {
     // Main vibrant arrow shaft
     traceRoundedPath(ctx, shaftPts, cornerR);
     ctx.strokeStyle = color;
-    ctx.lineWidth = isHovered ? strokeW * 1.09 : strokeW;
+    ctx.lineWidth = (isHovered || isFocused) ? strokeW * 1.12 : strokeW;
     ctx.stroke();
 
     // Sharp solid triangular arrowhead

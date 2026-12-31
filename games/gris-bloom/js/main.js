@@ -574,7 +574,7 @@ function syncTouchesFromPointers() {
 function bindTouchControls() {
   const buttons = touchControls.querySelectorAll('[data-touch]');
   buttons.forEach((btn) => {
-    const action = btn.dataset.touch;
+    const action = btn.dataset.touch === 'down' ? 'heavy' : btn.dataset.touch;
     btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       e.stopPropagation();

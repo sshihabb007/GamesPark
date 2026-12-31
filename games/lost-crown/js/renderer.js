@@ -589,7 +589,7 @@ export class CitadelRenderer {
     }
 
     ctx.translate(cx, footY);
-    ctx.scale(p.facing, 1);
+    ctx.scale(p.facing, p.crouching ? 0.76 : 1);
 
     // Parry golden-cyan shield aura
     if (!isGhost && (p.parryTimer > 0 || p.parrySuccessTimer > 0)) {

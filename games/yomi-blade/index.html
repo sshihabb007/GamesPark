@@ -88,30 +88,35 @@
       <!-- Multi-Touch Virtual Controls (Auto on coarse pointer or <=960px, toggleable via HUD) -->
       <div id="touch-controls" class="touch-controls" aria-label="Touch samurai duel controls">
         <div class="move-cluster">
-          <button type="button" class="pad-btn pad-btn--turn" data-touch="turn" aria-label="Turn Around">
-            <span>⇄</span><small>TURN</small>
-          </button>
           <div class="move-row">
+            <button type="button" class="pad-btn gp-dpad-virtual-dir" data-touch="up" tabindex="-1" aria-label="Turn Stance"></button>
             <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">
               <span>◀</span><small>LEFT</small>
             </button>
             <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">
               <span>▶</span><small>RIGHT</small>
             </button>
+            <button type="button" class="pad-btn gp-dpad-virtual-dir" data-touch="down" tabindex="-1" aria-label="Evade Roll"></button>
           </div>
         </div>
 
-        <div class="combat-cluster">
-          <button type="button" class="pad-btn pad-btn--parry" data-touch="parry" aria-label="Parry or Guard">
-            <span>L</span><small>PARRY</small>
+        <div class="gp-moba-util-slot" aria-label="Utility controls">
+          <button type="button" class="pad-btn pad-btn--turn" data-touch="turn" data-gp-moba-util="1" aria-label="Turn Around">
+            <span>⇄</span><small>TURN</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--heavy" data-touch="heavy" aria-label="Heavy Cleave">
+        </div>
+
+        <div class="combat-cluster">
+          <button type="button" class="pad-btn pad-btn--heavy" data-touch="heavy" data-gp-arc-slot="arc-3" aria-label="Heavy Cleave">
             <span>K</span><small>CLEAVE</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--roll" data-touch="roll" aria-label="Evade Roll">
+          <button type="button" class="pad-btn pad-btn--parry" data-touch="parry" data-gp-arc-slot="arc-2" aria-label="Parry or Guard">
+            <span>L</span><small>PARRY</small>
+          </button>
+          <button type="button" class="pad-btn pad-btn--roll" data-touch="roll" data-gp-arc-slot="arc-1" aria-label="Evade Roll">
             <span>⤿</span><small>ROLL</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--light" data-touch="light" aria-label="Light Katana Slash">
+          <button type="button" class="pad-btn pad-btn--light" data-touch="light" data-gp-arc-slot="primary" aria-label="Light Katana Slash">
             <span>J</span><small>SLASH</small>
           </button>
         </div>

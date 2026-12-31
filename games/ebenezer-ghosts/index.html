@@ -83,19 +83,20 @@
       <div id="touch-controls" class="touch-controls" aria-label="Touch gamepad controls">
         <div class="pad-group">
           <button type="button" class="pad-btn" data-touch="left" aria-label="Move Left">◀</button>
+          <button type="button" class="pad-btn gp-dpad-virtual-dir" data-touch="down" aria-label="Drop Through, Fast Fall, or Phase Dash">▼</button>
           <button type="button" class="pad-btn" data-touch="right" aria-label="Move Right">▶</button>
         </div>
         <div class="pad-group">
-          <button type="button" class="pad-btn pad-btn--cane" data-touch="cane" aria-label="Cane Slash">
+          <button type="button" class="pad-btn pad-btn--cane" data-touch="cane" data-gp-arc-slot="primary" aria-label="Cane Slash">
             <span>CANE</span><small>SLASH</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--ghost" data-touch="ghost" aria-label="Spectral Ghost Blast">
+          <button type="button" class="pad-btn pad-btn--ghost" data-touch="ghost" data-gp-arc-slot="arc-3" aria-label="Spectral Ghost Blast">
             <span>ALLY</span><small>BLAST</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--phase" data-touch="phase" aria-label="Phase Dash Through Barriers">
+          <button type="button" class="pad-btn pad-btn--phase" data-touch="phase" data-gp-arc-slot="arc-2" aria-label="Phase Dash Through Barriers">
             <span>PHASE</span><small>DASH</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="arc-1" aria-label="Jump">
             <span>JUMP</span><small>LEAP</small>
           </button>
         </div>

@@ -124,21 +124,24 @@
           <button type="button" class="pad-btn pad-btn--dir pad-pos-down" data-touch="down" aria-label="Move Down Lane">▼</button>
         </div>
 
-        <div class="action-pad" role="group" aria-label="Combat Actions">
-          <button type="button" class="pad-btn pad-btn--special" data-touch="special" aria-label="Guitar Lightning Special">
+        <div class="gp-moba-util-slot" role="group" aria-label="Utility Actions">
+          <button type="button" class="pad-btn pad-btn--special" data-touch="special" data-gp-moba-util="1" aria-label="Guitar Lightning Special">
             <strong>⚡</strong><span>AMP</span>
           </button>
-          <button type="button" class="pad-btn pad-btn--heavy" data-touch="heavy" aria-label="Grab Throw or Heavy Guitar Smash">
+        </div>
+
+        <div class="action-pad" role="group" aria-label="Combat Actions">
+          <button type="button" class="pad-btn pad-btn--heavy" data-touch="heavy" data-gp-arc-slot="arc-3" aria-label="Grab Throw or Heavy Guitar Smash">
             <strong>✊</strong><span>GRAB</span>
           </button>
-          <button type="button" class="pad-btn pad-btn--dash" data-touch="dash" aria-label="Dash Knee">
+          <button type="button" class="pad-btn pad-btn--dash" data-touch="dash" data-gp-arc-slot="arc-2" aria-label="Dash Knee">
             <strong>💨</strong><span>DASH</span>
           </button>
-          <button type="button" class="pad-btn pad-btn--attack" data-touch="attack" aria-label="Combo Punch and Kick">
-            <strong>👊</strong><span>HIT</span>
-          </button>
-          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump and Flying Kick">
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="arc-1" aria-label="Jump and Flying Kick">
             <strong>▲</strong><span>JUMP</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--attack" data-touch="attack" data-gp-arc-slot="primary" aria-label="Combo Punch and Kick">
+            <strong>👊</strong><span>HIT</span>
           </button>
         </div>
       </div>

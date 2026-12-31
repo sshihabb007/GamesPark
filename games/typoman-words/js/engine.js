@@ -480,6 +480,7 @@
       input: {
         left: false,
         right: false,
+        down: false,
         jump: false,
         jumpPressed: false,
         grabPressed: false,
@@ -1385,8 +1386,12 @@
         });
       }
 
-      // Gravity
-      h.vy = Math.min(920, h.vy + GRAVITY * dt);
+      h.crouching = Boolean(inp.down && h.onGround && !h.carryingId && moveDir === 0);
+
+      // Gravity (+ fast-fall when holding Down in air)
+      const gravMult = inp.down && !h.onGround ? 1.65 : 1.0;
+      const maxFall = inp.down && !h.onGround ? 1020 : 920;
+      h.vy = Math.min(maxFall, h.vy + GRAVITY * gravMult * dt);
 
       const solids = getSolidRects(true);
 

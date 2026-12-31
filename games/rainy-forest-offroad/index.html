@@ -66,7 +66,7 @@
           <div class="hud-telemetry">
             <div class="tele-item">
               <span class="tele-label">SPEED</span>
-              <span class="tele-val"><strong id="hud-speed">0</strong><small>KM/H</small></span>
+              <span class="tele-val"><strong id="hud-speed">0</strong><small id="hud-speed-unit">KM/H</small></span>
             </div>
             <div class="tele-item">
               <span class="tele-label">TRAIL</span>
@@ -78,6 +78,8 @@
             </div>
           </div>
           <div class="hud-btn-group">
+            <button type="button" id="btn-autogas" class="hud-btn hud-btn--pill" aria-label="Toggle Auto-Gas cruise" aria-pressed="false" title="Auto-Gas Cruise (G)">AUTO-GAS</button>
+            <button type="button" id="btn-cam" class="hud-btn hud-btn--pill" aria-label="Switch Camera View" title="Camera View: Chase / Hood (C)">CAM: CHASE</button>
             <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Controls">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="2" y="6" width="20" height="12" rx="4"/>
@@ -122,12 +124,15 @@
           <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Steer Right">▶</button>
         </div>
 
-        <div class="action-cluster" role="group" aria-label="Brake and 4x4 Diff-Lock">
-          <button type="button" class="pad-btn pad-btn--brake" data-touch="brake" aria-label="Brake">
+        <div class="action-cluster" role="group" aria-label="Throttle, Brake and 4x4 Diff-Lock">
+          <button type="button" class="pad-btn pad-btn--boost" data-touch="boost" data-gp-arc-slot="arc-2" aria-label="4x4 Diff-Lock Boost">
+            <strong>4×4</strong><span>DIFF</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--brake" data-touch="brake" data-gp-arc-slot="arc-1" aria-label="Brake and Reverse">
             <strong>■</strong><span>BRAKE</span>
           </button>
-          <button type="button" class="pad-btn pad-btn--boost" data-touch="boost" aria-label="4x4 Diff-Lock Boost">
-            <strong>4×4</strong><span>DIFF</span>
+          <button type="button" class="pad-btn pad-btn--gas" data-touch="accel" data-gp-arc-slot="primary" aria-label="Gas Throttle">
+            <strong>▲</strong><span>GAS</span>
           </button>
         </div>
       </div>
@@ -137,15 +142,15 @@
           <div class="title-kicker">3D RAINY FOREST EXPEDITION · 5 CHECKPOINTS + ENDLESS TRAIL</div>
           <h1 id="ready-title" class="game-title" data-ga-copy="title">RAINY FOREST 4×4</h1>
           <div class="game-subtitle">MUD TRAIL</div>
-          <p class="modal-sub" data-ga-goal>Conquer 5 rain-soaked timber checkpoints from Pine Ridge to Summit Camp. Weave past mossy boulders and fallen logs, lock 4×4 Diff-Lock to rip through reflective mud puddles, and toggle all 6 live 3D graphics layers in real time!</p>
+          <p class="modal-sub" data-ga-goal>Drive a true 3D 4×4 rig across 5 rain-soaked timber checkpoints from Pine Ridge to Summit Camp. Modulate manual throttle, brake &amp; reverse (or tap Auto-Gas), lock 4×4 Diff-Lock across reflective creek bridges and puddles, and toggle all 7 live 3D realism layers!</p>
 
           <div class="controls-grid">
-            <div class="ctrl-chip"><b>A / D or ◀ / ▶</b><span>Steer 4×4</span></div>
-            <div class="ctrl-chip"><b>W / ▲</b><span>Throttle Surge</span></div>
-            <div class="ctrl-chip"><b>S / ▼</b><span>Brake &amp; Tail Flare</span></div>
-            <div class="ctrl-chip"><b>Space</b><span>4×4 Diff-Lock Boost</span></div>
-            <div class="ctrl-chip"><b>FX Layers</b><span>Toggle 6 3D Techs</span></div>
-            <div class="ctrl-chip"><b>P / M</b><span>Pause &amp; Mute</span></div>
+            <div class="ctrl-chip"><b>W / ▲ · GAS</b><span>Manual Throttle</span></div>
+            <div class="ctrl-chip"><b>S / ▼ · BRAKE</b><span>Stop &amp; Reverse</span></div>
+            <div class="ctrl-chip"><b>A / D · ◀ / ▶</b><span>Steer 4×4</span></div>
+            <div class="ctrl-chip"><b>Space · 4×4</b><span>Diff-Lock Boost</span></div>
+            <div class="ctrl-chip"><b>G / C</b><span>Auto-Gas &amp; Cam</span></div>
+            <div class="ctrl-chip"><b>FX Layers</b><span>Toggle 7 3D Techs</span></div>
           </div>
 
           <div class="modal-actions">

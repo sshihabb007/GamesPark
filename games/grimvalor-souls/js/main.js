@@ -159,15 +159,18 @@ const renderer = createRenderer(canvas);
 const keys = {
   left: false,
   right: false,
+  down: false,
 };
 
 const touchHeld = {
   left: false,
   right: false,
+  down: false,
 };
 
 const edgeInputs = {
   jumpPressed: false,
+  downPressed: false,
   attackPressed: false,
   heavyPressed: false,
   dodgePressed: false,
@@ -210,8 +213,10 @@ function applyTouchVisibility() {
 function clearHeldInputs() {
   keys.left = false;
   keys.right = false;
+  keys.down = false;
   touchHeld.left = false;
   touchHeld.right = false;
+  touchHeld.down = false;
   for (const entry of activePointers.values()) {
     entry.btn.classList.remove('is-pressed', 'pressed');
   }
@@ -222,13 +227,16 @@ function consumeFrameInput() {
   const input = {
     left: keys.left || touchHeld.left,
     right: keys.right || touchHeld.right,
+    down: keys.down || touchHeld.down,
     jumpPressed: edgeInputs.jumpPressed,
+    downPressed: edgeInputs.downPressed,
     attackPressed: edgeInputs.attackPressed,
     heavyPressed: edgeInputs.heavyPressed,
     dodgePressed: edgeInputs.dodgePressed,
     healPressed: edgeInputs.healPressed,
   };
   edgeInputs.jumpPressed = false;
+  edgeInputs.downPressed = false;
   edgeInputs.attackPressed = false;
   edgeInputs.heavyPressed = false;
   edgeInputs.dodgePressed = false;
@@ -553,6 +561,10 @@ for (const btn of padButtons) {
 
     if (action === 'left') touchHeld.left = true;
     else if (action === 'right') touchHeld.right = true;
+    else if (action === 'down') {
+      touchHeld.down = true;
+      edgeInputs.downPressed = true;
+    }
     else if (action === 'jump') edgeInputs.jumpPressed = true;
     else if (action === 'attack') edgeInputs.attackPressed = true;
     else if (action === 'heavy') edgeInputs.heavyPressed = true;
@@ -567,10 +579,12 @@ for (const btn of padButtons) {
     let btnStillHeld = false;
     touchHeld.left = false;
     touchHeld.right = false;
+    touchHeld.down = false;
     for (const item of activePointers.values()) {
       if (item.btn === rec.btn) btnStillHeld = true;
       if (item.action === 'left') touchHeld.left = true;
       if (item.action === 'right') touchHeld.right = true;
+      if (item.action === 'down') touchHeld.down = true;
     }
     if (!btnStillHeld) {
       rec.btn.classList.remove('is-pressed', 'pressed');
@@ -633,9 +647,11 @@ window.addEventListener('keydown', (e) => {
 
   if (code === 'ArrowLeft' || code === 'KeyA') keys.left = true;
   if (code === 'ArrowRight' || code === 'KeyD') keys.right = true;
+  if (code === 'ArrowDown' || code === 'KeyS') keys.down = true;
 
   if (!e.repeat) {
     if (code === 'ArrowUp' || code === 'KeyW') edgeInputs.jumpPressed = true;
+    if (code === 'ArrowDown' || code === 'KeyS') edgeInputs.downPressed = true;
     if (code === 'KeyJ' || code === 'Space') edgeInputs.attackPressed = true;
     if (code === 'KeyK' || code === 'KeyE') edgeInputs.heavyPressed = true;
     if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'KeyL') edgeInputs.dodgePressed = true;
@@ -647,6 +663,7 @@ window.addEventListener('keyup', (e) => {
   const code = e.code;
   if (code === 'ArrowLeft' || code === 'KeyA') keys.left = false;
   if (code === 'ArrowRight' || code === 'KeyD') keys.right = false;
+  if (code === 'ArrowDown' || code === 'KeyS') keys.down = false;
 });
 
 window.addEventListener('blur', () => {

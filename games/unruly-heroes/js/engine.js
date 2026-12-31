@@ -307,6 +307,8 @@ export class UnrulyEngine {
     this.input = {
       left: false,
       right: false,
+      down: false,
+      downPressed: false,
       jumpHeld: false,
       jumpPressed: false,
       attackPressed: false,
@@ -581,6 +583,11 @@ export class UnrulyEngine {
     this.input.jumpHeld = false;
   }
 
+  queueDown() {
+    this.input.downPressed = true;
+    this.input.down = true;
+  }
+
   queueAttack() {
     this.input.attackPressed = true;
   }
@@ -591,6 +598,7 @@ export class UnrulyEngine {
 
   clearTransientInputs() {
     this.input.jumpPressed = false;
+    this.input.downPressed = false;
     this.input.attackPressed = false;
     this.input.spinPressed = false;
   }
@@ -774,9 +782,35 @@ export class UnrulyEngine {
     if (h.jumpBuffer > 0) h.jumpBuffer = Math.max(0, h.jumpBuffer - dt);
     if (h.comboWindow > 0) h.comboWindow = Math.max(0, h.comboWindow - dt);
     if (h.spinCooldown > 0) h.spinCooldown = Math.max(0, h.spinCooldown - dt);
+    if (h.dropTimer > 0) h.dropTimer = Math.max(0, h.dropTimer - dt);
 
     // Passive spirit trickle so player always feels nimble
     h.spirit = Math.min(h.maxSpirit, h.spirit + dt * 2.8);
+
+    // Down input: drop-through one-way trestles/pagodas on ground, or air-spin / fast-fall plunge in midair
+    if (this.input.downPressed && h.hurtTimer <= 0) {
+      if (h.onGround) {
+        const halfW = h.w * 0.5;
+        const onOneWay = this.stage.platforms.some(
+          (p) => p.oneWay && h.x + halfW > p.x + 2 && h.x - halfW < p.x + p.w - 2 && Math.abs(h.y - p.y) <= 10
+        );
+        if (onOneWay) {
+          h.dropTimer = 0.24;
+          h.onGround = false;
+          h.y += 6;
+          h.vy = Math.max(h.vy, 120);
+        }
+      } else if (h.spinTimer <= 0 && h.spinCooldown <= 0) {
+        h.spinTimer = 0.34;
+        h.spinCooldown = 0.34;
+        h.spinPowered = false;
+        h.spinTickTimer = 0;
+        h.attackTimer = 0;
+        h.vy = Math.max(h.vy, 340);
+        this.sound?.playWhirlwind(false);
+        this.spawnBurst(h.x, h.y - 24, 10, ['#ffe082', '#ff9800', '#fff8e1'], 170, 140, [2.5, 5.5]);
+      }
+    }
 
     if (this.input.jumpPressed) {
       h.jumpBuffer = 0.13;
@@ -882,9 +916,15 @@ export class UnrulyEngine {
       h.spinTimer -= dt;
       h.spinTickTimer -= dt;
       if (!h.onGround) {
-        // Buoyant golden cyclone glide!
-        h.vy += GRAVITY * 0.22 * dt;
-        h.vy = Math.min(h.vy, 95);
+        if (this.input.down) {
+          // Diving air-spin plunge when holding Down!
+          h.vy += GRAVITY * 1.25 * dt;
+          h.vy = Math.min(h.vy, 620);
+        } else {
+          // Buoyant golden cyclone glide!
+          h.vy += GRAVITY * 0.22 * dt;
+          h.vy = Math.min(h.vy, 95);
+        }
       } else {
         h.vy += GRAVITY * dt;
       }
@@ -904,7 +944,10 @@ export class UnrulyEngine {
         });
       }
     } else {
-      h.vy = Math.min(MAX_FALL_SPEED, h.vy + GRAVITY * dt);
+      const fastFall = !h.onGround && this.input.down;
+      const gravMult = fastFall ? 1.85 : 1.0;
+      const fallCap = fastFall ? MAX_FALL_SPEED + 240 : MAX_FALL_SPEED;
+      h.vy = Math.min(fallCap, h.vy + GRAVITY * gravMult * dt);
     }
 
     // Integrate & Collide with platforms
@@ -929,6 +972,8 @@ export class UnrulyEngine {
     for (const p of this.stage.platforms) {
       const withinX = h.x + halfW > p.x + 2 && h.x - halfW < p.x + p.w - 2;
       if (!withinX) continue;
+
+      if (p.oneWay && h.dropTimer > 0) continue;
 
       if (h.vy >= 0 && prevY <= p.y + 10 && h.y >= p.y) {
         h.y = p.y;

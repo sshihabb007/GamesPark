@@ -52,7 +52,10 @@ async function main() {
     'js/catalog.js',
     'js/save-vault.js',
     'js/gfx-2d.js',
+    'js/gfx-2d-realism.js',
+    'js/folio-fx.js',
     'js/three-cinema.js',
+    'js/three-realism.js',
     'js/vendor/three.module.min.mjs',
   ]) {
     const abs = path.join(ROOT, rel);

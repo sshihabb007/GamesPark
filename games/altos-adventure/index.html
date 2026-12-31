@@ -81,13 +81,25 @@
       <!-- Live Combo / Milestone Toast -->
       <div id="stage-banner" class="stage-banner" role="status" aria-live="polite" hidden></div>
 
-      <!-- 1-Finger / Touch Overlay Controls (Auto on touch or <=960px, plus tap anywhere on snow!) -->
+      <!-- Touch Overlay Controls (Auto on touch or <=960px, plus tap anywhere on snow!) -->
       <div id="touch-controls" class="touch-controls" aria-label="Touch controls">
+        <div class="dpad-cluster">
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Lean Back and Backflip Assist">◀</button>
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Tuck and Forward Speed Surge">▶</button>
+          <button type="button" class="pad-btn gp-dpad-virtual-dir" data-touch="up" aria-hidden="true" tabindex="-1"></button>
+          <button type="button" class="pad-btn gp-dpad-virtual-dir" data-touch="down" aria-hidden="true" tabindex="-1"></button>
+        </div>
         <div class="touch-hint">Tap anywhere or hold button to Backflip</div>
-        <button type="button" id="touch-jump-btn" class="touch-action-btn" data-touch="action" aria-label="Jump and Hold to Backflip">
-          <span class="touch-btn-main">JUMP</span>
-          <span class="touch-btn-sub">HOLD · FLIP</span>
-        </button>
+        <div class="action-cluster">
+          <button type="button" id="touch-tuck-btn" class="touch-action-btn touch-action-btn--tuck" data-touch="tuck" data-gp-arc-slot="arc-1" aria-label="Tuck for speed surge and fast drop">
+            <span class="touch-btn-main">TUCK</span>
+            <span class="touch-btn-sub">SPEED</span>
+          </button>
+          <button type="button" id="touch-jump-btn" class="touch-action-btn" data-touch="action" data-gp-arc-slot="primary" aria-label="Jump and Hold to Backflip">
+            <span class="touch-btn-main">JUMP</span>
+            <span class="touch-btn-sub">HOLD · FLIP</span>
+          </button>
+        </div>
       </div>
 
       <!-- Ready / Title Overlay -->

@@ -934,8 +934,8 @@ export class OrpheusRenderer {
     }
 
     // Cosmonaut Ivan Body
-    ctx.translate(cx, cy);
-    ctx.scale(p.facing, 1);
+    ctx.translate(cx, cy + (p.crouching ? 5 : 0));
+    ctx.scale(p.facing * (p.crouching ? 1.06 : 1), p.crouching ? 0.78 : 1);
 
     const stride = p.onGround && Math.abs(p.vx) > 20 ? Math.sin(p.runPhase) : 0;
 

@@ -82,16 +82,17 @@
       <div id="touch-controls" class="touch-controls" aria-label="Touch gamepad controls">
         <div class="dpad-cluster">
           <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">◀</button>
+          <button type="button" class="pad-btn pad-btn--dir gp-dpad-virtual-dir" data-touch="down" aria-label="Crouch, Drop Through, or Fast Drop">▼</button>
           <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">▶</button>
         </div>
         <div class="action-cluster">
-          <button type="button" class="pad-btn pad-btn--action" data-touch="action" aria-label="Flare Pulse or Grab Vine">
+          <button type="button" class="pad-btn pad-btn--action" data-touch="action" data-gp-arc-slot="arc-2" aria-label="Flare Pulse or Grab Vine">
             <span>FLARE</span><small>GRAB</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--glide" data-touch="glide" aria-label="Parachute Glide">
+          <button type="button" class="pad-btn pad-btn--glide" data-touch="glide" data-gp-arc-slot="arc-1" aria-label="Parachute Glide">
             <span>CHUTE</span><small>HOLD</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump and Glide">
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="primary" aria-label="Jump and Glide">
             <span>JUMP</span><small>GLIDE</small>
           </button>
         </div>

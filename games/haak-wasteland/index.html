@@ -107,19 +107,20 @@
       <div id="touch-controls" class="touch-controls" aria-label="Touch gamepad controls">
         <div class="pad-group pad-group--move">
           <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">◀</button>
+          <button type="button" class="pad-btn pad-btn--dir gp-dpad-virtual-dir" data-touch="down" aria-label="Crouch, Drop Through, or Fast Fall">▼</button>
           <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">▶</button>
         </div>
         <div class="pad-group pad-group--actions">
-          <button type="button" class="pad-btn pad-btn--hook" data-touch="hook" aria-label="Energy Grapple Hook">
+          <button type="button" class="pad-btn pad-btn--hook" data-touch="hook" data-gp-arc-slot="arc-3" aria-label="Energy Grapple Hook">
             <span>HOOK</span><small>CLAW</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--slash" data-touch="slash" aria-label="Plasma Blade Slash">
+          <button type="button" class="pad-btn pad-btn--slash" data-touch="slash" data-gp-arc-slot="primary" aria-label="Plasma Blade Slash">
             <span>SLASH</span><small>BLADE</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--dash" data-touch="dash" aria-label="Air Dash">
+          <button type="button" class="pad-btn pad-btn--dash" data-touch="dash" data-gp-arc-slot="arc-2" aria-label="Air Dash">
             <span>DASH</span><small>SHIFT</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump or Wall Jump">
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="arc-1" aria-label="Jump or Wall Jump">
             <span>JUMP</span><small>WALL</small>
           </button>
         </div>

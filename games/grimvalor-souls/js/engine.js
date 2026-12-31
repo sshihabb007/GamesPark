@@ -158,6 +158,7 @@ function createPlayer() {
     grounded: true,
     coyoteTimer: 0,
     jumpBuffer: 0,
+    dropTimer: 0,
     airJumpsLeft: 1,
 
     hp: 120,
@@ -1000,10 +1001,10 @@ export function createEngine(audio) {
     }
   }
 
-  function updatePlatformsCollision(entity, prevY) {
+  function updatePlatformsCollision(entity, prevY, ignorePlatforms = false) {
     const zone = ZONES[state.zoneIndex];
     let landed = false;
-    if (entity.vy >= 0 && zone && zone.platforms) {
+    if (!ignorePlatforms && entity.vy >= 0 && zone && zone.platforms) {
       for (const plat of zone.platforms) {
         const withinX = entity.x + entity.w * 0.35 >= plat.x && entity.x - entity.w * 0.35 <= plat.x + plat.w;
         if (withinX && prevY <= plat.y + 4 && entity.y >= plat.y) {
@@ -1126,6 +1127,7 @@ export function createEngine(audio) {
     if (p.comboWindow > 0) p.comboWindow = Math.max(0, p.comboWindow - dt);
     if (p.coyoteTimer > 0) p.coyoteTimer = Math.max(0, p.coyoteTimer - dt);
     if (p.jumpBuffer > 0) p.jumpBuffer = Math.max(0, p.jumpBuffer - dt);
+    if (p.dropTimer > 0) p.dropTimer = Math.max(0, p.dropTimer - dt);
 
     if (p.energyRegenDelay > 0) {
       p.energyRegenDelay = Math.max(0, p.energyRegenDelay - dt);
@@ -1148,6 +1150,20 @@ export function createEngine(audio) {
     // Queue inputs
     if (input.jumpPressed) p.jumpBuffer = 0.13;
     if (input.healPressed) initiateHeal();
+    if (input.downPressed) {
+      if (p.grounded && p.y < -4) {
+        p.dropTimer = 0.24;
+        p.grounded = false;
+        p.coyoteTimer = 0;
+        p.y += 6;
+        p.vy = Math.max(p.vy, 160);
+        p.state = 'jump';
+      } else if (!p.grounded) {
+        p.vy = Math.max(p.vy, 520);
+      } else {
+        initiateDodge(moveDir);
+      }
+    }
     if (input.dodgePressed) initiateDodge(moveDir);
     if (input.heavyPressed) initiateHeavy();
     if (input.attackPressed) initiateAttack();
@@ -1254,10 +1270,11 @@ export function createEngine(audio) {
     const prevY = p.y;
     const wasGrounded = p.grounded;
     p.x += p.vx * dt;
-    p.vy += GRAVITY * dt;
+    const fastFall = !p.grounded && input.down && p.vy > -180 ? GRAVITY * 1.15 : 0;
+    p.vy = Math.min(1150, p.vy + (GRAVITY + fastFall) * dt);
     p.y += p.vy * dt;
 
-    const landed = updatePlatformsCollision(p, prevY);
+    const landed = updatePlatformsCollision(p, prevY, p.dropTimer > 0);
     p.grounded = landed;
     if (landed) {
       p.coyoteTimer = 0.11;

@@ -297,9 +297,10 @@ let lastNow = 0;
 let bannerTimeout = null;
 
 // Input state (merged keyboard + multi-touch)
-const keys = { left: false, right: false, jump: false };
-const touches = { left: false, right: false, jump: false };
+const keys = { left: false, right: false, jump: false, down: false };
+const touches = { left: false, right: false, jump: false, down: false };
 let queuedJumpPress = false;
+let queuedDownPress = false;
 
 // Direct Canvas Tap/Drag state for Magic Words
 const dragState = {
@@ -320,10 +321,13 @@ function clearInputs() {
   keys.left = false;
   keys.right = false;
   keys.jump = false;
+  keys.down = false;
   touches.left = false;
   touches.right = false;
   touches.jump = false;
+  touches.down = false;
   queuedJumpPress = false;
+  queuedDownPress = false;
   resetDrag();
 }
 
@@ -598,10 +602,12 @@ function syncTouchFlags() {
   touches.left = false;
   touches.right = false;
   touches.jump = false;
+  touches.down = false;
   for (const act of padActivePointers.values()) {
     if (act === 'left') touches.left = true;
     if (act === 'right') touches.right = true;
     if (act === 'jump') touches.jump = true;
+    if (act === 'down') touches.down = true;
   }
 }
 
@@ -632,6 +638,7 @@ padButtons.forEach((btn) => {
     }
     padActivePointers.set(e.pointerId, act);
     if (act === 'jump') queuedJumpPress = true;
+    if (act === 'down') queuedDownPress = true;
     syncTouchFlags();
   });
 
@@ -834,6 +841,10 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     if (!keys.jump) queuedJumpPress = true;
     keys.jump = true;
+  } else if (code === 'ArrowDown' || code === 'KeyS') {
+    e.preventDefault();
+    if (!keys.down) queuedDownPress = true;
+    keys.down = true;
   } else if (code === 'Digit1' || code === 'Numpad1') {
     e.preventDefault();
     handleEngineEvents(castMagicWord(S, 'RISE').events);
@@ -862,12 +873,15 @@ window.addEventListener('keyup', (e) => {
   if (code === 'ArrowLeft' || code === 'KeyA') keys.left = false;
   if (code === 'ArrowRight' || code === 'KeyD') keys.right = false;
   if (code === 'Space' || code === 'ArrowUp' || code === 'KeyW') keys.jump = false;
+  if (code === 'ArrowDown' || code === 'KeyS') keys.down = false;
 });
 
 window.addEventListener('blur', () => {
   keys.left = false;
   keys.right = false;
   keys.jump = false;
+  keys.down = false;
+  queuedDownPress = false;
   padActivePointers.clear();
   syncTouchFlags();
   padButtons.forEach((b) => b.classList.remove('is-active'));
@@ -991,7 +1005,8 @@ if (window.GamesParkLandscape && typeof window.GamesParkLandscape.onChange === '
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    keys.left = keys.right = keys.jump = false;
+    keys.left = keys.right = keys.jump = keys.down = false;
+    queuedDownPress = false;
     padActivePointers.clear();
     syncTouchFlags();
     padButtons.forEach((b) => b.classList.remove('is-active'));
@@ -1121,8 +1136,11 @@ function readMergedInput() {
     right: keys.right || touches.right,
     jump: keys.jump || touches.jump,
     jumpPressed: queuedJumpPress,
+    down: keys.down || touches.down,
+    downPressed: queuedDownPress,
   };
   queuedJumpPress = false;
+  queuedDownPress = false;
   return inp;
 }
 

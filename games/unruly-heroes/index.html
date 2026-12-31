@@ -107,17 +107,18 @@
         <div class="dpad-cluster">
           <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left"><span class="pad-icon">◀</span><small>LEFT</small></button>
           <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right"><span class="pad-icon">▶</span><small>RIGHT</small></button>
+          <button type="button" class="pad-btn gp-dpad-virtual-dir" data-touch="down" aria-hidden="true" tabindex="-1"></button>
         </div>
         <div class="action-cluster">
-          <button type="button" class="pad-btn pad-btn--spin" data-touch="spin" aria-label="Whirlwind Air-Spin">
+          <button type="button" class="pad-btn pad-btn--spin" data-touch="spin" data-gp-arc-slot="arc-2" aria-label="Whirlwind Air-Spin">
             <span class="pad-icon">❂</span>
             <small>SPIN</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--staff" data-touch="attack" aria-label="Golden Staff Combo">
+          <button type="button" class="pad-btn pad-btn--staff" data-touch="attack" data-gp-arc-slot="primary" aria-label="Golden Staff Combo">
             <span class="pad-icon">⚡</span>
             <small>STAFF</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump and Double Jump">
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="arc-1" aria-label="Jump and Double Jump">
             <span class="pad-icon">▲</span>
             <small>JUMP</small>
           </button>

@@ -1698,3 +1698,214 @@ h1, h2, h3, p {
     gap: 4px;
   }
 }
+
+/* ==========================================================================
+   MOBA Circular Utility Styling + Toggleable 4-Way D-Pad Grid Cursor & Arc
+   Board stays 100% clean & unobstructed by default (#touch-controls.is-forced-off).
+   ========================================================================== */
+.bb-btn-touch-toggle.is-active {
+  background: radial-gradient(circle at 35% 30%, rgba(43, 184, 255, 0.42), rgba(20, 42, 86, 0.92));
+  border-color: #6ef2ff;
+  color: #e6fbff;
+  box-shadow: 0 0 14px rgba(43, 184, 255, 0.48);
+}
+
+/* Crisp circular MOBA styling on mobile puzzle utility buttons without crowding the grid */
+@media (max-width: 600px) {
+  .bb-hud-right .bb-icon-btn {
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    background: radial-gradient(circle at 35% 28%, rgba(44, 56, 102, 0.92), rgba(16, 20, 40, 0.95));
+    border: 1.5px solid rgba(114, 142, 224, 0.46);
+    box-shadow:
+      0 4px 12px rgba(4, 7, 18, 0.44),
+      inset 0 1px 4px rgba(255, 255, 255, 0.16);
+  }
+
+  .bb-hud-right .bb-btn-bomb {
+    background: radial-gradient(circle at 35% 28%, rgba(168, 107, 255, 0.52), rgba(66, 30, 140, 0.92));
+    border-color: rgba(196, 148, 255, 0.72);
+  }
+
+  .bb-rotate-btn {
+    box-shadow:
+      0 0 0 2px rgba(138, 228, 255, 0.22),
+      0 6px 16px rgba(20, 150, 232, 0.48),
+      inset 0 2px 4px rgba(255, 255, 255, 0.48);
+  }
+}
+
+html.gp-dpad-phone .bb-hud-right .bb-icon-btn {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, rgba(44, 56, 102, 0.92), rgba(16, 20, 40, 0.95));
+  border: 1.5px solid rgba(114, 142, 224, 0.48);
+  box-shadow:
+    0 4px 12px rgba(4, 7, 18, 0.46),
+    inset 0 1px 4px rgba(255, 255, 255, 0.16);
+}
+
+#touch-controls.touch-controls {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 35;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#touch-controls.touch-controls.is-forced-off,
+body.modal-open #touch-controls.touch-controls {
+  display: none !important;
+}
+
+#touch-controls .dpad-cluster {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(3, 48px);
+  gap: 4px;
+  pointer-events: none;
+}
+
+#touch-controls .dpad-cluster [data-touch="up"] { grid-column: 2; grid-row: 1; }
+#touch-controls .dpad-cluster [data-touch="left"] { grid-column: 1; grid-row: 2; }
+#touch-controls .dpad-cluster [data-touch="right"] { grid-column: 3; grid-row: 2; }
+#touch-controls .dpad-cluster [data-touch="down"] { grid-column: 2; grid-row: 3; }
+
+#touch-controls .action-cluster {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+#touch-controls .pad-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid rgba(138, 174, 248, 0.56);
+  background: radial-gradient(circle at 35% 28%, rgba(36, 48, 92, 0.9), rgba(14, 19, 40, 0.94));
+  color: #f4f7ff;
+  font-weight: 900;
+  pointer-events: auto;
+  touch-action: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px rgba(4, 7, 18, 0.55), inset 0 1px 6px rgba(255, 255, 255, 0.16);
+  transition: transform 75ms ease, filter 85ms ease, border-color 90ms ease;
+}
+
+#touch-controls .pad-btn--dir {
+  width: 48px;
+  height: 48px;
+  font-size: 16px;
+}
+
+#touch-controls .pad-btn-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+#touch-controls .pad-btn-label {
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+#touch-controls .pad-btn--place {
+  width: 68px;
+  height: 68px;
+  border-color: rgba(126, 247, 177, 0.92);
+  background: radial-gradient(circle at 35% 28%, rgba(56, 217, 124, 0.9), rgba(14, 114, 72, 0.94));
+  color: #f0fff6;
+  box-shadow:
+    0 0 0 2px rgba(56, 217, 124, 0.32),
+    0 0 22px rgba(56, 217, 124, 0.45),
+    0 8px 22px rgba(4, 7, 18, 0.55);
+}
+
+#touch-controls .pad-btn--next {
+  border-color: rgba(114, 236, 255, 0.85);
+  background: radial-gradient(circle at 35% 28%, rgba(43, 184, 255, 0.82), rgba(16, 76, 146, 0.92));
+  color: #ecfbff;
+}
+
+#touch-controls .pad-btn--bomb {
+  border-color: rgba(206, 152, 255, 0.84);
+  background: radial-gradient(circle at 35% 28%, rgba(168, 107, 255, 0.82), rgba(66, 26, 134, 0.94));
+  color: #f5ecff;
+}
+
+#touch-controls .pad-btn--bomb.is-armed {
+  border-color: #ffe380;
+  background: linear-gradient(145deg, #ff5268, #a86bff);
+  box-shadow: 0 0 18px rgba(255, 82, 104, 0.65);
+}
+
+#touch-controls .pad-btn:disabled {
+  opacity: 0.42;
+  filter: grayscale(0.5);
+}
+
+#touch-controls .pad-btn:active,
+#touch-controls .pad-btn.is-pressed {
+  transform: scale(0.92);
+  filter: brightness(1.2);
+  border-color: #ffffff;
+}
+
+@media (max-width: 600px) {
+  html.gp-dpad-phone #touch-controls .gp-circle-dpad {
+    --gp-dpad-size: 142px;
+    --gp-dpad-puck: 54px;
+  }
+
+  html.gp-dpad-phone #touch-controls .action-cluster.gp-moba-arc {
+    width: 146px !important;
+    min-width: 146px !important;
+    height: 142px !important;
+    min-height: 142px !important;
+  }
+
+  html.gp-dpad-phone #touch-controls .gp-moba-arc [data-gp-arc-slot="primary"] {
+    right: 2px !important;
+    bottom: 2px !important;
+    width: 70px !important;
+    height: 70px !important;
+    min-width: 70px !important;
+    min-height: 70px !important;
+  }
+
+  html.gp-dpad-phone #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-1"] {
+    right: 82px !important;
+    bottom: 4px !important;
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+  }
+
+  html.gp-dpad-phone #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-2"] {
+    right: 60px !important;
+    bottom: 80px !important;
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+  }
+}

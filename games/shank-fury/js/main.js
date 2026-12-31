@@ -175,14 +175,15 @@ function maybeMidStageSave() {
 }
 
 // Merged Keyboard + Multi-Touch Input State
-const keys = { left: false, right: false, jump: false, knife: false, machete: false, counter: false, grenade: false };
-const touches = { left: false, right: false, jump: false, knife: false, machete: false, counter: false, grenade: false };
+const keys = { left: false, right: false, down: false, jump: false, knife: false, machete: false, counter: false, grenade: false };
+const touches = { left: false, right: false, down: false, jump: false, knife: false, machete: false, counter: false, grenade: false };
 const activePointers = new Map();
 
 function readMergedInput() {
   return {
     left: keys.left || touches.left,
     right: keys.right || touches.right,
+    down: keys.down || touches.down,
     jump: keys.jump || touches.jump,
     knife: keys.knife || touches.knife,
     machete: keys.machete || touches.machete,
@@ -499,6 +500,8 @@ const KEY_MAP = {
   KeyA: 'left',
   ArrowRight: 'right',
   KeyD: 'right',
+  ArrowDown: 'down',
+  KeyS: 'down',
   ArrowUp: 'jump',
   KeyW: 'jump',
   Space: 'jump',
@@ -740,6 +743,7 @@ window.__GA__ = {
     const inp = {
       left: id === 'left' || id === 'run-left',
       right: id === 'right' || id === 'run-right',
+      down: id === 'down' || id === 'crouch',
       jump: id === 'jump' || id === 'jump-right',
       knife: id === 'knife' || id === 'attack',
       machete: id === 'machete' || id === 'launch',
@@ -749,7 +753,7 @@ window.__GA__ = {
     if (id === 'jump-right') inp.right = true;
 
     for (let i = 0; i < 12; i++) {
-      const evs = stepSimulation(S, i === 0 ? inp : { left: inp.left, right: inp.right }, FIXED_DT);
+      const evs = stepSimulation(S, i === 0 ? inp : { left: inp.left, right: inp.right, down: inp.down }, FIXED_DT);
       if (evs.length) handleEvents(evs);
     }
     maybeMidStageSave();

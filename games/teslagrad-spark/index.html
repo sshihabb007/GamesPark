@@ -75,15 +75,16 @@
         <div class="dpad-cluster">
           <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">◀</button>
           <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">▶</button>
+          <button type="button" class="pad-btn gp-dpad-virtual-dir" data-touch="down" aria-hidden="true" tabindex="-1"></button>
         </div>
         <div class="action-cluster">
-          <button type="button" class="pad-btn pad-btn--polarity is-blue" id="touch-btn-polarity" data-touch="polarity" aria-label="Toggle Red or Blue Polarity">
+          <button type="button" class="pad-btn pad-btn--polarity is-blue" id="touch-btn-polarity" data-touch="polarity" data-gp-arc-slot="arc-2" aria-label="Toggle Red or Blue Polarity">
             <span id="touch-polarity-sym">−</span><small>POLAR</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--blink" id="touch-btn-blink" data-touch="blink" aria-label="Electric Blink Dash">
+          <button type="button" class="pad-btn pad-btn--blink" id="touch-btn-blink" data-touch="blink" data-gp-arc-slot="arc-1" aria-label="Electric Blink Dash">
             <span>⚡</span><small>BLINK</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="primary" aria-label="Jump">
             <span>▲</span><small>JUMP</small>
           </button>
         </div>

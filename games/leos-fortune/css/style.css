@@ -941,19 +941,19 @@ html.gp-landscape-active .hud-actions {
   margin-left: auto;
 }
 
-html.gp-landscape-active #touch-controls .touch-left {
+html.gp-landscape-active #touch-controls .touch-left:not(.gp-dpad-host) {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-html.gp-landscape-active #touch-controls .touch-right {
+html.gp-landscape-active #touch-controls .touch-right:not(.gp-moba-arc) {
   display: flex;
   align-items: flex-end;
   gap: 14px;
 }
 
-html.gp-landscape-active #touch-controls .touch-right .touch-slam {
+html.gp-landscape-active #touch-controls .touch-right:not(.gp-moba-arc) .touch-slam {
   margin-bottom: 10px;
 }
 
@@ -973,22 +973,22 @@ html.gp-landscape-active[data-gp-form="phone"] .hud-btn--hub {
   padding: 0 9px;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-right {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-right:not(.gp-moba-arc) {
   gap: 10px;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-right .touch-slam {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-right:not(.gp-moba-arc) .touch-slam {
   margin-bottom: 8px;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-btn {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-cluster:not(.gp-moba-arc):not(.gp-dpad-host) .touch-btn {
   width: 52px;
   height: 52px;
   min-width: 52px;
   min-height: 52px;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-btn.touch-float {
+html.gp-landscape-active[data-gp-form="phone"] #touch-controls .touch-cluster:not(.gp-moba-arc):not(.gp-dpad-host) .touch-btn.touch-float {
   width: 62px;
   height: 62px;
   min-width: 62px;

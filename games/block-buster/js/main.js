@@ -2,12 +2,13 @@
 // Manages game loop, drag-and-drop + click-to-place + keyboard controls,
 // localStorage progression, Pick Your Skin modal, and window.__GA__ hooks.
 
-import { SKINS, DEFAULT_UNLOCKED_SKINS } from './pieces.js';
+import { SKINS, DEFAULT_UNLOCKED_SKINS, SQUARE_SIZE, isValidSquare, isValidHex } from './pieces.js';
 import {
   createGameState,
   getLevelProgress,
   computeSkinUnlocks,
   canPieceFitAnywhere,
+  findPlacementForCells,
   previewPlacement,
   placePiece,
   rotateTrayPiece,
@@ -170,6 +171,12 @@ const btnSkins = document.getElementById('btn-skins');
 const skinsDot = document.getElementById('skins-dot');
 const btnBomb = document.getElementById('btn-bomb');
 const hudBombs = document.getElementById('hud-bombs');
+const btnTouchToggle = document.getElementById('btn-touch-toggle');
+const touchControlsEl = document.getElementById('touch-controls');
+const touchPlaceBtn = touchControlsEl ? touchControlsEl.querySelector('[data-touch="place"]') : null;
+const touchPlaceLabel = document.getElementById('touch-place-label');
+const touchNextBtn = touchControlsEl ? touchControlsEl.querySelector('[data-touch="next"]') : null;
+const touchBombBtn = touchControlsEl ? touchControlsEl.querySelector('[data-touch="bomb"]') : null;
 const btnMute = document.getElementById('btn-mute');
 const iconSoundOn = document.getElementById('icon-sound-on');
 const iconSoundOff = document.getElementById('icon-sound-off');
@@ -264,6 +271,11 @@ let uiPhase = 'ready'; // 'ready' | 'playing' | 'gameover'
 let activeModal = null; // null | 'menu' | 'skins' | 'help'
 let selectedSlot = null; // 0 | 1 | 2 | null
 let hoverBoardOrigin = null; // [x, y] | null
+let touchControlsOn = false;
+let cursorOrigin = null; // [a, b] | null (active MOBA D-Pad cursor cell)
+let activeDpadDir = null;
+let dpadRepeatDelayTimer = null;
+let dpadRepeatInterval = null;
 let toastTimer = null;
 let scorePopTimer = null;
 let lastFrameMs = 0;
@@ -479,6 +491,14 @@ function syncHud(popScore = false) {
   btnBomb.setAttribute('aria-pressed', String(S.bombArmed));
   boardShell.classList.toggle('is-bomb-armed', S.bombArmed);
 
+  if (touchPlaceLabel) {
+    touchPlaceLabel.textContent = S.bombArmed ? 'BLAST' : 'PLACE';
+  }
+  if (touchBombBtn) {
+    touchBombBtn.disabled = S.bombs <= 0 || uiPhase !== 'playing';
+    touchBombBtn.classList.toggle('is-armed', S.bombArmed);
+  }
+
   pieceTrayEl.hidden = S.bombArmed;
   bombBarEl.hidden = !S.bombArmed;
   bombBarHint.textContent = S.mode === 'hex'
@@ -524,6 +544,7 @@ function syncOverlays() {
   overlayMenu.hidden = activeModal !== 'menu';
   overlaySkins.hidden = activeModal !== 'skins';
   overlayHelp.hidden = activeModal !== 'help';
+  document.body.classList.toggle('modal-open', uiPhase !== 'playing' || activeModal !== null);
 }
 
 function openModal(name) {
@@ -677,6 +698,9 @@ function startNewRun(mode = selectedMode, seed = Date.now(), countPlayed = true)
   renderer.clearVfx();
   resizeStage();
   syncModeSelectors();
+  if (touchControlsOn) {
+    ensureDpadSelectionAndCursor(true);
+  }
   syncHud();
   syncOverlays();
   renderAllTraySlots();
@@ -707,6 +731,9 @@ function resumeSavedGame() {
   renderer.clearVfx();
   resizeStage();
   syncModeSelectors();
+  if (touchControlsOn) {
+    ensureDpadSelectionAndCursor(true);
+  }
   syncHud();
   syncOverlays();
   renderAllTraySlots();
@@ -760,6 +787,9 @@ function executePlacement(slotIndex, origin) {
   }
 
   syncBestAndUnlocks({ forceSave: true, touch: true });
+  if (touchControlsOn && S.status === 'playing') {
+    ensureDpadSelectionAndCursor(false);
+  }
   syncHud(true);
   renderAllTraySlots();
 
@@ -840,6 +870,9 @@ function executeBombDetonation(origin) {
   }
 
   syncBestAndUnlocks({ forceSave: true, touch: true });
+  if (touchControlsOn && S.status === 'playing') {
+    ensureDpadSelectionAndCursor(false);
+  }
   syncHud(true);
   renderAllTraySlots();
 
@@ -1069,12 +1102,246 @@ window.addEventListener('pointermove', handleWindowPointerMove, { passive: true 
 window.addEventListener('pointerup', handleWindowPointerUp);
 window.addEventListener('pointercancel', cancelDrag);
 window.addEventListener('lostpointercapture', cancelDrag);
-window.addEventListener('blur', cancelDrag);
+window.addEventListener('blur', () => {
+  cancelDrag();
+  stopDpadRepeat();
+});
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) cancelDrag();
+  if (document.hidden) {
+    cancelDrag();
+    stopDpadRepeat();
+  }
 });
 window.addEventListener('pointerdown', () => sound.unlock(), { once: true, passive: true });
 window.addEventListener('touchstart', () => sound.unlock(), { once: true, passive: true });
+
+// ==========================================================================
+// Toggleable MOBA 4-Way D-Pad Grid Cursor & Right-Hand Action Arc
+// Hidden by default so direct drag-and-tap stays 100% clean & unobstructed.
+// ==========================================================================
+function defaultCursorCell() {
+  return S.mode === 'hex' ? [0, 0] : [Math.floor(SQUARE_SIZE / 2) - 1, Math.floor(SQUARE_SIZE / 2) - 1];
+}
+
+function isValidCursorCell(coord) {
+  if (!coord) return false;
+  return S.mode === 'hex' ? isValidHex(coord[0], coord[1]) : isValidSquare(coord[0], coord[1]);
+}
+
+function ensureDpadSelectionAndCursor(resetCursor = false) {
+  if (!S.bombArmed) {
+    if (selectedSlot === null || !S.tray[selectedSlot]) {
+      const firstAvail = S.tray.findIndex((p) => Boolean(p));
+      selectedSlot = firstAvail !== -1 ? firstAvail : null;
+    }
+  }
+
+  if (resetCursor || !isValidCursorCell(cursorOrigin)) {
+    let nextOrigin = null;
+    if (!S.bombArmed && selectedSlot !== null && S.tray[selectedSlot]) {
+      nextOrigin = findPlacementForCells(S, S.tray[selectedSlot].cells);
+    }
+    cursorOrigin = nextOrigin || defaultCursorCell();
+  }
+  hoverBoardOrigin = cursorOrigin;
+  syncTrayClasses();
+}
+
+function stopDpadRepeat() {
+  clearTimeout(dpadRepeatDelayTimer);
+  clearInterval(dpadRepeatInterval);
+  dpadRepeatDelayTimer = null;
+  dpadRepeatInterval = null;
+  activeDpadDir = null;
+}
+
+function setTouchControlsEnabled(enabled) {
+  touchControlsOn = Boolean(enabled);
+  stopDpadRepeat();
+  if (touchControlsEl) {
+    touchControlsEl.classList.toggle('is-forced-off', !touchControlsOn);
+  }
+  document.body.classList.toggle('bb-dpad-open', touchControlsOn);
+  if (btnTouchToggle) {
+    btnTouchToggle.classList.toggle('is-active', touchControlsOn);
+    btnTouchToggle.setAttribute('aria-pressed', String(touchControlsOn));
+  }
+
+  if (touchControlsOn) {
+    window.GamesParkLandscape?.refresh?.();
+    if (uiPhase === 'playing') {
+      ensureDpadSelectionAndCursor(true);
+      syncHud();
+    }
+  } else {
+    cursorOrigin = null;
+    hoverBoardOrigin = null;
+  }
+}
+
+function stepGridCursor(dir) {
+  if (uiPhase !== 'playing' || activeModal !== null) return;
+  if (!isValidCursorCell(cursorOrigin)) {
+    ensureDpadSelectionAndCursor(true);
+  }
+  const [a, b] = cursorOrigin;
+  let next = null;
+
+  if (S.mode === 'hex') {
+    if (dir === 'left') {
+      const cand = [a - 1, b];
+      if (isValidHex(cand[0], cand[1])) next = cand;
+    } else if (dir === 'right') {
+      const cand = [a + 1, b];
+      if (isValidHex(cand[0], cand[1])) next = cand;
+    } else if (dir === 'up') {
+      const primary = (b & 1) !== 0 ? [a + 1, b - 1] : [a, b - 1];
+      const alt = (b & 1) !== 0 ? [a, b - 1] : [a + 1, b - 1];
+      if (isValidHex(primary[0], primary[1])) next = primary;
+      else if (isValidHex(alt[0], alt[1])) next = alt;
+    } else if (dir === 'down') {
+      const primary = (b & 1) !== 0 ? [a, b + 1] : [a - 1, b + 1];
+      const alt = (b & 1) !== 0 ? [a - 1, b + 1] : [a, b + 1];
+      if (isValidHex(primary[0], primary[1])) next = primary;
+      else if (isValidHex(alt[0], alt[1])) next = alt;
+    }
+  } else {
+    const dc = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    const dr = dir === 'up' ? -1 : dir === 'down' ? 1 : 0;
+    const nc = Math.max(0, Math.min(SQUARE_SIZE - 1, a + dc));
+    const nr = Math.max(0, Math.min(SQUARE_SIZE - 1, b + dr));
+    if (nc !== a || nr !== b) next = [nc, nr];
+  }
+
+  if (next) {
+    cursorOrigin = next;
+    hoverBoardOrigin = next;
+    haptic(8);
+  }
+}
+
+function triggerMobaPlace() {
+  if (uiPhase !== 'playing' || activeModal !== null) return;
+  sound.unlock();
+  if (!isValidCursorCell(cursorOrigin)) {
+    ensureDpadSelectionAndCursor(true);
+  }
+  if (S.bombArmed) {
+    executeBombDetonation(cursorOrigin);
+    return;
+  }
+  if (selectedSlot === null || !S.tray[selectedSlot]) {
+    ensureDpadSelectionAndCursor(false);
+  }
+  if (selectedSlot !== null && S.tray[selectedSlot]) {
+    executePlacement(selectedSlot, cursorOrigin);
+  }
+}
+
+function triggerMobaNextPiece() {
+  if (uiPhase !== 'playing' || activeModal !== null) return;
+  sound.unlock();
+  if (S.bombArmed) {
+    toggleBomb(false);
+  }
+  const available = [];
+  for (let i = 0; i < S.tray.length; i++) {
+    if (S.tray[i]) available.push(i);
+  }
+  if (!available.length) return;
+
+  if (available.length === 1) {
+    selectedSlot = available[0];
+    if (S.tray[selectedSlot]?.rotatable) {
+      executeRotate(selectedSlot);
+    } else {
+      sound.playPickup();
+      syncTrayClasses();
+    }
+    return;
+  }
+
+  const curIdx = available.indexOf(selectedSlot);
+  selectedSlot = available[(curIdx + 1) % available.length];
+  sound.playPickup();
+  haptic(10);
+  if (!isValidCursorCell(cursorOrigin)) {
+    ensureDpadSelectionAndCursor(true);
+  } else {
+    hoverBoardOrigin = cursorOrigin;
+    syncTrayClasses();
+  }
+}
+
+if (btnTouchToggle) {
+  btnTouchToggle.addEventListener('click', () => {
+    sound.unlock();
+    haptic(12);
+    setTouchControlsEnabled(!touchControlsOn);
+  });
+}
+
+if (touchControlsEl) {
+  ['left', 'right', 'up', 'down'].forEach((dir) => {
+    const btn = touchControlsEl.querySelector(`[data-touch="${dir}"]`);
+    if (!btn) return;
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sound.unlock();
+      btn.classList.add('is-pressed');
+      stopDpadRepeat();
+      activeDpadDir = dir;
+      stepGridCursor(dir);
+      dpadRepeatDelayTimer = setTimeout(() => {
+        dpadRepeatInterval = setInterval(() => stepGridCursor(dir), 115);
+      }, 240);
+    });
+    const release = () => {
+      btn.classList.remove('is-pressed');
+      if (activeDpadDir === dir) {
+        stopDpadRepeat();
+      }
+    };
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('lostpointercapture', release);
+  });
+
+  if (touchPlaceBtn) {
+    touchPlaceBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      touchPlaceBtn.classList.add('is-pressed');
+      triggerMobaPlace();
+    });
+    const rel = () => touchPlaceBtn.classList.remove('is-pressed');
+    touchPlaceBtn.addEventListener('pointerup', rel);
+    touchPlaceBtn.addEventListener('pointercancel', rel);
+  }
+
+  if (touchNextBtn) {
+    touchNextBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      touchNextBtn.classList.add('is-pressed');
+      triggerMobaNextPiece();
+    });
+    const rel = () => touchNextBtn.classList.remove('is-pressed');
+    touchNextBtn.addEventListener('pointerup', rel);
+    touchNextBtn.addEventListener('pointercancel', rel);
+  }
+
+  if (touchBombBtn) {
+    touchBombBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sound.unlock();
+      touchBombBtn.classList.add('is-pressed');
+      toggleBomb();
+      if (touchControlsOn) ensureDpadSelectionAndCursor(false);
+    });
+    const rel = () => touchBombBtn.classList.remove('is-pressed');
+    touchBombBtn.addEventListener('pointerup', rel);
+    touchBombBtn.addEventListener('pointercancel', rel);
+  }
+}
 
 // ==========================================================================
 // Keyboard Controls (1/2/3, R, B, M, Esc, Enter)
@@ -1150,6 +1417,21 @@ window.addEventListener('keydown', (e) => {
   if (key === 'b') {
     e.preventDefault();
     toggleBomb();
+    return;
+  }
+
+  if (key === 'g') {
+    e.preventDefault();
+    setTouchControlsEnabled(!touchControlsOn);
+    return;
+  }
+
+  if (touchControlsOn) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepGridCursor('left'); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); stepGridCursor('right'); return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); stepGridCursor('up'); return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); stepGridCursor('down'); return; }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerMobaPlace(); }
   }
 });
 
@@ -1347,13 +1629,16 @@ function getActivePreviews() {
       const prev = previewBomb(S, drag.snappedOrigin);
       bombPreview = { ...prev, origin: drag.snappedOrigin };
     }
-  } else if (uiPhase === 'playing' && activeModal === null && hoverBoardOrigin) {
-    if (S.bombArmed) {
-      const prev = previewBomb(S, hoverBoardOrigin);
-      bombPreview = { ...prev, origin: hoverBoardOrigin };
-    } else if (selectedSlot !== null && S.tray[selectedSlot]) {
-      const prev = previewPlacement(S, selectedSlot, hoverBoardOrigin);
-      piecePreview = { ...prev, piece: S.tray[selectedSlot] };
+  } else if (uiPhase === 'playing' && activeModal === null) {
+    const activeOrigin = hoverBoardOrigin || (touchControlsOn ? cursorOrigin : null);
+    if (activeOrigin) {
+      if (S.bombArmed) {
+        const prev = previewBomb(S, activeOrigin);
+        bombPreview = { ...prev, origin: activeOrigin };
+      } else if (selectedSlot !== null && S.tray[selectedSlot]) {
+        const prev = previewPlacement(S, selectedSlot, activeOrigin);
+        piecePreview = { ...prev, piece: S.tray[selectedSlot] };
+      }
     }
   }
 
@@ -1371,6 +1656,7 @@ function frame(now) {
     skinId: save.skin,
     piecePreview,
     bombPreview,
+    cursorOrigin: touchControlsOn && uiPhase === 'playing' && activeModal === null ? cursorOrigin : null,
   });
   if (drag.active) {
     renderer.renderDragOverlay(drag, save.skin);

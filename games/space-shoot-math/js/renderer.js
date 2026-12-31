@@ -457,6 +457,48 @@ export class SpaceRenderer {
     }
   }
 
+  fireQuickPulse(angle, targetNorm = null) {
+    const ship = this.getShipCoords();
+    const noseDist = 30;
+    const startX = ship.x + Math.sin(angle) * noseDist;
+    const startY = ship.y - Math.cos(angle) * noseDist;
+    let tx;
+    let ty;
+    if (targetNorm) {
+      const dst = this.normToScreen(targetNorm.x, targetNorm.y);
+      tx = dst.x;
+      ty = dst.y;
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+        const spd = 48 + Math.random() * 95;
+        this.particles.push({
+          x: tx,
+          y: ty,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 1.8 + Math.random() * 2.4,
+          age: 0,
+          duration: 0.28 + Math.random() * 0.16,
+          color: '#7ef6ff',
+        });
+      }
+    } else {
+      const reach = Math.max(this.width, this.height) * 0.72;
+      tx = startX + Math.sin(angle) * reach;
+      ty = startY - Math.cos(angle) * reach;
+    }
+    this.lasers.push({
+      sx: startX,
+      sy: startY,
+      tx,
+      ty,
+      age: 0,
+      duration: 0.16,
+      golden: false,
+    });
+    this.muzzleFlash = 0.85;
+  }
+
   clearVfx() {
     this.lasers = [];
     this.explosions = [];
@@ -468,11 +510,12 @@ export class SpaceRenderer {
     this.muzzleFlash = 0;
   }
 
-  render(S, dtSec) {
+  render(S, dtSec, opts = null) {
     const ctx = this.ctx;
     const w = this.width;
     const h = this.height;
     const timeSec = (S.timeMs || 0) / 1000;
+    const targetedId = opts && opts.targetedId != null ? opts.targetedId : null;
 
     // Advance VFX timers
     this.shake = Math.max(0, this.shake - dtSec * 28);
@@ -558,6 +601,14 @@ export class SpaceRenderer {
     }
 
     // 4. Plasma laser beams (drawn behind asteroids & ship tip for clean overlap)
+    const shipPos = this.getShipCoords();
+    if (targetedId != null) {
+      const lockedTarget = S.asteroids.find((a) => a.id === targetedId && a.state === 'active');
+      if (lockedTarget) {
+        this._drawTargetLockLine(ctx, shipPos, lockedTarget, timeSec);
+      }
+    }
+
     for (const l of this.lasers) {
       this._drawLaser(ctx, l);
     }
@@ -565,7 +616,7 @@ export class SpaceRenderer {
     // 5. Descending Asteroids & Equation Pills
     const scaleFactor = Math.min(1.06, Math.max(0.78, Math.min(w, h) / 720));
     for (const a of S.asteroids) {
-      this._drawAsteroid(ctx, a, scaleFactor, timeSec);
+      this._drawAsteroid(ctx, a, scaleFactor, timeSec, a.id === targetedId);
     }
 
     // 6. Volumetric Explosions & Debris Particles
@@ -583,7 +634,6 @@ export class SpaceRenderer {
     ctx.globalAlpha = 1;
 
     // 7. Player Metallic Interceptor Starship
-    const shipPos = this.getShipCoords();
     this._drawShip(ctx, shipPos.x, shipPos.y, S.ship.angle, S.ship.recoil, timeSec, scaleFactor);
 
     // 8. Floating Score & Status Popups (+597, +1 SHIELD)
@@ -641,7 +691,22 @@ export class SpaceRenderer {
     ctx.restore();
   }
 
-  _drawAsteroid(ctx, a, scaleFactor, timeSec) {
+  _drawTargetLockLine(ctx, shipPos, asteroid, timeSec) {
+    const dst = this.normToScreen(asteroid.x, asteroid.y);
+    const pulse = 0.55 + 0.45 * Math.sin(timeSec * 8.5);
+    ctx.save();
+    ctx.strokeStyle = `rgba(78, 242, 255, ${0.2 + 0.16 * pulse})`;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([6, 7]);
+    ctx.lineDashOffset = -timeSec * 44;
+    ctx.beginPath();
+    ctx.moveTo(shipPos.x, shipPos.y - 18);
+    ctx.lineTo(dst.x, dst.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _drawAsteroid(ctx, a, scaleFactor, timeSec, isTargeted = false) {
     const pos = this.normToScreen(a.x, a.y);
     const drawR = a.radius * scaleFactor;
     const sprite = a.kind === 'golden'
@@ -656,6 +721,25 @@ export class SpaceRenderer {
     ctx.drawImage(sprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
     ctx.restore();
 
+    // Animated cyan target-lock reticle for D-Pad aimed meteor
+    if (isTargeted && a.state === 'active') {
+      const pulse = 0.5 + 0.5 * Math.sin(timeSec * 9.5);
+      const retR = drawR * (1.28 + pulse * 0.08);
+      ctx.save();
+      ctx.translate(pos.x, pos.y);
+      ctx.rotate(timeSec * 1.15);
+      ctx.strokeStyle = `rgba(78, 242, 255, ${0.78 + pulse * 0.22})`;
+      ctx.lineWidth = 2.2;
+      for (let i = 0; i < 4; i++) {
+        const a0 = i * (Math.PI * 0.5) - 0.34;
+        const a1 = i * (Math.PI * 0.5) + 0.34;
+        ctx.beginPath();
+        ctx.arc(0, 0, retR, a0, a1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     // Equation pill right below the asteroid
     const isLocked = a.state === 'locked';
     const label = isLocked ? `${a.expression} = ${a.answer}` : a.expression;
@@ -669,19 +753,23 @@ export class SpaceRenderer {
     const pillY = pos.y + drawR + 6;
 
     ctx.save();
-    if (isLocked) {
+    if (isLocked || isTargeted) {
       window.GamesParkGraphics?.drawGlow(
         ctx,
         pillX + pillW * 0.5,
         pillY + pillH * 0.5,
         Math.max(pillW * 0.45, pillH * 1.15),
         '#4ef2ff',
-        0.34
+        isLocked ? 0.34 : 0.22
       );
     }
     ctx.beginPath();
     ctx.roundRect(pillX, pillY, pillW, pillH, 6);
-    ctx.fillStyle = isLocked ? 'rgba(9, 28, 38, 0.94)' : 'rgba(12, 16, 26, 0.88)';
+    ctx.fillStyle = isLocked
+      ? 'rgba(9, 28, 38, 0.94)'
+      : isTargeted
+        ? 'rgba(10, 26, 44, 0.94)'
+        : 'rgba(12, 16, 26, 0.88)';
     ctx.fill();
 
     if (isLocked) {
@@ -690,6 +778,13 @@ export class SpaceRenderer {
       ctx.stroke();
       ctx.strokeStyle = '#5ef2ff';
       ctx.lineWidth = 1.8;
+      ctx.stroke();
+    } else if (isTargeted) {
+      ctx.strokeStyle = 'rgba(78, 242, 255, 0.28)';
+      ctx.lineWidth = 3.8;
+      ctx.stroke();
+      ctx.strokeStyle = '#6ef2ff';
+      ctx.lineWidth = 1.7;
       ctx.stroke();
     } else if (a.danger) {
       const pulse = 0.55 + 0.45 * Math.sin(timeSec * 12);
@@ -706,7 +801,7 @@ export class SpaceRenderer {
       ctx.stroke();
     }
 
-    ctx.fillStyle = isLocked ? '#e9fdff' : '#f4f7fb';
+    ctx.fillStyle = (isLocked || isTargeted) ? '#e9fdff' : '#f4f7fb';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, pillX + pillW / 2, pillY + pillH / 2 + 0.5);

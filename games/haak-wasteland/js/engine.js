@@ -298,6 +298,10 @@ export function createGameState({ sectorIndex = 0, bestScore = 0, highestStage =
       vy: 0,
       facing: 1,
       onGround: false,
+      onGirder: false,
+      crouching: false,
+      dropTimer: 0,
+      downHeldPrev: false,
       wallSlide: 0, // -1 left wall, +1 right wall
       coyoteTimer: 0,
       wallCoyoteTimer: 0,
@@ -379,6 +383,10 @@ export function loadSectorIntoState(state, nextIndex, events = []) {
   p.vy = 0;
   p.facing = 1;
   p.onGround = false;
+  p.onGirder = false;
+  p.crouching = false;
+  p.dropTimer = 0;
+  p.downHeldPrev = false;
   p.wallSlide = 0;
   p.dashTimer = 0;
   p.hook.active = false;
@@ -606,7 +614,7 @@ function damagePlayer(state, amount, knockDir, events, pitRespawn = false) {
 function updateCape(state, dt) {
   const p = state.player;
   const anchorX = p.x + p.w * 0.5 - p.facing * 4;
-  const anchorY = p.y + 13;
+  const anchorY = p.y + (p.crouching ? 20 : 13);
   const nodes = p.cape;
   nodes[0].x = anchorX;
   nodes[0].y = anchorY;
@@ -726,6 +734,20 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
   if (p.slashCooldown > 0) p.slashCooldown = Math.max(0, p.slashCooldown - dt);
   if (p.slashTimer > 0) p.slashTimer = Math.max(0, p.slashTimer - dt);
   if (p.hook.cooldown > 0) p.hook.cooldown = Math.max(0, p.hook.cooldown - dt);
+  if (p.dropTimer > 0) p.dropTimer = Math.max(0, p.dropTimer - dt);
+
+  const downHeld = Boolean(input.down);
+  const downPressed = downHeld && !p.downHeldPrev;
+  if (downPressed && p.onGround && p.onGirder && !p.hook.active && p.dashTimer <= 0) {
+    p.dropTimer = 0.24;
+    p.onGround = false;
+    p.onGirder = false;
+    p.coyoteTimer = 0;
+    p.y += 6;
+    p.vy = Math.max(p.vy, 190);
+    spawnParticles(state, p.x + p.w * 0.5, p.y + p.h, 5, { color: '#5cf2ff', speedMin: 25, speedMax: 85 });
+  }
+  p.crouching = Boolean(p.onGround && downHeld && !p.hook.active && p.dashTimer <= 0);
 
   // Energy regeneration
   const regen = p.onGround ? 46 : 24;
@@ -1036,6 +1058,7 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
   }
 
   // Update Cape, Particles, Ambient Sparks, Camera
+  p.downHeldPrev = Boolean(input.down);
   updateCape(state, dt);
   updateParticlesAndPopups(state, dt);
   updateCamera(state, 0.14);
@@ -1045,8 +1068,9 @@ export function stepSimulation(state, input, dt = FIXED_DT) {
 
 function applyNormalMovement(p, moveX, input, dt, events) {
   const accel = p.onGround ? GROUND_ACCEL : AIR_ACCEL;
+  const speedCap = p.crouching ? RUN_SPEED * 0.45 : RUN_SPEED;
   if (moveX !== 0) {
-    const targetVx = moveX * RUN_SPEED;
+    const targetVx = moveX * speedCap;
     if (p.vx < targetVx) p.vx = Math.min(targetVx, p.vx + accel * dt);
     else if (p.vx > targetVx) p.vx = Math.max(targetVx, p.vx - accel * dt);
   } else if (p.onGround) {
@@ -1056,11 +1080,14 @@ function applyNormalMovement(p, moveX, input, dt, events) {
     p.vx *= 1 - Math.min(0.14, 1.8 * dt);
   }
 
-  p.vy = Math.min(MAX_FALL, p.vy + GRAVITY * dt);
-  if (p.wallSlide !== 0 && p.vy > WALL_SLIDE_MAX) {
-    p.vy = WALL_SLIDE_MAX;
+  const downFastFall = !p.onGround && Boolean(input && input.down) && p.wallSlide === 0;
+  const gravScale = downFastFall ? 1.9 : 1;
+  const maxFall = downFastFall ? MAX_FALL * 1.25 : MAX_FALL;
+  p.vy = Math.min(maxFall, p.vy + GRAVITY * gravScale * dt);
+  const slideLimit = input && input.down ? WALL_SLIDE_MAX * 2.4 : WALL_SLIDE_MAX;
+  if (p.wallSlide !== 0 && p.vy > slideLimit) {
+    p.vy = slideLimit;
   }
-  void input;
   void events;
 }
 
@@ -1074,6 +1101,7 @@ function resolvePlayerCollisions(state, solids, moveX, dt) {
   let touchedWall = 0;
 
   for (const s of solids) {
+    if (p.dropTimer > 0 && s.girder) continue;
     if (rectsOverlap(p, s)) {
       if (p.vx > 0) {
         p.x = s.x - p.w;
@@ -1091,6 +1119,7 @@ function resolvePlayerCollisions(state, solids, moveX, dt) {
   if (touchedWall === 0 && !p.onGround && moveX !== 0) {
     const probe = { x: p.x + moveX * 3, y: p.y + 4, w: p.w, h: p.h - 8 };
     for (const s of solids) {
+      if (p.dropTimer > 0 && s.girder) continue;
       if (rectsOverlap(probe, s)) {
         touchedWall = moveX;
         break;
@@ -1101,14 +1130,17 @@ function resolvePlayerCollisions(state, solids, moveX, dt) {
   // Vertical move
   const wasOnGround = p.onGround;
   p.onGround = false;
+  p.onGirder = false;
   p.y += p.vy * dt;
 
   for (const s of solids) {
+    if (p.dropTimer > 0 && s.girder) continue;
     if (rectsOverlap(p, s)) {
       if (p.vy >= 0) {
         p.y = s.y - p.h;
         p.vy = 0;
         p.onGround = true;
+        p.onGirder = Boolean(s.girder);
       } else if (p.vy < 0) {
         p.y = s.y + s.h;
         p.vy = 0;

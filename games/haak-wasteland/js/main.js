@@ -161,7 +161,7 @@ let touchOverride = null; // null = auto, true/false = manual override
 
 // Input tracking
 const keysDown = new Set();
-const touchHeld = { left: false, right: false, jump: false, slash: false, hook: false, dash: false };
+const touchHeld = { left: false, right: false, down: false, jump: false, slash: false, hook: false, dash: false };
 const queuedPress = { jump: false, slash: false, hook: false, dash: false };
 const activeTouchPointers = new Map(); // pointerId -> action
 let mouseAimClient = null;
@@ -676,7 +676,7 @@ function readMergedInput() {
   const left = keysDown.has('KeyA') || keysDown.has('ArrowLeft') || touchHeld.left;
   const right = keysDown.has('KeyD') || keysDown.has('ArrowRight') || touchHeld.right;
   const up = keysDown.has('KeyW') || keysDown.has('ArrowUp');
-  const down = keysDown.has('KeyS') || keysDown.has('ArrowDown');
+  const down = keysDown.has('KeyS') || keysDown.has('ArrowDown') || touchHeld.down;
   const jumpHeld = keysDown.has('Space') || keysDown.has('KeyW') || keysDown.has('ArrowUp') || touchHeld.jump;
 
   let aimWorld = null;

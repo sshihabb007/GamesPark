@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'gamespark-pwa-dhaka-rain-moto-';
-const CACHE_NAME = 'gamespark-pwa-dhaka-rain-moto-v1';
+const CACHE_NAME = 'gamespark-pwa-dhaka-rain-moto-v2';
 
 const PRECACHE_ASSETS = [
   './',
@@ -10,6 +10,7 @@ const PRECACHE_ASSETS = [
   '../../js/landscape-mode.js',
   '../../js/vendor/three.module.min.mjs',
   '../../js/three-cinema.js',
+  '../../js/three-realism.js',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/icon-maskable-512.png',

@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: dead-cells-crypt
 const CACHE_PREFIX = 'gamespark-pwa-dead-cells-crypt-';
-const CACHE_NAME = 'gamespark-pwa-dead-cells-crypt-v5';
+const CACHE_NAME = 'gamespark-pwa-dead-cells-crypt-v6';
 
 const PRECACHE_ASSETS = [
   './',

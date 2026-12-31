@@ -981,10 +981,34 @@ export function stepSimulation(state, input, dt = FIXED_DT, dragWorldPos = null)
     p.vy += GRAVITY * 1.15 * dt;
   }
 
-  // Gravity
-  p.vy = Math.min(820, p.vy + GRAVITY * dt);
-
+  // Down input: drop-through one-way diary lines / steps, crouch on ground, fast-fall in air
+  p.dropThroughTimer = Math.max(0, (p.dropThroughTimer || 0) - dt);
   const colliders = getSolidColliders(state);
+  if (input.down && p.onGround && (input.downPressed || p.standingSentenceId)) {
+    const feetY = p.y + p.h;
+    const onOneWay = colliders.some(
+      (c) => c.oneWay && p.x + p.w > c.x + 2 && p.x < c.x + c.w - 2 && Math.abs(feetY - c.y) <= 10
+    );
+    const onSolidFloor = colliders.some(
+      (c) => !c.oneWay && p.x + p.w > c.x + 2 && p.x < c.x + c.w - 2 && Math.abs(feetY - c.y) <= 10
+    );
+    if (onOneWay && !onSolidFloor) {
+      p.dropThroughTimer = 0.24;
+      p.onGround = false;
+      p.y += 4;
+      p.vy = Math.max(p.vy, 95);
+    }
+  }
+  p.crouching = Boolean(input.down && p.onGround && !p.dropThroughTimer);
+  if (p.crouching) {
+    p.vx *= 0.84;
+  }
+
+  // Gravity (+ fast-fall when holding down in air)
+  const fallAccel = input.down && !p.onGround && p.vy > -140 ? GRAVITY * 1.75 : GRAVITY;
+  const maxFallVy = input.down && !p.onGround ? 940 : 820;
+  p.vy = Math.min(maxFallVy, p.vy + fallAccel * dt);
+
   const wasOnGround = p.onGround;
   const prevBottom = p.y + p.h;
 
@@ -1012,6 +1036,7 @@ export function stepSimulation(state, input, dt = FIXED_DT, dragWorldPos = null)
   for (const col of colliders) {
     if (!aabbOverlap(p.x, p.y, p.w, p.h, col.x, col.y, col.w, col.h)) continue;
     if (col.oneWay) {
+      if (p.dropThroughTimer > 0) continue;
       if (p.vy >= 0 && prevBottom <= col.y + 12) {
         p.y = col.y - p.h;
         p.vy = 0;

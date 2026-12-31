@@ -1627,3 +1627,472 @@ html.gp-dpad-phone .hud-bottom .touch-left {
 html.gp-dpad-phone .hud-bottom .touch-right {
   gap: 6px;
 }
+
+/* ==================== FULL MOBA HORIZONTAL LANDSCAPE MODE ==================== */
+html.gp-landscape-active #app > header#hud.hud:not(.hidden) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 0 !important;
+  padding:
+    var(--gp-hud-pad-top, 6px)
+    var(--gp-hud-pad-right, 10px)
+    var(--gp-pad-bottom, 14px)
+    var(--gp-hud-pad-left, 10px) !important;
+}
+
+html.gp-landscape-active #app #desktop-hints {
+  display: none !important;
+}
+
+html.gp-landscape-active #app .hub-back-pill {
+  top: var(--gp-hud-pad-top, 6px);
+  left: var(--gp-hud-pad-left, 10px);
+  min-width: 34px;
+  min-height: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 10px;
+  font-size: 11.5px;
+}
+
+html.gp-landscape-active #app .hud-top {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+}
+
+html.gp-landscape-active body.has-hub-btn #app .hud-top {
+  grid-template-columns: none;
+}
+
+html.gp-landscape-active body.has-hub-btn #app .hud-left {
+  padding-left: 66px;
+}
+
+html.gp-landscape-active #app .hud-left {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px;
+  flex: 0 1 auto !important;
+  width: auto !important;
+}
+
+html.gp-landscape-active #app .hud-center {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  flex: 1 1 auto !important;
+  max-width: none !important;
+  overflow: visible !important;
+  min-width: 0;
+}
+
+html.gp-landscape-active #app .hud-right {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 5px;
+  flex: 0 0 auto !important;
+  margin-left: 0 !important;
+}
+
+html.gp-landscape-active #app .hud-bottom {
+  position: relative;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+}
+
+html.gp-landscape-active #app .overlay-screen,
+html.gp-landscape-active body.has-hub-btn #app .overlay-screen {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding:
+    max(8px, var(--gp-hud-pad-top, 6px))
+    max(14px, var(--gp-hud-pad-right, 10px))
+    max(8px, var(--gp-safe-bottom, 0px))
+    max(14px, var(--gp-hud-pad-left, 10px)) !important;
+}
+
+html.gp-landscape-active #app .dispatch-card,
+html.gp-landscape-active #app .modal-card {
+  max-height: calc(100% - 12px) !important;
+  max-width: min(640px, calc(100% - 20px)) !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Phone MOBA Landscape Tuning (Identical on 844x390 native & 390x844 CW-90deg rotated) */
+html.gp-landscape-active[data-gp-form="phone"] #app .n3-shield {
+  padding: 3px 7px 3px 5px;
+  gap: 5px;
+  border-radius: 9px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .n3-badge {
+  font-size: 10px;
+  padding: 1px 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .n3-zone-text strong {
+  font-size: 11px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .n3-zone-text span {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .vitals-pill {
+  padding: 2px 7px 2px 5px;
+  gap: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .vitals-heart {
+  font-size: 12px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .vitals-track {
+  width: 34px;
+  height: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .vitals-num {
+  font-size: 10px;
+  min-width: 24px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .timer-pill {
+  padding: 3px 9px 3px 6px;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .timer-ring {
+  width: 18px;
+  height: 18px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .timer-text {
+  font-size: 13.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .route-pill {
+  width: clamp(148px, 30%, 224px);
+  max-width: 224px;
+  padding: 3px 8px 4px;
+  border-radius: 11px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .route-header {
+  margin-bottom: 3px;
+  gap: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .route-ecg svg {
+  width: 13px;
+  height: 13px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .route-dest,
+html.gp-landscape-active[data-gp-form="phone"] #app .route-dist {
+  font-size: 10.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .route-bar-track {
+  height: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .route-h-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 9px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .score-chip {
+  display: inline-flex;
+  padding: 2px 7px;
+  gap: 4px;
+  border-radius: 9px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .score-k {
+  font-size: 9.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .score-v {
+  font-size: 12px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .hud-icon-row {
+  gap: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .icon-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  padding: 0;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .icon-btn.lang-btn {
+  font-size: 10.5px;
+  padding: 0 5px;
+}
+
+/* Preserve full 150-178px 4-Way Left Circle D-Pad on Landscape Phone */
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .touch-left {
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: flex-start !important;
+  margin-left: 6px;
+  pointer-events: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .gp-circle-dpad {
+  --gp-dpad-size: clamp(150px, 39vmin, 178px);
+  --gp-dpad-puck: clamp(58px, 15vmin, 70px);
+}
+
+/* Compact Centered Telemetry Strip (Zero overlap with Left D-Pad, Right MOBA Arc, Watermark, or Top HUD) */
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .telemetry-strip {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 14px !important;
+  transform: translateX(-50%) !important;
+  z-index: 6;
+  margin: 0 !important;
+  padding: 4px 8px;
+  gap: 6px;
+  border-radius: 999px;
+  background: rgba(15, 22, 36, 0.84);
+  border: 1.5px solid rgba(226, 232, 240, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  max-width: calc(100% - 350px);
+  white-space: nowrap;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .speed-box {
+  min-width: 44px;
+  gap: 2px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .speed-box strong {
+  font-size: 14px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .speed-box span {
+  font-size: 8.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .siren-pill,
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .cruise-pill {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  gap: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .siren-dot {
+  width: 6px;
+  height: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .boost-meter {
+  width: 44px;
+  gap: 2px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .boost-track {
+  height: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .boost-label {
+  font-size: 8px;
+}
+
+/* Crisp Right-Hand MOBA Quarter-Circle Action Arc (#ctrl-gas primary, #ctrl-brake arc-1, #ctrl-boost arc-2) */
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .touch-right.gp-moba-arc {
+  width: 170px !important;
+  min-width: 170px !important;
+  height: 162px !important;
+  min-height: 162px !important;
+  margin-right: 4px !important;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .touch-right.gp-moba-arc .ctrl-pad {
+  border-radius: 50% !important;
+  border-width: 2px !important;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .touch-right.gp-moba-arc #ctrl-gas[data-gp-arc-slot="primary"] {
+  background: radial-gradient(circle at 35% 30%, rgba(34, 197, 94, 0.92), rgba(6, 95, 70, 0.94));
+  border-color: rgba(167, 243, 208, 0.92) !important;
+  color: #ecfdf5;
+  font-size: 13px;
+  box-shadow:
+    0 0 0 2px rgba(16, 185, 129, 0.35),
+    0 0 22px rgba(16, 185, 129, 0.45),
+    0 8px 22px rgba(0, 0, 0, 0.48);
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .touch-right.gp-moba-arc #ctrl-brake[data-gp-arc-slot="arc-1"] {
+  background: radial-gradient(circle at 35% 30%, rgba(239, 68, 68, 0.88), rgba(127, 29, 29, 0.94));
+  border-color: rgba(254, 202, 202, 0.88) !important;
+  color: #fff1f2;
+  font-size: 10.5px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.46);
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .touch-right.gp-moba-arc #ctrl-boost[data-gp-arc-slot="arc-2"] {
+  background: linear-gradient(145deg, rgba(30, 136, 229, 0.95), rgba(229, 57, 53, 0.95));
+  border-color: rgba(254, 240, 138, 0.92) !important;
+  color: #ffffff;
+  font-size: 10.5px;
+  box-shadow:
+    0 0 18px rgba(56, 189, 248, 0.48),
+    0 6px 18px rgba(0, 0, 0, 0.48);
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .touch-right.gp-moba-arc #ctrl-boost .boost-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* Compact Landscape Phone Modals (Menu, Pause, Result) */
+html.gp-landscape-active[data-gp-form="phone"] #app .dispatch-card {
+  padding: 10px 14px;
+  border-radius: 18px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .dispatch-top {
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .emblem-999 {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .emblem-cross {
+  font-size: 17px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .emblem-num {
+  font-size: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .n3-kicker,
+html.gp-landscape-active[data-gp-form="phone"] #app .title-block p,
+html.gp-landscape-active[data-gp-form="phone"] #app .menu-footer {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .title-block h1 {
+  font-size: 16px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .route-picker-wrap {
+  min-height: 82px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .stage-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .stage-btn {
+  padding: 5px 7px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .stage-btn:last-child:nth-child(2n + 1) {
+  grid-column: auto;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .stage-btn:last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .menu-stats-bar {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .menu-stat-pill {
+  padding: 3px 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .menu-actions {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .menu-actions .btn-primary,
+html.gp-landscape-active[data-gp-form="phone"] #app .menu-actions .btn-secondary {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .dispatch-card .dev-credit {
+  margin-top: 4px;
+  padding-top: 4px;
+  font-size: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .result-card,
+html.gp-landscape-active[data-gp-form="phone"] #app .compact-card {
+  padding: 12px 16px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .result-stars {
+  margin: 6px 0;
+  font-size: 24px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .result-stats {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] #app .modal-actions {
+  flex-direction: row;
+  margin-top: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] body.modal-open #hud .hud-bottom {
+  pointer-events: none;
+  opacity: 0.2;
+}

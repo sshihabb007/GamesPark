@@ -143,6 +143,7 @@
               <path d="M15 5l-7 7 7 7"/>
             </svg>
           </button>
+          <button type="button" class="pad-btn gp-dpad-virtual-dir" data-touch="down" tabindex="-1" aria-label="Fast-Fall or Drop Through"></button>
           <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 5l7 7-7 7"/>
@@ -150,37 +151,40 @@
           </button>
         </div>
 
+        <div class="gp-moba-util-slot" aria-label="Utility controls">
+          <button type="button" class="pad-btn pad-btn--heal" data-touch="heal" data-gp-moba-util="1" aria-label="Use Healing Flask">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M9 3h6v4l4 7.2c.8 1.5-.3 5.8-7 5.8s-7.8-4.3-7-5.8L9 7V3z"/>
+            </svg>
+            <span id="touch-flask-badge" class="pad-badge">3</span>
+          </button>
+        </div>
+
         <div class="pad-group pad-group--actions">
           <div class="pad-row pad-row--top">
-            <button type="button" class="pad-btn pad-btn--heal" data-touch="heal" aria-label="Use Healing Flask">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M9 3h6v4l4 7.2c.8 1.5-.3 5.8-7 5.8s-7.8-4.3-7-5.8L9 7V3z"/>
-              </svg>
-              <span id="touch-flask-badge" class="pad-badge">3</span>
-            </button>
-            <button type="button" class="pad-btn pad-btn--heavy" data-touch="heavy" aria-label="Heavy Charge Cleave">
+            <button type="button" class="pad-btn pad-btn--heavy" data-touch="heavy" data-gp-arc-slot="arc-3" aria-label="Heavy Charge Cleave">
               <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M14.5 4.5l5 5-9.5 9.5-5.5.5.5-5.5z"/>
                 <path d="M4 20l4-4M13 6l5 5"/>
               </svg>
               <small>HVY</small>
             </button>
-            <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
-              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 19V5M6 11l6-6 6 6"/>
-              </svg>
-              <small>JMP</small>
-            </button>
-          </div>
-          <div class="pad-row pad-row--bot">
-            <button type="button" class="pad-btn pad-btn--dodge" data-touch="dodge" aria-label="Shadow Dodge">
+            <button type="button" class="pad-btn pad-btn--dodge" data-touch="dodge" data-gp-arc-slot="arc-2" aria-label="Shadow Dodge">
               <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 12h11M11 7l5 5-5 5"/>
                 <path d="M18 6a7 7 0 0 1 0 12" opacity="0.7"/>
               </svg>
               <small>DASH</small>
             </button>
-            <button type="button" class="pad-btn pad-btn--attack" data-touch="attack" aria-label="Greatsword Slash">
+          </div>
+          <div class="pad-row pad-row--bot">
+            <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="arc-1" aria-label="Jump">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19V5M6 11l6-6 6 6"/>
+              </svg>
+              <small>JMP</small>
+            </button>
+            <button type="button" class="pad-btn pad-btn--attack" data-touch="attack" data-gp-arc-slot="primary" aria-label="Greatsword Slash">
               <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M19 5L9 15"/>
                 <path d="M14 5h5v5"/>

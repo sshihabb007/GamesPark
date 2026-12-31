@@ -99,15 +99,16 @@
         <div class="dpad-cluster">
           <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">◀</button>
           <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">▶</button>
+          <button type="button" class="pad-btn gp-dpad-virtual-dir" data-touch="down" aria-hidden="true" tabindex="-1"></button>
         </div>
         <div class="action-cluster">
-          <button type="button" class="pad-btn pad-btn--slam" data-touch="slam" aria-label="Shield Slam">
+          <button type="button" class="pad-btn pad-btn--slam" data-touch="slam" data-gp-arc-slot="arc-2" aria-label="Shield Slam">
             <span>⛨</span><small>SLAM</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--axe" data-touch="axe" aria-label="Viking Axe Slash">
+          <button type="button" class="pad-btn pad-btn--axe" data-touch="axe" data-gp-arc-slot="arc-1" aria-label="Viking Axe Slash">
             <span>⚔</span><small>AXE</small>
           </button>
-          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" aria-label="Jump">
+          <button type="button" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="primary" aria-label="Jump">
             <span>▲</span><small>JUMP</small>
           </button>
         </div>

@@ -497,8 +497,10 @@ function init() {
   function syncDirectionalKeys() {
     const leftHeld = heldKeys.has('ArrowLeft') || heldKeys.has('KeyA');
     const rightHeld = heldKeys.has('ArrowRight') || heldKeys.has('KeyD');
+    const downHeld = heldKeys.has('ArrowDown') || heldKeys.has('KeyS');
     engine.input.left = leftHeld || activeTouchActions.has('left');
     engine.input.right = rightHeld || activeTouchActions.has('right');
+    engine.input.down = downHeld || activeTouchActions.has('down');
   }
 
   window.addEventListener('keydown', (ev) => {
@@ -546,6 +548,8 @@ function init() {
     if (!ev.repeat) {
       if (code === 'Space' || code === 'KeyW' || code === 'ArrowUp') {
         engine.queueJump();
+      } else if (code === 'ArrowDown' || code === 'KeyS') {
+        engine.queueDown();
       } else if (code === 'KeyJ' || code === 'KeyX' || code === 'Enter') {
         ev.preventDefault();
         engine.queueAttack();
@@ -573,6 +577,7 @@ function init() {
     activeTouchActions.clear();
     engine.input.left = false;
     engine.input.right = false;
+    engine.input.down = false;
     engine.releaseJump();
     touchButtons.forEach((btn) => btn.classList.remove('is-active', 'pressed'));
   }
@@ -636,6 +641,7 @@ function init() {
 
       if (engine.status === 'playing') {
         if (action === 'jump') engine.queueJump();
+        if (action === 'down') engine.queueDown();
         if (action === 'attack') engine.queueAttack();
         if (action === 'spin') engine.queueSpin();
       }

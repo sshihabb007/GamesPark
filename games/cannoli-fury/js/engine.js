@@ -525,6 +525,7 @@ export function createGameState({ seed = 1944, stageIndex = 0 } = {}) {
       aimAngle: 0.04,
       onGround: true,
       onCatwalk: true,
+      crouching: false,
       coyoteTimer: 0.1,
       jumpBuffer: 0,
       dropTimer: 0,
@@ -1179,20 +1180,23 @@ export function stepSimulation(S, inp, dt = FIXED_DT) {
   }
   p.prevDash = Boolean(inp.dash);
 
-  // Horizontal movement
+  const wantsCrouch = Boolean(inp.down) && p.onGround && p.dashTimer <= 0 && p.dropTimer <= 0;
+  p.crouching = wantsCrouch && !(p.onCatwalk && p.y < GROUND_Y - 10 && !p.prevDown);
+
   const moveDir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
   if (p.dashTimer > 0) {
     p.dashTimer -= dt;
+    p.crouching = false;
     p.dashTrail.push({ x: p.x, y: p.y, facing: p.facing, alpha: 0.6 });
     if (p.dashTrail.length > 6) p.dashTrail.shift();
   } else {
-    const maxSpeed = 305;
+    const maxSpeed = p.crouching ? 140 : 305;
     const accel = p.onGround ? 2400 : 1550;
     if (moveDir !== 0) {
       p.vx += moveDir * accel * dt;
       p.vx = clamp(p.vx, -maxSpeed, maxSpeed);
       if (S.aimMode !== 'mouse') p.facing = moveDir;
-      if (p.onGround) p.runCycle += dt * 13;
+      if (p.onGround) p.runCycle += dt * (p.crouching ? 8 : 13);
     } else {
       const decel = p.onGround ? 2100 : 520;
       if (Math.abs(p.vx) <= decel * dt) p.vx = 0;
@@ -1219,6 +1223,7 @@ export function stepSimulation(S, inp, dt = FIXED_DT) {
     p.dropTimer = 0.24;
     p.onGround = false;
     p.onCatwalk = false;
+    p.crouching = false;
     p.vy = Math.max(p.vy, 95);
     p.y += 4;
   } else {
@@ -1229,6 +1234,7 @@ export function stepSimulation(S, inp, dt = FIXED_DT) {
       p.vy = -595;
       p.onGround = false;
       p.onCatwalk = false;
+      p.crouching = false;
       p.coyoteTimer = 0;
       p.jumpBuffer = 0;
       events.push({ kind: 'jump' });
@@ -1240,10 +1246,12 @@ export function stepSimulation(S, inp, dt = FIXED_DT) {
 
   // Integrate player position & platforms
   const prevY = p.y;
-  p.vy = Math.min(820, p.vy + GRAVITY * dt);
+  const fallBoost = !p.onGround && inp.down && p.vy > -140 ? GRAVITY * 0.65 : 0;
+  p.vy = Math.min(860, p.vy + (GRAVITY + fallBoost) * dt);
   p.x = clamp(p.x + p.vx * dt, 26, W - 26);
   p.y += p.vy * dt;
   resolvePlatformLanding(p, prevY, S.stage.catwalks, S.stage.crates, p.dropTimer > 0);
+  if (!p.onGround) p.crouching = false;
 
   // Smooth camera tracking
   const targetCam = clamp(p.x - S.viewWidth * 0.30, 0, Math.max(0, W - S.viewWidth));
@@ -1519,7 +1527,8 @@ export function stepSimulation(S, inp, dt = FIXED_DT) {
     eb.y += eb.vy * dt;
     eb.life -= dt;
     let remove = eb.life <= 0 || eb.x < -40 || eb.x > W + 40 || eb.y > GROUND_Y;
-    if (!remove && Math.abs(eb.x - p.x) < 18 && eb.y >= p.y - p.h && eb.y <= p.y) {
+    const playerH = p.crouching ? 36 : p.h;
+    if (!remove && Math.abs(eb.x - p.x) < 18 && eb.y >= p.y - playerH && eb.y <= p.y) {
       damagePlayer(S, eb.damage, eb.vx >= 0 ? 190 : -190, events);
       remove = true;
     }

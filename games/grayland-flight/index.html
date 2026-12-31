@@ -142,51 +142,51 @@
     <div id="touch-controls" class="touch-controls is-hidden" aria-label="Touch flight controls">
       <div class="touch-left">
         <button
-          id="btn-touch-flap"
+          id="btn-touch-slow"
           type="button"
-          class="touch-pad touch-flap"
-          aria-label="Flap or hold to glide"
-        >
-          <span class="touch-pad-title">FLAP</span>
-          <span class="touch-pad-sub">HOLD GLIDE</span>
-        </button>
-
-        <div class="touch-nudge-group">
-          <button
-            id="btn-touch-slow"
-            type="button"
-            class="touch-nudge"
-            aria-label="Slow flight pace"
-            title="Slow pace"
-          >◀</button>
-          <button
-            id="btn-touch-surge"
-            type="button"
-            class="touch-nudge"
-            aria-label="Boost flight pace"
-            title="Boost pace"
-          >▶</button>
-        </div>
+          class="touch-nudge"
+          aria-label="Slow flight pace"
+          title="Slow pace"
+        >◀</button>
+        <button
+          id="btn-touch-surge"
+          type="button"
+          class="touch-nudge"
+          aria-label="Boost flight pace"
+          title="Boost pace"
+        >▶</button>
       </div>
 
-      <div class="touch-right">
+      <div class="touch-right action-cluster">
+        <button
+          id="btn-touch-dash"
+          type="button"
+          class="touch-pad touch-dash"
+          data-gp-arc-slot="arc-2"
+          aria-label="Wing-Dash burst"
+        >
+          <span class="touch-pad-title">DASH</span>
+          <span id="touch-dash-sub" class="touch-pad-sub">READY</span>
+        </button>
         <button
           id="btn-touch-dive"
           type="button"
           class="touch-pad touch-dive"
+          data-gp-arc-slot="arc-1"
           aria-label="Dive downward swiftly"
         >
           <span class="touch-pad-title">DIVE</span>
           <span class="touch-pad-sub">HOLD ▼</span>
         </button>
         <button
-          id="btn-touch-dash"
+          id="btn-touch-flap"
           type="button"
-          class="touch-pad touch-dash"
-          aria-label="Wing-Dash burst"
+          class="touch-pad touch-flap"
+          data-gp-arc-slot="primary"
+          aria-label="Flap or hold to glide"
         >
-          <span class="touch-pad-title">DASH</span>
-          <span id="touch-dash-sub" class="touch-pad-sub">READY</span>
+          <span class="touch-pad-title">FLAP</span>
+          <span class="touch-pad-sub">HOLD GLIDE</span>
         </button>
       </div>
     </div>

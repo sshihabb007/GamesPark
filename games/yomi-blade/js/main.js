@@ -177,7 +177,7 @@ function maybeMidStageSave() {
 
 // Input state (keyboard + multi-touch)
 const keys = { left: false, right: false, light: false, heavy: false, parry: false, roll: false, turn: false };
-const touches = { left: false, right: false, light: false, heavy: false, parry: false, roll: false, turn: false };
+const touches = { left: false, right: false, up: false, down: false, light: false, heavy: false, parry: false, roll: false, turn: false };
 const activePointers = new Map();
 
 function isEmbeddedInFrame() {
@@ -212,8 +212,8 @@ function readMergedInput() {
     light: keys.light || touches.light,
     heavy: keys.heavy || touches.heavy,
     parry: keys.parry || touches.parry,
-    roll: keys.roll || touches.roll,
-    turn: keys.turn || touches.turn,
+    roll: keys.roll || touches.roll || touches.down,
+    turn: keys.turn || touches.turn || touches.up,
   };
 }
 
@@ -469,6 +469,8 @@ const KEY_MAP = {
   ShiftLeft: 'parry',
   ShiftRight: 'parry',
   Space: 'roll',
+  ArrowDown: 'roll',
+  KeyS: 'roll',
   KeyF: 'turn',
   ArrowUp: 'turn',
   KeyW: 'turn',

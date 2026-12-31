@@ -256,7 +256,7 @@ let lastRenderedHearts = -1;
 
 // Multi-source merged inputs
 const keys = { left: false, right: false, down: false, jump: false, slam: false, axe: false };
-const touches = { left: false, right: false, slam: false, axe: false, jump: false };
+const touches = { left: false, right: false, down: false, slam: false, axe: false, jump: false };
 const activePointers = new Map();
 let touchOverride = null; // null = auto, true/false = user forced via #btn-touch-toggle
 
@@ -576,7 +576,7 @@ function readMergedInput() {
   return {
     left: keys.left || touches.left || gp.left,
     right: keys.right || touches.right || gp.right,
-    down: keys.down || gp.down,
+    down: keys.down || touches.down || gp.down,
     jump: keys.jump || touches.jump || gp.jump,
     slam: keys.slam || touches.slam || gp.slam,
     axe: keys.axe || touches.axe || gp.axe,

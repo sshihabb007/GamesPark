@@ -14,6 +14,8 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+  <script src="../../js/landscape-mode.js" data-gp-mode="dpad-only"></script>
 </head>
 <body class="antialiased select-none overflow-hidden">
   <div id="app" class="app-shell">
@@ -100,6 +102,15 @@
             </svg>
           </button>
 
+          <button type="button" id="btn-touch-toggle" class="hud-icon-btn hud-btn--touch-toggle" aria-label="Toggle MOBA D-Pad cursor" aria-pressed="false" title="Toggle MOBA D-Pad Cursor (G)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="5"/>
+              <path d="M6 12h4M8 10v4"/>
+              <circle cx="15.5" cy="11" r="0.9" fill="currentColor" stroke="none"/>
+              <circle cx="17.8" cy="13.2" r="0.9" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+
           <button type="button" id="btn-restart" class="hud-icon-btn" aria-label="Restart level" title="Restart Level (R)">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
@@ -150,6 +161,31 @@
           </button>
         </div>
       </footer>
+
+      <!-- Toggleable MOBA 4-Way Left Circle D-Pad Arrow Cursor + Right Action Arc (Hidden by default) -->
+      <div id="touch-controls" class="touch-controls is-forced-off" aria-label="Color Arrow Escape MOBA D-Pad cursor controls">
+        <div class="dpad-cluster" role="group" aria-label="4-Way Arrow Cursor Pad">
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="up" aria-label="Focus Arrow Up">▲</button>
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Focus Arrow Left">◀</button>
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Focus Arrow Right">▶</button>
+          <button type="button" class="pad-btn pad-btn--dir" data-touch="down" aria-label="Focus Arrow Down">▼</button>
+        </div>
+
+        <div class="action-cluster" role="group" aria-label="Launch, Hint and Undo or Reset Actions">
+          <button type="button" class="pad-btn pad-btn--launch" data-touch="launch" data-gp-arc-slot="primary" aria-label="Launch Focused Arrow">
+            <span class="pad-btn-icon" aria-hidden="true">➤</span>
+            <span class="pad-btn-label">LAUNCH</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--hint" data-touch="hint" data-gp-arc-slot="arc-1" aria-label="Highlight Safe Arrow Hint">
+            <span class="pad-btn-icon" aria-hidden="true">💡</span>
+            <span class="pad-btn-label">HINT</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--reset" data-touch="reset" data-gp-arc-slot="arc-2" aria-label="Undo Last Move or Reset Board">
+            <span class="pad-btn-icon" aria-hidden="true">↺</span>
+            <span class="pad-btn-label" id="touch-reset-label">RESET</span>
+          </button>
+        </div>
+      </div>
 
       <!-- Screen Reader Live Region -->
       <div id="sr-status" class="sr-only" aria-live="polite"></div>

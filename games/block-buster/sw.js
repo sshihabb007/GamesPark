@@ -1,12 +1,14 @@
 // Offline Service Worker for GamesPark Standalone PWA: block-buster
 const CACHE_PREFIX = 'gamespark-pwa-block-buster-';
-const CACHE_NAME = 'gamespark-pwa-block-buster-v5';
+const CACHE_NAME = 'gamespark-pwa-block-buster-v6';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   '../../js/pwa-install.js',
+  '../../css/landscape-mode.css',
+  '../../js/landscape-mode.js',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/icon-maskable-512.png',

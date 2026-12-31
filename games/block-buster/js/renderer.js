@@ -1129,6 +1129,7 @@ export class BlockBusterRenderer {
     skinId = 'classic',
     piecePreview = null, // result of previewPlacement + { piece }
     bombPreview = null,  // result of previewBomb + { origin }
+    cursorOrigin = null, // [a, b] active MOBA D-Pad grid cursor cell
   } = {}) {
     const ctx = this.boardCtx;
     const l = this.layout;
@@ -1315,6 +1316,39 @@ export class BlockBusterRenderer {
       ctx.arc(center.x, center.y, 4.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+    }
+
+    // 4b. MOBA 4-Way D-Pad Glowing Grid Cursor Highlight
+    if (cursorOrigin) {
+      const [ca, cb] = cursorOrigin;
+      const onBoard = isHex ? isValidHex(ca, cb) : isValidSquare(ca, cb);
+      if (onBoard) {
+        const pt = this.coordToCenter(state.mode, cursorOrigin, layout);
+        const validFocus = state.bombArmed
+          ? Boolean(bombPreview && bombPreview.valid)
+          : Boolean(piecePreview && piecePreview.valid);
+        const accent = validFocus ? '#4ef2ff' : '#ffd426';
+        ctx.save();
+        if (window.GamesParkGraphics && typeof window.GamesParkGraphics.drawGlow === 'function') {
+          window.GamesParkGraphics.drawGlow(ctx, pt.x, pt.y, layout.drawSize * 0.92, accent, 0.28 + pulse * 0.2);
+        }
+        traceTilePath(ctx, isHex, pt.x, pt.y, layout.drawSize * (1.03 + pulse * 0.03));
+        ctx.strokeStyle = validFocus
+          ? `rgba(78, 242, 255, ${0.42 + pulse * 0.25})`
+          : `rgba(255, 212, 38, ${0.42 + pulse * 0.25})`;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, Math.max(3, layout.drawSize * 0.11), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     // 5. Expanding Shockwave Rings

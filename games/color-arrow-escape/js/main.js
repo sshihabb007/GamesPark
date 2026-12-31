@@ -71,7 +71,13 @@ const iconSoundOff = document.getElementById('icon-sound-off');
 const btnTheme = document.getElementById('btn-theme');
 const iconThemeMoon = document.getElementById('icon-theme-moon');
 const iconThemeSun = document.getElementById('icon-theme-sun');
+const btnTouchToggle = document.getElementById('btn-touch-toggle');
 const btnRestart = document.getElementById('btn-restart');
+const touchControlsEl = document.getElementById('touch-controls');
+const touchLaunchBtn = touchControlsEl ? touchControlsEl.querySelector('[data-touch="launch"]') : null;
+const touchHintBtn = touchControlsEl ? touchControlsEl.querySelector('[data-touch="hint"]') : null;
+const touchResetBtn = touchControlsEl ? touchControlsEl.querySelector('[data-touch="reset"]') : null;
+const touchResetLabel = document.getElementById('touch-reset-label');
 
 const btnPeek = document.getElementById('btn-peek');
 const btnZoomOut = document.getElementById('btn-zoom-out');
@@ -301,6 +307,14 @@ let quickBoardIndex = 1;
 let toastTimer = null;
 let winModalTimer = null;
 let lastFrameMs = 0;
+let touchControlsOn = false;
+let cursorArrowId = null;
+let activeDpadDir = null;
+let dpadRepeatDelayTimer = null;
+let dpadRepeatInterval = null;
+let resetHoldTimer = null;
+let resetHoldFired = false;
+const undoStack = [];
 
 function haptic(kind) {
   try {
@@ -494,6 +508,7 @@ function syncMenuUI() {
 function setUiPhase(phase) {
   const prev = uiPhase;
   uiPhase = phase;
+  document.body.classList.toggle('modal-open', phase !== 'playing');
   overlayReady.hidden = phase !== 'ready';
   overlayWon.hidden = phase !== 'won';
   overlayLost.hidden = phase !== 'lost';
@@ -505,6 +520,8 @@ function setUiPhase(phase) {
     syncMenuUI();
     const card = overlayReady.querySelector('.modal-card');
     if (card) card.scrollTop = 0;
+  } else if (phase === 'playing' && touchControlsOn) {
+    ensureFocusedArrow();
   }
 }
 
@@ -547,6 +564,8 @@ function loadBoard(opts = {}) {
   renderer.clearVfx();
   renderer.resetCamera(true);
   renderer.setHoveredArrow(null);
+  undoStack.length = 0;
+  syncTouchResetLabel();
   syncZoomControls();
   syncHud();
 
@@ -558,7 +577,10 @@ function loadBoard(opts = {}) {
     syncSaveFromLiveBoard({ touch: true });
     persistSave();
     setUiPhase('playing');
+    if (touchControlsOn) ensureFocusedArrow();
   } else {
+    cursorArrowId = null;
+    renderer.setFocusedArrow(null);
     setUiPhase('ready');
   }
 }
@@ -588,9 +610,12 @@ function resumeSavedBoard() {
   renderer.clearVfx();
   renderer.resetCamera(true);
   renderer.setHoveredArrow(null);
+  undoStack.length = 0;
+  syncTouchResetLabel();
   syncZoomControls();
   syncHud();
   setUiPhase('playing');
+  if (touchControlsOn) ensureFocusedArrow();
   showToast(
     S.mode === 'quick'
       ? `Resumed ${S.tierLabel} (${S.remainingArrows} left)`
@@ -729,9 +754,36 @@ function presentLostModal(ev) {
 function handleTapArrow(arrowId) {
   if (uiPhase !== 'playing' || S.status !== 'playing') return null;
   audio.unlock();
+  const arrowBefore = S.arrows[arrowId];
+  const prevSnap = arrowBefore && arrowBefore.state === 'active'
+    ? {
+        arrowId,
+        score: S.score,
+        levelScore: S.levelScore,
+        streak: S.streak,
+        bestStreak: S.bestStreak,
+        multiplier: S.multiplier,
+        taps: S.taps,
+        mistakes: S.mistakes,
+        hearts: S.hearts,
+        head: { ...arrowBefore.head },
+      }
+    : null;
   const res = tapArrow(S, arrowId);
+  if (res && res.ok && prevSnap && S.status === 'playing') {
+    undoStack.push({ ...prevSnap, result: res.result });
+    if (undoStack.length > 40) undoStack.shift();
+    syncTouchResetLabel();
+  }
   const evs = drainEvents(S);
   if (evs.length) handleEvents(evs);
+  if (touchControlsOn && S.status === 'playing') {
+    if (res && res.result === 'escaped' && prevSnap) {
+      ensureFocusedArrow(prevSnap.head);
+    } else {
+      ensureFocusedArrow();
+    }
+  }
   syncHud();
   return res;
 }
@@ -742,8 +794,185 @@ function triggerHint() {
   const hint = getHint(S);
   const evs = drainEvents(S);
   if (evs.length) handleEvents(evs);
+  if (hint && touchControlsOn) {
+    cursorArrowId = hint.arrowId;
+    renderer.setFocusedArrow(cursorArrowId);
+  }
   syncHud();
   return hint;
+}
+
+// ==========================================================================
+// Toggleable MOBA 4-Way Left Circle D-Pad Arrow Cursor & Right Action Arc
+// Board remains 100% clean & unobstructed for direct finger tap/pan by default.
+// ==========================================================================
+function syncTouchResetLabel() {
+  if (!touchResetLabel) return;
+  touchResetLabel.textContent = undoStack.length > 0 ? 'UNDO' : 'RESET';
+}
+
+function arrowCentroid(arrow) {
+  let sx = 0;
+  let sy = 0;
+  const pts = arrow.points;
+  for (let i = 0; i < pts.length; i++) {
+    sx += pts[i].x;
+    sy += pts[i].y;
+  }
+  return { x: sx / pts.length, y: sy / pts.length };
+}
+
+function ensureFocusedArrow(nearPt = null) {
+  if (!touchControlsOn || uiPhase !== 'playing' || S.status !== 'playing') {
+    cursorArrowId = null;
+    renderer.setFocusedArrow(null);
+    return null;
+  }
+  if (cursorArrowId !== null && S.arrows[cursorArrowId] && S.arrows[cursorArrowId].state === 'active') {
+    renderer.setFocusedArrow(cursorArrowId);
+    return S.arrows[cursorArrowId];
+  }
+  const refX = nearPt ? nearPt.x : (S.cols - 1) * 0.5;
+  const refY = nearPt ? nearPt.y : (S.rows - 1) * 0.5;
+  let best = null;
+  let bestDistSq = Infinity;
+  for (let i = 0; i < S.arrows.length; i++) {
+    const a = S.arrows[i];
+    if (a.state !== 'active') continue;
+    const c = arrowCentroid(a);
+    const dSq = (c.x - refX) * (c.x - refX) + (c.y - refY) * (c.y - refY);
+    if (dSq < bestDistSq) {
+      bestDistSq = dSq;
+      best = a;
+    }
+  }
+  cursorArrowId = best ? best.id : null;
+  renderer.setFocusedArrow(cursorArrowId);
+  if (best) renderer.focusOnArrow(S, best);
+  return best;
+}
+
+function moveArrowCursor(dir) {
+  if (uiPhase !== 'playing' || S.status !== 'playing') return;
+  const cur = ensureFocusedArrow();
+  if (!cur) return;
+
+  const dx = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+  const dy = dir === 'up' ? -1 : dir === 'down' ? 1 : 0;
+  const curC = arrowCentroid(cur);
+
+  let best = null;
+  let bestScore = Infinity;
+  let wrapBest = null;
+  let wrapProj = Infinity;
+
+  for (let i = 0; i < S.arrows.length; i++) {
+    const a = S.arrows[i];
+    if (a.state !== 'active' || a.id === cur.id) continue;
+    const c = arrowCentroid(a);
+    const vx = c.x - curC.x;
+    const vy = c.y - curC.y;
+    const forward = vx * dx + vy * dy;
+    const perp = Math.abs(vx * (-dy) + vy * dx);
+
+    if (forward > 0.25) {
+      const score = forward + perp * 2.4;
+      if (score < bestScore) {
+        bestScore = score;
+        best = a;
+      }
+    }
+
+    const absProj = c.x * dx + c.y * dy;
+    if (absProj < wrapProj) {
+      wrapProj = absProj;
+      wrapBest = a;
+    }
+  }
+
+  const chosen = best || wrapBest;
+  if (chosen) {
+    cursorArrowId = chosen.id;
+    renderer.setFocusedArrow(cursorArrowId);
+    renderer.focusOnArrow(S, chosen);
+    haptic('pop');
+  }
+}
+
+function undoLastMoveOrReset(forceReset = false) {
+  if (uiPhase !== 'playing' || S.status !== 'playing') return;
+  audio.unlock();
+  if (forceReset || undoStack.length === 0) {
+    btnRestart.click();
+    return;
+  }
+
+  const entry = undoStack.pop();
+  const arrow = S.arrows[entry.arrowId];
+  if (arrow && entry.result === 'escaped') {
+    for (let i = 0; i < arrow.points.length; i++) {
+      const pt = arrow.points[i];
+      S.occ[pt.y * S.cols + pt.x] = arrow.id;
+    }
+    arrow.state = 'active';
+    arrow.escapeProgress = 0;
+    arrow.escapeSpeed = 0;
+    S.remainingArrows += 1;
+    S.clearedArrows = Math.max(0, S.clearedArrows - 1);
+  } else if (arrow) {
+    arrow.bonkTimer = 0;
+  }
+
+  S.score = entry.score;
+  S.levelScore = entry.levelScore;
+  S.streak = entry.streak;
+  S.bestStreak = entry.bestStreak;
+  S.multiplier = entry.multiplier;
+  S.taps = entry.taps;
+  S.mistakes = entry.mistakes;
+  S.hearts = entry.hearts;
+
+  audio.playClick();
+  syncTouchResetLabel();
+  syncSaveFromLiveBoard({ touch: true });
+  persistSave();
+  syncHud();
+  if (touchControlsOn && arrow && arrow.state === 'active') {
+    cursorArrowId = arrow.id;
+    renderer.setFocusedArrow(cursorArrowId);
+    renderer.focusOnArrow(S, arrow);
+  }
+  showToast('Move undone!', 1300);
+}
+
+function stopDpadRepeat() {
+  clearTimeout(dpadRepeatDelayTimer);
+  clearInterval(dpadRepeatInterval);
+  dpadRepeatDelayTimer = null;
+  dpadRepeatInterval = null;
+  activeDpadDir = null;
+}
+
+function setTouchControlsEnabled(enabled) {
+  touchControlsOn = Boolean(enabled);
+  stopDpadRepeat();
+  if (touchControlsEl) {
+    touchControlsEl.classList.toggle('is-forced-off', !touchControlsOn);
+  }
+  document.body.classList.toggle('cae-dpad-open', touchControlsOn);
+  if (btnTouchToggle) {
+    btnTouchToggle.classList.toggle('is-active', touchControlsOn);
+    btnTouchToggle.setAttribute('aria-pressed', String(touchControlsOn));
+  }
+
+  if (touchControlsOn) {
+    window.GamesParkLandscape?.refresh?.();
+    syncTouchResetLabel();
+    ensureFocusedArrow();
+  } else {
+    cursorArrowId = null;
+    renderer.setFocusedArrow(null);
+  }
 }
 
 // ==========================================================================
@@ -886,9 +1115,15 @@ canvas.addEventListener('pointerleave', () => {
   renderer.setHoveredArrow(null);
   canvas.classList.remove('is-hover-arrow');
 });
-window.addEventListener('blur', resetAllPointers);
+window.addEventListener('blur', () => {
+  resetAllPointers();
+  stopDpadRepeat();
+});
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) resetAllPointers();
+  if (document.hidden) {
+    resetAllPointers();
+    stopDpadRepeat();
+  }
 });
 window.addEventListener('pointerdown', () => audio.unlock(), { once: true, passive: true });
 window.addEventListener('touchstart', () => audio.unlock(), { once: true, passive: true });
@@ -987,6 +1222,87 @@ btnZoomFit.addEventListener('click', () => {
 btnHint.addEventListener('click', () => {
   triggerHint();
 });
+
+if (btnTouchToggle) {
+  btnTouchToggle.addEventListener('click', () => {
+    audio.unlock();
+    audio.playClick();
+    setTouchControlsEnabled(!touchControlsOn);
+  });
+}
+
+if (touchControlsEl) {
+  ['left', 'right', 'up', 'down'].forEach((dir) => {
+    const btn = touchControlsEl.querySelector(`[data-touch="${dir}"]`);
+    if (!btn) return;
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      audio.unlock();
+      btn.classList.add('is-pressed');
+      stopDpadRepeat();
+      activeDpadDir = dir;
+      moveArrowCursor(dir);
+      dpadRepeatDelayTimer = setTimeout(() => {
+        dpadRepeatInterval = setInterval(() => moveArrowCursor(dir), 125);
+      }, 240);
+    });
+    const release = () => {
+      btn.classList.remove('is-pressed');
+      if (activeDpadDir === dir) {
+        stopDpadRepeat();
+      }
+    };
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('lostpointercapture', release);
+  });
+
+  if (touchLaunchBtn) {
+    touchLaunchBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      touchLaunchBtn.classList.add('is-pressed');
+      const target = ensureFocusedArrow();
+      if (target) handleTapArrow(target.id);
+    });
+    const rel = () => touchLaunchBtn.classList.remove('is-pressed');
+    touchLaunchBtn.addEventListener('pointerup', rel);
+    touchLaunchBtn.addEventListener('pointercancel', rel);
+  }
+
+  if (touchHintBtn) {
+    touchHintBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      touchHintBtn.classList.add('is-pressed');
+      triggerHint();
+    });
+    const rel = () => touchHintBtn.classList.remove('is-pressed');
+    touchHintBtn.addEventListener('pointerup', rel);
+    touchHintBtn.addEventListener('pointercancel', rel);
+  }
+
+  if (touchResetBtn) {
+    touchResetBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      touchResetBtn.classList.add('is-pressed');
+      resetHoldFired = false;
+      clearTimeout(resetHoldTimer);
+      resetHoldTimer = setTimeout(() => {
+        resetHoldFired = true;
+        undoLastMoveOrReset(true);
+      }, 520);
+    });
+    const rel = (e) => {
+      touchResetBtn.classList.remove('is-pressed');
+      clearTimeout(resetHoldTimer);
+      if (e.type === 'pointerup' && !resetHoldFired) {
+        undoLastMoveOrReset(false);
+      }
+      resetHoldFired = false;
+    };
+    touchResetBtn.addEventListener('pointerup', rel);
+    touchResetBtn.addEventListener('pointercancel', rel);
+  }
+}
 
 // Menu controls
 tabCampaign.addEventListener('click', () => {
@@ -1170,9 +1486,31 @@ window.addEventListener('keydown', (e) => {
   if (key === 'h') {
     e.preventDefault();
     triggerHint();
+  } else if (key === 'g') {
+    e.preventDefault();
+    setTouchControlsEnabled(!touchControlsOn);
   } else if (key === 'r') {
     e.preventDefault();
     btnRestart.click();
+  } else if (key === 'z' && touchControlsOn) {
+    e.preventDefault();
+    undoLastMoveOrReset(false);
+  } else if (touchControlsOn && e.key === 'ArrowLeft') {
+    e.preventDefault();
+    moveArrowCursor('left');
+  } else if (touchControlsOn && e.key === 'ArrowRight') {
+    e.preventDefault();
+    moveArrowCursor('right');
+  } else if (touchControlsOn && e.key === 'ArrowUp') {
+    e.preventDefault();
+    moveArrowCursor('up');
+  } else if (touchControlsOn && e.key === 'ArrowDown') {
+    e.preventDefault();
+    moveArrowCursor('down');
+  } else if (touchControlsOn && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    const target = ensureFocusedArrow();
+    if (target) handleTapArrow(target.id);
   } else if (key === '+' || key === '=') {
     e.preventDefault();
     renderer.setZoom(renderer.targetZoom + 0.2, null, null, S);

@@ -3,7 +3,7 @@
 // Never hijacks individual game SW scopes (./games/*), cross-origin requests, or .apk downloads.
 
 const CACHE_PREFIX = 'gamespark-hub-static-';
-const CACHE_NAME = `${CACHE_PREFIX}v3.4.0`;
+const CACHE_NAME = `${CACHE_PREFIX}v3.7.0`;
 
 const PRECACHE_ASSETS = [
   './',
@@ -17,7 +17,10 @@ const PRECACHE_ASSETS = [
   './js/pwa-install.js',
   './js/landscape-mode.js',
   './js/gfx-2d.js',
+  './js/gfx-2d-realism.js',
+  './js/folio-fx.js',
   './js/three-cinema.js',
+  './js/three-realism.js',
   './js/vendor/three.module.min.mjs',
   './assets/hub-icon.png',
   './assets/hub-icon.svg',
