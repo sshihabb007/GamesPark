@@ -29,8 +29,13 @@
   const analogListeners = new Set();
 
   const SAFE_INSETS_ZERO = Object.freeze({ top: 0, bottom: 0, left: 0, right: 0 });
-  const SAFE_INSETS_PHONE = Object.freeze({ top: 48, bottom: 184, left: 196, right: 214 });
+  const SAFE_INSETS_PHONE = Object.freeze({ top: 48, bottom: 204, left: 224, right: 234 });
   const SAFE_INSETS_TABLET = Object.freeze({ top: 56, bottom: 156, left: 196, right: 230 });
+
+  const HUB_EXIT_SELECTOR =
+    '#btn-hub, .hud-hub-btn, .hud-btn--hub, .tm-btn-hub, .bb-btn-hub, .hub-back-pill, .standalone-hub-link';
+  const EMBEDDED_HUB_BUTTON_SELECTOR =
+    '#btn-hub, .hud-hub-btn, .hud-btn--hub, .tm-btn-hub, .bb-btn-hub, .hub-back-pill';
 
   const SYNTH_POINTER_IDS = Object.freeze({
     left: 9101,
@@ -143,8 +148,11 @@
   let pointerShieldInstalled = false;
   let autoDpadController = null;
   let dpadMountObserver = null;
+  let embeddedHubObserver = null;
+  let embeddedHubBodyObserver = null;
   let inAutoDpadSync = false;
   let inMobaArcSync = false;
+  let inEmbeddedHubSync = false;
 
   function safeMatchMedia(query) {
     try {
@@ -205,14 +213,24 @@
     return state.active && state.formFactor === 'phone';
   }
 
+  function isEmbeddedWindow() {
+    try {
+      return window.self !== window.top;
+    } catch {
+      return true;
+    }
+  }
+
+  function getParentTargetOrigin() {
+    return window.location && window.location.origin && window.location.origin !== 'null'
+      ? window.location.origin
+      : '*';
+  }
+
   function postStateToParent() {
     if (dpadOnlyMode) return;
     try {
-      if (window.self === window.top || !window.parent) return;
-      const targetOrigin =
-        window.location && window.location.origin && window.location.origin !== 'null'
-          ? window.location.origin
-          : '*';
+      if (!isEmbeddedWindow() || !window.parent || window.parent === window) return;
       window.parent.postMessage(
         {
           type: 'GAMESPARK_LANDSCAPE_STATE',
@@ -222,7 +240,7 @@
           stageWidth: state.stageW,
           stageHeight: state.stageH,
         },
-        targetOrigin
+        getParentTargetOrigin()
       );
     } catch {
       // Ignore cross-origin or restricted parent messaging failures
@@ -327,10 +345,13 @@
         root.style.removeProperty('--gp-vh');
       }
 
+      root.classList.toggle('gp-embedded-touch', active && isEmbeddedWindow());
+
       if (changed) {
         releaseAllMountedDpads();
         syncAutoCircleDpad();
         syncMountedDpads();
+        syncEmbeddedHubButtons();
         scheduleParentPost();
         for (const cb of listeners) {
           try {
@@ -811,14 +832,31 @@
       '<span class="gp-dpad-pulse" aria-hidden="true"></span>' +
       '<span class="gp-dpad-arc" aria-hidden="true"></span>' +
       '<span class="gp-dpad-ring" aria-hidden="true"></span>' +
+      '<span class="gp-dpad-crosshair" aria-hidden="true"></span>' +
       '<span class="gp-dpad-wedge gp-dpad-wedge--left" aria-hidden="true"></span>' +
       '<span class="gp-dpad-wedge gp-dpad-wedge--right" aria-hidden="true"></span>' +
       '<span class="gp-dpad-wedge gp-dpad-wedge--up" aria-hidden="true"></span>' +
       '<span class="gp-dpad-wedge gp-dpad-wedge--down" aria-hidden="true"></span>' +
-      '<span class="gp-dpad-arrow gp-dpad-arrow--left" aria-hidden="true">◀</span>' +
-      '<span class="gp-dpad-arrow gp-dpad-arrow--right" aria-hidden="true">▶</span>' +
-      '<span class="gp-dpad-arrow gp-dpad-arrow--up" aria-hidden="true">▲</span>' +
-      '<span class="gp-dpad-arrow gp-dpad-arrow--down" aria-hidden="true">▼</span>' +
+      '<span class="gp-dpad-arrow gp-dpad-arrow--left" aria-hidden="true">' +
+        '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
+          '<path d="M2.2 8L12.2 2L10.2 8L12.2 14Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '</svg>' +
+      '</span>' +
+      '<span class="gp-dpad-arrow gp-dpad-arrow--right" aria-hidden="true">' +
+        '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
+          '<path d="M13.8 8L3.8 14L5.8 8L3.8 2Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '</svg>' +
+      '</span>' +
+      '<span class="gp-dpad-arrow gp-dpad-arrow--up" aria-hidden="true">' +
+        '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
+          '<path d="M8 2.2L14 12.2L8 10.2L2 12.2Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '</svg>' +
+      '</span>' +
+      '<span class="gp-dpad-arrow gp-dpad-arrow--down" aria-hidden="true">' +
+        '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
+          '<path d="M8 13.8L2 3.8L8 5.8L14 3.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '</svg>' +
+      '</span>' +
       '<span class="gp-dpad-puck" aria-hidden="true"></span>'
     );
   }
@@ -1550,20 +1588,14 @@
   function requestLandscapeLock() {
     if (dpadOnlyMode || !state.active) return Promise.resolve();
 
-    let embedded = false;
-    try {
-      embedded = window.self !== window.top;
-    } catch {
-      embedded = true;
-    }
-
-    if (embedded) {
+    if (isEmbeddedWindow()) {
       try {
-        const targetOrigin =
-          window.location && window.location.origin && window.location.origin !== 'null'
-            ? window.location.origin
-            : '*';
-        window.parent.postMessage({ type: 'GAMESPARK_REQUEST_LANDSCAPE' }, targetOrigin);
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(
+            { type: 'GAMESPARK_REQUEST_LANDSCAPE' },
+            getParentTargetOrigin()
+          );
+        }
       } catch {
         // Ignore restricted iframe messaging
       }
@@ -1571,6 +1603,141 @@
     }
 
     return tryRequestFullscreen().then(() => tryLockOrientation());
+  }
+
+  function syncEmbeddedHubButtons() {
+    if (!document.body || inEmbeddedHubSync || !isEmbeddedWindow()) return;
+    inEmbeddedHubSync = true;
+    try {
+      const showHub = Boolean(state.active);
+      const hubButtons = document.querySelectorAll(EMBEDDED_HUB_BUTTON_SELECTOR);
+      for (let i = 0; i < hubButtons.length; i += 1) {
+        const el = hubButtons[i];
+        if (showHub) {
+          if (el.hidden) {
+            el.hidden = false;
+            el.setAttribute('data-gp-embedded-unhidden', 'true');
+          }
+        } else if (el.getAttribute('data-gp-embedded-unhidden') === 'true') {
+          el.removeAttribute('data-gp-embedded-unhidden');
+          el.hidden = true;
+        }
+      }
+
+      const hasBackPill = Boolean(document.querySelector('.hub-back-pill'));
+      if (hasBackPill) {
+        if (showHub) {
+          if (!document.body.classList.contains('has-hub-btn')) {
+            document.body.classList.add('has-hub-btn');
+            document.body.setAttribute('data-gp-embedded-hub-class', 'true');
+          }
+        } else if (document.body.getAttribute('data-gp-embedded-hub-class') === 'true') {
+          document.body.removeAttribute('data-gp-embedded-hub-class');
+          document.body.classList.remove('has-hub-btn');
+        }
+      }
+    } finally {
+      inEmbeddedHubSync = false;
+    }
+  }
+
+  function ensureEmbeddedHubObserver() {
+    if (
+      !document.body ||
+      !isEmbeddedWindow() ||
+      typeof MutationObserver !== 'function'
+    ) {
+      return;
+    }
+    if (!embeddedHubObserver) {
+      embeddedHubObserver = new MutationObserver((mutations) => {
+        if (inEmbeddedHubSync || !state.active) return;
+        let needsSync = false;
+        for (let i = 0; i < mutations.length; i += 1) {
+          const m = mutations[i];
+          if (
+            m.type === 'attributes' &&
+            m.attributeName === 'hidden' &&
+            matchesSelector(m.target, EMBEDDED_HUB_BUTTON_SELECTOR)
+          ) {
+            needsSync = true;
+            break;
+          }
+          if (m.type === 'childList' && m.addedNodes && m.addedNodes.length > 0) {
+            for (let j = 0; j < m.addedNodes.length; j += 1) {
+              if (m.addedNodes[j] && m.addedNodes[j].nodeType === 1) {
+                needsSync = true;
+                break;
+              }
+            }
+            if (needsSync) break;
+          }
+        }
+        if (needsSync) {
+          syncEmbeddedHubButtons();
+        }
+      });
+      embeddedHubObserver.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['hidden'],
+      });
+    }
+    if (!embeddedHubBodyObserver && document.querySelector('.hub-back-pill')) {
+      embeddedHubBodyObserver = new MutationObserver(() => {
+        if (inEmbeddedHubSync || !state.active) return;
+        if (!document.body.classList.contains('has-hub-btn')) {
+          syncEmbeddedHubButtons();
+        }
+      });
+      embeddedHubBodyObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+    }
+  }
+
+  function installEmbeddedHubExitBridge() {
+    if (!isEmbeddedWindow()) return;
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (
+          !event ||
+          event.defaultPrevented ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          (typeof event.button === 'number' && event.button !== 0)
+        ) {
+          return;
+        }
+        const rawTarget = event.target;
+        const targetEl =
+          rawTarget && rawTarget.nodeType === 1
+            ? rawTarget
+            : rawTarget && rawTarget.parentElement
+              ? rawTarget.parentElement
+              : null;
+        if (!targetEl || typeof targetEl.closest !== 'function') return;
+        const hubTrigger = targetEl.closest(HUB_EXIT_SELECTOR);
+        if (!hubTrigger) return;
+        event.preventDefault();
+        event.stopPropagation();
+        try {
+          if (!window.parent || window.parent === window) return;
+          window.parent.postMessage(
+            { type: 'GAMESPARK_EXIT_TO_HUB' },
+            getParentTargetOrigin()
+          );
+        } catch {
+          // Ignore restricted parent messaging failures
+        }
+      },
+      true
+    );
   }
 
   function onChange(cb) {
@@ -1613,6 +1780,7 @@
   }
 
   applyState(false);
+  installEmbeddedHubExitBridge();
 
   window.addEventListener('resize', handleViewportChange, { passive: true });
   window.addEventListener('orientationchange', () => {
@@ -1643,8 +1811,14 @@
   function onDomReady() {
     applyState(true);
     syncAutoCircleDpad();
+    syncEmbeddedHubButtons();
     ensureDpadMountObserver();
+    ensureEmbeddedHubObserver();
     postStateToParent();
+    if (isEmbeddedWindow()) {
+      setTimeout(syncEmbeddedHubButtons, 0);
+      setTimeout(syncEmbeddedHubButtons, 150);
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -1656,6 +1830,7 @@
   window.addEventListener('load', () => {
     applyState(true);
     syncAutoCircleDpad();
+    syncEmbeddedHubButtons();
     postStateToParent();
   });
 
@@ -1683,6 +1858,7 @@
       applyState(true);
       syncAutoCircleDpad();
       syncMobaActionArc();
+      syncEmbeddedHubButtons();
     },
   };
 })();

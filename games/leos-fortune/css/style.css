@@ -254,9 +254,14 @@ body {
 /* ================= MULTI-TOUCH VIRTUAL GAMEPAD ================= */
 .touch-controls {
   position: absolute;
-  left: max(12px, env(safe-area-inset-left));
-  right: max(12px, env(safe-area-inset-right));
-  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding:
+    0
+    var(--gp-pad-right, max(24px, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 20px)))
+    var(--gp-pad-bottom, max(24px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 20px)))
+    var(--gp-pad-left, max(28px, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 22px)));
   z-index: 25;
   display: flex;
   align-items: flex-end;
@@ -742,7 +747,8 @@ body {
   }
 
   .touch-controls {
-    bottom: max(10px, env(safe-area-inset-bottom));
+    bottom: 0;
+    padding-bottom: var(--gp-pad-bottom, max(24px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 20px)));
   }
 
   .touch-btn {

@@ -1,6 +1,6 @@
 // Offline Service Worker for GamesPark Standalone PWA: grimvalor-souls
 const CACHE_PREFIX = 'gamespark-pwa-grimvalor-souls-';
-const CACHE_NAME = 'gamespark-pwa-grimvalor-souls-v6';
+const CACHE_NAME = 'gamespark-pwa-grimvalor-souls-v7';
 
 const PRECACHE_ASSETS = [
   './',
@@ -20,6 +20,9 @@ const PRECACHE_ASSETS = [
   './js/renderer.js',
   './js/storage.js',
 ];
+
+const MEDIA_EXT_RE = /\.(png|jpe?g|webp|gif|svg|ico|woff2?|ttf|mp3|ogg|wav)$/i;
+const IMMUTABLE_VENDOR_RE = /(?:^|\/)three\.module\.min\.mjs$/i;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -45,52 +48,129 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+function isCacheableResponse(response) {
+  return Boolean(response && response.ok && response.status === 200 && response.type === 'basic');
+}
+
+function fetchWithTimeout(request, timeoutMs) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  let timerId = null;
+
+  const init = controller
+    ? { cache: 'no-cache', signal: controller.signal }
+    : { cache: 'no-cache' };
+
+  const fetchPromise = fetch(request, init).finally(() => {
+    if (timerId !== null) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+  });
+
+  const timeoutPromise = new Promise((_, reject) => {
+    timerId = setTimeout(() => {
+      timerId = null;
+      if (controller) {
+        try {
+          controller.abort();
+        } catch {}
+      }
+      reject(new Error('Network timeout'));
+    }, timeoutMs);
+  });
+
+  fetchPromise.catch(() => {});
+
+  return Promise.race([fetchPromise, timeoutPromise]);
+}
+
+async function networkFirstNavigation(request) {
+  const cache = await caches.open(CACHE_NAME);
+  let networkRes = null;
+  try {
+    networkRes = await fetch(request);
+    if (isCacheableResponse(networkRes)) {
+      cache.put(request, networkRes.clone()).catch(() => {});
+      return networkRes;
+    }
+    if (networkRes && networkRes.status < 500) {
+      return networkRes;
+    }
+  } catch {}
+
+  const cached =
+    (await cache.match(request, { ignoreSearch: true })) ||
+    (await cache.match('./index.html')) ||
+    (await cache.match('./'));
+  return cached || networkRes || Response.error();
+}
+
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached =
+    (await cache.match(request)) ||
+    (await cache.match(request, { ignoreSearch: true }));
+  if (cached) return cached;
+
+  try {
+    const networkRes = await fetch(request);
+    if (isCacheableResponse(networkRes)) {
+      cache.put(request, networkRes.clone()).catch(() => {});
+    }
+    return networkRes;
+  } catch {
+    return Response.error();
+  }
+}
+
+async function networkFirstAsset(request, timeoutMs = 3000) {
+  const cache = await caches.open(CACHE_NAME);
+  let networkRes = null;
+  try {
+    networkRes = await fetchWithTimeout(request, timeoutMs);
+    if (isCacheableResponse(networkRes)) {
+      cache.put(request, networkRes.clone()).catch(() => {});
+      return networkRes;
+    }
+    if (networkRes && networkRes.status < 500) {
+      return networkRes;
+    }
+  } catch {}
+
+  const cached =
+    (await cache.match(request)) ||
+    (await cache.match(request, { ignoreSearch: true }));
+  if (cached) return cached;
+
+  return networkRes || Response.error();
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cached =
-            (await caches.match(request, { ignoreSearch: true })) ||
-            (await caches.match('./index.html')) ||
-            (await caches.match('./'));
-          return cached || Response.error();
-        })
-    );
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch {
     return;
   }
 
-  event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response && response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
-          }
-          return response;
-        })
-        .catch(() => null);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/sw.js')) return;
 
-      if (cached) {
-        event.waitUntil(networkFetch);
-        return cached;
-      }
-
-      return networkFetch.then((res) => res || Response.error());
-    })
-  );
+  if (request.mode === 'navigate' || request.destination === 'document') {
+    event.respondWith(networkFirstNavigation(request));
+  } else if (MEDIA_EXT_RE.test(url.pathname) || IMMUTABLE_VENDOR_RE.test(url.pathname)) {
+    event.respondWith(cacheFirst(request));
+  } else {
+    event.respondWith(networkFirstAsset(request));
+  }
 });

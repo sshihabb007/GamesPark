@@ -516,7 +516,11 @@ body.modal-open .gp-fx-wrap {
   display: none;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 0 max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  padding:
+    0
+    var(--gp-pad-right, max(26px, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 20px)))
+    var(--gp-pad-bottom, max(26px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 20px)))
+    var(--gp-pad-left, max(32px, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 24px)));
   pointer-events: none;
 }
 
@@ -986,12 +990,21 @@ html.gp-landscape-active[data-gp-form="phone"] .action-cluster:not(.gp-moba-arc)
 /* Override landscape-mode.css phone rules cleanly so 3-zone HUD + FX chip never collide */
 html.gp-landscape-active[data-gp-form="phone"] header.hud-top {
   align-items: flex-start !important;
-  gap: 4px !important;
+  gap: 5px !important;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-center {
   max-width: 126px !important;
   overflow: visible !important;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn-group {
+  gap: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn-group #btn-restart,
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn-group #btn-touch-toggle {
+  display: none !important;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn {
@@ -1002,7 +1015,8 @@ html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn {
   font-size: 9px !important;
 }
 
-html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn--pill {
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn--pill,
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .gp-hud-quality-btn {
   padding: 0 6px !important;
   font-size: 8.5px !important;
 }

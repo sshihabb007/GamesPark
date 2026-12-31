@@ -1636,10 +1636,10 @@ html.gp-landscape-active #app > header#hud.hud:not(.hidden) {
   justify-content: space-between !important;
   gap: 0 !important;
   padding:
-    var(--gp-hud-pad-top, 6px)
-    var(--gp-hud-pad-right, 10px)
-    var(--gp-pad-bottom, 14px)
-    var(--gp-hud-pad-left, 10px) !important;
+    var(--gp-hud-pad-top, max(6px, calc(var(--gp-safe-top, env(safe-area-inset-top, 0px)) + 4px)))
+    var(--gp-pad-right, max(30px, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 24px)))
+    var(--gp-pad-bottom, max(30px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 24px)))
+    var(--gp-pad-left, max(40px, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 32px)));
 }
 
 html.gp-landscape-active #app #desktop-hints {
@@ -1672,7 +1672,7 @@ html.gp-landscape-active body.has-hub-btn #app .hud-top {
 }
 
 html.gp-landscape-active body.has-hub-btn #app .hud-left {
-  padding-left: 66px;
+  padding-left: 48px;
 }
 
 html.gp-landscape-active #app .hud-left {
@@ -1858,25 +1858,20 @@ html.gp-landscape-active[data-gp-form="phone"] #app .icon-btn.lang-btn {
   padding: 0 5px;
 }
 
-/* Preserve full 150-178px 4-Way Left Circle D-Pad on Landscape Phone */
+/* Let landscape-mode.css control phone D-Pad scale cleanly without extra edge shifts */
 html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .touch-left {
   display: flex !important;
   align-items: flex-end !important;
   justify-content: flex-start !important;
-  margin-left: 6px;
+  margin-left: 0;
   pointer-events: none;
-}
-
-html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .gp-circle-dpad {
-  --gp-dpad-size: clamp(150px, 39vmin, 178px);
-  --gp-dpad-puck: clamp(58px, 15vmin, 70px);
 }
 
 /* Compact Centered Telemetry Strip (Zero overlap with Left D-Pad, Right MOBA Arc, Watermark, or Top HUD) */
 html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .telemetry-strip {
   position: absolute !important;
   left: 50% !important;
-  bottom: 14px !important;
+  bottom: 4px !important;
   transform: translateX(-50%) !important;
   z-index: 6;
   margin: 0 !important;
@@ -1887,7 +1882,7 @@ html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .telemetry-strip
   border: 1.5px solid rgba(226, 232, 240, 0.28);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  max-width: calc(100% - 350px);
+  max-width: calc(100% - 344px);
   white-space: nowrap;
 }
 
@@ -1938,7 +1933,7 @@ html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .touch-right.gp-
   min-width: 170px !important;
   height: 162px !important;
   min-height: 162px !important;
-  margin-right: 4px !important;
+  margin-right: 0 !important;
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #hud .hud-bottom .touch-right.gp-moba-arc .ctrl-pad {

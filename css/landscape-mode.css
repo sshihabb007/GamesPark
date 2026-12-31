@@ -11,9 +11,9 @@ html.gp-landscape-active {
   --gp-safe-bottom: env(safe-area-inset-bottom, 0px);
   --gp-safe-left: env(safe-area-inset-left, 0px);
 
-  --gp-pad-bottom: max(14px, calc(var(--gp-safe-bottom) + 10px));
-  --gp-pad-left: max(18px, calc(var(--gp-safe-left) + 14px));
-  --gp-pad-right: max(16px, calc(var(--gp-safe-right) + 12px));
+  --gp-pad-left: max(40px, clamp(36px, 5.2vw, 56px), calc(var(--gp-safe-left) + 32px));
+  --gp-pad-bottom: max(30px, clamp(26px, 7.2vh, 42px), calc(var(--gp-safe-bottom) + 24px));
+  --gp-pad-right: max(30px, clamp(26px, 3.8vw, 44px), calc(var(--gp-safe-right) + 24px));
   --gp-btn-min: 50px;
   --gp-btn-size: 54px;
   --gp-btn-primary: 60px;
@@ -21,17 +21,20 @@ html.gp-landscape-active {
   --gp-hud-pad-top: max(6px, calc(var(--gp-safe-top) + 4px));
   --gp-hud-pad-left: max(10px, calc(var(--gp-safe-left) + 8px));
   --gp-hud-pad-right: max(10px, calc(var(--gp-safe-right) + 8px));
-  --gp-dpad-size: clamp(150px, 39vmin, 178px);
-  --gp-dpad-puck: clamp(58px, 15vmin, 70px);
+  --gp-dpad-size: clamp(142px, 36.5vmin, 166px);
+  --gp-dpad-puck: clamp(54px, 14vmin, 66px);
 }
 
-html.gp-dpad-phone {
+html.gp-dpad-phone:not(.gp-landscape-active) {
   --gp-safe-top: env(safe-area-inset-top, 0px);
   --gp-safe-right: env(safe-area-inset-right, 0px);
   --gp-safe-bottom: env(safe-area-inset-bottom, 0px);
   --gp-safe-left: env(safe-area-inset-left, 0px);
-  --gp-dpad-size: clamp(150px, 39vmin, 178px);
-  --gp-dpad-puck: clamp(58px, 15vmin, 70px);
+  --gp-pad-left: max(26px, calc(var(--gp-safe-left) + 22px));
+  --gp-pad-bottom: max(28px, calc(var(--gp-safe-bottom) + 22px));
+  --gp-pad-right: max(24px, calc(var(--gp-safe-right) + 20px));
+  --gp-dpad-size: clamp(138px, 36vmin, 158px);
+  --gp-dpad-puck: clamp(52px, 13.5vmin, 62px);
 }
 
 /* CW 90deg rotation maps physical edges to virtual landscape edges:
@@ -208,6 +211,19 @@ html.gp-landscape-active header.hud:has(.hud-bottom) {
     var(--gp-pad-left);
 }
 
+html.gp-landscape-active[data-gp-form="phone"] header.hud:has(.hud-bottom),
+html.gp-landscape-active[data-gp-form="phone"] #app > header#hud.hud:has(.hud-bottom) {
+  padding:
+    var(--gp-hud-pad-top)
+    var(--gp-pad-right)
+    var(--gp-pad-bottom)
+    var(--gp-pad-left) !important;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud:has(.hud-bottom) .hud-bottom {
+  padding: 0;
+}
+
 /* Counteract narrow-portrait @media (max-width: 640-780px) multi-row HUD wrapping */
 html.gp-landscape-active header.hud-top > *,
 html.gp-landscape-active header.hud:not(:has(.hud-bottom)) > *,
@@ -248,6 +264,11 @@ html.gp-landscape-active .tm-hud-center {
 html.gp-landscape-active[data-gp-touch="true"] #btn-touch-toggle,
 html.gp-landscape-active[data-gp-touch="true"] .hud-btn--touch-toggle,
 html.gp-landscape-active[data-gp-touch="true"] .tm-btn-touch-toggle {
+  display: inline-flex !important;
+}
+
+/* Keep in-game Hub exit button visible on embedded mobile/tablet Play Theatre */
+html.gp-embedded-touch[data-gp-touch="true"] :is(#btn-hub, .hud-hub-btn, .hud-btn--hub, .tm-btn-hub, .bb-btn-hub, .hub-back-pill) {
   display: inline-flex !important;
 }
 
@@ -341,6 +362,11 @@ html.gp-landscape-active :where(.touch-controls, .tm-touch-controls) {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] :is(#touch-controls, .touch-controls, .tm-touch-controls),
+html.gp-dpad-phone:not(.gp-landscape-active) body:not(.keypad-open) :is(#touch-controls, .touch-controls) {
+  padding: 0 var(--gp-pad-right) var(--gp-pad-bottom) var(--gp-pad-left) !important;
 }
 
 html.gp-landscape-active :where(.touch-controls, .tm-touch-controls) > * {
@@ -449,8 +475,8 @@ html.gp-landscape-active[data-gp-form="phone"] .gp-circle-dpad,
   --gp-dpad-mag: 0;
   position: relative;
   box-sizing: border-box;
-  width: var(--gp-dpad-size, clamp(150px, 39vmin, 178px));
-  height: var(--gp-dpad-size, clamp(150px, 39vmin, 178px));
+  width: var(--gp-dpad-size, clamp(142px, 36.5vmin, 166px));
+  height: var(--gp-dpad-size, clamp(142px, 36.5vmin, 166px));
   flex: 0 0 auto;
   border-radius: 50%;
   overflow: visible;
@@ -610,6 +636,58 @@ html.gp-dpad-phone:not(.gp-landscape-active) .hud-bottom .gp-circle-dpad {
     0 0 0 1px rgba(56, 189, 248, 0.34);
 }
 
+.gp-dpad-crosshair {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.36;
+  transition: opacity 90ms ease;
+}
+
+.gp-dpad-crosshair::before,
+.gp-dpad-crosshair::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.gp-dpad-crosshair::before {
+  left: 50%;
+  top: 18%;
+  bottom: 18%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(226, 238, 255, 0.68) 18%,
+    rgba(226, 238, 255, 0.22) 50%,
+    rgba(226, 238, 255, 0.68) 82%,
+    transparent 100%
+  );
+}
+
+.gp-dpad-crosshair::after {
+  top: 50%;
+  left: 18%;
+  right: 18%;
+  height: 1px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(226, 238, 255, 0.68) 18%,
+    rgba(226, 238, 255, 0.22) 50%,
+    rgba(226, 238, 255, 0.68) 82%,
+    transparent 100%
+  );
+}
+
+.gp-circle-dpad.is-active .gp-dpad-crosshair {
+  opacity: 0.58;
+}
+
 .gp-dpad-wedge {
   position: absolute;
   inset: 3px;
@@ -647,49 +725,55 @@ html.gp-dpad-phone:not(.gp-landscape-active) .hud-bottom .gp-circle-dpad {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1;
-  color: rgba(248, 250, 252, 0.88);
-  text-shadow:
-    0 0 6px rgba(186, 230, 253, 0.34),
-    0 1px 5px rgba(0, 0, 0, 0.88);
+  width: 26px;
+  height: 26px;
+  color: rgba(248, 250, 252, 0.92);
+  opacity: 0.92;
   pointer-events: none;
-  transition: color 65ms ease, transform 75ms ease, text-shadow 75ms ease;
+  transition: color 65ms ease, opacity 65ms ease, transform 75ms ease;
+}
+
+.gp-dpad-arrow svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  overflow: visible;
+  filter:
+    drop-shadow(0 0 4px rgba(186, 230, 253, 0.36))
+    drop-shadow(0 1px 3px rgba(0, 0, 0, 0.88));
+  transition: filter 75ms ease;
 }
 
 .gp-dpad-arrow--left {
-  left: 11px;
+  left: 10px;
   top: 50%;
   transform: translateY(-50%);
 }
 
 .gp-dpad-arrow--right {
-  right: 11px;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
 }
 
 .gp-dpad-arrow--up {
-  top: 10px;
+  top: 9px;
   left: 50%;
   transform: translateX(-50%);
 }
 
 .gp-dpad-arrow--down {
-  bottom: 10px;
+  bottom: 9px;
   left: 50%;
   transform: translateX(-50%);
 }
 
 html.gp-dpad-phone:not(.gp-landscape-active) .hud-bottom .gp-dpad-arrow--left {
-  left: 9px;
+  left: 8px;
 }
 
 html.gp-dpad-phone:not(.gp-landscape-active) .hud-bottom .gp-dpad-arrow--right {
-  right: 9px;
+  right: 8px;
 }
 
 html.gp-dpad-phone:not(.gp-landscape-active) .hud-bottom .gp-dpad-arrow--up {
@@ -701,39 +785,43 @@ html.gp-dpad-phone:not(.gp-landscape-active) .hud-bottom .gp-dpad-arrow--down {
 }
 
 .gp-circle-dpad[data-dir-left="true"] .gp-dpad-arrow--left {
-  color: #ffffff;
-  text-shadow:
-    0 0 12px rgba(125, 211, 252, 0.98),
-    0 0 24px rgba(56, 189, 248, 0.82),
-    0 1px 4px rgba(0, 0, 0, 0.85);
+  color: #e0f2fe;
+  opacity: 1;
   transform: translate(-3px, -50%) scale(1.24);
 }
 
 .gp-circle-dpad[data-dir-right="true"] .gp-dpad-arrow--right {
-  color: #ffffff;
-  text-shadow:
-    0 0 12px rgba(125, 211, 252, 0.98),
-    0 0 24px rgba(56, 189, 248, 0.82),
-    0 1px 4px rgba(0, 0, 0, 0.85);
+  color: #e0f2fe;
+  opacity: 1;
   transform: translate(3px, -50%) scale(1.24);
 }
 
 .gp-circle-dpad[data-dir-up="true"] .gp-dpad-arrow--up {
-  color: #ffffff;
-  text-shadow:
-    0 0 12px rgba(125, 211, 252, 0.98),
-    0 0 24px rgba(56, 189, 248, 0.82),
-    0 1px 4px rgba(0, 0, 0, 0.85);
+  color: #e0f2fe;
+  opacity: 1;
   transform: translate(-50%, -3px) scale(1.24);
+}
+
+.gp-circle-dpad[data-dir-left="true"] .gp-dpad-arrow--left svg,
+.gp-circle-dpad[data-dir-right="true"] .gp-dpad-arrow--right svg,
+.gp-circle-dpad[data-dir-up="true"] .gp-dpad-arrow--up svg {
+  filter:
+    drop-shadow(0 0 6px rgba(125, 211, 252, 0.98))
+    drop-shadow(0 0 14px rgba(56, 189, 248, 0.88))
+    drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
 }
 
 .gp-circle-dpad[data-dir-down="true"] .gp-dpad-arrow--down {
   color: #fef08a;
-  text-shadow:
-    0 0 12px rgba(251, 191, 36, 0.98),
-    0 0 24px rgba(245, 158, 11, 0.8),
-    0 1px 4px rgba(0, 0, 0, 0.85);
+  opacity: 1;
   transform: translate(-50%, 3px) scale(1.24);
+}
+
+.gp-circle-dpad[data-dir-down="true"] .gp-dpad-arrow--down svg {
+  filter:
+    drop-shadow(0 0 6px rgba(251, 191, 36, 0.98))
+    drop-shadow(0 0 14px rgba(245, 158, 11, 0.84))
+    drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
 }
 
 /* Glossy sculpted spherical MOBA thumbstick puck */
@@ -742,10 +830,10 @@ html.gp-dpad-phone:not(.gp-landscape-active) .hud-bottom .gp-dpad-arrow--down {
   box-sizing: border-box;
   top: 50%;
   left: 50%;
-  width: var(--gp-dpad-puck, clamp(58px, 15vmin, 70px));
-  height: var(--gp-dpad-puck, clamp(58px, 15vmin, 70px));
-  margin-top: calc(var(--gp-dpad-puck, clamp(58px, 15vmin, 70px)) * -0.5);
-  margin-left: calc(var(--gp-dpad-puck, clamp(58px, 15vmin, 70px)) * -0.5);
+  width: var(--gp-dpad-puck, clamp(54px, 14vmin, 66px));
+  height: var(--gp-dpad-puck, clamp(54px, 14vmin, 66px));
+  margin-top: calc(var(--gp-dpad-puck, clamp(54px, 14vmin, 66px)) * -0.5);
+  margin-left: calc(var(--gp-dpad-puck, clamp(54px, 14vmin, 66px)) * -0.5);
   border-radius: 50%;
   background: radial-gradient(
     circle at 32% 24%,
@@ -836,7 +924,7 @@ html.gp-dpad-phone :where(.gp-moba-util-slot, .gp-moba-util-row):not([hidden]):n
 html.gp-landscape-active[data-gp-form="phone"] :where(.gp-moba-util-slot, .gp-moba-util-row):not([hidden]):not(.hidden):not(.is-hidden) {
   position: absolute !important;
   left: 50% !important;
-  bottom: max(22px, calc(var(--gp-safe-bottom, 0px) + 18px)) !important;
+  bottom: max(26px, calc(var(--gp-pad-bottom) - 2px)) !important;
   transform: translateX(-50%) !important;
   display: flex !important;
   align-items: center !important;
@@ -956,10 +1044,10 @@ html.gp-landscape-active[data-gp-form="phone"] .gp-moba-arc [data-gp-arc-slot="p
 html.gp-dpad-phone .gp-moba-arc [data-gp-arc-slot="primary"] {
   right: 2px !important;
   bottom: 2px !important;
-  width: 78px !important;
-  height: 78px !important;
-  min-width: 78px !important;
-  min-height: 78px !important;
+  width: 76px !important;
+  height: 76px !important;
+  min-width: 76px !important;
+  min-height: 76px !important;
   z-index: 4;
   box-shadow:
     0 0 0 2px rgba(248, 250, 252, 0.34),
@@ -969,38 +1057,8 @@ html.gp-dpad-phone .gp-moba-arc [data-gp-arc-slot="primary"] {
 
 html.gp-landscape-active[data-gp-form="phone"] .gp-moba-arc [data-gp-arc-slot="arc-1"],
 html.gp-dpad-phone .gp-moba-arc [data-gp-arc-slot="arc-1"] {
-  right: 94px !important;
+  right: 92px !important;
   bottom: 6px !important;
-  width: 60px !important;
-  height: 60px !important;
-  min-width: 60px !important;
-  min-height: 60px !important;
-  z-index: 3;
-  box-shadow:
-    0 0 0 1.5px rgba(226, 232, 240, 0.24),
-    inset 0 1px 6px rgba(255, 255, 255, 0.16),
-    0 6px 18px rgba(0, 0, 0, 0.46);
-}
-
-html.gp-landscape-active[data-gp-form="phone"] .gp-moba-arc [data-gp-arc-slot="arc-2"],
-html.gp-dpad-phone .gp-moba-arc [data-gp-arc-slot="arc-2"] {
-  right: 74px !important;
-  bottom: 82px !important;
-  width: 60px !important;
-  height: 60px !important;
-  min-width: 60px !important;
-  min-height: 60px !important;
-  z-index: 3;
-  box-shadow:
-    0 0 0 1.5px rgba(226, 232, 240, 0.24),
-    inset 0 1px 6px rgba(255, 255, 255, 0.16),
-    0 6px 18px rgba(0, 0, 0, 0.46);
-}
-
-html.gp-landscape-active[data-gp-form="phone"] .gp-moba-arc [data-gp-arc-slot="arc-3"],
-html.gp-dpad-phone .gp-moba-arc [data-gp-arc-slot="arc-3"] {
-  right: 8px !important;
-  bottom: 94px !important;
   width: 58px !important;
   height: 58px !important;
   min-width: 58px !important;
@@ -1012,14 +1070,44 @@ html.gp-dpad-phone .gp-moba-arc [data-gp-arc-slot="arc-3"] {
     0 6px 18px rgba(0, 0, 0, 0.46);
 }
 
+html.gp-landscape-active[data-gp-form="phone"] .gp-moba-arc [data-gp-arc-slot="arc-2"],
+html.gp-dpad-phone .gp-moba-arc [data-gp-arc-slot="arc-2"] {
+  right: 74px !important;
+  bottom: 78px !important;
+  width: 58px !important;
+  height: 58px !important;
+  min-width: 58px !important;
+  min-height: 58px !important;
+  z-index: 3;
+  box-shadow:
+    0 0 0 1.5px rgba(226, 232, 240, 0.24),
+    inset 0 1px 6px rgba(255, 255, 255, 0.16),
+    0 6px 18px rgba(0, 0, 0, 0.46);
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .gp-moba-arc [data-gp-arc-slot="arc-3"],
+html.gp-dpad-phone .gp-moba-arc [data-gp-arc-slot="arc-3"] {
+  right: 4px !important;
+  bottom: 92px !important;
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+  z-index: 3;
+  box-shadow:
+    0 0 0 1.5px rgba(226, 232, 240, 0.24),
+    inset 0 1px 6px rgba(255, 255, 255, 0.16),
+    0 6px 18px rgba(0, 0, 0, 0.46);
+}
+
 html.gp-landscape-active[data-gp-form="phone"] .gp-moba-arc [data-gp-arc-slot="arc-4"],
 html.gp-dpad-phone .gp-moba-arc [data-gp-arc-slot="arc-4"] {
-  right: 140px !important;
+  right: 144px !important;
   bottom: 68px !important;
-  width: 54px !important;
-  height: 54px !important;
-  min-width: 54px !important;
-  min-height: 54px !important;
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 52px !important;
+  min-height: 52px !important;
   z-index: 2;
   box-shadow:
     0 0 0 1.5px rgba(226, 232, 240, 0.24),

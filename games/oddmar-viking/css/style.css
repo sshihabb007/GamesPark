@@ -341,7 +341,11 @@ button {
   display: none;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  padding:
+    0
+    var(--gp-pad-right, max(24px, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 20px)))
+    var(--gp-pad-bottom, max(24px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 20px)))
+    var(--gp-pad-left, max(28px, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 22px)));
   pointer-events: none;
   max-width: 100%;
 }
@@ -822,7 +826,11 @@ button {
   }
 
   .touch-controls {
-    padding: 6px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    padding:
+      0
+      var(--gp-pad-right, max(24px, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 20px)))
+      var(--gp-pad-bottom, max(24px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 20px)))
+      var(--gp-pad-left, max(28px, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 22px)));
   }
 
   .pad-btn {

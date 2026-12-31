@@ -168,8 +168,35 @@
         host.endsWith('.localhost');
       if (proto !== 'https:' && !(proto === 'http:' && isLocal)) return;
 
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let reloading = false;
+
+      if (hadController && typeof navigator.serviceWorker.addEventListener === 'function') {
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || reloading) return;
+          const reloadKey = `gp_sw_reloaded_${window.location.pathname || '/'}`;
+          const now = Date.now();
+          try {
+            const lastReload = Number(window.sessionStorage.getItem(reloadKey) || '0');
+            if (Number.isFinite(lastReload) && lastReload > 0 && now - lastReload < 15000) {
+              return;
+            }
+            window.sessionStorage.setItem(reloadKey, String(now));
+          } catch {
+            return;
+          }
+          reloading = true;
+          window.location.reload();
+        });
+      }
+
       navigator.serviceWorker
-        .register('./sw.js', { scope: './' })
+        .register('./sw.js', { scope: './', updateViaCache: 'none' })
+        .then((reg) => {
+          if (reg && typeof reg.update === 'function') {
+            reg.update().catch(() => {});
+          }
+        })
         .catch(() => {});
     } catch {
       // Silent fallback on restricted WebViews / file://

@@ -1086,7 +1086,11 @@ html:not([data-ga-state="playing"]) .touch-keypad {
   align-items: flex-end;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 max(10px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+  padding:
+    0
+    var(--gp-pad-right, max(24px, calc(env(safe-area-inset-right, 0px) + 20px)))
+    var(--gp-pad-bottom, max(28px, calc(env(safe-area-inset-bottom, 0px) + 22px)))
+    var(--gp-pad-left, max(26px, calc(env(safe-area-inset-left, 0px) + 22px)));
   pointer-events: none;
   touch-action: none;
   user-select: none;
@@ -1188,10 +1192,10 @@ html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp
 }
 
 html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .action-cluster.gp-moba-arc {
-  width: 146px !important;
-  min-width: 146px !important;
-  height: 142px !important;
-  min-height: 142px !important;
+  width: 152px !important;
+  min-width: 152px !important;
+  height: 148px !important;
+  min-height: 148px !important;
 }
 
 html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp-moba-arc [data-gp-arc-slot="primary"] {
@@ -1204,7 +1208,7 @@ html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp
 }
 
 html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-1"] {
-  right: 82px !important;
+  right: 84px !important;
   bottom: 4px !important;
   width: 56px !important;
   height: 56px !important;
@@ -1214,7 +1218,7 @@ html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp
 
 html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-2"] {
   right: 60px !important;
-  bottom: 80px !important;
+  bottom: 82px !important;
   width: 56px !important;
   height: 56px !important;
   min-width: 56px !important;
@@ -1224,20 +1228,20 @@ html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp
 /* Portrait Phone (390x844): elevate answer/combo pill cleanly above D-Pad & MOBA arc */
 @media (max-width: 600px) {
   html.gp-dpad-phone[data-ga-state="playing"] #touch-controls .gp-circle-dpad {
-    --gp-dpad-size: 142px;
-    --gp-dpad-puck: 54px;
-  }
-
-  html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp-circle-dpad {
     --gp-dpad-size: 138px;
     --gp-dpad-puck: 52px;
   }
 
+  html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp-circle-dpad {
+    --gp-dpad-size: 136px;
+    --gp-dpad-puck: 50px;
+  }
+
   html.gp-dpad-phone[data-ga-state="playing"] #touch-controls .action-cluster.gp-moba-arc {
-    width: 146px !important;
-    min-width: 146px !important;
-    height: 142px !important;
-    min-height: 142px !important;
+    width: 152px !important;
+    min-width: 152px !important;
+    height: 148px !important;
+    min-height: 148px !important;
   }
 
   html.gp-dpad-phone[data-ga-state="playing"] #touch-controls .gp-moba-arc [data-gp-arc-slot="primary"] {
@@ -1250,7 +1254,7 @@ html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp
   }
 
   html.gp-dpad-phone[data-ga-state="playing"] #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-1"] {
-    right: 82px !important;
+    right: 84px !important;
     bottom: 4px !important;
     width: 56px !important;
     height: 56px !important;
@@ -1260,7 +1264,7 @@ html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp
 
   html.gp-dpad-phone[data-ga-state="playing"] #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-2"] {
     right: 60px !important;
-    bottom: 80px !important;
+    bottom: 82px !important;
     width: 56px !important;
     height: 56px !important;
     min-width: 56px !important;
@@ -1268,13 +1272,13 @@ html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open #touch-controls .gp
   }
 
   html.gp-dpad-phone[data-ga-state="playing"] .hud-cockpit {
-    bottom: 168px;
+    bottom: calc(var(--gp-pad-bottom, 28px) + 160px);
     grid-template-columns: auto auto;
     gap: 10px;
   }
 
   html.gp-dpad-phone[data-ga-state="playing"] body.keypad-open .hud-cockpit {
-    bottom: 160px;
+    bottom: 168px;
   }
 
   html.gp-dpad-phone[data-ga-state="playing"] .hud-cockpit .ship-spacer {

@@ -1757,7 +1757,11 @@ html.gp-dpad-phone .bb-hud-right .bb-icon-btn {
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  padding:
+    0
+    var(--gp-pad-right, max(24px, calc(env(safe-area-inset-right, 0px) + 20px)))
+    var(--gp-pad-bottom, max(28px, calc(env(safe-area-inset-bottom, 0px) + 22px)))
+    var(--gp-pad-left, max(26px, calc(env(safe-area-inset-left, 0px) + 22px)));
   pointer-events: none;
   touch-action: none;
   user-select: none;
@@ -1870,16 +1874,64 @@ body.modal-open #touch-controls.touch-controls {
 }
 
 @media (max-width: 600px) {
+  html.gp-dpad-phone body.bb-dpad-open .bb-app,
+  html.gp-dpad-phone body:has(#touch-controls:not(.is-forced-off)) .bb-app {
+    padding-bottom: calc(var(--gp-pad-bottom, 28px) + 162px);
+  }
+
+  html.gp-dpad-phone body.bb-dpad-open #stage-main.bb-stage-main,
+  html.gp-dpad-phone body:has(#touch-controls:not(.is-forced-off)) #stage-main.bb-stage-main {
+    justify-content: flex-start;
+    padding-top: clamp(12px, 2.8vh, 24px);
+    gap: 6px;
+  }
+
+  html.gp-dpad-phone body.bb-dpad-open .bb-board-shell,
+  html.gp-dpad-phone body:has(#touch-controls:not(.is-forced-off)) .bb-board-shell {
+    padding: 6px;
+    border-radius: 18px;
+  }
+
+  html.gp-dpad-phone body.bb-dpad-open .bb-tray-grid,
+  html.gp-dpad-phone body:has(#touch-controls:not(.is-forced-off)) .bb-tray-grid {
+    gap: 6px;
+  }
+
+  html.gp-dpad-phone body.bb-dpad-open .bb-slot,
+  html.gp-dpad-phone body:has(#touch-controls:not(.is-forced-off)) .bb-slot {
+    gap: 4px;
+  }
+
+  html.gp-dpad-phone body.bb-dpad-open .bb-slot-card,
+  html.gp-dpad-phone body:has(#touch-controls:not(.is-forced-off)) .bb-slot-card {
+    height: clamp(60px, 9vh, 78px);
+    border-radius: 12px;
+  }
+
+  html.gp-dpad-phone body.bb-dpad-open .bb-rotate-btn,
+  html.gp-dpad-phone body:has(#touch-controls:not(.is-forced-off)) .bb-rotate-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  html.gp-dpad-phone body.bb-dpad-open .bb-bomb-bar,
+  html.gp-dpad-phone body:has(#touch-controls:not(.is-forced-off)) .bb-bomb-bar {
+    min-height: 90px;
+    padding: 10px 12px;
+  }
+
   html.gp-dpad-phone #touch-controls .gp-circle-dpad {
-    --gp-dpad-size: 142px;
-    --gp-dpad-puck: 54px;
+    --gp-dpad-size: 138px;
+    --gp-dpad-puck: 52px;
   }
 
   html.gp-dpad-phone #touch-controls .action-cluster.gp-moba-arc {
-    width: 146px !important;
-    min-width: 146px !important;
-    height: 142px !important;
-    min-height: 142px !important;
+    width: 152px !important;
+    min-width: 152px !important;
+    height: 148px !important;
+    min-height: 148px !important;
   }
 
   html.gp-dpad-phone #touch-controls .gp-moba-arc [data-gp-arc-slot="primary"] {
@@ -1892,7 +1944,7 @@ body.modal-open #touch-controls.touch-controls {
   }
 
   html.gp-dpad-phone #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-1"] {
-    right: 82px !important;
+    right: 84px !important;
     bottom: 4px !important;
     width: 56px !important;
     height: 56px !important;
@@ -1902,7 +1954,7 @@ body.modal-open #touch-controls.touch-controls {
 
   html.gp-dpad-phone #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-2"] {
     right: 60px !important;
-    bottom: 80px !important;
+    bottom: 82px !important;
     width: 56px !important;
     height: 56px !important;
     min-width: 56px !important;

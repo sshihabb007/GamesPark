@@ -1556,30 +1556,37 @@ html.gp-dpad-phone .hud-top .hud-icon-btn:not(.hud-btn--hub) {
     inset 0 1px 3px rgba(255, 255, 255, 0.28);
 }
 
-/* When toggleable MOBA D-Pad is active, park compact zoom bar cleanly at center bottom */
-body.cae-dpad-open .hud-bottom {
+/* When toggleable MOBA D-Pad is active, park compact zoom bar clear of touch controls */
+body.cae-dpad-open .hud-bottom,
+body:has(#touch-controls:not(.is-forced-off)) .hud-bottom {
   display: flex;
   justify-content: center;
   left: 50%;
   right: auto;
   transform: translateX(-50%);
-  bottom: max(10px, env(safe-area-inset-bottom));
+  bottom: max(14px, env(safe-area-inset-bottom));
 }
 
 body.cae-dpad-open .hud-bottom .bottom-left,
 body.cae-dpad-open .hud-bottom .bottom-right,
 body.cae-dpad-open .hud-bottom .zoom-slider,
-body.cae-dpad-open .hud-bottom .zoom-fit-btn {
+body.cae-dpad-open .hud-bottom .zoom-fit-btn,
+body:has(#touch-controls:not(.is-forced-off)) .hud-bottom .bottom-left,
+body:has(#touch-controls:not(.is-forced-off)) .hud-bottom .bottom-right,
+body:has(#touch-controls:not(.is-forced-off)) .hud-bottom .zoom-slider,
+body:has(#touch-controls:not(.is-forced-off)) .hud-bottom .zoom-fit-btn {
   display: none;
 }
 
-body.cae-dpad-open .hud-bottom .zoom-bar {
+body.cae-dpad-open .hud-bottom .zoom-bar,
+body:has(#touch-controls:not(.is-forced-off)) .hud-bottom .zoom-bar {
   min-height: 42px;
   padding: 2px 4px;
   gap: 4px;
 }
 
-body.cae-dpad-open .hud-bottom .zoom-step-btn {
+body.cae-dpad-open .hud-bottom .zoom-step-btn,
+body:has(#touch-controls:not(.is-forced-off)) .hud-bottom .zoom-step-btn {
   width: 36px;
   height: 36px;
   min-width: 36px;
@@ -1597,7 +1604,11 @@ body.cae-dpad-open .hud-bottom .zoom-step-btn {
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  padding:
+    0
+    var(--gp-pad-right, max(24px, calc(env(safe-area-inset-right, 0px) + 20px)))
+    var(--gp-pad-bottom, max(28px, calc(env(safe-area-inset-bottom, 0px) + 22px)))
+    var(--gp-pad-left, max(26px, calc(env(safe-area-inset-left, 0px) + 22px)));
   pointer-events: none;
   touch-action: none;
   user-select: none;
@@ -1700,16 +1711,21 @@ body.modal-open #touch-controls.touch-controls {
 }
 
 @media (max-width: 680px) {
+  html.gp-dpad-phone body.cae-dpad-open .hud-bottom,
+  html.gp-dpad-phone body:has(#touch-controls:not(.is-forced-off)) .hud-bottom {
+    bottom: calc(var(--gp-pad-bottom, 28px) + 158px);
+  }
+
   html.gp-dpad-phone #touch-controls .gp-circle-dpad {
-    --gp-dpad-size: 142px;
-    --gp-dpad-puck: 54px;
+    --gp-dpad-size: 138px;
+    --gp-dpad-puck: 52px;
   }
 
   html.gp-dpad-phone #touch-controls .action-cluster.gp-moba-arc {
-    width: 146px !important;
-    min-width: 146px !important;
-    height: 142px !important;
-    min-height: 142px !important;
+    width: 152px !important;
+    min-width: 152px !important;
+    height: 148px !important;
+    min-height: 148px !important;
   }
 
   html.gp-dpad-phone #touch-controls .gp-moba-arc [data-gp-arc-slot="primary"] {
@@ -1722,7 +1738,7 @@ body.modal-open #touch-controls.touch-controls {
   }
 
   html.gp-dpad-phone #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-1"] {
-    right: 82px !important;
+    right: 84px !important;
     bottom: 4px !important;
     width: 56px !important;
     height: 56px !important;
@@ -1732,7 +1748,7 @@ body.modal-open #touch-controls.touch-controls {
 
   html.gp-dpad-phone #touch-controls .gp-moba-arc [data-gp-arc-slot="arc-2"] {
     right: 60px !important;
-    bottom: 80px !important;
+    bottom: 82px !important;
     width: 56px !important;
     height: 56px !important;
     min-width: 56px !important;

@@ -328,7 +328,11 @@ body.modal-open .hud-stage-pill {
   z-index: 20;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 0 calc(env(safe-area-inset-right, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + 12px) calc(env(safe-area-inset-left, 0px) + 12px);
+  padding:
+    0
+    var(--gp-pad-right, max(24px, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 20px)))
+    var(--gp-pad-bottom, max(24px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 20px)))
+    var(--gp-pad-left, max(28px, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 22px)));
   pointer-events: none;
 }
 
@@ -756,7 +760,11 @@ body.touch-open .touch-controls {
       calc(env(safe-area-inset-left, 0px) + 10px);
   }
   .touch-controls {
-    padding: 0 calc(env(safe-area-inset-right, 0px) + 10px) calc(env(safe-area-inset-bottom, 0px) + 8px) calc(env(safe-area-inset-left, 0px) + 10px);
+    padding:
+      0
+      var(--gp-pad-right, max(24px, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 20px)))
+      var(--gp-pad-bottom, max(24px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 20px)))
+      var(--gp-pad-left, max(28px, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 22px)));
   }
   .modal-card { padding: 12px 16px; }
   .modal-sub { margin-bottom: 8px; font-size: 0.78rem; }
@@ -945,9 +953,9 @@ html.gp-landscape-active[data-gp-form="phone"] #world .ready-stats {
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls {
   padding:
     0
-    var(--gp-pad-right, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 16px))
-    var(--gp-pad-bottom, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 14px))
-    var(--gp-pad-left, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 16px));
+    var(--gp-pad-right, max(30px, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 24px)))
+    var(--gp-pad-bottom, max(30px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 24px)))
+    var(--gp-pad-left, max(40px, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 32px)));
 }
 
 html.gp-landscape-active[data-gp-form="phone"] #touch-controls .dpad-cluster:not(.gp-dpad-host) {

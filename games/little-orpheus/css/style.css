@@ -224,9 +224,14 @@ html, body {
 /* Multi-Touch Virtual Controls */
 .touch-controls {
   position: absolute;
-  left: max(12px, env(safe-area-inset-left));
-  right: max(12px, env(safe-area-inset-right));
-  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding:
+    0
+    var(--gp-pad-right, max(24px, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 20px)))
+    var(--gp-pad-bottom, max(24px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 20px)))
+    var(--gp-pad-left, max(28px, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 22px)));
   display: none;
   align-items: flex-end;
   justify-content: space-between;
@@ -635,9 +640,14 @@ body.touch-open .touch-controls {
     font-size: 13px;
   }
   .touch-controls {
-    left: max(12px, env(safe-area-inset-left));
-    right: max(12px, env(safe-area-inset-right));
-    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding:
+      0
+      var(--gp-pad-right, max(24px, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 20px)))
+      var(--gp-pad-bottom, max(24px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 20px)))
+      var(--gp-pad-left, max(28px, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 22px)));
   }
   .pad-btn {
     width: 52px;

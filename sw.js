@@ -3,7 +3,7 @@
 // Never hijacks individual game SW scopes (./games/*), cross-origin requests, or .apk downloads.
 
 const CACHE_PREFIX = 'gamespark-hub-static-';
-const CACHE_NAME = `${CACHE_PREFIX}v3.7.0`;
+const CACHE_NAME = `${CACHE_PREFIX}v3.8.0`;
 
 const PRECACHE_ASSETS = [
   './',
@@ -63,6 +63,7 @@ const PRECACHE_ASSETS = [
 ];
 
 const MEDIA_EXT_RE = /\.(png|jpe?g|webp|gif|svg|ico|woff2?|ttf|mp3|ogg|wav)$/i;
+const IMMUTABLE_VENDOR_RE = /(?:^|\/)three\.module\.min\.mjs$/i;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -143,30 +144,58 @@ async function cacheFirst(request) {
   }
 }
 
-async function staleWhileRevalidate(request, event) {
+function fetchWithTimeout(request, timeoutMs) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  let timerId = null;
+
+  const init = controller
+    ? { cache: 'no-cache', signal: controller.signal }
+    : { cache: 'no-cache' };
+
+  const fetchPromise = fetch(request, init).finally(() => {
+    if (timerId !== null) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+  });
+
+  const timeoutPromise = new Promise((_, reject) => {
+    timerId = setTimeout(() => {
+      timerId = null;
+      if (controller) {
+        try {
+          controller.abort();
+        } catch {}
+      }
+      reject(new Error('Network timeout'));
+    }, timeoutMs);
+  });
+
+  fetchPromise.catch(() => {});
+
+  return Promise.race([fetchPromise, timeoutPromise]);
+}
+
+async function networkFirstAsset(request, timeoutMs = 3000) {
   const cache = await caches.open(CACHE_NAME);
+  let networkRes = null;
+  try {
+    networkRes = await fetchWithTimeout(request, timeoutMs);
+    if (isCacheableResponse(networkRes)) {
+      cache.put(request, networkRes.clone()).catch(() => {});
+      return networkRes;
+    }
+    if (networkRes && networkRes.status < 500) {
+      return networkRes;
+    }
+  } catch {}
+
   const cached =
     (await cache.match(request)) ||
     (await cache.match(request, { ignoreSearch: true }));
+  if (cached) return cached;
 
-  const networkPromise = fetch(request)
-    .then((networkRes) => {
-      if (isCacheableResponse(networkRes)) {
-        cache.put(request, networkRes.clone()).catch(() => {});
-      }
-      return networkRes;
-    })
-    .catch(() => null);
-
-  if (cached) {
-    event.waitUntil(networkPromise);
-    return cached;
-  }
-
-  const fresh = await networkPromise;
-  if (fresh) return fresh;
-
-  return offlineFallbackResponse();
+  return networkRes || offlineFallbackResponse();
 }
 
 self.addEventListener('fetch', (event) => {
@@ -195,9 +224,9 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith(networkFirstNavigation(request));
-  } else if (MEDIA_EXT_RE.test(url.pathname)) {
+  } else if (MEDIA_EXT_RE.test(url.pathname) || IMMUTABLE_VENDOR_RE.test(url.pathname)) {
     event.respondWith(cacheFirst(request));
   } else {
-    event.respondWith(staleWhileRevalidate(request, event));
+    event.respondWith(networkFirstAsset(request));
   }
 });
