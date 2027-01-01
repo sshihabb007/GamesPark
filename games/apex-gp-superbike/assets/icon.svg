@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="gpSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#070a14"/>
+      <stop offset="45%" stop-color="#141e38"/>
+      <stop offset="78%" stop-color="#881337"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <radialGradient id="gpSun" cx="60%" cy="34%" r="42%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.96"/>
+      <stop offset="32%" stop-color="#fb923c" stop-opacity="0.58"/>
+      <stop offset="68%" stop-color="#e11d48" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#070a14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="turfGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#143326"/>
+      <stop offset="42%" stop-color="#0c2019"/>
+      <stop offset="100%" stop-color="#060d0c"/>
+    </linearGradient>
+    <linearGradient id="trackGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="42%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#080c14"/>
+    </linearGradient>
+    <linearGradient id="fairingCyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <linearGradient id="fairingRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="48%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </linearGradient>
+    <linearGradient id="carbonDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="visorIridescent" x1="0" y1="0" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="48%" stop-color="#38bdf8"/>
+      <stop offset="82%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="exhaustTi" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="55%" stop-color="#f1f5f9"/>
+      <stop offset="84%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="rpmArcGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="50%" stop-color="#facc15"/>
+      <stop offset="80%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="276" fill="url(#gpSky)"/>
+  <rect width="512" height="310" fill="url(#gpSun)"/>
+
+  <path d="M0 246 Q108 198 232 222 T512 206 L512 278 L0 278 Z" fill="#1e293b"/>
+  <path d="M0 264 Q146 226 302 252 T512 240 L512 288 L0 288 Z" fill="#0f172a"/>
+
+  <rect x="0" y="268" width="512" height="244" fill="url(#turfGrad)"/>
+
+  <path d="M180 268 L332 268 L512 436 L512 512 L0 512 L0 436 Z" fill="url(#trackGrad)"/>
+
+  <g>
+    <polygon points="0,434 52,386 68,398 0,464" fill="#e11d48"/>
+    <polygon points="52,386 96,346 110,356 68,398" fill="#f8fafc"/>
+    <polygon points="96,346 138,308 150,316 110,356" fill="#e11d48"/>
+    <polygon points="138,308 176,272 186,278 150,316" fill="#f8fafc"/>
+
+    <polygon points="512,434 460,386 444,398 512,464" fill="#e11d48"/>
+    <polygon points="460,386 416,346 402,356 444,398" fill="#f8fafc"/>
+    <polygon points="416,346 374,308 362,316 402,356" fill="#e11d48"/>
+    <polygon points="374,308 336,272 326,278 362,316" fill="#f8fafc"/>
+  </g>
+
+  <line x1="186" y1="270" x2="22" y2="512" stroke="#f8fafc" stroke-width="5" opacity="0.72"/>
+  <line x1="326" y1="270" x2="490" y2="512" stroke="#f8fafc" stroke-width="5" opacity="0.72"/>
+
+  <path d="M124 312 A 150 150 0 0 1 388 312" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M124 312 A 150 150 0 0 1 362 198" fill="none" stroke="url(#rpmArcGrad)" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+
+  <g opacity="0.5" stroke-linecap="round">
+    <line x1="76" y1="186" x2="152" y2="170" stroke="#38bdf8" stroke-width="4"/>
+    <line x1="364" y1="176" x2="440" y2="160" stroke="#fb7185" stroke-width="3.5"/>
+  </g>
+
+  <ellipse cx="250" cy="368" rx="112" ry="21" fill="#020617" opacity="0.86"/>
+
+  <g transform="translate(262 278) rotate(-25) scale(0.86)">
+    <rect x="-40" y="24" width="80" height="94" rx="34" fill="#0b1120" stroke="#475569" stroke-width="5"/>
+    <path d="M-26 44 Q0 36 26 44" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-28 68 Q0 60 28 68" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-24 92 Q0 84 24 92" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-31 38 L-31 104" stroke="#e11d48" stroke-width="3" opacity="0.8"/>
+
+    <path d="M36 8 L78 46 L66 60 L24 26 Z" fill="url(#exhaustTi)" stroke="#0f172a" stroke-width="2.5"/>
+    <ellipse cx="72" cy="53" rx="9" ry="6" transform="rotate(-42 72 53)" fill="#070a12" stroke="#f97316" stroke-width="2.5"/>
+
+    <path d="M-96 -28 L-58 -44 L-50 -20 L-88 -8 Z" fill="url(#carbonDark)" stroke="#38bdf8" stroke-width="2.5"/>
+    <path d="M96 -28 L58 -44 L50 -20 L88 -8 Z" fill="url(#carbonDark)" stroke="#fb7185" stroke-width="2.5"/>
+
+    <path d="M-64 -54 C-68 -108 68 -108 64 -54 L52 24 C42 48 -42 48 -52 24 Z" fill="url(#fairingCyan)" stroke="#020617" stroke-width="3.5"/>
+    <path d="M-58 -40 L0 -88 L58 -40 L46 18 L0 -12 L-46 18 Z" fill="url(#fairingRed)"/>
+
+    <path d="M-46 -78 C-34 -106 34 -106 46 -78 L36 -58 L-36 -58 Z" fill="#1e293b" opacity="0.95"/>
+
+    <path d="M-34 -92 C-22 -124 22 -124 34 -92 L26 -64 C10 -72 -10 -72 -26 -64 Z" fill="#090e1a" stroke="#38bdf8" stroke-width="2.5"/>
+    <path d="M-22 -92 C-10 -112 10 -112 22 -92" fill="none" stroke="#bae6fd" stroke-width="3" opacity="0.9"/>
+
+    <polygon points="-24,-60 24,-60 30,-32 -30,-32" fill="#070a12" stroke="#f8fafc" stroke-width="2.2"/>
+    <text x="0" y="-38.5" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="24" font-weight="900" font-style="italic" fill="#38bdf8">07</text>
+
+    <path d="M-50 -20 L-20 -10 L-16 0 L-46 -10 Z" fill="#f8fafc"/>
+    <path d="M50 -20 L20 -10 L16 0 L46 -10 Z" fill="#f8fafc"/>
+
+    <g transform="translate(-8 -98)">
+      <ellipse cx="0" cy="-12" rx="34" ry="30" fill="#f8fafc" stroke="#0f172a" stroke-width="3.5"/>
+      <path d="M-28 -26 Q0 -42 28 -26 L22 -8 Q0 -18 -22 -8 Z" fill="#e11d48"/>
+      <path d="M-28 -8 C-14 6 14 6 28 -8 L24 8 C10 18 -10 18 -24 8 Z" fill="url(#visorIridescent)" stroke="#020617" stroke-width="2.5"/>
+      <path d="M-16 -2 L14 -5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.78"/>
+    </g>
+
+    <path d="M-54 -4 C-78 8 -86 38 -68 58 L-44 46 C-56 32 -50 14 -38 8 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+    <ellipse cx="-66" cy="54" rx="12" ry="8" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+  </g>
+
+  <g transform="translate(256 410)">
+    <rect x="-86" y="-18" width="172" height="36" rx="7" fill="#070a12" fill-opacity="0.94" stroke="#e11d48" stroke-width="2.5"/>
+    <text x="0" y="7" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="21" font-weight="900" font-style="italic" letter-spacing="2" fill="#f8fafc">APEX GP</text>
+  </g>
+</svg>

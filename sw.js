@@ -3,7 +3,7 @@
 // Never hijacks individual game SW scopes (./games/*), cross-origin requests, or .apk downloads.
 
 const CACHE_PREFIX = 'gamespark-hub-static-';
-const CACHE_NAME = `${CACHE_PREFIX}v3.8.0`;
+const CACHE_NAME = `${CACHE_PREFIX}v3.11.0`;
 
 const PRECACHE_ASSETS = [
   './',
@@ -21,13 +21,16 @@ const PRECACHE_ASSETS = [
   './js/folio-fx.js',
   './js/three-cinema.js',
   './js/three-realism.js',
+  './js/three-realism-suite.js',
   './js/vendor/three.module.min.mjs',
   './assets/hub-icon.png',
   './assets/hub-icon.svg',
   './assets/hub-icon-192.png',
   './assets/hub-icon-512.png',
   './assets/hub-icon-maskable-512.png',
+  './assets/covers/alpine-moto-sim.jpg',
   './assets/covers/altos-adventure.jpg',
+  './assets/covers/apex-gp-superbike.jpg',
   './assets/covers/block-buster.jpg',
   './assets/covers/cannoli-fury.jpg',
   './assets/covers/color-arrow-escape.jpg',
@@ -36,16 +39,19 @@ const PRECACHE_ASSETS = [
   './assets/covers/dhaka-999.jpg',
   './assets/covers/dhaka-rain-moto.jpg',
   './assets/covers/ebenezer-ghosts.jpg',
+  './assets/covers/fury-gauntlet.jpg',
   './assets/covers/grayland-flight.jpg',
   './assets/covers/grimvalor-souls.jpg',
   './assets/covers/gris-bloom.jpg',
   './assets/covers/haak-wasteland.jpg',
+  './assets/covers/horizon-autumn-gt.jpg',
   './assets/covers/huntdown-cyber.jpg',
   './assets/covers/leos-fortune.jpg',
   './assets/covers/little-nightmares.jpg',
   './assets/covers/little-orpheus.jpg',
   './assets/covers/lost-crown.jpg',
   './assets/covers/lost-words.jpg',
+  './assets/covers/micro-turbo-gp.jpg',
   './assets/covers/neon-rage.jpg',
   './assets/covers/never-alone.jpg',
   './assets/covers/night-highway-racing.jpg',
@@ -53,6 +59,7 @@ const PRECACHE_ASSETS = [
   './assets/covers/nyxquest-wings.jpg',
   './assets/covers/oddmar-viking.jpg',
   './assets/covers/rainy-forest-offroad.jpg',
+  './assets/covers/road-rash-outlaws.jpg',
   './assets/covers/shank-fury.jpg',
   './assets/covers/space-shoot-math.jpg',
   './assets/covers/super-mario.jpg',

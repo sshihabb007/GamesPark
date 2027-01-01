@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "Road Rash: Asphalt Outlaws",
+  "short_name": "Road Rash",
+  "description": "High-octane 3D California motorcycle combat racer by Mehedi Hasan Shihab (MHS Arcade · GamesPark). Brawl rivals with fists, chains, crowbars, and kicks at 160 MPH across 5 coastal highways, outrun Officer O'Leary, and upgrade 4 outlaw bikes.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#110b14",
+  "theme_color": "#f97316",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#e11d48">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Apex GP">
+  <title>Apex GP: Pro Superbike</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body class="modal-open">
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Apex GP: Pro Superbike 3D Grand Prix Circuit Canvas"></canvas>
+
+      <div id="visor-overlay" class="visor-overlay" aria-hidden="true">
+        <svg class="visor-frame-svg" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="visorShellTop" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#05070c" stop-opacity="0.98"/>
+              <stop offset="72%" stop-color="#0c101a" stop-opacity="0.94"/>
+              <stop offset="100%" stop-color="#1e293b" stop-opacity="0.45"/>
+            </linearGradient>
+            <linearGradient id="visorRimGlint" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+              <stop offset="22%" stop-color="#38bdf8" stop-opacity="0.34"/>
+              <stop offset="50%" stop-color="#f8fafc" stop-opacity="0.46"/>
+              <stop offset="78%" stop-color="#fb7185" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#e11d48" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="visorChinGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#05070c" stop-opacity="0.97"/>
+              <stop offset="78%" stop-color="#0e131e" stop-opacity="0.88"/>
+              <stop offset="100%" stop-color="#1e293b" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 0 H1280 V106 C1080 56 870 34 640 34 C410 34 200 56 0 106 Z" fill="url(#visorShellTop)"/>
+          <path d="M0 104 C200 54 410 32 640 32 C870 32 1080 54 1280 104" fill="none" stroke="url(#visorRimGlint)" stroke-width="3.5"/>
+          <path d="M0 720 V566 C120 622 280 662 470 676 C560 682 720 682 810 676 C1000 662 1160 622 1280 566 V720 Z" fill="url(#visorChinGrad)"/>
+          <path d="M0 566 C120 622 280 662 470 676 C560 682 720 682 810 676 C1000 662 1160 622 1280 566" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="2"/>
+        </svg>
+        <div class="visor-vignette"></div>
+        <div class="visor-specular"></div>
+      </div>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+
+          <div id="hud-lap-pill" class="hud-lap-pill" aria-label="Broadcast Series and Lap">
+            <span id="hud-series-badge" class="hud-series-badge">APEX GP</span>
+            <strong id="hud-lap" class="hud-lap-val">LAP 1 / 3</strong>
+          </div>
+
+          <div id="fx-hud-anchor" class="fx-hud-anchor" aria-label="3D Visual FX Layers Anchor"></div>
+        </div>
+
+        <div class="hud-right">
+          <div id="hud-pos-box" class="hud-pos-box" aria-label="Broadcast Position and Split Timing">
+            <span id="hud-rider-pill" class="hud-rider-pill" aria-label="Player Rider">
+              <i class="hud-rider-num">07</i>
+              <span class="hud-rider-short">SHI</span>
+            </span>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <strong id="hud-pos" class="hud-pos">01 / 16</strong>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <strong id="hud-timer" class="hud-timer">00:00.000</strong>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <span id="hud-gap" class="hud-gap">+0.000s</span>
+          </div>
+
+          <div class="hud-btn-group">
+            <button type="button" id="btn-cam" class="hud-btn hud-btn--pill" aria-label="Switch Camera View" title="Camera View: Chase / Visor / Tank (C)">CAM: CHASE</button>
+            <button type="button" id="btn-line" class="hud-btn hud-btn--pill is-on" aria-label="Toggle Dynamic Racing Line" aria-pressed="true" title="Dynamic Racing Line (L)">LINE: ON</button>
+            <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Controls">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="4"/>
+                <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart race" title="Restart Grid (R)" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause race" title="Pause (P / Esc)" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="start-lights" class="start-lights" role="status" aria-live="polite" aria-label="Grand Prix Start Gantry Lights" hidden>
+        <div class="start-lights-bar">
+          <span class="start-light" data-light="1"></span>
+          <span class="start-light" data-light="2"></span>
+          <span class="start-light" data-light="3"></span>
+          <span class="start-light" data-light="4"></span>
+          <span class="start-light" data-light="5"></span>
+        </div>
+        <span id="start-lights-label" class="start-lights-label">HOLD THROTTLE</span>
+      </div>
+
+      <div class="hud-mid-left" aria-label="Overtake Feed and Circuit Radar">
+        <div id="overtake-ticker" class="overtake-ticker is-hidden" role="status" aria-live="polite">
+          <span class="ticker-tag">OVERTAKE</span>
+          <span id="overtake-ticker-text" class="ticker-text">07 M. Shihab ↑ 73 A. Marquez</span>
+        </div>
+
+        <div id="radar-wrap" class="radar-wrap" aria-label="Corner Telemetry and Circuit Radar">
+          <div class="radar-header">
+            <span class="radar-turn-dot" aria-hidden="true"></span>
+            <strong id="hud-corner-name" class="hud-corner-name">1 · San Donato</strong>
+          </div>
+          <div class="radar-canvas-box">
+            <canvas id="minimap-canvas" width="136" height="136"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="event-callout" class="event-callout is-hidden" role="status" aria-live="polite"></div>
+
+      <aside id="gp-telemetry" class="gp-telemetry" aria-label="MotoGP Broadcast Telemetry Cluster">
+        <div class="telem-rider-bar">
+          <span class="telem-rider-id">
+            <strong id="hud-rider-num" class="telem-num-badge">07</strong>
+            <span id="hud-rider-name" class="telem-rider-name">M. Shihab</span>
+            <small id="hud-team-name" class="telem-team-name">MHS Factory</small>
+          </span>
+          <span class="telem-score-pill">
+            <span class="telem-score-lbl">PTS</span>
+            <strong id="hud-score" data-ga-meter="score">0</strong>
+          </span>
+        </div>
+
+        <div class="rpm-strip-wrap" aria-label="LED RPM Shift Strip">
+          <div class="rpm-strip-track">
+            <div id="hud-rpm-fill" class="rpm-strip-fill" style="width: 34%"></div>
+            <div class="rpm-strip-segments" aria-hidden="true"></div>
+          </div>
+          <div class="rpm-strip-meta">
+            <span>6K</span>
+            <span>10K</span>
+            <span>14K</span>
+            <span class="rpm-red-mark">17.5K</span>
+            <strong id="hud-rpm-val" class="rpm-readout">6.0k</strong>
+          </div>
+        </div>
+
+        <div class="telem-core-row">
+          <div class="telem-speed-block">
+            <strong id="hud-speed" class="telem-speed">0</strong>
+            <span class="telem-speed-unit">KM/H</span>
+          </div>
+
+          <div id="hud-gear" class="telem-gear-box" aria-label="Current Gear">1</div>
+
+          <div class="telem-assists" aria-label="Electronic Rider Assists">
+            <div class="assist-meter">
+              <span class="assist-lbl">TCS</span>
+              <div class="assist-track"><div id="bar-tcs" class="assist-fill assist-fill--tcs" style="width: 0%"></div></div>
+            </div>
+            <div class="assist-meter">
+              <span class="assist-lbl">AW</span>
+              <div class="assist-track"><div id="bar-aw" class="assist-fill assist-fill--aw" style="width: 0%"></div></div>
+            </div>
+            <div class="assist-meter">
+              <span class="assist-lbl">EB</span>
+              <div class="assist-track"><div id="bar-eb" class="assist-fill assist-fill--eb" style="width: 0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="telem-footer-row">
+          <div class="telem-lean-pill" aria-label="Bike Lean Angle">
+            <span class="telem-meta-lbl">LEAN</span>
+            <strong id="hud-lean" class="telem-lean-val">0°</strong>
+          </div>
+
+          <div id="hud-draft" class="telem-draft-pill" aria-label="Slipstream Draft Indicator">
+            <span class="draft-dot" aria-hidden="true"></span>
+            <span class="draft-text">SLIPSTREAM</span>
+          </div>
+
+          <div class="telem-tires" aria-label="Front and Rear Tire Temperatures">
+            <span class="tire-chip">
+              <span>F</span>
+              <i id="tire-f" class="tire-dot is-opt" title="Front Tire Temperature"></i>
+            </span>
+            <span class="tire-chip">
+              <span>R</span>
+              <i id="tire-r" class="tire-dot is-opt" title="Rear Tire Temperature"></i>
+            </span>
+          </div>
+        </div>
+      </aside>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab — Open Portfolio" title="Mehedi Hasan Shihab — Portfolio"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Superbike touch controls">
+        <div class="dpad-cluster" role="group" aria-label="Lean Steering Pad">
+          <button type="button" id="btn-touch-left" class="pad-btn pad-btn--steer" data-touch="left" aria-label="Lean Left">◀</button>
+          <button type="button" id="btn-touch-right" class="pad-btn pad-btn--steer" data-touch="right" aria-label="Lean Right">▶</button>
+        </div>
+
+        <div class="action-cluster" role="group" aria-label="Throttle, Brake, Aero Tuck and Trail Brake Controls">
+          <button type="button" id="btn-touch-gas" class="pad-btn pad-btn--gas" data-touch="gas" data-gp-arc-slot="primary" aria-label="Full Throttle Gas">
+            <strong>▲</strong>
+            <span>GAS</span>
+          </button>
+          <button type="button" id="btn-touch-brake" class="pad-btn pad-btn--brake" data-touch="brake" data-gp-arc-slot="arc-1" aria-label="Front Carbon Brake">
+            <strong>■</strong>
+            <span>BRAKE</span>
+          </button>
+          <button type="button" id="btn-touch-tuck" class="pad-btn pad-btn--tuck" data-touch="tuck" data-gp-arc-slot="arc-2" aria-label="Aero Tuck and Slipstream Draft">
+            <strong>⚡</strong>
+            <span>TUCK</span>
+          </button>
+          <button type="button" id="btn-touch-rearbrake" class="pad-btn pad-btn--rearbrake" data-touch="rearbrake" data-gp-arc-slot="arc-3" aria-label="Rear Trail Brake">
+            <strong>◎</strong>
+            <span>TRAIL</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="start-modal" class="modal-backdrop modal-backdrop--showcase" role="dialog" aria-modal="true" aria-labelledby="start-title" data-ga-run-ready>
+        <div class="modal-card modal-card--paddock">
+          <div class="paddock-top-bar">
+            <span class="title-kicker">1000CC PRO SUPERBIKE · 16-RIDER GRID · 17,500 RPM</span>
+            <span class="paddock-rider-badge"><strong>#07</strong> M. Shihab · MHS Factory</span>
+          </div>
+
+          <h1 id="start-title" class="game-title" data-ga-copy="title">APEX GP<span class="title-sub">PRO SUPERBIKE</span></h1>
+          <p class="modal-sub" data-ga-goal>Launch off the grid aboard a 355 km/h factory prototype for MHS Factory Racing. Tuck into slipstreams down Mugello, trail-brake into 60° knee-down apexes, and tune TCS electronics across three world Grand Prix circuits.</p>
+
+          <div class="paddock-section" aria-label="Factory Superbike Livery Selector">
+            <div class="section-head">
+              <span class="paddock-label">FACTORY LIVERY</span>
+              <span id="livery-tagline" class="paddock-tagline">#07 M. Shihab · MHS Factory Cyan-Red Prototype</span>
+            </div>
+
+            <div id="livery-grid" class="livery-grid" role="radiogroup" aria-label="Choose Factory Superbike Livery">
+              <button type="button" class="livery-card is-active" data-livery="mhs-07" aria-checked="true">
+                <i class="livery-swatch" style="--swatch-a: #06b6d4; --swatch-b: #e11d48"></i>
+                <span class="livery-meta">
+                  <strong class="livery-name">MHS Racing</strong>
+                  <small class="livery-sub">#07 M. Shihab</small>
+                </span>
+              </button>
+              <button type="button" class="livery-card" data-livery="rossa-93" aria-checked="false">
+                <i class="livery-swatch" style="--swatch-a: #dc2626; --swatch-b: #1e293b"></i>
+                <span class="livery-meta">
+                  <strong class="livery-name">Crimson Factory</strong>
+                  <small class="livery-sub">#93 Desmo Red</small>
+                </span>
+              </button>
+              <button type="button" class="livery-card" data-livery="blu-46" aria-checked="false">
+                <i class="livery-swatch" style="--swatch-a: #2563eb; --swatch-b: #facc15"></i>
+                <span class="livery-meta">
+                  <strong class="livery-name">Royal Blue GP</strong>
+                  <small class="livery-sub">#46 Cobalt Volt</small>
+                </span>
+              </button>
+              <button type="button" class="livery-card" data-livery="verde-20" aria-checked="false">
+                <i class="livery-swatch" style="--swatch-a: #10b981; --swatch-b: #0f172a"></i>
+                <span class="livery-meta">
+                  <strong class="livery-name">Emerald Pro</strong>
+                  <small class="livery-sub">#20 Apex Mint</small>
+                </span>
+              </button>
+              <button type="button" class="livery-card" data-livery="arancio-88" aria-checked="false">
+                <i class="livery-swatch" style="--swatch-a: #f97316; --swatch-b: #1e293b"></i>
+                <span class="livery-meta">
+                  <strong class="livery-name">Orange Factory</strong>
+                  <small class="livery-sub">#88 RC16 Aero</small>
+                </span>
+              </button>
+              <button type="button" class="livery-card" data-livery="nero-01" aria-checked="false">
+                <i class="livery-swatch" style="--swatch-a: #475569; --swatch-b: #fbbf24"></i>
+                <span class="livery-meta">
+                  <strong class="livery-name">Carbon Stealth</strong>
+                  <small class="livery-sub">#01 Titanium GP</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="bike-stats" aria-label="Prototype Bike Performance Telemetry">
+              <div class="bike-stat-row">
+                <div class="bike-stat-head">
+                  <span class="bike-stat-lbl">TOP SPEED</span>
+                  <span id="bike-val-speed" class="bike-stat-val">96</span>
+                </div>
+                <div class="bike-stat-track"><div id="bike-stat-speed" class="bike-stat-fill bike-stat-fill--speed" style="width: 96%"></div></div>
+              </div>
+              <div class="bike-stat-row">
+                <div class="bike-stat-head">
+                  <span class="bike-stat-lbl">ACCEL</span>
+                  <span id="bike-val-accel" class="bike-stat-val">94</span>
+                </div>
+                <div class="bike-stat-track"><div id="bike-stat-accel" class="bike-stat-fill bike-stat-fill--accel" style="width: 94%"></div></div>
+              </div>
+              <div class="bike-stat-row">
+                <div class="bike-stat-head">
+                  <span class="bike-stat-lbl">CORNERING</span>
+                  <span id="bike-val-aero" class="bike-stat-val">95</span>
+                </div>
+                <div class="bike-stat-track"><div id="bike-stat-aero" class="bike-stat-fill bike-stat-fill--aero" style="width: 95%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="paddock-section" aria-label="Grand Prix Circuit Selector">
+            <div class="section-head">
+              <span class="paddock-label">GRAND PRIX CIRCUIT</span>
+              <span id="circuit-tagline" class="paddock-tagline">5.25 km · 15 Turns · Tuscan Sun</span>
+            </div>
+
+            <div id="circuit-grid" class="circuit-grid" role="radiogroup" aria-label="Choose Grand Prix Circuit">
+              <button type="button" class="circuit-card is-active" data-circuit="mugello-tuscany" aria-checked="true">
+                <strong class="circuit-name">Mugello Tuscany</strong>
+                <small class="circuit-meta">Dry · Sunlit GP</small>
+              </button>
+              <button type="button" class="circuit-card" data-circuit="silverstone-dusk" aria-checked="false">
+                <strong class="circuit-name">Silverstone Dusk</strong>
+                <small class="circuit-meta">Fast · Golden Dusk</small>
+              </button>
+              <button type="button" class="circuit-card" data-circuit="sepang-wet" aria-checked="false">
+                <strong class="circuit-name">Sepang Wet</strong>
+                <small class="circuit-meta">Wet · Twilight Spray</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="electronics-grid" aria-label="Electronics and Race Format">
+            <div class="setup-row">
+              <span class="paddock-label">TCS</span>
+              <div id="tcs-pills" class="pill-group" role="radiogroup" aria-label="Traction Control Level">
+                <button type="button" class="select-pill" data-tcs="0" aria-checked="false">OFF</button>
+                <button type="button" class="select-pill" data-tcs="1" aria-checked="false">1</button>
+                <button type="button" class="select-pill is-active" data-tcs="2" aria-checked="true">2</button>
+                <button type="button" class="select-pill" data-tcs="3" aria-checked="false">3</button>
+                <button type="button" class="select-pill" data-tcs="4" aria-checked="false">4</button>
+              </div>
+            </div>
+
+            <div class="setup-row">
+              <span class="paddock-label">RACING LINE</span>
+              <div id="line-pills" class="pill-group" role="radiogroup" aria-label="Dynamic Racing Line">
+                <button type="button" class="select-pill is-active" data-line="on" aria-checked="true">ON</button>
+                <button type="button" class="select-pill" data-line="off" aria-checked="false">OFF</button>
+              </div>
+            </div>
+
+            <div class="setup-row setup-row--wide">
+              <span class="paddock-label">RACE LENGTH</span>
+              <div id="length-pills" class="pill-group" role="radiogroup" aria-label="Race Length">
+                <button type="button" class="select-pill is-active" data-length="3" aria-checked="true">3 Laps</button>
+                <button type="button" class="select-pill" data-length="5" aria-checked="false">5 Laps</button>
+                <button type="button" class="select-pill select-pill--accent" data-length="time-attack" aria-checked="false">Time Attack</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-strip" aria-label="Desktop Keyboard Controls">
+            <div class="ctrl-chip"><b>W / S</b><span>Throttle / Brake</span></div>
+            <div class="ctrl-chip"><b>A / D</b><span>Lean Apex</span></div>
+            <div class="ctrl-chip"><b>Space</b><span>Aero Tuck</span></div>
+            <div class="ctrl-chip"><b>Shift</b><span>Trail Brake</span></div>
+            <div class="ctrl-chip"><b>C / L</b><span>Cam · Line</span></div>
+            <div class="ctrl-chip"><b>R / P</b><span>Restart · Pause</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">GRID START</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Career Grand Prix Records">
+            <div class="ready-stat"><span>BEST LAP</span><strong id="ready-best-lap">--:--.---</strong></div>
+            <div class="ready-stat"><span>TOP SPEED</span><strong id="ready-top-speed">0 km/h</strong></div>
+            <div class="ready-stat"><span>WINS</span><strong id="ready-wins">0</strong></div>
+            <div class="ready-stat"><span>PODIUMS</span><strong id="ready-podiums">0</strong></div>
+            <div class="ready-stat"><span>RACES</span><strong id="ready-plays">0</strong></div>
+          </div>
+
+          <div class="dev-credit">Developed by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker">PIT LANE · RED FLAG PAUSE</div>
+          <h2 id="pause-title" class="modal-heading">RACE PAUSED</h2>
+          <p id="pause-mode-label" class="modal-sub">MHS Factory #07 idling in pit box. Resume the Grand Prix, restart on the grid, or adjust electronics in the paddock.</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME RACE</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RESTART GRID</button>
+            <button type="button" id="btn-pause-paddock" class="btn-ghost" data-ga-ui="reset">PADDOCK SETUP</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="finish-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="finish-title" hidden>
+        <div class="modal-card modal-card--results">
+          <div id="finish-kicker" class="title-kicker">MUGELLO TUSCANY GP · OFFICIAL CLASSIFICATION</div>
+          <h2 id="finish-title" class="modal-heading">GRAND PRIX PODIUM!</h2>
+          <p id="finish-sub" class="modal-sub" data-ga-cause>07 M. Shihab (MHS Factory Racing) crossed the checkered flag with blistering apex pace.</p>
+
+          <div class="stats-row">
+            <div class="stat-box"><span>POSITION</span><strong id="finish-pos">P1 / 16</strong></div>
+            <div class="stat-box"><span>RACE TIME</span><strong id="finish-time">00:00.000</strong></div>
+            <div class="stat-box"><span>BEST LAP</span><strong id="finish-best-lap">--:--.---</strong></div>
+            <div class="stat-box"><span>TOP SPEED</span><strong id="finish-top-speed">0 KM/H</strong></div>
+          </div>
+
+          <div class="results-split-grid">
+            <div class="standings-panel" aria-label="Broadcast Podium Classification">
+              <div class="results-subhead">
+                <span>PODIUM &amp; RIDER CLASSIFICATION</span>
+                <span id="finish-score" class="results-pts">0 PTS</span>
+              </div>
+              <ol id="finish-standings" class="standings-list">
+                <li class="standings-row is-player">
+                  <span class="st-pos">P1</span>
+                  <span class="st-num">07</span>
+                  <strong class="st-rider">M. Shihab</strong>
+                  <span class="st-team">MHS Factory</span>
+                  <span class="st-gap">WINNER</span>
+                </li>
+              </ol>
+            </div>
+
+            <div class="splits-panel" aria-label="Lap Split Times">
+              <div class="results-subhead">
+                <span>LAP SPLITS</span>
+                <span id="finish-circuit-record" class="results-record">CIRCUIT REC --:--.---</span>
+              </div>
+              <ul id="finish-splits" class="splits-list">
+                <li class="split-row"><span>LAP 1</span><strong>--:--.---</strong></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-finish-restart" class="btn-primary" data-ga-ui="restart">RACE AGAIN</button>
+            <button type="button" id="btn-finish-paddock" class="btn-secondary" data-ga-ui="reset">PADDOCK SETUP</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Apex GP"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "Horizon Autumn: Open Road GT",
+  "short_name": "Horizon Autumn",
+  "description": "Golden-hour British autumn open-world GT driving by Mehedi Hasan Shihab (MHS Arcade · GamesPark). Drift, splash through river fords, trigger speed traps, and race 5 iconic cars across winding autumn woods, stone villages, and misty lakes.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#120e0b",
+  "theme_color": "#d97706",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

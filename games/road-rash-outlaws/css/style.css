@@ -1,0 +1,2184 @@
+:root {
+  --bg-deep: #110b14;
+  --glass-bg: rgba(16, 12, 20, 0.86);
+  --glass-panel: rgba(20, 14, 24, 0.92);
+  --glass-card: rgba(15, 11, 19, 0.94);
+  --chrome-border: rgba(251, 191, 140, 0.26);
+  --chrome-bright: rgba(253, 212, 168, 0.54);
+  --sunset-orange: #f97316;
+  --sunset-amber: #fbbf24;
+  --crimson: #ef4444;
+  --crimson-deep: #991b1b;
+  --asphalt-cyan: #38bdf8;
+  --stamina-green: #22c55e;
+  --cop-blue: #2563eb;
+  --text-main: #f8fafc;
+  --text-sub: #e2d8d2;
+  --text-muted: #9e9098;
+  --font-ui: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-gauge: 'Bahnschrift', 'DIN Condensed', 'Arial Narrow', 'Impact', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+[hidden],
+svg[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.app-shell,
+.world-stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-deep);
+  touch-action: none;
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* =========================================================================
+   Police Chase Edge Flash Vignette (Officer O'Leary Alert)
+   ========================================================================= */
+.cop-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.cop-flash.is-active {
+  opacity: 1;
+  animation: rashCopStrobe 0.52s steps(2, end) infinite;
+}
+
+@keyframes rashCopStrobe {
+  0% {
+    box-shadow:
+      inset 26px 0 64px rgba(239, 68, 68, 0.34),
+      inset -26px 0 64px rgba(37, 99, 235, 0.14);
+  }
+  100% {
+    box-shadow:
+      inset 26px 0 64px rgba(37, 99, 235, 0.14),
+      inset -26px 0 64px rgba(37, 99, 235, 0.38);
+  }
+}
+
+/* =========================================================================
+   Top Outlaw HUD Strip
+   ========================================================================= */
+.hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding:
+    max(10px, env(safe-area-inset-top, 0px))
+    max(12px, env(safe-area-inset-right, 0px))
+    0
+    max(12px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+body.modal-open .hud-race-pill,
+body.modal-open .hud-right,
+body.modal-open .event-callout,
+body.modal-open .rash-dash,
+body.modal-open .cop-flash {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hud-left,
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  min-width: 0;
+}
+
+.hud-race-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: linear-gradient(155deg, rgba(28, 18, 28, 0.90), rgba(12, 9, 16, 0.88));
+  border: 1px solid var(--chrome-border);
+  border-left: 3px solid var(--sunset-orange);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: opacity 150ms ease;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.hud-track-name {
+  font-family: var(--font-gauge);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--sunset-amber);
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(251, 191, 140, 0.24);
+  flex: 0 0 auto;
+}
+
+.hud-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.hud-lbl {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.hud-stat strong {
+  font-family: var(--font-gauge);
+  font-size: 14.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.8);
+}
+
+#hud-cash {
+  color: #86efac;
+}
+
+#hud-score {
+  color: #fde68a;
+}
+
+.hud-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--chrome-border);
+  background: var(--glass-bg);
+  color: var(--text-main);
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.44);
+  transition: border-color 140ms ease, background-color 140ms ease, transform 90ms ease;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+
+.hud-btn:hover {
+  border-color: var(--sunset-amber);
+  background: rgba(36, 20, 26, 0.94);
+}
+
+.hud-btn:active {
+  transform: scale(0.95);
+}
+
+.hud-hub-btn {
+  padding: 0 11px;
+  color: #ffedd5;
+  border-left: 2.5px solid var(--sunset-orange);
+}
+
+.hud-btn--pill {
+  padding: 0 9px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.hud-btn.is-active,
+.hud-btn[aria-pressed="true"] {
+  border-color: var(--sunset-amber);
+  background: rgba(154, 52, 18, 0.56);
+  color: #fef3c7;
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.34);
+}
+
+/* =========================================================================
+   FX Layers Anchor
+   ========================================================================= */
+.fx-hud-anchor {
+  position: absolute;
+  top: max(54px, env(safe-area-inset-top, 0px) + 46px);
+  left: max(12px, env(safe-area-inset-left, 0px));
+  z-index: 35;
+  pointer-events: none;
+}
+
+.fx-hud-anchor .gp-fx-wrap {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+}
+
+.world-stage > .gp-fx-wrap {
+  top: max(54px, env(safe-area-inset-top, 0px) + 46px) !important;
+  left: max(12px, env(safe-area-inset-left, 0px)) !important;
+  z-index: 35 !important;
+}
+
+.gp-fx-toggle-btn {
+  border-color: rgba(249, 115, 22, 0.52) !important;
+  background: rgba(16, 12, 20, 0.86) !important;
+  color: #ffedd5 !important;
+}
+
+.gp-fx-dot {
+  background: var(--sunset-orange) !important;
+  box-shadow: 0 0 8px var(--sunset-orange) !important;
+}
+
+body.modal-open .gp-fx-wrap {
+  opacity: 0.72;
+}
+
+/* =========================================================================
+   Top-Center Combat & Cop Callout Banner
+   ========================================================================= */
+.event-callout {
+  position: absolute;
+  top: max(56px, env(safe-area-inset-top, 0px) + 48px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 36;
+  padding: 6px 20px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(16, 11, 20, 0.86), rgba(42, 18, 16, 0.94), rgba(16, 11, 20, 0.86));
+  border: 1.5px solid rgba(249, 115, 22, 0.78);
+  color: #fff7ed;
+  font-family: var(--font-gauge);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.88);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), 0 0 20px rgba(249, 115, 22, 0.28);
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 150ms ease, transform 150ms ease, border-color 140ms ease;
+}
+
+.event-callout:empty,
+.event-callout.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, -8px);
+}
+
+.event-callout.is-ko,
+.event-callout.is-win {
+  border-color: rgba(250, 204, 21, 0.95);
+  color: #fef08a;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.58), 0 0 24px rgba(234, 179, 8, 0.42);
+}
+
+.event-callout.is-weapon {
+  border-color: rgba(249, 115, 22, 0.95);
+  color: #fed7aa;
+}
+
+.event-callout.is-nitro {
+  border-color: rgba(56, 189, 248, 0.95);
+  color: #e0f2fe;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.58), 0 0 24px rgba(56, 189, 248, 0.44);
+}
+
+.event-callout.is-cop,
+.event-callout.is-busted {
+  background: linear-gradient(90deg, rgba(127, 29, 29, 0.92), rgba(17, 24, 39, 0.96), rgba(30, 58, 138, 0.92));
+  border-color: rgba(96, 165, 250, 0.92);
+  color: #ffffff;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65), 0 0 24px rgba(239, 68, 68, 0.45);
+}
+
+.event-callout.is-sprint {
+  border-color: rgba(248, 113, 113, 0.95);
+  color: #fecaca;
+}
+
+/* =========================================================================
+   Iconic Road Rash 1996 Curved Bottom Motorcycle Fairing Dashboard
+   ========================================================================= */
+.rash-dash {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px) + 8px);
+  transform: translateX(-50%);
+  z-index: 31;
+  width: min(760px, calc(100vw - 36px));
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) auto minmax(170px, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px 8px;
+  border-radius: 54px 54px 16px 16px / 28px 28px 10px 10px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(249, 115, 22, 0.20) 0%, transparent 56%),
+    linear-gradient(180deg, rgba(32, 26, 36, 0.94) 0%, rgba(14, 11, 18, 0.96) 52%, rgba(8, 6, 11, 0.98) 100%);
+  border: 1.5px solid rgba(251, 191, 140, 0.34);
+  border-top: 2.5px solid rgba(249, 115, 22, 0.72);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.72),
+    inset 0 2px 12px rgba(255, 255, 255, 0.08),
+    inset 0 -8px 20px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 140ms ease;
+}
+
+.rash-dash::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 16%;
+  right: 16%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(253, 212, 168, 0.48), transparent);
+  pointer-events: none;
+}
+
+.rash-dash.is-nitro {
+  border-top-color: rgba(56, 189, 248, 0.95);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.72),
+    0 0 26px rgba(56, 189, 248, 0.34),
+    inset 0 2px 14px rgba(56, 189, 248, 0.18);
+}
+
+.rash-dash.is-cop-near {
+  border-top-color: rgba(239, 68, 68, 0.95);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.72),
+    0 0 24px rgba(239, 68, 68, 0.34);
+}
+
+.dash-bay {
+  min-width: 0;
+}
+
+.dash-left,
+.dash-right {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgba(7, 5, 10, 0.62);
+  border: 1px solid rgba(251, 191, 140, 0.14);
+}
+
+.dash-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dash-rider-name {
+  font-family: var(--font-gauge);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #fef3c7;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-rider-name--rival {
+  color: #fdba74;
+}
+
+.dash-rider-name--rival.is-cop {
+  color: #93c5fd;
+  text-shadow: 0 0 10px rgba(59, 130, 246, 0.7);
+}
+
+.hud-weapon-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.18);
+  border: 1px solid rgba(203, 213, 225, 0.42);
+  color: #f1f5f9;
+  font-family: var(--font-gauge);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  flex: 0 0 auto;
+}
+
+.hud-weapon-pill[data-weapon="chain"] {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: rgba(251, 191, 36, 0.75);
+  color: #fef08a;
+}
+
+.hud-weapon-pill[data-weapon="crowbar"] {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: rgba(248, 113, 113, 0.85);
+  color: #fee2e2;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.34);
+}
+
+.hud-weapon-pill[data-weapon="club"] {
+  background: rgba(217, 119, 6, 0.28);
+  border-color: rgba(251, 146, 60, 0.82);
+  color: #ffedd5;
+}
+
+.dash-meter-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 5px;
+}
+
+.dash-meter-lbl {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.dash-bar-track {
+  height: 8px;
+  border-radius: 3px;
+  background: rgba(4, 3, 7, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.dash-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 70ms linear, background 140ms ease;
+}
+
+.dash-bar-fill--hp {
+  background: linear-gradient(90deg, #16a34a 0%, #4ade80 100%);
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.45);
+}
+
+.dash-bar-fill--hp.is-warn {
+  background: linear-gradient(90deg, #d97706 0%, #facc15 100%);
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
+}
+
+.dash-bar-fill--hp.is-danger {
+  background: linear-gradient(90deg, #b91c1c 0%, #f87171 100%);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.65);
+}
+
+.dash-bar-fill--bike {
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+}
+
+.dash-bar-fill--bike.is-warn {
+  background: linear-gradient(90deg, #ea580c 0%, #fbbf24 100%);
+}
+
+.dash-bar-fill--bike.is-danger {
+  background: linear-gradient(90deg, #991b1b 0%, #ef4444 100%);
+}
+
+.dash-bar-fill--rival {
+  background: linear-gradient(90deg, #ea580c 0%, #f97316 55%, #fbbf24 100%);
+}
+
+.dash-bar-fill--rival.is-cop {
+  background: linear-gradient(90deg, #1d4ed8 0%, #60a5fa 50%, #ef4444 100%);
+}
+
+.dash-bar-pct {
+  font-family: var(--font-gauge);
+  font-size: 9.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-sub);
+  text-align: right;
+}
+
+.dash-rival-delta {
+  font-family: var(--font-gauge);
+  font-size: 11.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #fbbf24;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.dash-rival-delta.is-behind {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(74, 222, 128, 0.34);
+}
+
+.dash-rival-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.dash-rival-tag {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dash-rival-tag.is-cop {
+  color: #93c5fd;
+}
+
+/* =========================================================================
+   Center Twin Analog Dial Gauges + Mechanical Odometer & Nitro Console
+   ========================================================================= */
+.dash-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dash-dial {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  flex: 0 0 auto;
+}
+
+.dash-dial-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dial-bezel {
+  fill: #1b1720;
+  stroke: rgba(226, 232, 240, 0.38);
+  stroke-width: 2.2;
+}
+
+.dial-face {
+  fill: #09070d;
+  stroke: rgba(249, 115, 22, 0.32);
+  stroke-width: 1.2;
+}
+
+.dial-arc-base {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.28);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.dial-arc-red {
+  fill: none;
+  stroke: rgba(239, 68, 68, 0.82);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.dial-ticks line {
+  stroke: #e2e8f0;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.dial-ticks line.tick-red {
+  stroke: #f87171;
+}
+
+.dial-labels text {
+  fill: #cbd5e1;
+  font-family: var(--font-gauge);
+  font-size: 9px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.dial-labels text.lbl-red {
+  fill: #fca5a5;
+}
+
+.dial-needle {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+  transition: transform 36ms linear;
+  will-change: transform;
+}
+
+.needle-blade--mph {
+  fill: #f97316;
+  filter: drop-shadow(0 0 3px rgba(249, 115, 22, 0.8));
+}
+
+.needle-blade--rpm {
+  fill: #ef4444;
+  filter: drop-shadow(0 0 3px rgba(239, 68, 68, 0.8));
+}
+
+.needle-cap {
+  fill: #e2e8f0;
+  stroke: #0f172a;
+  stroke-width: 2;
+}
+
+.dial-digital {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.dial-num {
+  font-family: var(--font-gauge);
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+}
+
+.dial-gear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(249, 115, 22, 0.24);
+  border: 1px solid rgba(251, 146, 60, 0.72);
+  font-family: var(--font-gauge);
+  font-size: 13px;
+  font-weight: 900;
+  color: #fef3c7;
+}
+
+.dial-unit {
+  font-family: var(--font-gauge);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--sunset-amber);
+  margin-top: 1px;
+}
+
+.dash-console {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  min-width: 112px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(5, 4, 8, 0.84);
+  border: 1px solid rgba(251, 191, 140, 0.2);
+}
+
+.dash-pos-box {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dash-mini-lbl {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.dash-pos-val {
+  font-family: var(--font-gauge);
+  font-size: 17px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #fde047;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+}
+
+.dash-miles-box {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #040307;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  text-align: center;
+}
+
+.dash-miles-val {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.dash-nitro-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dash-nitro-track {
+  flex: 1 1 auto;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  overflow: hidden;
+}
+
+.dash-nitro-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 55%, #fef08a 100%);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+  transition: width 55ms linear;
+}
+
+/* =========================================================================
+   Developer Watermark (GamesPark Standard)
+   ========================================================================= */
+.dev-watermark {
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(14, 10, 18, 0.70);
+  border: 1px solid rgba(249, 115, 22, 0.30);
+  color: #e2d8d2;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0.76;
+  transition: opacity 140ms ease, border-color 140ms ease;
+}
+
+.dev-watermark:hover {
+  opacity: 1;
+  border-color: var(--sunset-amber);
+}
+
+.dev-wm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sunset-orange);
+  box-shadow: 0 0 8px var(--sunset-orange);
+}
+
+/* =========================================================================
+   Dual-Thumb Touch Controls (Pro-Mobile Safe Margins + MOBA Combat Arc)
+   ========================================================================= */
+.touch-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 32;
+  display: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding:
+    0
+    var(--gp-pad-right, max(28px, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 24px)))
+    var(--gp-pad-bottom, max(28px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 24px)))
+    var(--gp-pad-left, max(40px, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 32px)));
+  pointer-events: none;
+}
+
+.touch-controls.is-visible,
+body.touch-forced-on .touch-controls {
+  display: flex;
+}
+
+.touch-controls.is-forced-off,
+body.touch-forced-off .touch-controls {
+  display: none !important;
+}
+
+/* Keep desktop/tablet manual touch overlay clear of fairing dashboard */
+body.touch-forced-on .rash-dash,
+body.touch-active .rash-dash {
+  width: min(560px, calc(100vw - 440px));
+}
+
+.dpad-cluster {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.action-cluster {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-items: end;
+  align-items: end;
+  gap: 9px;
+  pointer-events: none;
+}
+
+.action-cluster .pad-btn--nitro {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.action-cluster .pad-btn--brake {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.action-cluster .pad-btn--kick {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.action-cluster .pad-btn--strike {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.pad-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid rgba(251, 191, 140, 0.5);
+  background: rgba(16, 11, 20, 0.84);
+  color: #f8fafc;
+  font-weight: 900;
+  font-size: 18px;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 80ms ease, background-color 80ms ease, border-color 80ms ease, filter 80ms ease;
+}
+
+.pad-btn strong {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.pad-btn span {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+  color: #e2d8d2;
+}
+
+.pad-btn--gas {
+  border-color: rgba(74, 222, 128, 0.82);
+  background: radial-gradient(circle at 35% 30%, rgba(22, 163, 74, 0.54), rgba(8, 34, 18, 0.92));
+  color: #dcfce7;
+}
+
+.pad-btn--strike {
+  width: 74px;
+  height: 74px;
+  border-color: rgba(251, 146, 60, 0.96);
+  background: linear-gradient(145deg, rgba(234, 88, 12, 0.94), rgba(153, 27, 27, 0.96));
+  color: #fff7ed;
+  box-shadow: 0 0 24px rgba(249, 115, 22, 0.45), 0 8px 22px rgba(0, 0, 0, 0.56);
+}
+
+.pad-btn--strike span {
+  color: #ffedd5;
+}
+
+.pad-btn--kick {
+  border-color: rgba(250, 204, 21, 0.9);
+  background: radial-gradient(circle at 35% 30%, rgba(202, 138, 4, 0.56), rgba(48, 28, 6, 0.92));
+  color: #fef9c3;
+}
+
+.pad-btn--kick span {
+  color: #fef08a;
+}
+
+.pad-btn--nitro {
+  border-color: rgba(56, 189, 248, 0.9);
+  background: radial-gradient(circle at 35% 30%, rgba(2, 132, 199, 0.58), rgba(8, 28, 48, 0.92));
+  color: #e0f2fe;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.36), 0 8px 20px rgba(0, 0, 0, 0.52);
+}
+
+.pad-btn--nitro span {
+  color: #bae6fd;
+}
+
+.pad-btn--brake {
+  border-color: rgba(239, 68, 68, 0.86);
+  background: radial-gradient(circle at 35% 30%, rgba(185, 28, 28, 0.56), rgba(40, 10, 14, 0.92));
+  color: #fee2e2;
+}
+
+.pad-btn--brake span {
+  color: #fecaca;
+}
+
+.pad-btn.is-pressed,
+.pad-btn:active {
+  transform: scale(0.92);
+  border-color: #ffffff;
+  filter: brightness(1.22);
+}
+
+/* =========================================================================
+   Modals (Side-Docked MHS Outlaw Bike Shop / Pause / Standings & Busted)
+   ========================================================================= */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: radial-gradient(circle at 50% 42%, rgba(28, 14, 24, 0.48), rgba(9, 6, 12, 0.84));
+  pointer-events: auto;
+}
+
+.modal-backdrop--showcase {
+  justify-content: flex-start;
+  padding:
+    max(14px, env(safe-area-inset-top, 0px))
+    max(18px, env(safe-area-inset-right, 0px))
+    max(14px, env(safe-area-inset-bottom, 0px))
+    max(22px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(
+    90deg,
+    rgba(13, 8, 16, 0.90) 0%,
+    rgba(18, 11, 20, 0.68) 42%,
+    rgba(18, 11, 20, 0.14) 64%,
+    rgba(12, 8, 14, 0.24) 100%
+  );
+}
+
+.modal-card {
+  width: min(520px, 100%);
+  max-height: calc(100% - 14px);
+  overflow-y: auto;
+  padding: 16px 18px 12px;
+  border-radius: 14px;
+  background: var(--glass-card);
+  border: 1px solid rgba(251, 191, 140, 0.34);
+  border-top: 3px solid var(--sunset-orange);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.76), 0 0 0 1px rgba(249, 115, 22, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-align: center;
+}
+
+.modal-card--garage {
+  width: min(468px, 44vw);
+  text-align: left;
+}
+
+.modal-card--compact {
+  width: min(442px, 100%);
+}
+
+.modal-card--finish.is-win {
+  border-top-color: #facc15;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), 0 0 32px rgba(234, 179, 8, 0.24);
+}
+
+.modal-card--finish.is-busted {
+  border-top-color: #3b82f6;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 34px rgba(239, 68, 68, 0.32);
+}
+
+.modal-card--finish.is-wrecked {
+  border-top-color: #ef4444;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 34px rgba(239, 68, 68, 0.36);
+}
+
+.title-kicker {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--sunset-amber);
+  margin-bottom: 3px;
+}
+
+.game-title {
+  font-family: var(--font-gauge);
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.02;
+  color: #ffffff;
+  text-shadow: 0 0 24px rgba(249, 115, 22, 0.42), 0 3px 8px rgba(0, 0, 0, 0.88);
+  margin-bottom: 5px;
+}
+
+.title-sub {
+  display: block;
+  font-size: 0.52em;
+  letter-spacing: 0.18em;
+  background: linear-gradient(90deg, #fde047 0%, #f97316 55%, #ef4444 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.modal-heading {
+  font-family: var(--font-gauge);
+  font-size: clamp(1.35rem, 2.7vw, 1.85rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+  color: #fff7ed;
+}
+
+.modal-sub {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-sub);
+  margin-bottom: 8px;
+}
+
+.shop-wallet-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, rgba(22, 163, 74, 0.16), rgba(16, 11, 20, 0.84));
+  border: 1px solid rgba(74, 222, 128, 0.34);
+}
+
+.wallet-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.shop-cash {
+  font-family: var(--font-gauge);
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #86efac;
+  text-shadow: 0 0 12px rgba(34, 197, 94, 0.36);
+}
+
+.btn-repair-bike {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  background: rgba(120, 53, 15, 0.42);
+  color: #fef3c7;
+  font-family: var(--font-gauge);
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 120ms ease;
+  touch-action: manipulation;
+}
+
+.btn-repair-bike:hover:not(:disabled) {
+  border-color: var(--sunset-amber);
+  background: rgba(180, 83, 9, 0.56);
+}
+
+.btn-repair-bike:disabled,
+.btn-repair-bike.is-full {
+  border-color: rgba(74, 222, 128, 0.34);
+  background: rgba(20, 83, 45, 0.32);
+  color: #bbf7d0;
+  cursor: default;
+}
+
+.track-section,
+.garage-section {
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: rgba(10, 7, 14, 0.78);
+  border: 1px solid rgba(251, 191, 140, 0.18);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.garage-label {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--sunset-amber);
+  white-space: nowrap;
+}
+
+.bike-tagline {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--text-sub);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.select-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(251, 191, 140, 0.24);
+  background: rgba(24, 16, 28, 0.84);
+  color: var(--text-sub);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 120ms ease;
+  touch-action: manipulation;
+}
+
+.select-pill:hover {
+  border-color: var(--sunset-orange);
+  color: #ffffff;
+}
+
+.select-pill.is-active {
+  border-color: var(--sunset-amber);
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.34), rgba(185, 28, 28, 0.28));
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.32);
+}
+
+.select-pill.is-cleared::after {
+  content: "✓";
+  color: #4ade80;
+  font-size: 9.5px;
+}
+
+.bike-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.bike-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 140, 0.2);
+  background: rgba(24, 16, 28, 0.82);
+  color: var(--text-sub);
+  cursor: pointer;
+  text-align: left;
+  transition: all 120ms ease;
+  touch-action: manipulation;
+  min-width: 0;
+}
+
+.bike-card:hover {
+  border-color: var(--sunset-orange);
+  color: #ffffff;
+}
+
+.bike-card.is-active {
+  border-color: var(--sunset-amber);
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(153, 27, 27, 0.24));
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(249, 115, 22, 0.28);
+}
+
+.bike-card.is-owned .bike-price {
+  color: #86efac;
+}
+
+.bike-swatch {
+  width: 8px;
+  height: 24px;
+  border-radius: 4px;
+  flex: 0 0 auto;
+  background: var(--bike-accent, var(--sunset-orange));
+  box-shadow: 0 0 10px var(--bike-accent, var(--sunset-orange));
+}
+
+.bike-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.bike-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: #f8fafc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bike-class {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bike-price {
+  font-style: normal;
+  font-weight: 900;
+  color: var(--sunset-amber);
+}
+
+.bike-shop-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.bike-status-note {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #86efac;
+  text-transform: uppercase;
+}
+
+.bike-status-note.is-test {
+  color: #fde047;
+}
+
+.btn-buy-bike {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(74, 222, 128, 0.85);
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.88), rgba(21, 128, 61, 0.94));
+  color: #ecfdf5;
+  font-family: var(--font-gauge);
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-transform: uppercase;
+}
+
+.btn-buy-bike:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bike-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bike-stat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bike-stat-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.bike-stat-lbl {
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.bike-stat-val {
+  font-family: var(--font-gauge);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.bike-stat-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(6, 5, 10, 0.94);
+  border: 1px solid rgba(251, 191, 140, 0.14);
+  overflow: hidden;
+}
+
+.bike-stat-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 180ms ease;
+}
+
+.bike-stat-fill--speed {
+  background: linear-gradient(90deg, #ef4444, #fbbf24);
+}
+
+.bike-stat-fill--armor {
+  background: linear-gradient(90deg, #f97316, #fb923c);
+}
+
+.bike-stat-fill--handling {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+.bike-stat-fill--nitro {
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+
+.controls-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.ctrl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(20, 14, 24, 0.82);
+  border: 1px solid rgba(251, 191, 140, 0.18);
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+
+.ctrl-chip b {
+  color: var(--sunset-amber);
+  font-weight: 900;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.modal-card--garage .modal-actions {
+  justify-content: stretch;
+}
+
+.modal-card--garage .modal-actions .btn-primary {
+  width: 100%;
+}
+
+.modal-actions--stack {
+  flex-direction: column;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost {
+  padding: 9px 18px;
+  border-radius: 9px;
+  font-family: var(--font-gauge);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.11em;
+  cursor: pointer;
+  border: none;
+  transition: transform 100ms ease, filter 130ms ease, border-color 130ms ease;
+  touch-action: manipulation;
+  text-transform: uppercase;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #fde047 0%, #f97316 52%, #dc2626 100%);
+  color: #14080a;
+  box-shadow: 0 8px 24px rgba(249, 115, 22, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.44);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn-secondary {
+  background: rgba(28, 18, 28, 0.94);
+  color: #ffedd5;
+  border: 1px solid rgba(251, 146, 60, 0.56);
+}
+
+.btn-secondary:hover {
+  border-color: var(--sunset-amber);
+  color: #ffffff;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid rgba(251, 191, 140, 0.28);
+}
+
+.btn-ghost:hover {
+  color: #ffffff;
+  border-color: rgba(251, 146, 60, 0.56);
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.btn-ghost:active {
+  transform: scale(0.97);
+}
+
+.ready-stats,
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.ready-stat,
+.stat-box {
+  padding: 5px 4px;
+  border-radius: 8px;
+  background: rgba(10, 7, 14, 0.84);
+  border: 1px solid rgba(251, 191, 140, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ready-stat span,
+.stat-box span {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.ready-stat strong,
+.stat-box strong {
+  font-family: var(--font-gauge);
+  font-size: 13px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+}
+
+.finish-standings {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 9px;
+}
+
+.standing-row {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: rgba(12, 8, 16, 0.86);
+  border: 1px solid rgba(251, 191, 140, 0.18);
+  text-align: left;
+}
+
+.standing-row.is-player {
+  border-color: rgba(250, 204, 21, 0.78);
+  background: rgba(120, 53, 15, 0.36);
+}
+
+.standing-row.is-p1 .st-rank {
+  color: #fde047;
+}
+
+.standing-row.is-p2 .st-rank {
+  color: #e2e8f0;
+}
+
+.standing-row.is-p3 .st-rank {
+  color: #fdba74;
+}
+
+.st-rank {
+  font-family: var(--font-gauge);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.st-name {
+  font-family: var(--font-gauge);
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.st-time {
+  font-family: 'Consolas', monospace;
+  font-size: 11px;
+  color: var(--text-sub);
+}
+
+.finish-record-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 11px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: rgba(249, 115, 22, 0.12);
+  border: 1px solid rgba(251, 146, 60, 0.34);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fed7aa;
+}
+
+.finish-record-strip strong {
+  font-family: var(--font-gauge);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  margin-left: 4px;
+}
+
+.dev-credit {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.dev-credit a {
+  color: var(--sunset-amber);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+/* =========================================================================
+   Compact Viewport & Tablet Tuning
+   ========================================================================= */
+@media (max-width: 960px), (max-height: 520px) {
+  .hud-top {
+    gap: 5px;
+    padding:
+      max(6px, env(safe-area-inset-top, 0px))
+      max(8px, env(safe-area-inset-right, 0px))
+      0
+      max(8px, env(safe-area-inset-left, 0px));
+  }
+
+  .hud-race-pill {
+    height: 30px;
+    padding: 0 9px;
+    gap: 6px;
+  }
+
+  .hud-track-name {
+    font-size: 11px;
+  }
+
+  .hud-stat strong {
+    font-size: 12px;
+  }
+
+  .hud-top .hud-btn {
+    min-width: 30px;
+    min-height: 30px;
+    height: 30px;
+    padding: 0 7px;
+    font-size: 9.5px;
+  }
+
+  .fx-hud-anchor,
+  .world-stage > .gp-fx-wrap {
+    top: max(44px, env(safe-area-inset-top, 0px) + 38px) !important;
+  }
+
+  .rash-dash {
+    width: min(640px, calc(100vw - 24px));
+    gap: 8px;
+    padding: 6px 12px 6px;
+  }
+
+  .dash-dial {
+    width: 74px;
+    height: 74px;
+  }
+
+  .dial-num {
+    font-size: 15px;
+  }
+
+  .modal-card--garage {
+    width: min(438px, 54vw);
+  }
+}
+
+/* =========================================================================
+   Pro-Mobile Phone Landscape Zero-Overlap Rules
+   (915x412, 844x390, 390x844 CW-90, Play Theatre Pull-Tab Safe)
+   ========================================================================= */
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top {
+  align-items: flex-start !important;
+  gap: 4px !important;
+  min-height: 30px !important;
+}
+
+/* Strictly clear the center Play Theatre pull-tab corridor */
+html.gp-landscape-active[data-gp-form="phone"] .hud-left {
+  max-width: min(308px, calc(var(--gp-stage-w, 100vw) * 0.5 - 92px));
+  gap: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-right {
+  max-width: min(308px, calc(var(--gp-stage-w, 100vw) * 0.5 - 92px));
+  gap: 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-race-pill {
+  height: 26px;
+  padding: 0 7px;
+  gap: 5px;
+  border-radius: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-track-name {
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-lbl {
+  font-size: 6.5px;
+  letter-spacing: 0.05em;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-stat strong {
+  font-size: 10.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-sep {
+  height: 10px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn-group {
+  gap: 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn-group #btn-restart {
+  display: none !important;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn {
+  min-width: 26px !important;
+  min-height: 26px !important;
+  height: 26px !important;
+  padding: 0 5px !important;
+  font-size: 8px !important;
+  border-radius: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn--pill {
+  padding: 0 6px !important;
+  font-size: 7.5px !important;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .fx-hud-anchor,
+html.gp-landscape-active[data-gp-form="phone"] .world-stage > .gp-fx-wrap {
+  top: max(38px, calc(var(--gp-hud-pad-top, 6px) + 32px)) !important;
+  left: var(--gp-hud-pad-left, 10px) !important;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .gp-fx-toggle-btn {
+  padding: 3px 7px !important;
+  font-size: 8px !important;
+}
+
+/* Park Event Callout cleanly below Play Theatre pull-tab */
+html.gp-landscape-active[data-gp-form="phone"] .event-callout,
+html.gp-dpad-phone .event-callout {
+  top: max(42px, calc(var(--gp-hud-pad-top, 6px) + 36px));
+  max-width: min(280px, calc(var(--gp-stage-w, 100vw) * 0.44));
+  padding: 3px 11px;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* CRITICAL: Compact #rash-dash nestled safely BETWEEN Circle D-Pad (L>=40, B>=28) & MOBA Arc (R>=28, B>=28) */
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash,
+html.gp-dpad-phone .rash-dash {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(22px, calc(var(--gp-safe-bottom, 0px) + 20px));
+  width: min(360px, calc(var(--gp-stage-w, 100vw) - 360px));
+  max-width: min(360px, calc(var(--gp-stage-w, 100vw) - 360px));
+  grid-template-columns: minmax(94px, 1.14fr) auto minmax(78px, 0.86fr);
+  gap: 4px;
+  padding: 4px 5px 4px;
+  border-radius: 18px 18px 9px 9px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-left,
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-right,
+html.gp-dpad-phone .rash-dash .dash-left,
+html.gp-dpad-phone .rash-dash .dash-right {
+  gap: 3px;
+  padding: 3px 4px;
+  border-radius: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-head-row,
+html.gp-dpad-phone .rash-dash .dash-head-row {
+  gap: 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-rider-name,
+html.gp-dpad-phone .rash-dash .dash-rider-name {
+  font-size: 8.5px;
+  letter-spacing: 0.015em;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash #hud-player-name,
+html.gp-dpad-phone .rash-dash #hud-player-name {
+  flex: 0 0 auto;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .hud-weapon-pill,
+html.gp-dpad-phone .rash-dash .hud-weapon-pill {
+  font-size: 6.5px;
+  letter-spacing: 0.04em;
+  padding: 1px 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-meter-row,
+html.gp-dpad-phone .rash-dash .dash-meter-row {
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-meter-lbl,
+html.gp-dpad-phone .rash-dash .dash-meter-lbl {
+  font-size: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-bar-pct,
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-rival-meta,
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dial-labels,
+html.gp-dpad-phone .rash-dash .dash-bar-pct,
+html.gp-dpad-phone .rash-dash .dash-rival-meta,
+html.gp-dpad-phone .rash-dash .dial-labels {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-bar-track,
+html.gp-dpad-phone .rash-dash .dash-bar-track {
+  height: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-rival-delta,
+html.gp-dpad-phone .rash-dash .dash-rival-delta {
+  font-size: 7.5px;
+  padding: 0 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-center,
+html.gp-dpad-phone .rash-dash .dash-center {
+  gap: 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-dial,
+html.gp-dpad-phone .rash-dash .dash-dial {
+  width: 40px;
+  height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-dial-svg,
+html.gp-dpad-phone .rash-dash .dash-dial-svg {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .needle-cap,
+html.gp-dpad-phone .rash-dash .needle-cap {
+  r: 4;
+  stroke-width: 1.5;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dial-digital,
+html.gp-dpad-phone .rash-dash .dial-digital {
+  bottom: 0;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(9, 7, 13, 0.9);
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dial-num,
+html.gp-dpad-phone .rash-dash .dial-num {
+  font-size: 10px;
+  line-height: 1;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dial-gear,
+html.gp-dpad-phone .rash-dash .dial-gear {
+  min-width: 13px;
+  height: 11px;
+  padding: 0 3px;
+  font-size: 8.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dial-unit,
+html.gp-dpad-phone .rash-dash .dial-unit {
+  font-size: 5px;
+  margin-top: 0;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-console,
+html.gp-dpad-phone .rash-dash .dash-console {
+  min-width: 60px;
+  padding: 2px 3px;
+  gap: 2px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-mini-lbl,
+html.gp-dpad-phone .rash-dash .dash-mini-lbl {
+  font-size: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-pos-val,
+html.gp-dpad-phone .rash-dash .dash-pos-val {
+  font-size: 10.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-miles-box,
+html.gp-dpad-phone .rash-dash .dash-miles-box {
+  padding: 2px 3px;
+  line-height: 1.1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-miles-val,
+html.gp-dpad-phone .rash-dash .dash-miles-val {
+  font-size: 7px;
+  line-height: 1.1;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .rash-dash .dash-nitro-track,
+html.gp-dpad-phone .rash-dash .dash-nitro-track {
+  height: 4px;
+}
+
+/* Tablet touch spacing — keep fairing dashboard safely between left/right pads */
+html.gp-landscape-active[data-gp-form="tablet"][data-gp-touch="true"] .rash-dash {
+  width: min(560px, calc(var(--gp-stage-w, 100vw) - 410px));
+  bottom: max(22px, calc(var(--gp-safe-bottom, 0px) + 18px));
+  gap: 7px;
+  padding: 6px 10px;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"][data-gp-touch="true"] .dash-dial {
+  width: 68px;
+  height: 68px;
+}
+
+/* Compact Side-Docked Outlaw Bike Shop on Phone Landscape (keeps right 50%+ clear for 3D bike) */
+html.gp-landscape-active[data-gp-form="phone"] .modal-backdrop--showcase {
+  justify-content: flex-start;
+  padding:
+    max(6px, var(--gp-safe-top, 0px))
+    max(10px, var(--gp-safe-right, 0px))
+    max(6px, var(--gp-safe-bottom, 0px))
+    max(10px, var(--gp-safe-left, 0px));
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-card--garage {
+  width: min(392px, 49%);
+  padding: 8px 10px 7px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-card--garage .title-kicker {
+  font-size: 7px;
+  margin-bottom: 1px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-card--garage .game-title {
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  margin-bottom: 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-card--garage .modal-sub {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .shop-wallet-bar {
+  padding: 4px 7px;
+  margin-bottom: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .shop-cash {
+  font-size: 14px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .btn-repair-bike {
+  padding: 3px 7px;
+  font-size: 8.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .track-section,
+html.gp-landscape-active[data-gp-form="phone"] .garage-section {
+  padding: 5px 7px;
+  margin-bottom: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .select-pill {
+  padding: 2.5px 6px;
+  font-size: 8.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .bike-grid {
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .bike-card {
+  padding: 4px 6px;
+  gap: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .bike-swatch {
+  width: 6px;
+  height: 18px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .bike-name {
+  font-size: 9.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .bike-class {
+  font-size: 7.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .bike-shop-action-row {
+  margin-bottom: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .bike-status-note {
+  font-size: 7.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .btn-buy-bike {
+  padding: 2px 7px;
+  font-size: 8.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .btn-primary {
+  padding: 7px 14px;
+  font-size: 12px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ready-stats {
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ready-stat {
+  padding: 3px 2px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ready-stat strong {
+  font-size: 10.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .dev-credit {
+  font-size: 8px;
+}
+
+/* =========================================================================
+   Eco Graphics Quality Tier — Drop Heavy Glass Blur & Glow Overhead
+   ========================================================================= */
+html[data-gp-quality="eco"] .hud-race-pill,
+html[data-gp-quality="eco"] .hud-btn,
+html[data-gp-quality="eco"] .rash-dash,
+html[data-gp-quality="eco"] .modal-card,
+html[data-gp-quality="eco"] .pad-btn {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-gp-quality="eco"] .needle-blade--mph,
+html[data-gp-quality="eco"] .needle-blade--rpm {
+  filter: none;
+}
+
+html[data-gp-quality="eco"] .rash-dash,
+html[data-gp-quality="eco"] .btn-primary {
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .modal-backdrop--showcase {
+    justify-content: center;
+  }
+
+  .modal-card--garage {
+    width: 100%;
+  }
+
+  .ready-stats,
+  .stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

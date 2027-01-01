@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="autumnSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b1424"/>
+      <stop offset="28%" stop-color="#4c2334"/>
+      <stop offset="56%" stop-color="#c2410c"/>
+      <stop offset="76%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#1c140e"/>
+    </linearGradient>
+    <radialGradient id="goldenSun" cx="50%" cy="38%" r="44%">
+      <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.98"/>
+      <stop offset="26%" stop-color="#fde047" stop-opacity="0.72"/>
+      <stop offset="60%" stop-color="#f97316" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#1b1424" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wetRoad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#44403c"/>
+      <stop offset="45%" stop-color="#292524"/>
+      <stop offset="78%" stop-color="#1d3545"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="fordWater" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0c4a6e" stop-opacity="0.65"/>
+      <stop offset="32%" stop-color="#38bdf8" stop-opacity="0.58"/>
+      <stop offset="50%" stop-color="#fde68a" stop-opacity="0.52"/>
+      <stop offset="72%" stop-color="#0ea5e9" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#0c4a6e" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="gtBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f87171"/>
+      <stop offset="34%" stop-color="#dc2626"/>
+      <stop offset="76%" stop-color="#991b1b"/>
+      <stop offset="100%" stop-color="#450a0a"/>
+    </linearGradient>
+    <linearGradient id="rearGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="48%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="tailBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fecaca"/>
+      <stop offset="22%" stop-color="#ef4444"/>
+      <stop offset="50%" stop-color="#f97316"/>
+      <stop offset="78%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#fecaca"/>
+    </linearGradient>
+    <radialGradient id="tailFlare" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffedd5" stop-opacity="0.95"/>
+      <stop offset="36%" stop-color="#ef4444" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mapleWarm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+    <linearGradient id="mapleDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="55%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#450a0a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#autumnSky)"/>
+  <rect width="512" height="512" fill="url(#goldenSun)"/>
+
+  <circle cx="256" cy="196" r="56" fill="#fef3c7" opacity="0.94"/>
+
+  <path d="M0 264 Q92 204 196 232 T392 220 T512 248 L512 314 L0 314 Z" fill="#431407" opacity="0.9"/>
+  <path d="M0 284 Q124 236 256 266 T512 262 L512 512 L0 512 Z" fill="#29150b"/>
+
+  <g opacity="0.96">
+    <circle cx="48" cy="212" r="64" fill="url(#mapleDeep)"/>
+    <circle cx="104" cy="236" r="54" fill="url(#mapleWarm)"/>
+    <circle cx="20" cy="264" r="52" fill="#7c2d12"/>
+    <circle cx="464" cy="208" r="66" fill="url(#mapleDeep)"/>
+    <circle cx="408" cy="234" r="54" fill="url(#mapleWarm)"/>
+    <circle cx="494" cy="262" r="52" fill="#7c2d12"/>
+  </g>
+
+  <path d="M206 270 L306 270 L504 512 L8 512 Z" fill="url(#wetRoad)"/>
+  <polygon points="84,412 428,412 478,480 34,480" fill="url(#fordWater)"/>
+  <line x1="206" y1="270" x2="26" y2="512" stroke="#fde68a" stroke-width="5" opacity="0.72"/>
+  <line x1="306" y1="270" x2="486" y2="512" stroke="#fde68a" stroke-width="5" opacity="0.72"/>
+  <line x1="256" y1="280" x2="256" y2="412" stroke="#fbbf24" stroke-width="5" stroke-dasharray="18 16" opacity="0.88"/>
+
+  <g fill="#f59e0b" opacity="0.82">
+    <ellipse cx="140" cy="148" rx="9" ry="4" transform="rotate(-24 140 148)"/>
+    <ellipse cx="364" cy="142" rx="8" ry="3.8" transform="rotate(28 364 142)"/>
+    <ellipse cx="164" cy="288" rx="7" ry="3.2" transform="rotate(18 164 288)"/>
+    <ellipse cx="348" cy="296" rx="8" ry="3.5" transform="rotate(-22 348 296)"/>
+  </g>
+
+  <ellipse cx="256" cy="414" rx="146" ry="26" fill="#04070d" opacity="0.84"/>
+
+  <g opacity="0.86">
+    <path d="M122 406 Q86 382 74 352 Q102 368 128 378 Q106 346 116 322 Q132 356 144 388 Z" fill="#e0f2fe"/>
+    <path d="M390 406 Q426 382 438 352 Q410 368 384 378 Q406 346 396 322 Q380 356 368 388 Z" fill="#e0f2fe"/>
+    <circle cx="96" cy="340" r="5" fill="#bae6fd"/>
+    <circle cx="416" cy="338" r="5" fill="#bae6fd"/>
+    <circle cx="110" cy="316" r="3.5" fill="#f0f9ff"/>
+    <circle cx="402" cy="316" r="3.5" fill="#f0f9ff"/>
+  </g>
+
+  <g transform="translate(256 334)">
+    <rect x="-126" y="22" width="38" height="62" rx="12" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+    <rect x="88" y="22" width="38" height="62" rx="12" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+
+    <path d="M-98 -58 L98 -58 L112 -14 L126 10 L124 62 L-124 62 L-126 10 L-112 -14 Z" fill="url(#gtBody)" stroke="#fca5a5" stroke-width="2.2"/>
+
+    <path d="M-86 -52 L86 -52 L98 -12 L-98 -12 Z" fill="url(#rearGlass)" stroke="#475569" stroke-width="2.5"/>
+    <line x1="-68" y1="-44" x2="68" y2="-44" stroke="#94a3b8" stroke-width="2" opacity="0.4"/>
+    <path d="M-94 -58 L94 -58 L88 -66 L-88 -66 Z" fill="#1e293b"/>
+
+    <path d="M-114 4 L114 4 L118 20 L-118 20 Z" fill="#1c0a0a"/>
+    <rect x="-112" y="7" width="224" height="10" rx="5" fill="url(#tailBar)"/>
+    <circle cx="-86" cy="12" r="24" fill="url(#tailFlare)"/>
+    <circle cx="86" cy="12" r="24" fill="url(#tailFlare)"/>
+
+    <path d="M-118 46 L118 46 L110 68 L-110 68 Z" fill="#111827" stroke="#334155" stroke-width="2"/>
+    <line x1="-22" y1="48" x2="-22" y2="66" stroke="#475569" stroke-width="3"/>
+    <line x1="0" y1="48" x2="0" y2="66" stroke="#475569" stroke-width="3"/>
+    <line x1="22" y1="48" x2="22" y2="66" stroke="#475569" stroke-width="3"/>
+
+    <ellipse cx="-84" cy="57" rx="16" ry="8" fill="#020617" stroke="#cbd5e1" stroke-width="3.5"/>
+    <ellipse cx="84" cy="57" rx="16" ry="8" fill="#020617" stroke="#cbd5e1" stroke-width="3.5"/>
+
+    <rect x="-48" y="25" width="96" height="22" rx="4" fill="#fef08a" stroke="#0f172a" stroke-width="2.8"/>
+    <rect x="-46" y="27" width="12" height="18" rx="2" fill="#1d4ed8"/>
+    <text x="6" y="40.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="900" fill="#0f172a">SHIHAB 07</text>
+  </g>
+</svg>

@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#140805"/>
+      <stop offset="44%" stop-color="#451508"/>
+      <stop offset="72%" stop-color="#9a3412"/>
+      <stop offset="100%" stop-color="#1c0d08"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#fde047" stop-opacity="0.9"/>
+      <stop offset="34%" stop-color="#f97316" stop-opacity="0.65"/>
+      <stop offset="70%" stop-color="#dc2626" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#140805" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3c1f14"/>
+      <stop offset="50%" stop-color="#27140d"/>
+      <stop offset="100%" stop-color="#130906"/>
+    </linearGradient>
+    <linearGradient id="chassisRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="55%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#6b1010"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="50%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="flameJet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="70%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="muzzle" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="45%" stop-color="#fbbf24" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="roundedClip">
+      <rect width="512" height="512" rx="96"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#roundedClip)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <rect width="512" height="512" fill="url(#sunGlow)"/>
+
+    <!-- Distant industrial mining rotor wheel -->
+    <g stroke="#2a1109" fill="none" opacity="0.58">
+      <circle cx="372" cy="186" r="76" stroke-width="10"/>
+      <circle cx="372" cy="186" r="24" stroke-width="7"/>
+      <line x1="372" y1="110" x2="372" y2="262" stroke-width="5"/>
+      <line x1="296" y1="186" x2="448" y2="186" stroke-width="5"/>
+      <line x1="318" y1="132" x2="426" y2="240" stroke-width="5"/>
+      <line x1="426" y1="132" x2="318" y2="240" stroke-width="5"/>
+    </g>
+
+    <!-- Red sandstone canyon mesas -->
+    <polygon points="0,278 0,136 62,136 96,176 154,182 184,264 0,278" fill="#3a160c"/>
+    <polygon points="512,278 512,126 446,126 410,168 354,184 326,264 512,278" fill="#35130a"/>
+
+    <!-- Jaw Gate jagged steel gantry arch -->
+    <path d="M98 266 L98 136 L146 112 L366 112 L414 136 L414 266" fill="none" stroke="#1f1410" stroke-width="18" stroke-linejoin="round"/>
+    <path d="M138 122 L162 152 L188 122 L214 150 L256 118 L298 150 L324 122 L350 152 L374 122 Z" fill="#180e0a"/>
+    <rect x="170" y="96" width="172" height="22" rx="4" fill="#dc2626" stroke="#fbbf24" stroke-width="3"/>
+    <g fill="#120906">
+      <rect x="176" y="100" width="14" height="7"/>
+      <rect x="204" y="100" width="14" height="7"/>
+      <rect x="232" y="100" width="14" height="7"/>
+      <rect x="260" y="100" width="14" height="7"/>
+      <rect x="288" y="100" width="14" height="7"/>
+      <rect x="316" y="100" width="14" height="7"/>
+    </g>
+
+    <!-- Dusty canyon gauntlet road -->
+    <polygon points="178,264 334,264 504,512 8,512" fill="url(#road)"/>
+    <line x1="178" y1="264" x2="18" y2="512" stroke="#f97316" stroke-width="7" opacity="0.88"/>
+    <line x1="334" y1="264" x2="494" y2="512" stroke="#f97316" stroke-width="7" opacity="0.88"/>
+    <line x1="256" y1="274" x2="256" y2="508" stroke="#fbbf24" stroke-width="5" stroke-dasharray="22 18" opacity="0.65"/>
+
+    <!-- Ground shadow & heat bloom -->
+    <ellipse cx="256" cy="414" rx="164" ry="34" fill="#090403" opacity="0.92"/>
+    <ellipse cx="256" cy="408" rx="120" ry="20" fill="#f97316" opacity="0.22"/>
+
+    <!-- Red Viper War-Rig (Rear Hero Silhouette) -->
+    <g transform="translate(256 336)">
+      <!-- Twin gun muzzle blasts -->
+      <circle cx="-74" cy="-96" r="34" fill="url(#muzzle)"/>
+      <circle cx="74" cy="-96" r="34" fill="url(#muzzle)"/>
+      <polygon points="-74,-128 -68,-102 -46,-96 -68,-90 -74,-66 -80,-90 -102,-96 -80,-102" fill="#fef08a"/>
+      <polygon points="74,-128 80,-102 102,-96 80,-90 74,-66 68,-90 46,-96 68,-102" fill="#fef08a"/>
+
+      <!-- Giant knobby monster rear tires -->
+      <g>
+        <rect x="-152" y="-12" width="54" height="106" rx="14" fill="#111317" stroke="#334155" stroke-width="4"/>
+        <rect x="98" y="-12" width="54" height="106" rx="14" fill="#111317" stroke="#334155" stroke-width="4"/>
+        <g fill="#272c35">
+          <rect x="-150" y="2" width="50" height="10" rx="3"/>
+          <rect x="-150" y="22" width="50" height="10" rx="3"/>
+          <rect x="-150" y="42" width="50" height="10" rx="3"/>
+          <rect x="-150" y="62" width="50" height="10" rx="3"/>
+          <rect x="-150" y="80" width="50" height="9" rx="3"/>
+          <rect x="100" y="2" width="50" height="10" rx="3"/>
+          <rect x="100" y="22" width="50" height="10" rx="3"/>
+          <rect x="100" y="42" width="50" height="10" rx="3"/>
+          <rect x="100" y="62" width="50" height="10" rx="3"/>
+          <rect x="100" y="80" width="50" height="9" rx="3"/>
+        </g>
+      </g>
+
+      <!-- Exposed coil-over suspension struts -->
+      <line x1="-102" y1="32" x2="-68" y2="-16" stroke="#fbbf24" stroke-width="9" stroke-linecap="round"/>
+      <line x1="102" y1="32" x2="68" y2="-16" stroke="#fbbf24" stroke-width="9" stroke-linecap="round"/>
+      <line x1="-102" y1="54" x2="-58" y2="48" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
+      <line x1="102" y1="54" x2="58" y2="48" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
+
+      <!-- Twin roof-mounted gatling cannons -->
+      <rect x="-86" y="-96" width="24" height="58" rx="6" fill="url(#steel)" stroke="#94a3b8" stroke-width="2.5"/>
+      <rect x="62" y="-96" width="24" height="58" rx="6" fill="url(#steel)" stroke="#94a3b8" stroke-width="2.5"/>
+      <line x1="-79" y1="-94" x2="-79" y2="-40" stroke="#0f172a" stroke-width="3"/>
+      <line x1="-69" y1="-94" x2="-69" y2="-40" stroke="#0f172a" stroke-width="3"/>
+      <line x1="69" y1="-94" x2="69" y2="-40" stroke="#0f172a" stroke-width="3"/>
+      <line x1="79" y1="-94" x2="79" y2="-40" stroke="#0f172a" stroke-width="3"/>
+
+      <!-- Tubular steel roll-cage -->
+      <path d="M-70 -16 L-52 -66 L52 -66 L70 -16" fill="#1b1412" stroke="#94a3b8" stroke-width="8" stroke-linejoin="round"/>
+      <line x1="-46" y1="-62" x2="46" y2="-16" stroke="#475569" stroke-width="6"/>
+      <line x1="46" y1="-62" x2="-46" y2="-16" stroke="#475569" stroke-width="6"/>
+
+      <!-- Full-width crimson rear combat wing -->
+      <path d="M-126 -42 L126 -42 L114 -20 L-114 -20 Z" fill="url(#chassisRed)" stroke="#fca5a5" stroke-width="3"/>
+      <rect x="-86" y="-20" width="12" height="22" fill="#1f1410"/>
+      <rect x="74" y="-20" width="12" height="22" fill="#1f1410"/>
+
+      <!-- Armored wide-body hull -->
+      <path d="M-108 6 L-90 -16 L90 -16 L108 6 L102 64 L-102 64 Z" fill="url(#chassisRed)" stroke="#fb923c" stroke-width="3.5" stroke-linejoin="round"/>
+
+      <!-- Exposed glowing rear radiator & steel mesh -->
+      <rect x="-54" y="-4" width="108" height="40" rx="5" fill="#180d0a" stroke="#64748b" stroke-width="3"/>
+      <rect x="-46" y="4" width="92" height="24" rx="2" fill="#7c2d12"/>
+      <g stroke="#f97316" stroke-width="2.5" opacity="0.82">
+        <line x1="-44" y1="10" x2="44" y2="10"/>
+        <line x1="-44" y1="16" x2="44" y2="16"/>
+        <line x1="-44" y1="22" x2="44" y2="22"/>
+      </g>
+
+      <!-- Glowing twin crimson tail lamps -->
+      <rect x="-98" y="4" width="34" height="14" rx="4" fill="#ff1e42"/>
+      <rect x="-93" y="8" width="24" height="6" rx="2" fill="#fecdd3"/>
+      <rect x="64" y="4" width="34" height="14" rx="4" fill="#ff1e42"/>
+      <rect x="69" y="8" width="24" height="6" rx="2" fill="#fecdd3"/>
+
+      <!-- Skid-plate rear diffuser & twin nitro booster thrusters -->
+      <path d="M-84 64 L-68 42 L68 42 L84 64 Z" fill="#18181b" stroke="#475569" stroke-width="3"/>
+      <circle cx="-38" cy="52" r="14" fill="#0f172a" stroke="#94a3b8" stroke-width="3.5"/>
+      <circle cx="38" cy="52" r="14" fill="#0f172a" stroke="#94a3b8" stroke-width="3.5"/>
+      <circle cx="-38" cy="52" r="8" fill="#38bdf8"/>
+      <circle cx="38" cy="52" r="8" fill="#38bdf8"/>
+
+      <!-- Fiery nitro exhaust flame jets -->
+      <polygon points="-50,56 -26,56 -38,128" fill="url(#flameJet)"/>
+      <polygon points="26,56 50,56 38,128" fill="url(#flameJet)"/>
+    </g>
+
+    <!-- Flying battle sparks -->
+    <g fill="#fde047" opacity="0.9">
+      <circle cx="96" cy="300" r="4"/>
+      <circle cx="118" cy="264" r="3"/>
+      <circle cx="408" cy="292" r="4.5"/>
+      <circle cx="388" cy="248" r="3"/>
+      <circle cx="256" cy="212" r="3"/>
+    </g>
+  </g>
+</svg>

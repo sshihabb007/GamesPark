@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f97316">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fury Gauntlet">
+  <title>Fury Gauntlet: Wasteland Combat</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Fury Gauntlet: Wasteland Combat 3D Arena Canvas"></canvas>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+
+          <div class="hud-race-block" aria-label="Race &amp; Hull Telemetry">
+            <div class="hud-row hud-row--race">
+              <span class="hud-stat"><span class="hud-lbl">POSITION</span> <strong id="hud-pos">8 / 8</strong></span>
+              <span class="hud-sep" aria-hidden="true"></span>
+              <strong id="hud-timer" class="hud-timer">00:00.000</strong>
+              <span class="hud-sep" aria-hidden="true"></span>
+              <span class="hud-stat"><span class="hud-lbl">TO FINISH</span> <strong id="hud-dist">1,559 m</strong></span>
+            </div>
+
+            <div class="hud-row hud-row--hull">
+              <span class="hud-lbl">HULL</span>
+              <strong id="hud-hull-pct" class="hud-hull-pct">100%</strong>
+              <div class="hull-bar-track" aria-hidden="true">
+                <div id="hud-hull-fill" class="hull-bar-fill" style="width: 100%"></div>
+              </div>
+              <span class="hud-ko-stat"><span class="hud-lbl">KO</span> <strong id="hud-ko" data-ga-meter="score">0</strong></span>
+            </div>
+
+            <div class="hud-row hud-row--status">
+              <button type="button" id="btn-repair" class="hud-repair-btn is-ready" aria-label="Field Repair (T)" title="Field Repair (T)">
+                <span id="repair-cd-fill" class="repair-cd-fill" aria-hidden="true"></span>
+                <span class="repair-label">REPAIR</span>
+                <kbd>T</kbd>
+              </button>
+              <span id="hud-flat-tire" class="hud-flat-badge" hidden>FLAT TIRE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-btn-group">
+            <button type="button" id="btn-autogas" class="hud-btn hud-btn--pill" aria-label="Toggle Auto-Gas cruise" aria-pressed="false" title="Auto-Gas Cruise (G)">AUTO-GAS</button>
+            <button type="button" id="btn-cam" class="hud-btn hud-btn--pill" aria-label="Switch Camera View" title="Camera View: Chase / Bumper (C)">CAM: CHASE</button>
+            <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Controls">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="4"/>
+                <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart race" title="Restart (R)" hidden>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause" title="Pause (P / Esc)" hidden>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="hud-hazard" class="hud-hazard" role="alert" aria-live="assertive" hidden>
+        <span id="hud-hazard-type" class="hz-type">CRUSHER</span>
+        <strong id="hud-hazard-dir" class="hz-dir">KEEP RIGHT</strong>
+        <span id="hud-hazard-dist" class="hz-dist">46 M &gt;&gt;</span>
+      </div>
+
+      <div id="nametag-layer" class="nametag-layer" aria-hidden="true"></div>
+
+      <div id="crosshair" class="crosshair" aria-hidden="true" hidden>
+        <span class="xh-bracket xh-tl"></span>
+        <span class="xh-bracket xh-tr"></span>
+        <span class="xh-bracket xh-bl"></span>
+        <span class="xh-bracket xh-br"></span>
+        <span class="xh-dot"></span>
+      </div>
+
+      <div id="minimap-wrap" class="minimap-wrap" aria-label="Track Minimap">
+        <canvas id="minimap-canvas" width="124" height="124"></canvas>
+      </div>
+
+      <div id="event-callout" class="event-callout" role="status" aria-live="polite">CROSS THE GATE TO START</div>
+
+      <aside id="combat-cluster" class="combat-cluster" aria-label="Weapons &amp; Speed Telemetry">
+        <div class="weapon-stack">
+          <div id="weapon-guns" class="weapon-pill">
+            <kbd>E</kbd>
+            <div class="weapon-meta">
+              <span id="guns-label" class="weapon-name">TWIN GUNS</span>
+              <div class="heat-track">
+                <div id="guns-heat-fill" class="heat-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="weapon-rockets" class="weapon-pill">
+            <kbd>Q</kbd>
+            <div class="weapon-meta">
+              <span class="weapon-name">ROCKETS</span>
+              <div id="rockets-pips" class="rocket-pips" aria-label="Rocket charges">
+                <span class="rocket-pip is-ready"></span>
+                <span class="rocket-pip is-ready"></span>
+                <span class="rocket-pip is-ready"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="speedo-panel">
+          <div class="speedo-box">
+            <strong id="hud-speed-num" class="speedo-num">0</strong>
+            <span class="speedo-unit">KM/H</span>
+          </div>
+          <div class="nitro-box">
+            <div class="nitro-track">
+              <div id="hud-nitro-fill" class="nitro-fill" style="width: 100%"></div>
+            </div>
+            <span id="hud-nitro-label" class="nitro-label">NITRO</span>
+          </div>
+        </div>
+      </aside>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab — Open Portfolio" title="Mehedi Hasan Shihab — Portfolio"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Touch combat driving controls">
+        <div class="dpad-cluster" role="group" aria-label="Steering Pad">
+          <button type="button" class="pad-btn pad-btn--steer" data-touch="left" aria-label="Steer Left">◀</button>
+          <button type="button" class="pad-btn pad-btn--steer" data-touch="right" aria-label="Steer Right">▶</button>
+        </div>
+
+        <div class="gp-moba-util-row" role="group" aria-label="Utility Actions">
+          <button type="button" class="pad-btn pad-btn--repair" data-touch="repair" data-gp-moba-util="true" aria-label="Field Repair">
+            <strong>🔧</strong>
+            <span>REPAIR</span>
+          </button>
+        </div>
+
+        <div class="action-cluster" role="group" aria-label="Combat &amp; Throttle Controls">
+          <button type="button" class="pad-btn pad-btn--fire" data-touch="fire" data-gp-arc-slot="primary" aria-label="Fire Twin Guns">
+            <strong>🔫</strong>
+            <span>FIRE</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--brake" data-touch="brake" data-gp-arc-slot="arc-1" aria-label="Brake and Reverse">
+            <strong>■</strong>
+            <span>BRAKE</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--nitro" data-touch="nitro" data-gp-arc-slot="arc-2" aria-label="Nitro Boost">
+            <strong>⚡</strong>
+            <span>NITRO</span>
+          </button>
+          <button type="button" class="pad-btn pad-btn--rocket" data-touch="rocket" data-gp-arc-slot="arc-3" aria-label="Launch Rocket">
+            <strong>🚀</strong>
+            <span>ROCKET</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="overlay-ready" class="modal-backdrop modal-backdrop--showcase" role="dialog" aria-modal="true" aria-labelledby="ready-title" data-ga-run-ready>
+        <div class="modal-card modal-card--hangar">
+          <div class="title-kicker">5-ZONE INDUSTRIAL CANYON · 8 ARMED WAR-RIGS · 1,559 M GAUNTLET</div>
+          <h1 id="ready-title" class="game-title" data-ga-copy="title">FURY GAUNTLET<span class="title-sub">WASTELAND COMBAT</span></h1>
+          <p class="modal-sub" data-ga-goal>Blast through Jaw Gate, Rivet Bridge, Foundry 09, Chain Gorge &amp; Rockfall Pass. Shred 7 rival war-rigs with twin roof gatlings and rockets, dodge lethal crushers, and trigger field repairs on the fly.</p>
+
+          <div class="garage-section" aria-label="War-Rig Selector">
+            <div class="section-head">
+              <span class="garage-label">WAR-RIG CHASSIS</span>
+              <span id="rig-tagline" class="rig-tagline">Crimson desert tube-buggy · Twin roof gatlings</span>
+            </div>
+
+            <div id="rig-grid" class="rig-grid" role="radiogroup" aria-label="Choose War-Rig">
+              <button type="button" class="rig-card is-active" data-rig="red-viper" aria-checked="true">
+                <i class="rig-swatch" style="--rig-accent: #dc2626"></i>
+                <span class="rig-name">Red Viper</span>
+              </button>
+              <button type="button" class="rig-card" data-rig="kostolom" aria-checked="false">
+                <i class="rig-swatch" style="--rig-accent: #f59e0b"></i>
+                <span class="rig-name">Kostolom</span>
+              </button>
+              <button type="button" class="rig-card" data-rig="blue-thunder" aria-checked="false">
+                <i class="rig-swatch" style="--rig-accent: #06b6d4"></i>
+                <span class="rig-name">Blue Thunder</span>
+              </button>
+              <button type="button" class="rig-card" data-rig="bastion" aria-checked="false">
+                <i class="rig-swatch" style="--rig-accent: #84cc16"></i>
+                <span class="rig-name">Bastion</span>
+              </button>
+              <button type="button" class="rig-card" data-rig="pilorez" aria-checked="false">
+                <i class="rig-swatch" style="--rig-accent: #ec4899"></i>
+                <span class="rig-name">Pilorez</span>
+              </button>
+              <button type="button" class="rig-card" data-rig="toxic-crusher" aria-checked="false">
+                <i class="rig-swatch" style="--rig-accent: #a855f7"></i>
+                <span class="rig-name">Toxic Crusher</span>
+              </button>
+              <button type="button" class="rig-card" data-rig="scorch" aria-checked="false">
+                <i class="rig-swatch" style="--rig-accent: #f97316"></i>
+                <span class="rig-name">Scorch</span>
+              </button>
+              <button type="button" class="rig-card" data-rig="reaper" aria-checked="false">
+                <i class="rig-swatch" style="--rig-accent: #ef4444"></i>
+                <span class="rig-name">Reaper</span>
+              </button>
+            </div>
+
+            <div class="rig-stats" aria-label="Selected War-Rig Stats">
+              <div class="rig-stat-row">
+                <span class="rig-stat-lbl">SPEED</span>
+                <div class="rig-stat-track"><div id="rig-stat-speed" class="rig-stat-fill rig-stat-fill--speed" style="width: 88%"></div></div>
+              </div>
+              <div class="rig-stat-row">
+                <span class="rig-stat-lbl">ARMOR</span>
+                <div class="rig-stat-track"><div id="rig-stat-armor" class="rig-stat-fill rig-stat-fill--armor" style="width: 72%"></div></div>
+              </div>
+              <div class="rig-stat-row">
+                <span class="rig-stat-lbl">FIREPOWER</span>
+                <div class="rig-stat-track"><div id="rig-stat-fire" class="rig-stat-fill rig-stat-fill--fire" style="width: 86%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <span class="garage-label">RUN MODE</span>
+            <div id="mode-pills" class="pill-group" role="radiogroup" aria-label="Select Race Mode">
+              <button type="button" class="select-pill is-active" data-mode="gauntlet">1 Lap · 1,559 m</button>
+              <button type="button" class="select-pill" data-mode="circuit">3 Laps · Circuit</button>
+              <button type="button" class="select-pill select-pill--endless" data-mode="endless">∞ Endless Survival</button>
+            </div>
+          </div>
+
+          <div class="controls-strip" aria-label="Desktop Controls">
+            <div class="ctrl-chip"><b>W/S/A/D</b><span>Drive &amp; Steer</span></div>
+            <div class="ctrl-chip"><b>E</b><span>Twin Guns</span></div>
+            <div class="ctrl-chip"><b>Q</b><span>Rockets</span></div>
+            <div class="ctrl-chip"><b>Shift</b><span>Nitro</span></div>
+            <div class="ctrl-chip"><b>T</b><span>Repair</span></div>
+            <div class="ctrl-chip"><b>G</b><span>Auto-Gas</span></div>
+            <div class="ctrl-chip"><b>C</b><span>Cam</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">LAUNCH GAUNTLET</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Saved Career Telemetry">
+            <div class="ready-stat"><span>BEST TIME</span><strong id="ready-best-time">--:--.---</strong></div>
+            <div class="ready-stat"><span>TOTAL KO</span><strong id="ready-kos">0</strong></div>
+            <div class="ready-stat"><span>WINS</span><strong id="ready-wins">0</strong></div>
+            <div class="ready-stat"><span>PLAYS</span><strong id="ready-plays">0</strong></div>
+          </div>
+
+          <div class="dev-credit">Developed by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
+        </div>
+      </section>
+
+      <section id="overlay-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker">COMBAT PAUSED</div>
+          <h2 id="pause-title" class="modal-heading">PIT STOP HOLD</h2>
+          <p class="modal-sub">Engines idling in the canyon dust. Resume the fight or re-arm in the garage.</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME GAUNTLET</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RESTART RUN</button>
+            <button type="button" id="btn-pause-garage" class="btn-ghost" data-ga-ui="reset">WAR-RIG GARAGE</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="overlay-end" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker" id="end-kicker">JAW GATE FINISH</div>
+          <h2 id="end-title" class="modal-heading">1ST PLACE VICTORY!</h2>
+          <p class="modal-sub" id="end-sub" data-ga-cause>You survived the industrial canyon and dominated the pack.</p>
+          <div class="stats-row">
+            <div class="stat-box"><span>POSITION</span><strong id="end-pos">1 / 8</strong></div>
+            <div class="stat-box"><span>TIME</span><strong id="end-time">00:00.000</strong></div>
+            <div class="stat-box"><span>KO</span><strong id="end-kos">0</strong></div>
+            <div class="stat-box"><span>SCORE</span><strong id="end-score">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-end-restart" class="btn-primary" data-ga-ui="restart">RACE AGAIN</button>
+            <button type="button" id="btn-end-garage" class="btn-secondary" data-ga-ui="reset">WAR-RIG GARAGE</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Fury Gauntlet"></script>
+</body>
+</html>

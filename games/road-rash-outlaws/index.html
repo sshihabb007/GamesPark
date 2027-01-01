@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f97316">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Road Rash">
+  <title>Road Rash: Asphalt Outlaws</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body class="modal-open">
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Road Rash: Asphalt Outlaws 3D Highway Combat Canvas"></canvas>
+
+      <div id="cop-flash" class="cop-flash" aria-hidden="true"></div>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+
+          <div id="hud-race-pill" class="hud-race-pill" aria-label="Track, Cash and Score">
+            <span id="hud-track-name" class="hud-track-name">THE CITY</span>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <span class="hud-stat hud-stat--cash"><span class="hud-lbl">CASH</span> <strong id="hud-cash">$500</strong></span>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <span class="hud-stat hud-stat--score"><span class="hud-lbl">SCORE</span> <strong id="hud-score" data-ga-meter="score">0</strong></span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-btn-group">
+            <button type="button" id="btn-autogas" class="hud-btn hud-btn--pill" aria-label="Toggle Auto-Throttle" aria-pressed="false" title="Auto-Throttle Cruise (G)">AUTO-GAS</button>
+            <button type="button" id="btn-cam" class="hud-btn hud-btn--pill" aria-label="Switch Camera View" title="Camera View: Chase / Fairing / Helmet (C)">CAM: CHASE</button>
+            <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Controls">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="4"/>
+                <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart race" title="Restart (R)" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause race" title="Pause (P / Esc)" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="fx-hud-anchor" class="fx-hud-anchor" aria-label="3D Visual FX Layers Anchor"></div>
+
+      <div id="event-callout" class="event-callout is-hidden" role="status" aria-live="polite"></div>
+
+      <aside id="rash-dash" class="rash-dash" aria-label="Road Rash Motorcycle Fairing Dashboard">
+        <div class="dash-bay dash-left" aria-label="Player Rider Status">
+          <div class="dash-head-row">
+            <strong id="hud-player-name" class="dash-rider-name">Shihab</strong>
+            <span id="hud-weapon" class="hud-weapon-pill" data-weapon="fists">FISTS</span>
+          </div>
+          <div class="dash-meter-row">
+            <span class="dash-meter-lbl">RIDER</span>
+            <div class="dash-bar-track" aria-hidden="true">
+              <div id="hud-hp-fill" class="dash-bar-fill dash-bar-fill--hp" style="width: 100%"></div>
+            </div>
+            <span id="hud-hp-pct" class="dash-bar-pct">100</span>
+          </div>
+          <div class="dash-meter-row">
+            <span class="dash-meter-lbl">BIKE</span>
+            <div class="dash-bar-track" aria-hidden="true">
+              <div id="hud-bike-hp-fill" class="dash-bar-fill dash-bar-fill--bike" style="width: 100%"></div>
+            </div>
+            <span id="hud-bike-hp-pct" class="dash-bar-pct">100</span>
+          </div>
+        </div>
+
+        <div class="dash-bay dash-center" aria-label="Speedometer, Tachometer and Race Telemetry">
+          <div class="dash-dial dash-dial--mph" aria-label="MPH Speedometer">
+            <svg class="dash-dial-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="56" class="dial-bezel"/>
+              <circle cx="60" cy="60" r="51" class="dial-face"/>
+              <path class="dial-arc-base" d="M 24.8 89.5 A 46 46 0 1 1 95.2 89.5"/>
+              <path class="dial-arc-red" d="M 101.6 40.3 A 46 46 0 0 1 95.2 89.5"/>
+              <g class="dial-ticks">
+                <line x1="25" y1="89" x2="31" y2="84"/>
+                <line x1="16" y1="68" x2="24" y2="67"/>
+                <line x1="18" y1="44" x2="25" y2="47"/>
+                <line x1="32" y1="24" x2="37" y2="30"/>
+                <line x1="60" y1="14" x2="60" y2="22"/>
+                <line x1="88" y1="24" x2="83" y2="30"/>
+                <line x1="102" y1="44" x2="95" y2="47" class="tick-red"/>
+                <line x1="104" y1="68" x2="96" y2="67" class="tick-red"/>
+                <line x1="95" y1="89" x2="89" y2="84" class="tick-red"/>
+              </g>
+              <g class="dial-labels">
+                <text x="27" y="81">0</text>
+                <text x="26" y="45">60</text>
+                <text x="60" y="30">100</text>
+                <text x="93" y="45">140</text>
+                <text x="92" y="81" class="lbl-red">200</text>
+              </g>
+              <g id="needle-mph" class="dial-needle" style="transform: rotate(-130deg)">
+                <polygon points="60,16 62.6,64 60,70 57.4,64" class="needle-blade needle-blade--mph"/>
+                <circle cx="60" cy="60" r="6" class="needle-cap"/>
+              </g>
+            </svg>
+            <div class="dial-digital">
+              <strong id="hud-mph" class="dial-num">0</strong>
+              <span class="dial-unit">MPH</span>
+            </div>
+          </div>
+
+          <div class="dash-console">
+            <div class="dash-pos-box">
+              <span class="dash-mini-lbl">POS</span>
+              <strong id="hud-pos" class="dash-pos-val">1 / 12</strong>
+            </div>
+            <div class="dash-miles-box">
+              <strong id="hud-miles" class="dash-miles-val">00.0 / 05.3 mi</strong>
+            </div>
+            <div class="dash-nitro-wrap">
+              <span class="dash-mini-lbl">NITRO</span>
+              <div class="dash-nitro-track" aria-hidden="true">
+                <div id="hud-nitro-fill" class="dash-nitro-fill" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-dial dash-dial--rpm" aria-label="RPM Tachometer and Gear">
+            <svg class="dash-dial-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="56" class="dial-bezel"/>
+              <circle cx="60" cy="60" r="51" class="dial-face"/>
+              <path class="dial-arc-base" d="M 24.8 89.5 A 46 46 0 1 1 95.2 89.5"/>
+              <path class="dial-arc-red" d="M 97.9 34.0 A 46 46 0 0 1 95.2 89.5"/>
+              <g class="dial-ticks">
+                <line x1="25" y1="89" x2="31" y2="84"/>
+                <line x1="16" y1="68" x2="24" y2="67"/>
+                <line x1="18" y1="44" x2="25" y2="47"/>
+                <line x1="32" y1="24" x2="37" y2="30"/>
+                <line x1="60" y1="14" x2="60" y2="22"/>
+                <line x1="88" y1="24" x2="83" y2="30"/>
+                <line x1="102" y1="44" x2="95" y2="47" class="tick-red"/>
+                <line x1="104" y1="68" x2="96" y2="67" class="tick-red"/>
+                <line x1="95" y1="89" x2="89" y2="84" class="tick-red"/>
+              </g>
+              <g class="dial-labels">
+                <text x="27" y="81">0</text>
+                <text x="25" y="45">3</text>
+                <text x="60" y="30">6</text>
+                <text x="94" y="45" class="lbl-red">9</text>
+                <text x="92" y="81" class="lbl-red">12</text>
+              </g>
+              <g id="needle-rpm" class="dial-needle" style="transform: rotate(-130deg)">
+                <polygon points="60,16 62.6,64 60,70 57.4,64" class="needle-blade needle-blade--rpm"/>
+                <circle cx="60" cy="60" r="6" class="needle-cap"/>
+              </g>
+            </svg>
+            <div class="dial-digital dial-digital--rpm">
+              <strong id="hud-gear" class="dial-gear">1</strong>
+              <span class="dial-unit">×1000</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-bay dash-right" aria-label="Nearest Rival Telemetry">
+          <div class="dash-head-row dash-head-row--rival">
+            <strong id="hud-rival-name" class="dash-rider-name dash-rider-name--rival">Sam</strong>
+            <span id="hud-rival-delta" class="dash-rival-delta">↑0.012</span>
+          </div>
+          <div class="dash-meter-row">
+            <span class="dash-meter-lbl">RIVAL</span>
+            <div class="dash-bar-track" aria-hidden="true">
+              <div id="hud-rival-hp-fill" class="dash-bar-fill dash-bar-fill--rival" style="width: 100%"></div>
+            </div>
+            <span id="hud-rival-hp-pct" class="dash-bar-pct">100</span>
+          </div>
+          <div class="dash-rival-meta">
+            <span id="hud-rival-tag" class="dash-rival-tag">PACK RIVAL</span>
+          </div>
+        </div>
+      </aside>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab — Open Portfolio" title="Mehedi Hasan Shihab — Portfolio"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Road Rash touch combat controls">
+        <div class="dpad-cluster" role="group" aria-label="Steering and Throttle Pad">
+          <button type="button" id="btn-touch-left" class="pad-btn pad-btn--steer" data-touch="left" aria-label="Steer Left">◀</button>
+          <button type="button" id="btn-touch-up" class="pad-btn pad-btn--gas" data-touch="up" aria-label="Throttle Gas">
+            <strong>▲</strong>
+            <span>GAS</span>
+          </button>
+          <button type="button" id="btn-touch-right" class="pad-btn pad-btn--steer" data-touch="right" aria-label="Steer Right">▶</button>
+        </div>
+
+        <div class="action-cluster" role="group" aria-label="Combat Strike, Kick, Nitro and Brake Controls">
+          <button type="button" id="btn-touch-strike" class="pad-btn pad-btn--strike" data-touch="strike" data-gp-arc-slot="primary" aria-label="Punch or Weapon Strike">
+            <strong>👊</strong>
+            <span id="touch-strike-label">STRIKE</span>
+          </button>
+          <button type="button" id="btn-touch-kick" class="pad-btn pad-btn--kick" data-touch="kick" data-gp-arc-slot="arc-1" aria-label="Kick Rival">
+            <strong>🥾</strong>
+            <span>KICK</span>
+          </button>
+          <button type="button" id="btn-touch-nitro" class="pad-btn pad-btn--nitro" data-touch="nitro" data-gp-arc-slot="arc-2" aria-label="Nitro Boost">
+            <strong>🔥</strong>
+            <span>NITRO</span>
+          </button>
+          <button type="button" id="btn-touch-brake" class="pad-btn pad-btn--brake" data-touch="brake" data-gp-arc-slot="arc-3" aria-label="Brake">
+            <strong>■</strong>
+            <span>BRAKE</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="start-modal" class="modal-backdrop modal-backdrop--showcase" role="dialog" aria-modal="true" aria-labelledby="start-title" data-ga-run-ready>
+        <div class="modal-card modal-card--garage">
+          <div class="title-kicker">MHS OUTLAW BIKE SHOP · 5 CALIFORNIA TRACKS · 12-RIDER BRAWL</div>
+          <h1 id="start-title" class="game-title" data-ga-copy="title">ROAD RASH<span class="title-sub">ASPHALT OUTLAWS</span></h1>
+          <p class="modal-sub" data-ga-goal>Tear through sunlit California highways at 160 MPH. Trade fists, chains, crowbars, and boots with 11 outlaw rivals, dodge oncoming traffic and Officer O'Leary, and stack race cash for lethal superbikes.</p>
+
+          <div class="shop-wallet-bar" aria-label="Outlaw Cash Wallet and Bike Repair">
+            <div class="wallet-readout">
+              <span class="garage-label">CASH WALLET</span>
+              <strong id="shop-cash" class="shop-cash">$500</strong>
+            </div>
+            <button type="button" id="btn-repair-bike" class="btn-repair-bike" title="Repair Selected Bike Integrity">
+              <span class="repair-btn-txt">REPAIR BIKE</span>
+              <strong id="repair-cost-label">100% OK</strong>
+            </button>
+          </div>
+
+          <div class="track-section" aria-label="California Track Selector">
+            <div class="section-head">
+              <span class="garage-label">CALIFORNIA TRACKS</span>
+              <span id="track-tagline" class="bike-tagline">San Francisco Hills · 5.3 mi · $600 1st</span>
+            </div>
+            <div id="track-pills" class="pill-group pill-group--tracks" role="radiogroup" aria-label="Select California Track">
+              <button type="button" class="select-pill is-active" data-track="the-city" aria-checked="true">The City</button>
+              <button type="button" class="select-pill" data-track="the-peninsula" aria-checked="false">The Peninsula</button>
+              <button type="button" class="select-pill" data-track="pacific-highway" aria-checked="false">Pacific Hwy</button>
+              <button type="button" class="select-pill" data-track="napa-valley" aria-checked="false">Napa Valley</button>
+              <button type="button" class="select-pill select-pill--sierra" data-track="sierra-nevada" aria-checked="false">Sierra Nevada</button>
+            </div>
+          </div>
+
+          <div class="garage-section" aria-label="Outlaw Motorcycle Selector">
+            <div class="section-head">
+              <span class="garage-label">OUTLAW IRON</span>
+              <span id="bike-tagline" class="bike-tagline">400cc Rat Twin · Nimble Street Brawler</span>
+            </div>
+
+            <div id="bike-grid" class="bike-grid" role="radiogroup" aria-label="Choose Outlaw Motorcycle">
+              <button type="button" class="bike-card is-active" data-bike="shuriken-400" aria-checked="true">
+                <i class="bike-swatch" style="--bike-accent: #f97316"></i>
+                <span class="bike-card-meta">
+                  <strong class="bike-name">Shuriken 400</strong>
+                  <small class="bike-class">Rat Bike · <em class="bike-price" data-price-for="shuriken-400">FREE</em></small>
+                </span>
+              </button>
+              <button type="button" class="bike-card" data-bike="diablo-750" aria-checked="false">
+                <i class="bike-swatch" style="--bike-accent: #ef4444"></i>
+                <span class="bike-card-meta">
+                  <strong class="bike-name">Diablo 750</strong>
+                  <small class="bike-class">Streetfighter · <em class="bike-price" data-price-for="diablo-750">$1,200</em></small>
+                </span>
+              </button>
+              <button type="button" class="bike-card" data-bike="kamikaze-1000" aria-checked="false">
+                <i class="bike-swatch" style="--bike-accent: #eab308"></i>
+                <span class="bike-card-meta">
+                  <strong class="bike-name">Kamikaze 1000</strong>
+                  <small class="bike-class">Superbike · <em class="bike-price" data-price-for="kamikaze-1000">$2,800</em></small>
+                </span>
+              </button>
+              <button type="button" class="bike-card" data-bike="viper-gt-nitro" aria-checked="false">
+                <i class="bike-swatch" style="--bike-accent: #38bdf8"></i>
+                <span class="bike-card-meta">
+                  <strong class="bike-name">Viper GT Nitro</strong>
+                  <small class="bike-class">Nitro Superbike · <em class="bike-price" data-price-for="viper-gt-nitro">$5,000</em></small>
+                </span>
+              </button>
+            </div>
+
+            <div class="bike-shop-action-row">
+              <span id="bike-status-note" class="bike-status-note">OWNED · READY TO BRAWL</span>
+              <button type="button" id="btn-buy-bike" class="btn-buy-bike" hidden>BUY BIKE</button>
+            </div>
+
+            <div class="bike-stats" aria-label="Selected Bike Specifications">
+              <div class="bike-stat-row">
+                <div class="bike-stat-head">
+                  <span class="bike-stat-lbl">SPEED</span>
+                  <span id="bike-val-speed" class="bike-stat-val">68</span>
+                </div>
+                <div class="bike-stat-track"><div id="bike-stat-speed" class="bike-stat-fill bike-stat-fill--speed" style="width: 68%"></div></div>
+              </div>
+              <div class="bike-stat-row">
+                <div class="bike-stat-head">
+                  <span class="bike-stat-lbl">ARMOR</span>
+                  <span id="bike-val-armor" class="bike-stat-val">72</span>
+                </div>
+                <div class="bike-stat-track"><div id="bike-stat-armor" class="bike-stat-fill bike-stat-fill--armor" style="width: 72%"></div></div>
+              </div>
+              <div class="bike-stat-row">
+                <div class="bike-stat-head">
+                  <span class="bike-stat-lbl">HANDLING</span>
+                  <span id="bike-val-handling" class="bike-stat-val">86</span>
+                </div>
+                <div class="bike-stat-track"><div id="bike-stat-handling" class="bike-stat-fill bike-stat-fill--handling" style="width: 86%"></div></div>
+              </div>
+              <div class="bike-stat-row">
+                <div class="bike-stat-head">
+                  <span class="bike-stat-lbl">NITRO</span>
+                  <span id="bike-val-nitro" class="bike-stat-val">54</span>
+                </div>
+                <div class="bike-stat-track"><div id="bike-stat-nitro" class="bike-stat-fill bike-stat-fill--nitro" style="width: 54%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-strip" aria-label="Desktop Controls">
+            <div class="ctrl-chip"><b>W / S</b><span>Gas / Brake</span></div>
+            <div class="ctrl-chip"><b>A / D</b><span>Lean &amp; Steer</span></div>
+            <div class="ctrl-chip"><b>Space / J</b><span>Punch / Weapon</span></div>
+            <div class="ctrl-chip"><b>K / X</b><span>Kick</span></div>
+            <div class="ctrl-chip"><b>Shift</b><span>Nitro</span></div>
+            <div class="ctrl-chip"><b>G</b><span>Auto-Gas</span></div>
+            <div class="ctrl-chip"><b>C</b><span>Cam</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">HIT THE ROAD</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Saved Career Telemetry">
+            <div class="ready-stat"><span>BEST POS</span><strong id="ready-best-pos">--</strong></div>
+            <div class="ready-stat"><span>TOTAL KO</span><strong id="ready-kos">0</strong></div>
+            <div class="ready-stat"><span>TRACKS</span><strong id="ready-tracks">0 / 5</strong></div>
+            <div class="ready-stat"><span>RACES</span><strong id="ready-plays">0</strong></div>
+          </div>
+
+          <div class="dev-credit">Developed by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker">SHOULDER PULL-OFF</div>
+          <h2 id="pause-title" class="modal-heading">RACE PAUSED</h2>
+          <p id="pause-mode-label" class="modal-sub">Engine rumbling on the California shoulder. Get back in the pack or hit the outlaw bike shop.</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME RACE</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RESTART TRACK</button>
+            <button type="button" id="btn-pause-garage" class="btn-ghost" data-ga-ui="reset">OUTLAW BIKE SHOP</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="finish-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="finish-title" hidden>
+        <div id="finish-card" class="modal-card modal-card--compact modal-card--finish">
+          <div id="finish-kicker" class="title-kicker">CALIFORNIA OUTLAW STANDINGS</div>
+          <h2 id="finish-title" class="modal-heading">1ST PLACE — QUALIFIED!</h2>
+          <p id="finish-sub" class="modal-sub" data-ga-cause>You left the pack eating asphalt and pocketed the top outlaw purse.</p>
+
+          <ol id="finish-standings" class="finish-standings" aria-label="Top 3 Race Standings">
+            <li id="standing-1" class="standing-row is-p1"><span class="st-rank">1ST</span><strong class="st-name">Shihab</strong><span class="st-time">02:14.80</span></li>
+            <li id="standing-2" class="standing-row is-p2"><span class="st-rank">2ND</span><strong class="st-name">Sam</strong><span class="st-time">02:16.42</span></li>
+            <li id="standing-3" class="standing-row is-p3"><span class="st-rank">3RD</span><strong class="st-name">Pearl</strong><span class="st-time">02:18.05</span></li>
+          </ol>
+
+          <div class="stats-row">
+            <div class="stat-box"><span>POSITION</span><strong id="finish-pos">1 / 12</strong></div>
+            <div class="stat-box"><span>PRIZE CASH</span><strong id="finish-prize">+$600</strong></div>
+            <div class="stat-box"><span>KNOCKOUTS</span><strong id="finish-kos">0</strong></div>
+            <div class="stat-box"><span>TIME</span><strong id="finish-time">00:00.000</strong></div>
+          </div>
+
+          <div class="finish-record-strip">
+            <span>BEST TIME <strong id="finish-best-time">--:--.---</strong></span>
+            <span>WALLET <strong id="finish-wallet">$500</strong></span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-finish-next" class="btn-primary" hidden>NEXT TRACK</button>
+            <button type="button" id="btn-finish-restart" class="btn-primary" data-ga-ui="restart">RACE AGAIN</button>
+            <button type="button" id="btn-finish-garage" class="btn-secondary" data-ga-ui="reset">BIKE SHOP</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Road Rash"></script>
+</body>
+</html>

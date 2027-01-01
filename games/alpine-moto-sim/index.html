@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#10b981">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Alpine Ride">
+  <title>Alpine Ride: Classic Moto Sim</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body class="modal-open">
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Alpine Ride: Classic Moto Sim 3D Mountain Pass Canvas"></canvas>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+
+          <div id="hud-lap-box" class="hud-lap-box" aria-label="Ride &amp; Lap Telemetry">
+            <div class="hud-lap-row">
+              <span id="hud-pos" class="hud-pos-badge">CRUISING</span>
+              <span class="hud-sep" aria-hidden="true"></span>
+              <strong id="hud-timer" class="hud-timer">00:00.000</strong>
+              <span class="hud-sep" aria-hidden="true"></span>
+              <span class="hud-stat"><span class="hud-lbl">DIST</span> <strong id="hud-dist">0.00 km</strong></span>
+            </div>
+            <div class="hud-lap-subrow">
+              <span class="hud-stat"><span class="hud-lbl">LAP</span> <strong id="hud-lap">1 / 2</strong></span>
+              <span class="hud-sep" aria-hidden="true"></span>
+              <span class="hud-stat"><span class="hud-lbl">STUNT</span> <strong id="hud-score" data-ga-meter="score">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-btn-group hud-right-primary">
+            <button type="button" id="btn-cam" class="hud-btn hud-btn--pill" aria-label="Switch Camera View" title="Camera View: Chase / Cockpit (C)">CAM: CHASE</button>
+            <button type="button" id="btn-clutch-mode" class="hud-btn hud-btn--pill" aria-label="Toggle Auto or Manual Clutch" aria-pressed="false" title="Gearbox: Auto Clutch / Manual Clutch (X)">AUTO CLUTCH</button>
+            <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Controls">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="4"/>
+                <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart ride" title="Restart (R)" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause ride" title="Pause (P / Esc)" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="hud-assist-strip" role="group" aria-label="Motorcycle Rider Assists">
+            <button type="button" id="btn-abs" class="hud-assist-pill is-on" aria-pressed="true" title="Anti-Lock Braking System (1)">ABS: ON</button>
+            <button type="button" id="btn-tcs" class="hud-assist-pill is-on" aria-pressed="true" title="Traction Control System (2)">TCS: ON</button>
+            <button type="button" id="btn-wheelie" class="hud-assist-pill is-on" aria-pressed="true" title="Wheelie Assist &amp; Balance Control (3)">WHEELIE: ON</button>
+            <button type="button" id="btn-headlight" class="hud-assist-pill" aria-pressed="false" title="High Beam Headlight (L)">BEAM</button>
+          </div>
+        </div>
+      </header>
+
+      <div id="minimap-wrap" class="minimap-wrap" aria-label="Alpine Mountain Circuit Minimap">
+        <canvas id="minimap-canvas" width="132" height="132"></canvas>
+        <div id="hud-riders" class="hud-riders-pill">8 riders</div>
+      </div>
+
+      <div id="fx-hud-anchor" class="fx-hud-anchor" aria-label="3D Visual FX Layers Anchor"></div>
+
+      <div id="clutch-wrap" class="clutch-wrap" aria-label="Clutch Lever &amp; Ignition Starter">
+        <div id="clutch-track" class="clutch-track" role="slider" aria-label="Manual Clutch Lever" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div id="clutch-fill" class="clutch-fill" style="height: 0%"></div>
+          <span class="clutch-thumb" aria-hidden="true"></span>
+        </div>
+        <span id="clutch-pct" class="clutch-pct">0%</span>
+        <span class="clutch-label">CLUTCH</span>
+        <button type="button" id="btn-starter" class="starter-btn is-running" aria-label="Engine Starter / Ignition (I)" title="Engine Starter / Ignition (I)">
+          <span class="starter-dot" aria-hidden="true"></span>
+          <span id="starter-label">START</span>
+        </button>
+      </div>
+
+      <div id="event-callout" class="event-callout is-hidden" role="status" aria-live="polite"></div>
+
+      <aside id="speedo-cluster" class="speedo-cluster" aria-label="Motorcycle Instrument Cluster">
+        <div id="hud-status-badge" class="hud-status-badge" hidden>WHEELIE</div>
+
+        <div class="speedo-dial-shell">
+          <svg class="speedo-svg" viewBox="0 0 160 160" aria-hidden="true">
+            <defs>
+              <linearGradient id="alpineRpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#34d399"/>
+                <stop offset="56%" stop-color="#fbbf24"/>
+                <stop offset="82%" stop-color="#f97316"/>
+                <stop offset="100%" stop-color="#ef4444"/>
+              </linearGradient>
+            </defs>
+            <circle cx="80" cy="80" r="72" class="speedo-ring-bg"/>
+            <path class="speedo-track-arc" d="M 32.1 118.2 A 61 61 0 1 1 127.9 118.2" pathLength="100"/>
+            <path class="speedo-redline-arc" d="M 135.2 54.1 A 61 61 0 0 1 127.9 118.2" pathLength="100"/>
+            <path id="hud-rpm-arc" class="speedo-rpm-arc" d="M 32.1 118.2 A 61 61 0 1 1 127.9 118.2" pathLength="100" stroke-dasharray="100" stroke-dashoffset="88"/>
+            <g class="speedo-ticks">
+              <line x1="36" y1="115" x2="43" y2="109"/>
+              <line x1="25" y1="90" x2="34" y2="88"/>
+              <line x1="27" y1="62" x2="35" y2="65"/>
+              <line x1="43" y1="38" x2="49" y2="45"/>
+              <line x1="68" y1="24" x2="70" y2="33"/>
+              <line x1="94" y1="24" x2="92" y2="33"/>
+              <line x1="118" y1="38" x2="112" y2="45"/>
+              <line x1="133" y1="62" x2="125" y2="65" class="tick-red"/>
+              <line x1="135" y1="90" x2="126" y2="88" class="tick-red"/>
+              <line x1="124" y1="115" x2="117" y2="109" class="tick-red"/>
+            </g>
+          </svg>
+
+          <div class="speedo-readout">
+            <span id="hud-gear" class="speedo-gear" aria-label="Current Gear">N</span>
+            <strong id="hud-speed" class="speedo-num">0</strong>
+            <span class="speedo-unit">KM/H</span>
+            <span id="hud-rpm-val" class="speedo-rpm">1.2k RPM</span>
+          </div>
+        </div>
+
+        <div class="speedo-foot">
+          <span id="hud-plate" class="hud-plate" aria-label="Motorcycle License Plate">MHS 07</span>
+          <span id="hud-lean" class="hud-lean" aria-label="Lean Angle">0° LEAN</span>
+        </div>
+      </aside>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab — Open Portfolio" title="Mehedi Hasan Shihab — Portfolio"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Motorcycle touch controls">
+        <div class="dpad-cluster" role="group" aria-label="Steering and Lean Pad">
+          <button type="button" id="btn-touch-left" class="pad-btn pad-btn--steer" data-touch="left" aria-label="Lean Left">◀</button>
+          <button type="button" id="btn-touch-right" class="pad-btn pad-btn--steer" data-touch="right" aria-label="Lean Right">▶</button>
+        </div>
+
+        <div id="touch-util-row" class="gp-moba-util-row" role="group" aria-label="Manual Gearbox Utilities">
+          <button type="button" id="btn-touch-shift-down" class="pad-btn pad-btn--shift-down" data-touch="shift-down" data-gp-moba-util="true" aria-label="Shift Gear Down" hidden>
+            <strong>−</strong>
+            <span>GEAR−</span>
+          </button>
+        </div>
+
+        <div class="action-cluster" role="group" aria-label="Throttle, Brake, Wheelie and Shift Controls">
+          <button type="button" id="btn-touch-gas" class="pad-btn pad-btn--gas" data-touch="gas" data-gp-arc-slot="primary" aria-label="Throttle Gas">
+            <strong>▲</strong>
+            <span>GAS</span>
+          </button>
+          <button type="button" id="btn-touch-brake" class="pad-btn pad-btn--brake" data-touch="brake" data-gp-arc-slot="arc-1" aria-label="Brake">
+            <strong>■</strong>
+            <span>BRAKE</span>
+          </button>
+          <button type="button" id="btn-touch-wheelie" class="pad-btn pad-btn--wheelie" data-touch="wheelie" data-gp-arc-slot="arc-2" aria-label="Pop Wheelie">
+            <strong>⤴</strong>
+            <span>WHEELIE</span>
+          </button>
+          <button type="button" id="btn-touch-shift-up" class="pad-btn pad-btn--shift-up" data-touch="shift-up" data-gp-arc-slot="arc-3" aria-label="Shift Gear Up">
+            <strong>+</strong>
+            <span>SHIFT+</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="start-modal" class="modal-backdrop modal-backdrop--showcase" role="dialog" aria-modal="true" aria-labelledby="start-title" data-ga-run-ready>
+        <div class="modal-card modal-card--garage">
+          <div class="title-kicker">GOLDEN-HOUR ALPINE PASS · 4 CLASSIC BIKES · 8-RIDER PACK</div>
+          <h1 id="start-title" class="game-title" data-ga-copy="title">ALPINE RIDE<span class="title-sub">CLASSIC MOTO SIM</span></h1>
+          <p class="modal-sub" data-ga-goal>Carve sunlit alpine switchbacks aboard heritage parallel-twin roadsters and cafe racers. Modulate lean angle, 6-speed gearbox, clutch launches, ABS/TCS assists, and towering wheelies across emerald pine peaks.</p>
+
+          <div class="garage-section" aria-label="Classic Motorcycle Selector">
+            <div class="section-head">
+              <span class="garage-label">CLASSIC MOTORCYCLES</span>
+              <span id="bike-tagline" class="bike-tagline">1200cc Parallel Twin · British Racing Green</span>
+            </div>
+
+            <div id="bike-grid" class="bike-grid" role="radiogroup" aria-label="Choose Classic Motorcycle">
+              <button type="button" class="bike-card is-active" data-bike="bonneville-1200" aria-checked="true">
+                <i class="bike-swatch" style="--bike-accent: #10b981"></i>
+                <span class="bike-card-meta">
+                  <strong class="bike-name">Bonneville 1200</strong>
+                  <small class="bike-class">Classic Twin</small>
+                </span>
+              </button>
+              <button type="button" class="bike-card" data-bike="himalaya-450" aria-checked="false">
+                <i class="bike-swatch" style="--bike-accent: #f59e0b"></i>
+                <span class="bike-card-meta">
+                  <strong class="bike-name">Himalaya 450</strong>
+                  <small class="bike-class">Alpine Scrambler</small>
+                </span>
+              </button>
+              <button type="button" class="bike-card" data-bike="thruxton-rs" aria-checked="false">
+                <i class="bike-swatch" style="--bike-accent: #ef4444"></i>
+                <span class="bike-card-meta">
+                  <strong class="bike-name">Thruxton RS</strong>
+                  <small class="bike-class">Cafe Racer</small>
+                </span>
+              </button>
+              <button type="button" class="bike-card" data-bike="alpen-900" aria-checked="false">
+                <i class="bike-swatch" style="--bike-accent: #38bdf8"></i>
+                <span class="bike-card-meta">
+                  <strong class="bike-name">Alpen 900</strong>
+                  <small class="bike-class">Pass Tourer</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="bike-stats" aria-label="Selected Motorcycle Specifications">
+              <div class="bike-stat-row">
+                <div class="bike-stat-head">
+                  <span class="bike-stat-lbl">POWER</span>
+                  <span id="bike-val-power" class="bike-stat-val">84</span>
+                </div>
+                <div class="bike-stat-track"><div id="bike-stat-power" class="bike-stat-fill bike-stat-fill--power" style="width: 84%"></div></div>
+              </div>
+              <div class="bike-stat-row">
+                <div class="bike-stat-head">
+                  <span class="bike-stat-lbl">HANDLING</span>
+                  <span id="bike-val-handling" class="bike-stat-val">82</span>
+                </div>
+                <div class="bike-stat-track"><div id="bike-stat-handling" class="bike-stat-fill bike-stat-fill--handling" style="width: 82%"></div></div>
+              </div>
+              <div class="bike-stat-row">
+                <div class="bike-stat-head">
+                  <span class="bike-stat-lbl">TORQUE</span>
+                  <span id="bike-val-torque" class="bike-stat-val">92</span>
+                </div>
+                <div class="bike-stat-track"><div id="bike-stat-torque" class="bike-stat-fill bike-stat-fill--torque" style="width: 92%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="setup-grid">
+            <div class="mode-section">
+              <span class="garage-label">RIDE MODE</span>
+              <div id="mode-pills" class="pill-group" role="radiogroup" aria-label="Select Ride Mode">
+                <button type="button" class="select-pill is-active" data-mode="cruise" aria-checked="true">Alpine Cruise</button>
+                <button type="button" class="select-pill" data-mode="time-trial" aria-checked="false">Mountain Time Trial</button>
+                <button type="button" class="select-pill select-pill--pack" data-mode="pack-race" aria-checked="false">8-Rider Pack Race</button>
+              </div>
+            </div>
+
+            <div class="mode-section mode-section--gearbox">
+              <span class="garage-label">GEARBOX</span>
+              <div id="gearbox-pills" class="pill-group" role="radiogroup" aria-label="Select Gearbox Mode">
+                <button type="button" class="select-pill is-active" data-gearbox="auto" aria-checked="true">Auto Clutch</button>
+                <button type="button" class="select-pill" data-gearbox="manual" aria-checked="false">Manual Clutch</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-strip" aria-label="Desktop Controls">
+            <div class="ctrl-chip"><b>W / S</b><span>Throttle / Brake</span></div>
+            <div class="ctrl-chip"><b>A / D</b><span>Lean &amp; Steer</span></div>
+            <div class="ctrl-chip"><b>Space</b><span>Wheelie</span></div>
+            <div class="ctrl-chip"><b>Q / E</b><span>Shift − / +</span></div>
+            <div class="ctrl-chip"><b>Shift</b><span>Clutch</span></div>
+            <div class="ctrl-chip"><b>I / L / H</b><span>Start · Beam · Horn</span></div>
+            <div class="ctrl-chip"><b>C</b><span>Chase / Cockpit</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">START RIDE</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Saved Career Telemetry">
+            <div class="ready-stat"><span>BEST LAP</span><strong id="ready-best-lap">--:--.---</strong></div>
+            <div class="ready-stat"><span>TOTAL KM</span><strong id="ready-total-km">0.0 km</strong></div>
+            <div class="ready-stat"><span>BEST STUNT</span><strong id="ready-best-score">0</strong></div>
+            <div class="ready-stat"><span>RIDES</span><strong id="ready-plays">0</strong></div>
+          </div>
+
+          <div class="dev-credit">Developed by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker">ALPINE PULLOUT</div>
+          <h2 id="pause-title" class="modal-heading">RIDE PAUSED</h2>
+          <p id="pause-mode-label" class="modal-sub">Twin engine idling along the timber pass. Resume the climb or swap motorcycles in the garage.</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME RIDE</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RESTART PASS</button>
+            <button type="button" id="btn-pause-garage" class="btn-ghost" data-ga-ui="reset">BIKE GARAGE</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="finish-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="finish-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div id="finish-kicker" class="title-kicker">ALPINE PASS COMPLETE</div>
+          <h2 id="finish-title" class="modal-heading">SUMMIT LOOP CLEARED!</h2>
+          <p id="finish-sub" class="modal-sub" data-ga-cause>Smooth apexes and crisp twin-cylinder rhythm across the mountain switchbacks.</p>
+          <div class="stats-row">
+            <div class="stat-box"><span>POSITION</span><strong id="finish-pos">1 / 8</strong></div>
+            <div class="stat-box"><span>TIME</span><strong id="finish-time">00:00.000</strong></div>
+            <div class="stat-box"><span>DISTANCE</span><strong id="finish-dist">0.00 km</strong></div>
+            <div class="stat-box"><span>STUNT PTS</span><strong id="finish-score">0</strong></div>
+          </div>
+          <div class="finish-record-strip">
+            <span>BEST LAP</span>
+            <strong id="finish-best-lap">--:--.---</strong>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-finish-restart" class="btn-primary" data-ga-ui="restart">RIDE AGAIN</button>
+            <button type="button" id="btn-finish-garage" class="btn-secondary" data-ga-ui="reset">BIKE GARAGE</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Alpine Ride"></script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#d97706">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Horizon Autumn">
+  <title>Horizon Autumn: Open Road GT</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body class="modal-open">
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Horizon Autumn: Open Road GT 3D British Countryside Canvas"></canvas>
+
+      <div id="lens-droplets" class="lens-droplets" aria-hidden="true">
+        <canvas id="lens-droplets-canvas"></canvas>
+        <span class="lens-drop lens-drop--1"></span>
+        <span class="lens-drop lens-drop--2"></span>
+        <span class="lens-drop lens-drop--3"></span>
+        <span class="lens-drop lens-drop--4"></span>
+        <span class="lens-drop lens-drop--5"></span>
+        <span class="lens-drop lens-drop--6"></span>
+        <span class="lens-drop lens-drop--7"></span>
+        <span class="lens-drop lens-drop--8"></span>
+      </div>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+
+          <div id="hud-mode-box" class="hud-mode-box" aria-label="Session Telemetry">
+            <span id="hud-mode-badge" class="hud-mode-badge">FREE-ROAM</span>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <strong id="hud-timer" class="hud-timer">00:00.000</strong>
+            <span id="hud-pos-wrap" class="hud-pos-wrap" hidden>
+              <span class="hud-sep" aria-hidden="true"></span>
+              <span class="hud-stat"><span class="hud-lbl">POS</span> <strong id="hud-pos">1 / 6</strong></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-btn-group">
+            <button type="button" id="btn-cam" class="hud-btn hud-btn--pill" aria-label="Switch Camera View" title="Camera: Chase / Hood / Orbit (C)">CAM: CHASE</button>
+            <button type="button" id="btn-horn" class="hud-btn" aria-label="Sound Car Horn" title="Car Horn (H)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10v4h4l5 4V6L7 10H3z"/>
+                <path d="M16 9.5a3.5 3.5 0 0 1 0 5"/>
+                <path d="M19 7a7 7 0 0 1 0 10"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-headlight" class="hud-btn" aria-label="Toggle Headlights" aria-pressed="false" title="Headlights (L)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 6h2a6 6 0 0 1 0 12h-2a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/>
+                <line x1="2" y1="8" x2="6" y2="9"/>
+                <line x1="2" y1="12" x2="6" y2="12"/>
+                <line x1="2" y1="16" x2="6" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Controls">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="4"/>
+                <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart drive" title="Restart (R)" hidden>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause drive" title="Pause (P / Esc)" hidden>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="minimap-wrap" class="minimap-wrap" aria-label="Countryside GPS Minimap">
+        <div class="minimap-ring">
+          <span class="minimap-north" aria-hidden="true">N</span>
+          <canvas id="minimap-canvas" width="136" height="136"></canvas>
+        </div>
+        <div class="minimap-meta">
+          <strong id="hud-zone-name" class="hud-zone-name">AUTUMN WOODS</strong>
+          <span id="hud-dist" class="hud-dist">0.00 km</span>
+        </div>
+      </div>
+
+      <div id="fx-hud-anchor" class="fx-hud-anchor" aria-label="3D Visual FX Layers Anchor"></div>
+
+      <div id="skill-banner" class="skill-banner is-hidden" role="status" aria-live="polite" aria-label="Horizon Skill Chain">
+        <div class="skill-head">
+          <strong id="skill-score" class="skill-score">0</strong>
+          <span class="skill-x" aria-hidden="true"></span>
+          <span id="skill-mult" class="skill-mult">×1.0</span>
+        </div>
+        <div class="skill-meter" aria-hidden="true">
+          <div id="skill-timer-fill" class="skill-timer-fill" style="width: 100%"></div>
+        </div>
+        <div id="skill-label" class="skill-label">ULTIMATE DRIFT</div>
+      </div>
+
+      <div id="event-callout" class="event-callout is-hidden" role="status" aria-live="polite"></div>
+
+      <aside id="speedo-cluster" class="speedo-cluster" aria-label="GT Telemetry Cluster">
+        <div id="hud-drift-badge" class="hud-drift-badge" hidden>DRIFTING</div>
+
+        <div class="tach-shell">
+          <svg class="tach-svg" viewBox="0 0 184 128" aria-hidden="true">
+            <defs>
+              <linearGradient id="horizonRpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#fbbf24"/>
+                <stop offset="58%" stop-color="#f97316"/>
+                <stop offset="84%" stop-color="#f43f5e"/>
+                <stop offset="100%" stop-color="#ef4444"/>
+              </linearGradient>
+              <linearGradient id="horizonBoostGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#f472b6"/>
+              </linearGradient>
+            </defs>
+            <path class="tach-track-arc" d="M 22 108 A 72 72 0 1 1 162 108" pathLength="100"/>
+            <path class="tach-redline-arc" d="M 152.5 52.5 A 72 72 0 0 1 162 108" pathLength="100"/>
+            <path id="hud-rpm-arc" class="tach-rpm-arc" d="M 22 108 A 72 72 0 1 1 162 108" pathLength="100" stroke-dasharray="100" stroke-dashoffset="86"/>
+            <path class="tach-boost-track" d="M 35 112 A 59 59 0 0 1 149 112" pathLength="100"/>
+            <path id="hud-boost-arc" class="tach-boost-arc" d="M 35 112 A 59 59 0 0 1 149 112" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/>
+            <g class="tach-ticks">
+              <line x1="25" y1="103" x2="34" y2="99"/>
+              <line x1="21" y1="74" x2="30" y2="76"/>
+              <line x1="33" y1="45" x2="41" y2="51"/>
+              <line x1="59" y1="26" x2="63" y2="35"/>
+              <line x1="92" y1="20" x2="92" y2="30"/>
+              <line x1="125" y1="26" x2="121" y2="35"/>
+              <line x1="151" y1="45" x2="143" y2="51" class="tick-red"/>
+              <line x1="163" y1="74" x2="154" y2="76" class="tick-red"/>
+              <line x1="159" y1="103" x2="150" y2="99" class="tick-red"/>
+            </g>
+          </svg>
+
+          <div class="tach-readout">
+            <span id="hud-gear" class="tach-gear" aria-label="Current Gear">N</span>
+            <strong id="hud-speed" class="tach-speed">0</strong>
+            <span class="tach-unit">KM/H</span>
+            <span id="hud-rpm-val" class="tach-rpm">1.0k RPM</span>
+          </div>
+        </div>
+
+        <div class="speedo-foot">
+          <span id="hud-plate-tag" class="hud-plate-tag" aria-label="Vehicle License Plate">SHIHAB 07</span>
+          <span class="hud-score-pill"><span class="hud-score-lbl">PTS</span> <strong id="hud-score" data-ga-meter="score">0</strong></span>
+        </div>
+      </aside>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab — Open Portfolio" title="Mehedi Hasan Shihab — Portfolio"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <div id="touch-controls" class="touch-controls" aria-label="GT car touch controls">
+        <div class="dpad-cluster" role="group" aria-label="Steering Pad">
+          <button type="button" id="btn-touch-left" class="pad-btn pad-btn--steer" data-touch="left" aria-label="Steer Left">◀</button>
+          <button type="button" id="btn-touch-right" class="pad-btn pad-btn--steer" data-touch="right" aria-label="Steer Right">▶</button>
+        </div>
+
+        <div class="action-cluster" role="group" aria-label="Throttle, Brake, Handbrake and Boost Controls">
+          <button type="button" id="btn-touch-gas" class="pad-btn pad-btn--gas" data-touch="gas" data-gp-arc-slot="primary" aria-label="Throttle Gas">
+            <strong>▲</strong>
+            <span>GAS</span>
+          </button>
+          <button type="button" id="btn-touch-brake" class="pad-btn pad-btn--brake" data-touch="brake" data-gp-arc-slot="arc-1" aria-label="Brake and Reverse">
+            <strong>■</strong>
+            <span>BRAKE</span>
+          </button>
+          <button type="button" id="btn-touch-handbrake" class="pad-btn pad-btn--handbrake" data-touch="handbrake" data-gp-arc-slot="arc-2" aria-label="Handbrake Drift">
+            <strong>⚡</strong>
+            <span>DRIFT</span>
+          </button>
+          <button type="button" id="btn-touch-nitro" class="pad-btn pad-btn--nitro" data-touch="nitro" data-gp-arc-slot="arc-3" aria-label="Boost or Camera">
+            <strong>🔥</strong>
+            <span>BOOST</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="start-modal" class="modal-backdrop modal-backdrop--showcase" role="dialog" aria-modal="true" aria-labelledby="start-title" data-ga-run-ready>
+        <div class="modal-card modal-card--garage">
+          <div class="title-kicker">BRITISH AUTUMN FESTIVAL · OPEN COUNTRYSIDE · 5 GT MACHINES</div>
+          <h1 id="start-title" class="game-title" data-ga-copy="title">HORIZON AUTUMN<span class="title-sub">OPEN ROAD GT</span></h1>
+          <p class="modal-sub" data-ga-goal>Blast across golden British autumn lanes, stone villages, misty lake jetties, and splashing river fords. Chain high-angle handbrake drifts, near misses, and speed traps in 5 iconic open-road machines.</p>
+
+          <div class="garage-section" aria-label="Horizon Festival Car Selector">
+            <div class="section-head">
+              <span class="garage-label">FESTIVAL GARAGE</span>
+              <span id="car-tagline" class="car-tagline">4.0L Twin-Turbo V8 · AWD Sport Wagon</span>
+            </div>
+
+            <div id="car-grid" class="car-grid" role="radiogroup" aria-label="Choose GT Car">
+              <button type="button" class="car-card is-active" data-car="rs6-avant" aria-checked="true">
+                <i class="car-swatch" style="--car-accent: #ef4444"></i>
+                <span class="car-card-meta">
+                  <strong class="car-name">RS6 Avant</strong>
+                  <small class="car-class">Sport Wagon</small>
+                </span>
+              </button>
+              <button type="button" class="car-card" data-car="apex-gtr" aria-checked="false">
+                <i class="car-swatch" style="--car-accent: #38bdf8"></i>
+                <span class="car-card-meta">
+                  <strong class="car-name">Apex GT-R</strong>
+                  <small class="car-class">GT-R Coupe</small>
+                </span>
+              </button>
+              <button type="button" class="car-card" data-car="v10-huracan" aria-checked="false">
+                <i class="car-swatch" style="--car-accent: #f59e0b"></i>
+                <span class="car-card-meta">
+                  <strong class="car-name">V10 Huracan</strong>
+                  <small class="car-class">Super V10</small>
+                </span>
+              </button>
+              <button type="button" class="car-card" data-car="rally-evo" aria-checked="false">
+                <i class="car-swatch" style="--car-accent: #22c55e"></i>
+                <span class="car-card-meta">
+                  <strong class="car-name">Rally Evo IX</strong>
+                  <small class="car-class">Rally Spec</small>
+                </span>
+              </button>
+              <button type="button" class="car-card car-card--wide" data-car="highland-4x4" aria-checked="false">
+                <i class="car-swatch" style="--car-accent: #d97706"></i>
+                <span class="car-card-meta">
+                  <strong class="car-name">Highland 4x4</strong>
+                  <small class="car-class">Defender Off-Road GT</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="car-stats" aria-label="Selected Car Specifications">
+              <div class="car-stat-row">
+                <div class="car-stat-head">
+                  <span class="car-stat-lbl">SPEED</span>
+                  <span id="car-val-speed" class="car-stat-val">90</span>
+                </div>
+                <div class="car-stat-track"><div id="car-stat-speed" class="car-stat-fill car-stat-fill--speed" style="width: 90%"></div></div>
+              </div>
+              <div class="car-stat-row">
+                <div class="car-stat-head">
+                  <span class="car-stat-lbl">DRIFT</span>
+                  <span id="car-val-drift" class="car-stat-val">86</span>
+                </div>
+                <div class="car-stat-track"><div id="car-stat-drift" class="car-stat-fill car-stat-fill--drift" style="width: 86%"></div></div>
+              </div>
+              <div class="car-stat-row">
+                <div class="car-stat-head">
+                  <span class="car-stat-lbl">GRIP</span>
+                  <span id="car-val-grip" class="car-stat-val">88</span>
+                </div>
+                <div class="car-stat-track"><div id="car-stat-grip" class="car-stat-fill car-stat-fill--grip" style="width: 88%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="setup-grid">
+            <div class="mode-section mode-section--plates">
+              <span class="garage-label">LICENSE PLATE</span>
+              <div id="plate-pills" class="pill-group" role="radiogroup" aria-label="Select License Plate">
+                <button type="button" class="plate-pill is-active" data-plate="SHIHAB 07" aria-checked="true">SHIHAB 07</button>
+                <button type="button" class="plate-pill" data-plate="MHS 007" aria-checked="false">MHS 007</button>
+                <button type="button" class="plate-pill" data-plate="HORIZON" aria-checked="false">HORIZON</button>
+              </div>
+            </div>
+
+            <div class="mode-section">
+              <span class="garage-label">FESTIVAL EVENT</span>
+              <div id="mode-pills" class="pill-group" role="radiogroup" aria-label="Select Festival Mode">
+                <button type="button" class="select-pill is-active" data-mode="free-roam" aria-checked="true">Autumn Free-Roam</button>
+                <button type="button" class="select-pill select-pill--drift" data-mode="drift-zone" aria-checked="false">Drift Challenge</button>
+                <button type="button" class="select-pill select-pill--race" data-mode="street-race" aria-checked="false">Horizon Street Race</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-strip" aria-label="Desktop Controls">
+            <div class="ctrl-chip"><b>W / S</b><span>Gas / Brake</span></div>
+            <div class="ctrl-chip"><b>A / D</b><span>Steer</span></div>
+            <div class="ctrl-chip"><b>Space</b><span>Handbrake</span></div>
+            <div class="ctrl-chip"><b>Shift</b><span>Turbo Boost</span></div>
+            <div class="ctrl-chip"><b>C</b><span>Chase · Hood · Orbit</span></div>
+            <div class="ctrl-chip"><b>L / H</b><span>Beams · Horn</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">DRIVE HORIZON</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Saved Festival Career Stats">
+            <div class="ready-stat"><span>BEST CHAIN</span><strong id="ready-best-chain">0</strong></div>
+            <div class="ready-stat"><span>BEST DRIFT</span><strong id="ready-best-drift">0</strong></div>
+            <div class="ready-stat"><span>SPEED TRAP</span><strong id="ready-top-speed">0 km/h</strong></div>
+            <div class="ready-stat"><span>RACE WINS</span><strong id="ready-wins">0</strong></div>
+          </div>
+
+          <div class="dev-credit">Developed by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker">HORIZON FESTIVAL LAY-BY</div>
+          <h2 id="pause-title" class="modal-heading">DRIVE PAUSED</h2>
+          <p id="pause-mode-label" class="modal-sub">Twin-turbo idling beneath the autumn canopy. Resume the open road or switch machines in the Horizon Garage.</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME DRIVE</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RESTART EVENT</button>
+            <button type="button" id="btn-pause-garage" class="btn-ghost" data-ga-ui="reset">HORIZON GARAGE</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="finish-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="finish-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div id="finish-kicker" class="title-kicker">HORIZON FESTIVAL COMPLETE</div>
+          <h2 id="finish-title" class="modal-heading">AUTUMN RUN BANKED!</h2>
+          <p id="finish-sub" class="modal-sub" data-ga-cause>Crisp apexes, billowing river-ford spray, and relentless turbo rhythm across the British countryside.</p>
+          <div class="stats-row">
+            <div class="stat-box"><span>POSITION</span><strong id="finish-pos">1ST</strong></div>
+            <div class="stat-box"><span>SCORE</span><strong id="finish-score">0</strong></div>
+            <div class="stat-box"><span>DRIFT PTS</span><strong id="finish-drift">0</strong></div>
+            <div class="stat-box"><span>TOP SPEED</span><strong id="finish-speed">0 km/h</strong></div>
+          </div>
+          <div class="finish-record-strip">
+            <span>BEST SKILL CHAIN <strong id="finish-best-chain">0</strong></span>
+            <span>TIME <strong id="finish-time">00:00.000</strong></span>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-finish-restart" class="btn-primary" data-ga-ui="restart">DRIVE AGAIN</button>
+            <button type="button" id="btn-finish-garage" class="btn-secondary" data-ga-ui="reset">HORIZON GARAGE</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Horizon Autumn"></script>
+</body>
+</html>

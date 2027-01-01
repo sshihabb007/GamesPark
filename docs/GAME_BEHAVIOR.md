@@ -1,24 +1,38 @@
-# MHS Arcade · GamesPark — Complete 30-Game Behavior & Control Specification
+# MHS Arcade · GamesPark — Complete 39-Game Behavior, Realism, VFX & Control Specification
 
-> **Related Docs:** [Documentation Index](./README.md) · [System Architecture](./ARCHITECTURE.md) · [Design System & Mobile UX](./DESIGN.md) · [Planning & QA Matrix](./PLANNING.md)
+> **Related Docs:** [Documentation Index](./README.md) · [System Architecture](./ARCHITECTURE.md) · [Design System & Mobile UX](./DESIGN.md) · [Realism Standards](./REALISM_STANDARDS.md) · [Graphics & VFX Guide](./GRAPHICS_AND_VFX_GUIDE.md) · [New Game Contract](./NEW_GAME_CONTRACT.md) · [Planning & QA Matrix](./PLANNING.md)
 
-This specification documents the gameplay loop, physics, rules, scoring, progression, save keys, keyboard/mouse bindings, and mobile touch/HUD controls for **all 30 games** in GamesPark, organized by the Hub's **7 canonical genres** (`Platformer`, `Action`, `Metroidvania`, `Puzzle`, `Endless & Flight`, `Arcade Math`, `Driving`).
+This specification documents the gameplay loop, physics, rules, scoring, progression, 3D WebGL realism & VFX architecture, Mehedi Hasan Shihab / MHS branding, save keys, keyboard/mouse bindings, mobile Circle D-Pad v2 & MOBA Action Arc controls, and QA automation hooks for **all 39 games** in GamesPark (**30 2D HTML5 Canvas titles + 9 Flagship 3D WebGL Cinema Driving, Riding & Combat titles**), organized by the Hub's **7 canonical genres** (`Platformer`, `Action`, `Metroidvania`, `Puzzle`, `Endless & Flight`, `Arcade Math`, `Driving`).
 
 ---
 
-## 1. Universal Contracts Across All 30 Games
+## 1. Universal Contracts Across All 39 Games
 
 Before diving into individual games, every title under `games/<slug>/` shares these baseline behaviors:
 
-- **Fixed-Timestep Simulation:** Deterministic `60 Hz` (`FIXED_DT = 1 / 60`) Canvas 2D loop decoupled from DOM/HUD rendering (`DPR <= 2`).
-- **4-Layer Save Persistence:** Synchronous `localStorage` + async IndexedDB mirror (`gamespark_cache_v1` / store `saves`) + optional Android APK bridge (`window.GamesParkStorage` / `window.AndroidStorage`) + live `window.parent.postMessage({ type: 'GAMESPARK_STATS_UPDATE', ... })` Hub updates. Automatic flushes run on stage clear, pause, `visibilitychange`, `pagehide`, and `beforeunload`.
+- **Deterministic Simulation Loop:** All 30 2D titles run a fixed-timestep `60 Hz` (`FIXED_DT = 1 / 60`) Canvas 2D loop decoupled from DOM/HUD rendering (`DPR <= 2`). All 9 Flagship 3D WebGL titles run a Three.js WebGL 2.0 ACESFilmic HDR simulation (`createCinemaRenderer` + `bindWebGLRecovery`) with clamped-`dt` physics, dynamic quality tiers (`eco` / `medium` / `high` / `ultra` via `getQualityProfile`), and clean WebGL context-loss recovery.
+- **4-Layer Save Persistence:** Synchronous `localStorage` + async IndexedDB mirror (`gamespark_cache_v1` / store `saves`) + optional Android APK bridge (`window.GamesParkStorage` / `window.AndroidStorage`) + live `window.parent.postMessage({ type: 'GAMESPARK_STATS_UPDATE', ... })` Hub updates. Automatic flushes run on stage/race clear, pause, `visibilitychange`, `pagehide`, and `beforeunload`.
 - **Standalone vs. Play Theatre Navigation:** Opening a game directly (`window.self === window.top`) displays a reachable **`← Hub`** top-HUD link to `../../index.html` plus Pause, Restart, and Sound/Mute controls. Inside `#theatre-iframe` (`window.self !== window.top`), the in-game `← Hub` button and `js/pwa-install.js` floating banner stay hidden so there are zero duplicate bars.
-- **Multi-Touch Safety:** Virtual touch controls auto-enable on coarse/touch devices (`(hover: none), (pointer: coarse)` + JS touch detection) with `≥48×48px` primary buttons, `touch-action: none`, `env(safe-area-inset-*)` safe-area clearance, `setPointerCapture` / per-pointerId multi-touch tracking, iOS Safari first-gesture `AudioContext.resume()`, and `pointercancel`/`blur`/`visibilitychange` key-release guards.
-- **Automation Hook:** Every game exposes `window.__GA__` (`version: 1`, `getState()`, `start()`, `reset()`, `status`) and `data-ga-*` attributes.
+- **Multi-Touch Safety & Pro-Mobile Circle D-Pad v2 + MOBA Action Arc:** Virtual touch controls auto-enable on coarse/touch devices (`(hover: none), (pointer: coarse)` + JS touch detection) with `≥48×48px` primary buttons, `touch-action: none`, `env(safe-area-inset-*)` safe-area clearance, `setPointerCapture` / per-pointerId multi-touch tracking, iOS Safari first-gesture `AudioContext.resume()`, and `pointercancel`/`blur`/`visibilitychange` key-release guards. All 9 Flagship 3D WebGL titles additionally integrate **`js/landscape-mode.js` + `css/landscape-mode.css`** (`window.GamesParkLandscape`), delivering forced-landscape safe play insets, left-thumb enlarged **Circle D-Pad v2** analog steering (`onDpadAnalog` / `getDpadVector`), and a right-thumb **MOBA Action Arc** (`data-gp-arc-slot="primary | arc-1 | arc-2 | arc-3"` + optional `data-gp-moba-util="true"` utility buttons).
+- **10-Point 3D WebGL Realism & `three-realism-suite.js` v2 Contract (9 Flagship 3D Games):** Every Flagship 3D title builds on the shared Three.js cinema/realism pipeline (`js/three-cinema.js`, `js/three-realism.js`, and — on the 5 v2 suite flagships `alpine-moto-sim`, `micro-turbo-gp`, `horizon-autumn-gt`, `road-rash-outlaws`, and `apex-gp-superbike` — `js/three-realism-suite.js` v2) targeting the 10-point realism audit (`buildRealismAuditReport`):
+  1. `proceduralNoise` (Perlin/fBM terrain & micro-bump functions)
+  2. `normalMaps` (Gaussian-Sobel & photoreal PBR normal maps)
+  3. `roughnessMaps` (micro-roughness & wet-surface PBR roughness maps)
+  4. `hdriSkyIbl` (PMREM HDRI biome environment + atmospheric sky dome + volumetric clouds)
+  5. `softShadowsAndAo` (`PCFSoftShadowMap` + grounded contact AO, upgraded with screen-space **Depth SSAO** in `three-realism-suite.js` v2)
+  6. `planarReflections` (real-time directional planar water/puddle/wet-road/floor reflections)
+  7. `dynamicDustParticles` (pooled per-wheel tire dust, smoke, spray plumes & skid ribbons)
+  8. `suspensionAndDrift` (4-wheel suspension heave/roll/pitch or lean/wheelie kinematics & drift slip)
+  9. `volumetricLighting` (volumetric headlight cones, sun shafts & lamp/foundry beams)
+  10. `motionBlurAndColorGrading` (HDR post-pipeline, ACESFilmic tone mapping, selective bloom, speed motion blur & v2 luma-guided **FXAA**)
+  - The 5 `three-realism-suite.js` v2 flagships additionally report `ssaoActive`, `fxaaActive`, `depthTextureActive`, `physicalClearcoat` (`createPhysicalAutoMaterial`), `botanicalFoliage` (`createBotanicalFoliageFactory` + `createRoadsideUndergrowthAssets`), and `splatTerrain` (`createBiomeSplatTerrain` + `createPhotorealRoadPBR`).
+- **Live `FX Layers (8/8)` Runtime Toggle Contract:** Powered by `createFxToggleHud`, 8 of the 9 Flagship 3D WebGL titles expose **8/8 live toggleable 3D FX layers** (`rainy-forest-offroad` exposes **7/7 live FX layers**; `dhaka-rain-moto` renders bilingual EN/বাংলা layer labels) with All-On / All-Off switches so players and QA can inspect visual impact in real time without resetting a run.
+- **Mehedi Hasan Shihab / MHS Branding Contract:** All 9 Flagship 3D WebGL titles feature a subtle clickable `.dev-watermark` HUD pill (and modal `.dev-credit` attribution on 8 of 9 ready overlays) linking to **`https://sshihabb007.github.io/`**, complemented by diegetic in-world **MHS / Mehedi Hasan Shihab** branding (license plates, rider identity, factory liveries, pass gantries, garage signs, and household props).
+- **Automation & Telemetry Hooks:** All 30 2D games expose `window.__GA__` (`version: 1`, `getState()`, `start()`, `reset()`, `status`) and `data-ga-*` attributes. The 9 Flagship 3D WebGL titles expose `window.__GA__` and/or `window.__GAME__` (plus dedicated per-game namespaces such as `window.__FURY_GAUNTLET__`, `window.__ALPINE_MOTO__`, `window.__MICRO_TURBO__`, `window.__HORIZON_AUTUMN__`, `window.__ROAD_RASH__`, and `window.__APEX_GP__`), offering live `getState()`, `getRealismAudit()` (on the 5 v2 suite flagships), `setFxAll()` / `setFxLayer()` / `toggleFx()`, camera switching, and selector methods.
 
 ---
 
-## 2. Master 30-Game Control & Progression Index
+## 2. Master 39-Game Control & Progression Index
 
 | # | Slug | Title | Genre | Progression Structure | Save Key | Control Archetype | APK |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- | :-: |
@@ -52,6 +66,15 @@ Before diving into individual games, every title under `games/<slug>/` shares th
 | 28 | `grayland-flight` | Grayland: Noir Wings | Endless & Flight | 4 Noir Zones | `gamespark_grayland_flight_save_v1` | Tap/Hold Flap-Glide + Pace/Dash Pads | — |
 | 29 | `space-shoot-math` | SpaceShootMath | Arcade Math | 5 Campaign Waves + Endless | `gamespark_space_shoot_math_save_v1` *(+ `spaceshootmath_best_v1`)* | Docked 4×3 Mobile Numeric Keypad | Yes |
 | 30 | `dhaka-999` | Dhaka 999: N3 Ambulance Rush | Driving *(EN / বাংলা)* | 7 N3 Highway Zones + Endless | `dhaka999_n3_save_v1` | Steer/Pedals/999 Siren + Canvas Drag | Yes |
+| 31 | `night-highway-racing` | Night Highway Racing: Neon Apex | 3D Racing *(Driving)* | 3 Circuits + Endless | `gamespark_night_highway_racing_save_v1` | Circle D-Pad v2 + MOBA Arc (`GAS`/`BRAKE`/`NITRO`) | — |
+| 32 | `rainy-forest-offroad` | Rainy Forest 4×4: Mud Trail | 3D Off-Road *(Driving)* | 5 Checkpoints + Endless Trail | `gamespark_rainy_forest_offroad_save_v1` | Circle D-Pad v2 + MOBA Arc (`GAS`/`BRAKE`/`4×4 DIFF`) | — |
+| 33 | `dhaka-rain-moto` | Dhaka Rain Rider: Monsoon Street | 3D Moto Ride *(Driving · EN / বাংলা)* | 5 Dhaka Corridors + Endless Monsoon | `gamespark_dhaka_rain_moto_save_v1` | 4-Way Circle D-Pad v2 + Bilingual MOBA Arc (`GAS`/`BRAKE`/`BOOST`) | — |
+| 34 | `fury-gauntlet` | Fury Gauntlet: Wasteland Combat | 3D Combat Racing *(Driving)* | 5 Canyon Zones (1,559 m: 1-Lap, 3-Lap & Endless) | `gamespark_fury_gauntlet_save_v1` | Circle D-Pad v2 + MOBA Combat Arc (`FIRE`/`BRAKE`/`NITRO`/`ROCKET` + `REPAIR`) | — |
+| 35 | `alpine-moto-sim` | Alpine Ride: Classic Moto Sim | 3D Moto Sim *(Driving)* | Alpine Pass (Cruise, Time Trial & 8-Rider Pack) | `gamespark_alpine_moto_save_v1` | Circle D-Pad v2 + MOBA Arc (`GAS`/`BRAKE`/`WHEELIE`/`SHIFT+` + `GEAR−`) & Clutch Slider | — |
+| 36 | `micro-turbo-gp` | Micro Turbo: Toy House Grand Prix | 3D Toy Racer *(Driving)* | 3 House Tracks + Grand Prix Cup (Sprint & Stunt) | `gamespark_micro_turbo_save_v1` | Circle D-Pad v2 + MOBA Stunt Arc (`OVERDRIVE`/`DRIFT`/`STUNT`/`SHIELD`) | — |
+| 37 | `horizon-autumn-gt` | Horizon Autumn: Open Road GT | 3D Open-Road GT *(Driving)* | 4 Autumn Zones (Free-Roam, Drift & Street Race) | `gamespark_horizon_autumn_save_v1` | Circle D-Pad v2 + MOBA Arc (`GAS`/`BRAKE`/`DRIFT`/`BOOST`) | — |
+| 38 | `road-rash-outlaws` | Road Rash: Asphalt Outlaws | 3D Moto Combat *(Driving)* | 5 California Tracks (12-Rider Brawl + Bike Shop) | `gamespark_road_rash_save_v1` | Circle D-Pad v2 + MOBA Combat Arc (`STRIKE`/`KICK`/`NITRO`/`BRAKE`) | — |
+| 39 | `apex-gp-superbike` | Apex GP: Pro Superbike | 3D Grand Prix *(Driving)* | 3 GP Circuits (16-Bike Grid: 3-Lap, 5-Lap & Time Attack) | `gamespark_apex_gp_save_v1` | Circle D-Pad v2 + MOBA Arc (`GAS`/`BRAKE`/`TUCK`/`TRAIL`) | — |
 
 ---
 
@@ -367,7 +390,7 @@ Before diving into individual games, every title under `games/<slug>/` shares th
 
 ---
 
-## 9. Genre 7 — Driving (1 Game)
+## 9. Genre 7 — Driving, Racing & 3D WebGL Combat (10 Games)
 
 ### 9.1 Dhaka 999: N3 Ambulance Rush (`dhaka-999`)
 - **Path:** `games/dhaka-999/` · **Version:** `1.1.0` · **Languages:** English (`EN`) & Bengali (`বাংলা`) live toggle · **Save Key:** `dhaka999_n3_save_v1` · **Android APK:** `Dhaka999-AmbulanceRush.apk` (`com.carambu.dhaka999`, `0.17 MB`) · **SW Cache:** `gamespark-pwa-dhaka-999-v2`
@@ -379,3 +402,218 @@ Before diving into individual games, every title under `games/<slug>/` shares th
 - **Win / Loss & Progression:** **7 Authentic N3 Campaign Zones** (`1. Banani`, `2. Airport`, `3. Uttara`, `4. Tongi`, `5. Board Bazar`, `6. Gazipur Chowrasta`, `7. Joydebpur`) plus **Endless N3 Rush**. Tracks per-zone `bestScores{}`, `stars{}`, `endlessBest`, `currentStageId`, and language preference. Running out of time or losing all ambulance stability fails the dispatch.
 - **Desktop Controls:** `← →` / `A D` Steer Across Lanes · `↑ ↓` / `W S` Accelerate / Brake · `Space` Trigger 999 Siren Boost · `H` Horn / Siren Toggle · `P` / `Esc` Pause · `M` Mute.
 - **Mobile Touch Controls & HUD:** Dual input support — direct **horizontal canvas swipe/drag-to-steer** PLUS explicit bilingual **EN / বাংলা** thumb-zone buttons with haptics and `lostpointercapture`/`visibilitychange` `clearAll()`: Left (`◀ LEFT / বামে`, `▶ RIGHT / ডানে`, `999 SIREN` toggle, `AUTO GAS` toggle) and Right (`BRAKE / ব্রেক`, `GAS / গ্যাস`, `⚡ 999 / ৯৯৯` Siren Boost). Top HUD (`≥44px`): `← Hub` / `হাব` (standalone), Sound (`🔊`), Language (`বাং` / `EN`), Restart, Pause (`❚❚`).
+
+---
+
+### 9.2 Night Highway Racing: Neon Apex (`night-highway-racing`)
+- **Path:** `games/night-highway-racing/` · **Version:** `2.0.0` · **Orientation:** Landscape · **Save Key:** `gamespark_night_highway_racing_save_v1` · **SW Cache:** `gamespark-pwa-night-highway-racing-v3`
+- **Core Gameplay Loop & Modes:** True world-space 3D WebGL midnight highway racing along a chunk-streamed curving 3D Spline Highway (`SplineRoad` + `WorldChunkStreamer`) with zero UV-scroll faking. Launch from standstill with manual throttle, brake/reverse, or 1-tap `AUTO-GAS`, weave cleanly through night traffic to stack `NEAR MISS` combo multipliers, engage Nitro boost up to **292 km/h**, and outrun 3 rival GT racers across **3 Campaign Circuits** plus **Endless Mode (`Neon Apex Endless`)**, with an interactive `COMPARE BEFORE / AFTER` visual-realism preview toggle on the title screen.
+- **Fleet / Circuits / Zones:**
+  - **Circuits (3 + Endless):** `1. Midnight Expressway` (`3,600 m` / `3.60 km`), `2. Neon Bay Bridge` (`4,800 m` with animated bay water below), `3. Apex Tunnel` (`6,000 m`), and `∞ Neon Apex Endless`.
+  - **Custom Garage:** **3 Body Kits** (`Apex GT`, `Cyber GT-R`, `Phantom V12`), **4 Neon Underglow Colors** (`Cyan`, `Magenta`, `Emerald`, `Amber`), and **3 License Plates** (`MEGH 07`, `TEZ 24`, `RAAT 11`).
+- **10-Point Realism & VFX Architecture:** Built on `js/three-cinema.js` + `js/three-realism.js` (`createCinemaRenderer`, `PerlinNoise2D`, `SplineRoad`, `PoissonDisk2D`, `createProceduralPBR`, `createPlanarReflector`, `createWaterShaderMaterial`, `createAtmosphericSkyDome`, `createVolumetricCloudLayer`, `createSelectiveBloomPass`, `RallySuspension4W`, `createVolumetricBeam`, `createRainSystem`, `createScreenFxOverlay`). Exposes **8/8 live toggleable `FX Layers`** via `createFxToggleHud`:
+  1. `hdri` — `1. HDRI Sky & Clouds`
+  2. `normal` — `2. Wet Asphalt PBR & Normal`
+  3. `planar` — `3. Planar Reflections & Water`
+  4. `contact` — `4. 4-Tire Contact Shadows`
+  5. `bodykit` — `5. Custom Body Kit`
+  6. `underglow` — `6. Neon Underglow & Bloom`
+  7. `suspension` — `7. 4-Wheel Suspension`
+  8. `motionblur` — `8. Volumetric & 292 Motion Blur`
+- **Mehedi Hasan Shihab / MHS Branding:** Persistent clickable `.dev-watermark` HUD pill and ready-modal `.dev-credit` (`Developed by Mehedi Hasan Shihab`, linking to `https://sshihabb007.github.io/`), plus default Bengali-inspired custom plate **`MEGH 07`** rendered on both the 3D rear license plate and the bottom-right speedometer cluster (`#hud-plate-tag`).
+- **Persistence (`saveKey`):** `gamespark_night_highway_racing_save_v1` persists `bestScore`, `stage`, `cleared`, `clearedCount`, `circuitsCleared[]`, `plays`, `bestSpeedKmh`, `bestDistanceM`, `bestCombo`, `totalNearMisses`, `selectedKit`, `selectedNeon`, `selectedPlate`, `selectedCircuit`, `muted`, and `lastPlayed`.
+- **Desktop & Pro-Mobile Circle D-Pad v2 / MOBA Controls:**
+  - **Desktop:** `W` / `↑` Manual Gas · `S` / `↓` Brake & Reverse (front dive) · `A` / `D` or `←` / `→` Steer Lanes & Drifts · `Space` / `Shift` Nitro Boost (`292 km/h`) · `G` Auto-Gas Toggle · `C` Camera (`CAM: CHASE` / `HOOD`) · `P` / `Esc` Pause · `M` Mute · `R` Restart.
+  - **Pro-Mobile (`landscape-mode.js`):** Left enlarged **Circle D-Pad v2** analog steering (`◀`, `▶`); Right **MOBA Action Arc** — `primary`: **`▲ GAS`**, `arc-1`: **`■ BRAKE`**, `arc-2`: **`⚡ NITRO`**. Top HUD: `← Hub` (standalone), `CIRCUIT` / `POS` / `DIST` telemetry strip, `SCORE`, `AUTO-GAS`, `CAM: CHASE`, Touch Toggle, Mute, Restart, Pause; Bottom-right SVG Speedometer (`NITRO`, `HULL`, `GOAL`, gear, `KM/H`, plate).
+- **QA / `window.__GA__` Hooks:** Exposes `window.__GA__` (`version: 1`, `getState()`, `start()`, `reset()`, `setFxAll()`, `toggleFx()`, `setCameraMode()`, `setPlate()`) and `window.__GA_READY__ = true`.
+
+---
+
+### 9.3 Rainy Forest 4×4: Mud Trail (`rainy-forest-offroad`)
+- **Path:** `games/rainy-forest-offroad/` · **Version:** `2.0.0` · **Orientation:** Landscape · **Save Key:** `gamespark_rainy_forest_offroad_save_v1` · **SW Cache:** `gamespark-pwa-rainy-forest-offroad-v3`
+- **Core Gameplay Loop & Modes:** True world-space 3D WebGL storm-drenched off-road expedition piloting a rugged 4×4 SUV through chunk-streamed mud ruts, bog pits, timber creek bridges, and reflective mountain puddles. Modulate manual throttle, brake/reverse, or 1-tap `AUTO-GAS`, protect rig `STABILITY`, and engage **4×4 Diff-Lock** to power out of deep `MUD BOG` stretches across **5 Campaign Checkpoints** (`3,750 m`) or **Endless Trail** (`950 m` endless checkpoint intervals).
+- **Fleet / Circuits / Zones:**
+  - **Vehicle:** Sculpted heavy **4×4 Off-Road SUV** (`FOREST 4X4` rear plate) with independent `RallySuspension4W` articulation, triple volumetric beam rig (twin headlights + amber roof bar), mud traction meter, and Diff-Lock gauge.
+  - **5 Checkpoints + Endless:** `CP 1/5 Pine Ridge` (`0–550 m`), `CP 2/5 Mud Basin` (`550–1,200 m`), `CP 3/5 Mist Creek` (`1,200–1,950 m`), `CP 4/5 Timber Gorge` (`1,950–2,800 m`), and `CP 5/5 Summit Camp` (`2,800–3,750 m`), with progressively denser rain (`0.92×` → `1.38×`) and fog (`0.0135` → `0.019`), followed by **Endless Trail**.
+- **10-Point Realism & VFX Architecture:** Built on `js/three-cinema.js` + `js/three-realism.js` (`PerlinNoise2D`, `SplineRoad`, `PoissonDisk2D`, `createTerrainLayerTextures`, `createSplatTerrainMaterial`, `buildSplatChunkGeometry`, `createPlanarReflector`, `WaterRippleGrid`, `createWaterShaderMaterial`, `applyWindShader`, `createAtmosphericSkyDome`, `createVolumetricCloudLayer`, `createSelectiveBloomPass`, `RallySuspension4W`, `WorldChunkStreamer`, `createRainSystem`, `createScreenFxOverlay`). Exposes **7/7 live toggleable `FX Layers`** via `createFxToggleHud`:
+  1. `geometry` — `1. Detailed Geometry`
+  2. `pbr` — `2. Perlin Splat PBR`
+  3. `reflections` — `3. Planar & Water`
+  4. `windclouds` — `4. Wind & Clouds`
+  5. `bloom` — `5. Selective Bloom`
+  6. `fog` — `6. Volumetric Fog`
+  7. `raingrade` — `7. Color Grade + Rain`
+- **Mehedi Hasan Shihab / MHS Branding:** Persistent clickable `.dev-watermark` HUD pill and ready-modal `.dev-credit` (`Developed by Mehedi Hasan Shihab`, linking to `https://sshihabb007.github.io/`), paired with the 3D rear license plate **`FOREST 4X4`**.
+- **Persistence (`saveKey`):** `gamespark_rainy_forest_offroad_save_v1` persists `bestScore`, `bestDistance`, `stage`, `cleared`, `clearedCount`, `plays`, and settings across the 4-layer Save Vault.
+- **Desktop & Pro-Mobile Circle D-Pad v2 / MOBA Controls:**
+  - **Desktop:** `W` / `↑` Manual Gas · `S` / `↓` Brake & Reverse · `A` / `D` or `←` / `→` Steer 4×4 · `Space` 4×4 Diff-Lock Boost · `G` Auto-Gas Toggle · `C` Camera (`CAM: CHASE` / `HOOD`) · `P` Pause · `M` Mute · `R` Restart.
+  - **Pro-Mobile (`landscape-mode.js`):** Left enlarged **Circle D-Pad v2** steering (`◀`, `▶`); Right **MOBA Action Arc** — `primary`: **`▲ GAS`**, `arc-1`: **`■ BRAKE`**, `arc-2`: **`4×4 DIFF`**. Top HUD: `← Hub` (standalone), `4×4 TRACTION` & `DIFF-LOCK` meters (`MUD BOG` alert), `CP 1/5` & `STABILITY` bar, `SPEED` / `TRAIL` / `SCORE`, `AUTO-GAS`, `CAM: CHASE`, Touch Toggle, Mute, Restart, Pause.
+- **QA / `window.__GA__` Hooks:** Exposes `window.__GA__` (`version: 1`, `getState()`, `start(opts)`, `reset(opts)`, `setFxAll()`, `toggleFx()`, `setCameraMode()`) and `window.__GA_READY__ = true`.
+
+---
+
+### 9.4 Dhaka Rain Rider: Monsoon Street (`dhaka-rain-moto`)
+- **Path:** `games/dhaka-rain-moto/` · **Version:** `2.0.0` · **Languages:** English (`EN`) & Bengali (`বাংলা`) live toggle · **Orientation:** Landscape · **Save Key:** `gamespark_dhaka_rain_moto_save_v1` · **SW Cache:** `gamespark-pwa-dhaka-rain-moto-v3`
+- **Core Gameplay Loop & Modes:** True world-space 3D WebGL monsoon-night motorcycle ride across curving rain-slicked Dhaka avenues (`SplineRoad` + `448 m` `WorldChunkStreamer` chunks). Launch from standstill with manual throttle, walk-back reverse (`-12 km/h`), or 1-tap `AUTO-GAS`, weave past rickshaws, CNGs, and oncoming twin-beam buses, scoop up glowing fuel cans (**"তেল / FUEL"**) to sustain fuel and bike integrity, chain close-pass combos, and ignite Monsoon Boost (`112–128 km/h`) across **5 Dhaka Corridors** plus **Endless Monsoon**.
+- **Fleet / Circuits / Zones:**
+  - **Bike & Rider:** Sculpted Dhaka commuter motorcycle (`DHAKA LA-15` rear plate) featuring **live 3D 2-Bone Rider Inverse Kinematics** (hands locked to steering handlebars, boots planted on footpegs) and a crimson-gold Bengali **Verlet wind scarf** (`createWindScarf`).
+  - **5 Dhaka Night Corridors + Endless:** `1. Farmgate · ফার্মগেট` (`1,400 m`), `2. Gulistan · গুলিস্তান` (`1,700 m`), `3. Dhanmondi · ধানমন্ডি` (`2,000 m`), `4. Mirpur 10 · মিরপুর ১০` (`2,300 m`), and `5. Old Dhaka · পুরান ঢাকা` (`2,600 m`), plus **Endless Ride**, lined with 8 authentic Bangla glowing shop signs (`মায়ের দোয়া`, `ঢাকা বিরিয়ানি`, `চা ঘর`, `ফার্মেসি`, `মোটর পার্টস`, `নুরুল স্টোর`, `বিসমিল্লাহ অটো`, `পুরান ঢাকা বেকারি`).
+- **10-Point Realism & VFX Architecture:** Built on `js/three-cinema.js` + `js/three-realism.js` (`SplineRoad`, `PoissonDisk2D`, `createProceduralPBR`, `createPlanarReflector`, `WaterRippleGrid`, `createWaterShaderMaterial`, `applyWindShader`, `createAtmosphericSkyDome`, `createVolumetricCloudLayer`, `createSelectiveBloomPass`, `RallySuspension4W`, `WorldChunkStreamer`, `createRainSystem`, `createScreenFxOverlay`, `createVolumetricBeam`). Exposes **8/8 live bilingual EN/বাংলা `FX Layers`** via `createFxToggleHud` plus a live `♻ Props · DC` instancing/draw-call HUD pill:
+  1. `instancing` — `1. Dhaka Instancing & Trees` / `১. ঢাকা ইনস্ট্যান্সিং ও গাছ`
+  2. `pbr` — `2. Wet Brick & Asphalt PBR` / `২. ভেজা ইট ও রাস্তা PBR`
+  3. `reflections` — `3. Planar & Water Puddles` / `৩. প্ল্যানার ও জলের প্রতিফলন`
+  4. `ikscarf` — `4. Rider IK & Wind Scarf` / `৪. রাইডার IK ও স্কার্ফ`
+  5. `bloom` — `5. Bangla Sign & Light Bloom` / `৫. বাংলা সাইন ও লাইট ব্লুম`
+  6. `volumetric` — `6. Volumetric Fog & Shafts` / `৬. ভলিউমেট্রিক কুয়াশা ও আলো`
+  7. `clouds` — `7. Monsoon Sky & Clouds` / `৭. বর্ষার আকাশ ও মেঘ`
+  8. `raingrade` — `8. Rain & Cinema Grade` / `৮. বৃষ্টি ও সিনেমা গ্রেড`
+- **Mehedi Hasan Shihab / MHS Branding:** Persistent clickable `.dev-watermark` HUD pill (`Mehedi Hasan Shihab`, linking to `https://sshihabb007.github.io/`), paired with authentic Dhaka plate **`DHAKA LA-15`** and Bengali street-culture signage.
+- **Persistence (`saveKey`):** `gamespark_dhaka_rain_moto_save_v1` persists `bestScore`, `bestDist`, `cleared` / cleared corridors (`0/5`), `plays`, language preference (`EN`/`বাংলা`), and camera/audio settings across the 4-layer Save Vault.
+- **Desktop & Pro-Mobile Circle D-Pad v2 / MOBA Controls:**
+  - **Desktop:** `W` / `↑` Manual Gas · `S` / `↓` Brake & Reverse · `A` / `D` or `←` / `→` Steer & Lean · `Space` / `Shift` Monsoon Boost (`128 km/h`) · `G` Auto-Gas Toggle · `C` Camera (`CAM: CHASE` / `RIDER`) · `L` Switch `EN` / `বাংলা` · `P` Pause · `M` Mute · `R` Restart.
+  - **Pro-Mobile (`landscape-mode.js`):** Left **4-Way Circle D-Pad v2** (`▲`, `◀`, `▶`, `▼`); Right **MOBA Action Arc** — `primary`: **`▲ GAS`**, `arc-1`: **`■ BRAKE`**, `arc-2`: **`⚡ BOOST`** (dynamically localized on language toggle). Top HUD: `← Hub` (standalone), `তেল / FUEL` & `BIKE` integrity gauges, Corridor progress pill, live InstancedMesh/Draw-Call counter, Speed/Score, `AUTO-GAS`, `CAM: CHASE`, `বাং`/`EN`, Mute, Restart, Pause.
+- **QA / `window.__GA__` Hooks:** Exposes `window.__GA__` (`version: 1`, `getState()`, `start(opts)`, `reset(opts)`, `setFxAll()`, `toggleFx()`, `setCameraMode()`) and `window.__GA_READY__ = true`.
+
+---
+
+### 9.5 Fury Gauntlet: Wasteland Combat (`fury-gauntlet`)
+- **Path:** `games/fury-gauntlet/` · **Version:** `1.0.0` · **Orientation:** Landscape · **Save Key:** `gamespark_fury_gauntlet_save_v1` · **SW Cache:** `gamespark-pwa-fury-gauntlet-v1`
+- **Core Gameplay Loop & Modes:** High-octane 3D WebGL industrial canyon combat racing across a **1,559 m closed-loop wasteland gauntlet**. Battle 7 rival war-rigs simultaneously using twin roof-mounted gatling guns with heat management & soft lock-on (`E`), 3 rechargeable explosive rockets refilled by KOs (`Q`), Nitro bursts up to **195 km/h**, and on-the-fly **Field Repair (`T`)** (`+40%` hull, clears `FLAT TIRE` & engine fire). Detonate 28 explosive fuel barrels, dodge lethal Saw-Gear Crushers, Foundry Spike Drums, and falling canyon boulders, and watch 6-DOF detachable armor/wheels scatter on impact across **3 Run Modes**: `1 Lap · 1,559 m` (`gauntlet`), `3 Laps · Circuit` (`circuit`), and `∞ Endless Survival` (`endless`).
+- **Fleet / Circuits / Zones:**
+  - **8 Sculpted Armed War-Rigs:** `Red Viper` (`192 km/h` crimson tube-buggy), `Kostolom` (`184 km/h` yellow V8 brawler), `Blue Thunder` (`188 km/h` cyan turbo-radar pickup), `Bastion` (`179 km/h` olive armored skull-turret tank-buggy), `Pilorez` (`196 km/h` magenta sawblade interceptor), `Toxic Crusher` (`183 km/h` lifted purple/lime monster truck), `Scorch` (`194 km/h` burnt-orange V8 plow interceptor), and `Reaper` (`186 km/h` gunmetal heavy rocket-pod war-rig).
+  - **5 Continuous Canyon Zones (`1,559 m` loop):** `1. Jaw Gate · Rotor Ridge` (`0–240 m`), `2. Rivet Bridge` (`240–530 m`, steel deck & waterfall gorge), `3. Foundry 09` (`530–880 m`, molten slag tunnel), `4. Chain Gorge` (`880–1,220 m`), and `5. Rockfall Pass` (`1,220–1,559 m`).
+- **10-Point Realism & VFX Architecture:** Built on `js/three-cinema.js` + `js/three-realism.js` + custom `js/vfx.js` & zone-blended HDR post-grade (smooth desert/bridge/foundry/rockfall fog, recess AO `uRecessAo`, planar bridge water/puddles via `createPlanarReflector` + `createWaterShaderMaterial`, volumetric beams & clouds, 6-DOF rigid-body destruction debris, and per-wheel dust/skids). Exposes **8/8 live toggleable `FX Layers`** via `createFxToggleHud` (with compatibility aliases `road→pbr`, `foundry→volumetric`, `debris→dust`):
+  1. `sky` — `1. HDRI Sky & Clouds`
+  2. `pbr` — `2. PBR Terrain & Road`
+  3. `shadows` — `3. Soft Shadows & AO`
+  4. `water` — `4. Planar Water & Puddles`
+  5. `volumetric` — `5. Volumetric Beams & Foundry`
+  6. `dust` — `6. Per-Wheel Dust & Skids`
+  7. `bloom` — `7. Selective Bloom`
+  8. `motion` — `8. Motion Blur & Filmic Grade`
+- **Mehedi Hasan Shihab / MHS Branding:** Persistent clickable `.dev-watermark` HUD pill and hangar-modal `.dev-credit` (`Developed by Mehedi Hasan Shihab`, linking to `https://sshihabb007.github.io/`).
+- **Persistence (`saveKey`):** `gamespark_fury_gauntlet_save_v1` persists `bestScore`, `bestTimeMs`, `totalKos`, `bestKos`, `wins`, `plays`, `cleared`, `clearedModes[]`, `rigId`, `mode`, `autoGas`, `camMode`, `muted`, and `lastPlayed`.
+- **Desktop & Pro-Mobile Circle D-Pad v2 / MOBA Controls:**
+  - **Desktop:** `W` / `↑` Manual Gas · `S` / `↓` Brake & Reverse · `A` / `D` or `←` / `→` Steer · `E` / `Left-Click` Twin Roof Gatling Guns · `Q` / `Right-Click` Explosive Rockets · `Shift` / `Space` Nitro (`195 km/h`) · `T` Field Repair · `G` Auto-Gas · `C` Camera (`CAM: CHASE` / `BUMPER`) · `P` / `Esc` Pause · `M` Mute · `R` Restart.
+  - **Pro-Mobile (`landscape-mode.js`):** Left enlarged **Circle D-Pad v2** steering (`◀`, `▶`); Utility row (`data-gp-moba-util="true"`): **`🔧 REPAIR`**; Right **MOBA Combat Arc** — `primary`: **`🔫 FIRE`**, `arc-1`: **`■ BRAKE`**, `arc-2`: **`⚡ NITRO`**, `arc-3`: **`🚀 ROCKET`**. Top HUD: `← Hub` (standalone), `POSITION` / `TIMER` / `TO FINISH`, `HULL` / `KO`, `REPAIR [T]` & `FLAT TIRE` alert, hazard warning banner, live soft-lock crosshair, track minimap, `TWIN GUNS` heat & 3 `ROCKETS` pips, `KM/H` + `NITRO`, `AUTO-GAS`, `CAM: CHASE`, Touch Toggle, Mute, Restart, Pause.
+- **QA / `window.__GA__` Hooks:** Exposes both `window.__FURY_GAUNTLET__` and `window.__GA__` (`selectRig(id)`, `selectMode()`, `startRace()` / `start()`, `pauseRace()`, `resumeRace()`, `resetToGarage()` / `reset()`, `setFxAll()`, `toggleFx()`, `setCameraMode()`, `getState()`) plus `window.__GA_READY__ = true`.
+
+---
+
+### 9.6 Alpine Ride: Classic Moto Sim (`alpine-moto-sim`)
+- **Path:** `games/alpine-moto-sim/` · **Version:** `1.0.0` · **Orientation:** Landscape · **Save Key:** `gamespark_alpine_moto_save_v1` · **SW Cache:** `gamespark-pwa-alpine-moto-sim-v1`
+- **Core Gameplay Loop & Modes:** Golden-hour 3D WebGL alpine motorcycle simulator along a winding mountain pass circuit framed by emerald pine ridges, snow-capped peaks, timber guardrails, alpine lake vistas, and reflective runoff puddles. Master realistic **6-speed shifting** (`Auto Clutch` or `Manual Clutch` with interactive on-screen clutch slider & engine starter ignition), counter-steering lean physics, towering balance wheelies, and live-toggleable rider assists (`ABS`, `TCS`, `WHEELIE` control) across **3 Ride Modes**: `Alpine Cruise`, `Mountain Time Trial`, and `8-Rider Pack Race` (competing against 7 named alpine riders: `STELVIO`, `FURKA`, `TIROL`, `GRIMSEL`, `BERNINA`, `SUSTEN`, `GOTTHARD`).
+- **Fleet / Circuits / Zones:**
+  - **4 Sculpted Heritage Motorcycles:** `Bonneville 1200` (`Classic Twin` · British Racing Green · `MHS 07`), `Himalaya 450` (`Alpine Scrambler` · `ALP 45`), `Thruxton RS` (`Cafe Racer` · `THR 99`), and `Alpen 900` (`Pass Tourer` · `PAS 09`), all with live 2-bone Rider IK (`createPhotorealRiderRig`) and twin-cylinder procedural audio.
+  - **Circuit:** Closed-loop **MHS Alpine Pass** (`ROAD_WIDTH = 11.4 m`) featuring sweeping switchbacks, alpine lake shoreline, timber barriers, stone tunnels/pullouts, and mirrored mountain puddles.
+- **10-Point Realism & VFX Architecture (`three-realism-suite.js` v2):** Full **v2 Realism Suite** integration — `buildBiomeHdriEnvironment`, `createShadowSunRig`, `createDirectionalPlanarManager`, `createTireVfxPool`, `createRealismPostPipeline` (**Depth SSAO** `ssaoRadius: 0.85` / `0.34` cockpit, `ssaoStrength: 0.64–0.68`, **FXAA** enabled, ACESFilmic HDR + selective bloom + motion blur), `createBotanicalFoliageFactory`, `createRoadsideUndergrowthAssets`, `createPhotorealRoadPBR`, `createBiomeSplatTerrain`, `createPhysicalAutoMaterial` (clearcoat tank/chrome), `createDetailedWheelAssembly`, `createPhotorealRiderRig`, `createVolumetricHeadlightRig`, and `createGroundedContactAo`. Exposes **8/8 live toggleable `FX Layers`** via `createFxToggleHud`:
+  1. `sky` — `1. HDRI Alpine Sky & Clouds`
+  2. `pbr` — `2. PBR Asphalt & Chrome`
+  3. `shadows` — `3. Soft Shadows & Contact AO` *(also drives Depth SSAO)*
+  4. `water` — `4. Planar Lake & Puddles`
+  5. `volumetric` — `5. Sun Shafts & Halogen Beam`
+  6. `dust` — `6. Tire Smoke, Spray & Skids`
+  7. `bloom` — `7. Selective Bloom`
+  8. `motion` — `8. Motion Blur & Alpine Grade`
+- **Mehedi Hasan Shihab / MHS Branding:** Persistent `.dev-watermark` HUD pill & garage `.dev-credit` (`Mehedi Hasan Shihab` → `https://sshihabb007.github.io/`), overhead **`MHS ALPINE PASS`** wooden pass gantry (`mhs-alpine-pass-gantry`), **`MHS 07`** default Bonneville license plate & instrument readout, **`MHS · ALPINE · EST 07`** fuel-tank emblem, and **`MHS ALPINE`** tachometer dial branding.
+- **Persistence (`saveKey`):** `gamespark_alpine_moto_save_v1` persists `bestLapMs`, `bestTimeMs`, `totalKm`, `bestDistanceKm`, `bestStuntScore`, `bestScore`, `bestWheelieSec`, `wins`, `plays`, `cleared`, `clearedModes[]`, `favoriteBike`, `bikeId`, and `bikeCounts{}`.
+- **Desktop & Pro-Mobile Circle D-Pad v2 / MOBA Controls:**
+  - **Desktop:** `W` / `↑` Throttle Gas · `S` / `↓` Brake · `A` / `D` or `←` / `→` Counter-Steer Lean · `Space` Pop/Hold Wheelie · `Q` / `E` Shift Down / Up · `Shift` Manual Clutch · `X` Auto/Manual Clutch Mode · `1` / `2` / `3` Toggle `ABS` / `TCS` / `WHEELIE` assists · `I` Engine Starter Ignition · `L` High Beam · `H` Horn · `C` Camera (`CAM: CHASE` / `COCKPIT`) · `P` / `Esc` Pause · `M` Mute · `R` Restart.
+  - **Pro-Mobile (`landscape-mode.js`):** Left enlarged **Circle D-Pad v2** lean pad (`◀`, `▶`) + interactive vertical **CLUTCH** slider & **`START`** ignition button; Utility row (`data-gp-moba-util="true"`, shown in Manual Clutch mode): **`− GEAR−`**; Right **MOBA Action Arc** — `primary`: **`▲ GAS`**, `arc-1`: **`■ BRAKE`**, `arc-2`: **`⤴ WHEELIE`**, `arc-3`: **`+ SHIFT+`**. Top HUD: `← Hub` (standalone), `LAP`/`TIME`/`DIST`/`STUNT`, `CAM: CHASE`, `AUTO CLUTCH`, live assist strip (`ABS: ON`, `TCS: ON`, `WHEELIE: ON`, `BEAM`), minimap (`8 riders`), SVG RPM/Speedometer (`MHS 07`, `0° LEAN`), Touch Toggle, Mute, Restart, Pause.
+- **QA / `window.__GA__` & `window.__GAME__` Hooks:** Exposes `window.__ALPINE_MOTO__`, `window.__GAME__`, and `window.__GA__` (`version: 1`, `getState()`, `getRealismAudit()`, `selectBike()`, `selectMode()`, `selectGearbox()`, `startRide()` / `start()`, `setCamera()` / `setCameraMode()`, `toggleAssist()`, `toggleStarter()`, `setFxLayer()`, `setFxAll()`, `pauseRide()`, `resumeRide()`, `resetToGarage()`) plus `window.__GA_READY__ = true`.
+
+---
+
+### 9.7 Micro Turbo: Toy House Grand Prix (`micro-turbo-gp`)
+- **Path:** `games/micro-turbo-gp/` · **Version:** `1.0.0` · **Orientation:** Landscape · **Save Key:** `gamespark_micro_turbo_save_v1` · **SW Cache:** `gamespark-pwa-micro-turbo-gp-v1`
+- **Core Gameplay Loop & Modes:** Vibrant 1:43 scale 3D WebGL toy-house stunt racing across giant everyday household environments. Launch off kitchen, garden, and playroom stunt ramps to pull mid-air **Stunt Flips (`F`/`E`)** for Overdrive boost charges and landing bonuses, drift tight tabletop corners, collect floating stars, and trigger a **Bubble Shield pulse (`Q`)** to deflect giant interactive household hazards — sweeping tabby kitten paws and crossing wooden toy trains — across **Sprint Race**, **★ Stunt Run**, and the **🏆 3-Track Grand Prix Cup**.
+- **Fleet / Circuits / Zones:**
+  - **4 Sculpted Animal Racers (`MHS 01`–`MHS 04`):** `Pip` (`Mouse · Red Roadster` · `MHS 01`), `Clover` (`Bunny · Buggy` · `MHS 02`), `Mochi` (`Hamster · Jeep` · `MHS 03`), and `Bramble` (`Bear · Muscle Kart` · `MHS 04`), featuring wind-scarf physics (`createWindScarf`), 4-wheel toy suspension (`RallySuspension4W`), and sculpted animal pilots.
+  - **3 Giant Household Tracks + Grand Prix Cup:** `1. Kitchen · Breakfast Bash` (`toy-morning` sunlit countertop with giant pancake stacks, cereal boxes, honey jars & kitten paw swipes), `2. Garden · Petal Park` (`toy-garden` backyard flowerbeds, botanical foliage & stepping-stone puddles), and `3. Playroom · Midnight Express` (`toy-midnight` fairy-lit bedroom, giant teddy bears & wooden toy train crossings), plus `🏆 Grand Prix (All 3)`.
+- **10-Point Realism & VFX Architecture (`three-realism-suite.js` v2):** Full **v2 Realism Suite** pipeline — `buildBiomeHdriEnvironment`, `createShadowSunRig`, `createDirectionalPlanarManager` (glossy countertop/floor & garden puddle planar reflections), `createTireVfxPool`, `createRealismPostPipeline` (**Depth SSAO** `0.64–0.68`, **FXAA** enabled, ACESFilmic HDR, bloom, speed blur), `createBotanicalFoliageFactory`, `createRoadsideUndergrowthAssets`, `createBiomeSplatTerrain`, `createPhysicalAutoMaterial` (glossy clearcoat toy enamel & porcelain), `createDetailedWheelAssembly`, `createVolumetricHeadlightRig`, `createVolumetricBeam` (window sunbeams, lamp cones, moonlight shafts), and `createGroundedContactAo`. Exposes **8/8 live toggleable `FX Layers`** via `createFxToggleHud`:
+  1. `pbr` — `PBR Normal & Roughness`
+  2. `sky` — `HDRI Sky & IBL`
+  3. `shadows` — `Soft Shadows & Contact AO` *(also drives Depth SSAO)*
+  4. `water` — `Planar Reflections`
+  5. `dust` — `Tire Plumes & Skids`
+  6. `volumetric` — `Volumetric Shafts & Lamps`
+  7. `bloom` — `HDR Bloom Glow`
+  8. `motion` — `Motion Blur & ACES Grade`
+- **Mehedi Hasan Shihab / MHS Branding:** Persistent `.dev-watermark` HUD pill & Toy Box `.dev-credit` (`Mehedi Hasan Shihab` → `https://sshihabb007.github.io/`), diegetic **`MHS 01`–`MHS 04`** kart plates, and custom giant household brand props throughout all 3 rooms: **`MHS TOYS · GRAND PRIX`** start gantry, **`+ MHS PIT CREW +`** repair arch, **`SHIHAB HONEY · MHS GOLDEN NECTAR`** jar, **`MHS CEREAL · ★ BY SHIHAB ★`** cereal box, **`MHS FOODS`** tin, **`MHS TOYS`** wooden plaque, and **`MHS GARDEN SEEDS · SHIHAB PETAL PARK`** seed packets.
+- **Persistence (`saveKey`):** `gamespark_micro_turbo_save_v1` persists `bestScore`, `bestScoresByTrack{}`, `bestTimesByTrack{}`, `bestStuntCombo`, `bestStuntChain`, `totalStars`, `bestStars`, `cupsWon`, `wins`, `plays`, `cleared`, `clearedTracks[]`, `racerPlayCounts{}`, `favoriteRacer`, `racerId`, `trackId`, `mode`, `camMode`, `muted`, and `lastPlayed`.
+- **Desktop & Pro-Mobile Circle D-Pad v2 / MOBA Controls:**
+  - **Desktop:** `W` / `S` / `A` / `D` (or Arrow keys) Drive, Steer & Drift · `Space` / `Shift` Overdrive Turbo Boost · `F` / `E` Mid-Air Stunt Flip · `Q` Bubble Shield Pulse · `C` Cycle 4 Cameras (`CAM: CHASE` / `LOW RC` / `HOOD` / `CINEMA`) · `P` / `Esc` Pause · `M` Mute · `R` Restart.
+  - **Pro-Mobile (`landscape-mode.js`):** Left enlarged **Circle D-Pad v2** steering (`◀`, `▶`); Right **MOBA Stunt Arc** — `primary`: **`⚡ OVERDRIVE`**, `arc-1`: **`↺ DRIFT`**, `arc-2`: **`★ STUNT`**, `arc-3`: **`◉ SHIELD`**. Top HUD: `← Hub` (standalone), `POS`/`★ STARS`/`PTS`, live objective & track progress bar, `⚠ PAW SWIPE` / train hazard alert banner, `OVERDRIVE` & `BUBBLE SHIELD READY [Q]` gauges, stunt launch card, speedometer (`KM/H`), `TIME`, `CAM`, Touch Toggle, Mute, Restart, Pause.
+- **QA / `window.__GAME__` Hooks:** Exposes `window.__MICRO_TURBO__` and `window.__GAME__` (`getState()`, `getRealismAudit()`, `selectRacer()`, `selectTrack()`, `selectMode()`, `startRace()`, `setFxLayer()`, `setFxAll()`).
+
+---
+
+### 9.8 Horizon Autumn: Open Road GT (`horizon-autumn-gt`)
+- **Path:** `games/horizon-autumn-gt/` · **Version:** `1.0.0` · **Orientation:** Landscape · **Save Key:** `gamespark_horizon_autumn_save_v1` · **SW Cache:** `gamespark-pwa-horizon-autumn-gt-v1`
+- **Core Gameplay Loop & Modes:** Cinematic 3D WebGL open-road British autumn festival driving across four seamless golden countryside zones. Initiate high-angle handbrake drifts (`Space`), thread near misses, trigger 3 countryside **Speed Traps** (`AUTUMN WOODS TRAP` `195 km/h`, `VILLAGE LANE TRAP` `175 km/h`, `HIGHLAND RIDGE TRAP` `210 km/h`), and splash through the shallow stone-bridge **River Ford** (triggering dynamic water plumes and canvas/CSS camera **lens droplets**) to bank stacked **Horizon Skill Chain** multipliers across **3 Festival Events**: `Autumn Free-Roam`, `Drift Challenge`, and `Horizon Street Race` (6-car festival grid).
+- **Fleet / Circuits / Zones:**
+  - **5 Sculpted GT & Rally Machines:** `RS6 Avant` (`4.0L Twin-Turbo V8 · AWD Sport Wagon`), `Apex GT-R` (`GT-R Coupe`), `V10 Huracan` (`Super V10`), `Rally Evo IX` (`Rally Spec`), and `Highland 4x4` (`Defender Off-Road GT`), with independent `RallySuspension4W` physics and **3 Custom License Plates** (`SHIHAB 07`, `MHS 007`, `HORIZON`).
+  - **4 Interconnected British Autumn Zones:** `AUTUMN WOODS`, `STONE VILLAGE`, `LAKE JETTY` (Misty Lake Jetty), and `RIVER FORD` (Stone-Bridge River Ford).
+- **10-Point Realism & VFX Architecture (`three-realism-suite.js` v2):** Full **v2 Realism Suite** pipeline — `buildBiomeHdriEnvironment`, `createShadowSunRig`, `createDirectionalPlanarManager` (river & misty lake planar reflections), `createTireVfxPool` (drift smoke, ford water spray & skid marks), `createRealismPostPipeline` (**Depth SSAO** `ssaoStrength: 0.68`, `ssaoRadius: 0.90`, **FXAA** enabled, ACESFilmic HDR, selective bloom, speed blur), `createBotanicalFoliageFactory` (golden autumn birch & oak canopy), `createRoadsideUndergrowthAssets`, `createPhotorealRoadPBR`, `createBiomeSplatTerrain`, `createPhysicalAutoMaterial` (clearcoat automotive paint), `createDetailedWheelAssembly`, `createVolumetricHeadlightRig`, `createVolumetricBeam`, and `createGroundedContactAo`, plus live canvas `#lens-droplets` river-splash overlay. Exposes **8/8 live toggleable `FX Layers`** via `createFxToggleHud`:
+  1. `pbr` — `PBR Normals & Roughness`
+  2. `sky` — `HDRI Autumn Sky & IBL`
+  3. `shadows` — `Soft Shadows & Contact AO` *(also drives Depth SSAO)*
+  4. `water` — `Planar Water Reflections`
+  5. `dust` — `Tire Smoke & Ford Spray`
+  6. `volumetric` — `Volumetric Beams & Sun`
+  7. `bloom` — `Selective Emissive Bloom`
+  8. `motion` — `Motion Blur & ACES Grade`
+- **Mehedi Hasan Shihab / MHS Branding:** Persistent `.dev-watermark` HUD pill & Festival Garage `.dev-credit` (`Mehedi Hasan Shihab` → `https://sshihabb007.github.io/`), overhead **`MHS HORIZON FESTIVAL · AUTUMN OPEN ROAD GT · LAKE DISTRICT`** start gantry (`mhs-horizon-festival-gantry`), and default custom plates **`SHIHAB 07`** and **`MHS 007`** displayed on both the 3D GT rear bumper and tachometer cluster (`#hud-plate-tag`).
+- **Persistence (`saveKey`):** `gamespark_horizon_autumn_save_v1` persists `bestSkillChain`, `bestDriftScore`, `topSpeedKmh`, `bestScore`, `bestRaceTimeMs`, `bestTimeMs`, `totalKm`, `bestDistanceKm`, `totalWaterSplashes`, `raceWins`, `wins`, `plays`, `cleared`, `clearedModes[]`, `favoriteCar`, `carId`, `carCounts{}`, `favoritePlate`, and `plate`.
+- **Desktop & Pro-Mobile Circle D-Pad v2 / MOBA Controls:**
+  - **Desktop:** `W` / `↑` Gas · `S` / `↓` Brake & Reverse · `A` / `D` or `←` / `→` Steer & Counter-Steer · `Space` Handbrake Drift · `Shift` Turbo Boost · `C` Camera (`Chase` · `Hood` · `Orbit`) · `L` Headlights · `H` Car Horn · `P` / `Esc` Pause · `M` Mute · `R` Restart.
+  - **Pro-Mobile (`landscape-mode.js`):** Left enlarged **Circle D-Pad v2** steering (`◀`, `▶`); Right **MOBA Action Arc** — `primary`: **`▲ GAS`**, `arc-1`: **`■ BRAKE`**, `arc-2`: **`⚡ DRIFT`** (handbrake), `arc-3`: **`🔥 BOOST`**. Top HUD: `← Hub` (standalone), Event badge / Timer / `POS`, GPS compass minimap with live zone name & `km`, Horizon Skill Chain banner (`×1.0`+), SVG twin-arc Tachometer/Boost cluster (`SHIHAB 07`, `PTS`), `CAM: CHASE`, Horn, Headlights, Touch Toggle, Mute, Restart, Pause.
+- **QA / `window.__GAME__` Hooks:** Exposes `window.__HORIZON_AUTUMN__` and `window.__GAME__` (`getState()`, `getRealismAudit()`, `selectCar()`, `selectPlate()`, `startDrive()`, `setCamera()`, `setFxLayer()`, `setFxAll()`, `pause()`, `resume()`).
+
+---
+
+### 9.9 Road Rash: Asphalt Outlaws (`road-rash-outlaws`)
+- **Path:** `games/road-rash-outlaws/` · **Version:** `1.0.0` · **Orientation:** Landscape · **Save Key:** `gamespark_road_rash_save_v1` · **SW Cache:** `gamespark-pwa-road-rash-outlaws-v1`
+- **Core Gameplay Loop & Modes:** High-velocity 3D WebGL street motorcycle combat racer inspired by classic California highway brawlers. Ride as **Shihab** in **12-rider outlaw races** (against 11 named rivals: `Sam`, `Pearl`, `Chino`, `Cydney`, `Roz`, `Mike`, `Bose`, `Slater`, `Felix`, `Buffy`, `Jim`) at up to **160 MPH** while weaving past oncoming cars and outrunning **Officer O'Leary** (avoiding a `BUSTED!` arrest, or wrecking his patrol interceptor for `+$250`). Trade punches, side-kicks, heavy **chains (`31 dmg`)**, and **crowbars (`38 dmg`)** with mid-brawl **weapon steals**, tumble & jog back to your bike on wrecks, and spend earned race purses in the **MHS Outlaw Bike Shop** to repair bike integrity or purchase faster iron.
+- **Fleet / Circuits / Zones:**
+  - **4 Unlockable Outlaw Motorcycles:** `Shuriken 400` (`Rat Bike · FREE`), `Diablo 750` (`Streetfighter · $1,200`), `Kamikaze 1000` (`Superbike · $2,800`), and `Viper GT Nitro` (`1200cc Twin-Nitro Hyperbike · MHS Factory · $5,000` with `MHS 01` plate & fairing decal).
+  - **5 California Highway Tracks:** `1. The City` (`San Francisco Hills · 5.3 mi · $600 1st`), `2. The Peninsula` (`Suburban Hills & Sweepers · 5.5 mi · $900 1st`), `3. Pacific Hwy` (`Coastal Cliffs & Ocean Cove · 5.8 mi · $1,300 1st`), `4. Napa Valley` (`Golden Vineyard Switchbacks · 5.6 mi · $1,700 1st`), and `5. Sierra Nevada` (`Twilight Pine Mountain Pass · 6.2 mi · $2,400 1st`).
+- **10-Point Realism & VFX Architecture (`three-realism-suite.js` v2):** Full **v2 Realism Suite** pipeline — `buildBiomeHdriEnvironment`, `createShadowSunRig`, `createDirectionalPlanarManager` (sunset wet highway & Pacific Cove reflections), `createTireVfxPool` (tire plumes & metal melee sparks), `createRealismPostPipeline` (**Depth SSAO** `ssaoStrength: 0.68`, `ssaoRadius: 0.88`, **FXAA** enabled, ACESFilmic sunset grading, selective bloom, speed blur), `createBotanicalFoliageFactory`, `createRoadsideUndergrowthAssets`, `createPhotorealRoadPBR`, `createBiomeSplatTerrain`, `createPhysicalAutoMaterial`, `createDetailedWheelAssembly`, `createPhotorealRiderRig`, `createVolumetricHeadlightRig`, and `createGroundedContactAo`. Exposes **8/8 live toggleable `FX Layers`** via `createFxToggleHud`:
+  1. `pbr` — `PBR Normals & Roughness`
+  2. `sky` — `HDRI Sky & IBL`
+  3. `shadows` — `Soft Shadows & Contact AO` *(also drives Depth SSAO)*
+  4. `water` — `Planar Reflections`
+  5. `dust` — `Tire Plumes & Sparks`
+  6. `volumetric` — `Headlights & Sun Shafts`
+  7. `motion` — `Speed Blur & Bloom`
+  8. `grade` — `ACES Sunset Grade`
+- **Mehedi Hasan Shihab / MHS Branding:** Persistent `.dev-watermark` HUD pill & shop `.dev-credit` (`Mehedi Hasan Shihab` → `https://sshihabb007.github.io/`), player rider canonically named **`Shihab`** across the fairing dashboard and finish podium, **`MHS OUTLAW BIKE SHOP`** title header, weathered roadside **`MHS GARAGE · OUTLAW MOTO SHOP · SAN FRANCISCO`** 3D signage, and flagship **`Viper GT Nitro`** wearing the **`MHS`** fairing decal and **`MHS 01`** license plate.
+- **Persistence (`saveKey`):** `gamespark_road_rash_save_v1` persists `cash` (starts `$500`), `ownedBikes[]`, `clearedTracks[]`, `bestFinishes{}`, bike integrity/repair status, `totalKos`, and selected track/bike across the 4-layer Save Vault.
+- **Desktop & Pro-Mobile Circle D-Pad v2 / MOBA Controls:**
+  - **Desktop:** `W` / `↑` Gas · `S` / `↓` Brake · `A` / `D` or `←` / `→` Lean & Weave · `Space` / `J` Punch / Swing Stolen Weapon · `K` / `X` Side-Kick Rival · `Shift` Nitro Boost · `G` Auto-Gas · `C` Camera (`Chase` / `Fairing` / `Helmet`) · `P` / `Esc` Pause · `M` Mute · `R` Restart.
+  - **Pro-Mobile (`landscape-mode.js`):** Left enlarged **Circle D-Pad v2** steering + throttle pad (`◀`, `▲ GAS`, `▶`); Right **MOBA Combat Arc** — `primary`: **`👊 STRIKE`** (dynamically reflects active weapon), `arc-1`: **`🥾 KICK`**, `arc-2`: **`🔥 NITRO`**, `arc-3`: **`■ BRAKE`**. Bottom signature **Road Rash Dual-Dial Fairing Dashboard** (`Shihab` Rider/Bike HP + active weapon pill, analog `MPH` & `×1000 RPM`/Gear needles, `POS 1/12`, miles, `NITRO`, nearest Rival delta/HP); Top HUD: `← Hub` (standalone), Track/`CASH`/`SCORE`, `AUTO-GAS`, `CAM: CHASE`, Touch Toggle, Mute, Restart, Pause, plus red/blue police flash overlay.
+- **QA / `window.__GAME__` Hooks:** Exposes `window.__ROAD_RASH__` and `window.__GAME__` (`getState()`, `getRealismAudit()`, `selectBike()`, `selectTrack()`, `startRace()`, `setFxLayer()`, `setFxAll()`).
+
+---
+
+### 9.10 Apex GP: Pro Superbike (`apex-gp-superbike`)
+- **Path:** `games/apex-gp-superbike/` · **Version:** `1.0.0` · **Orientation:** Landscape · **Save Key:** `gamespark_apex_gp_save_v1` · **SW Cache:** `gamespark-pwa-apex-gp-superbike-v1`
+- **Core Gameplay Loop & Modes:** Pro-grade 3D WebGL 1000cc Grand Prix superbike racing simulator on a **16-bike grid** (player **`#07 M. Shihab`** vs. 15 AI factory/satellite prototypes led by `#73 A. Marquez`, `#46`, etc.). Launch off a **5-red-light start gantry**, hit **355 km/h** at **17,500 RPM** by tucking into aerodynamic slipstream drafts (`Space`), carve **60° knee-down apexes** using rear **Trail Braking (`Shift`)**, tune **Traction Control (`TCS`: `OFF`, `1`, `2`, `3`, `4`)** and toggle the **Dynamic Racing Line (`L`)**, and monitor MotoGP-style broadcast telemetry (`TCS`/`AW`/`EB` assist bars, front/rear tire temperature indicators, LED RPM shift strip, live corner radar, and overtake ticker) across **3 Race Formats**: `3 Laps`, `5 Laps`, and `Time Attack`.
+- **Fleet / Circuits / Zones:**
+  - **6 Factory Prototype Liveries (all ridden by `M. Shihab`):** `MHS Racing` (`#07 M. Shihab · MHS Factory Cyan-Red Prototype`), `Crimson Factory` (`#93 Desmo Red`), `Royal Blue GP` (`#46 Cobalt Volt`), `Emerald Pro` (`#20 Apex Mint`), `Orange Factory` (`#88 RC16 Aero`), and `Carbon Stealth` (`#01 Titanium GP`).
+  - **3 World Grand Prix Circuits:** `1. Mugello Tuscany` (`5.25 km · 15 Turns · Tuscan Sun` — San Donato → Bucine), `2. Silverstone Dusk` (`5.90 km · 18 Turns · Golden Dusk` — Abbey → Club), and `3. Sepang Wet` (`5.54 km · 15 Turns · Monsoon Spray` — `wetness: 0.95` twilight wet tarmac).
+- **10-Point Realism & VFX Architecture (`three-realism-suite.js` v2):** Full **v2 Realism Suite** pipeline — `buildBiomeHdriEnvironment`, `createShadowSunRig`, `createDirectionalPlanarManager` (wet Sepang & kerbside planar reflections), `createTireVfxPool` (tire smoke, monsoon spray plumes & rubber skid ribbons), `createRealismPostPipeline` (**Depth SSAO** `ssaoStrength: 0.62`, `ssaoRadius: 0.82`, **FXAA** enabled, ACESFilmic HDR, selective bloom, speed blur), `createBotanicalFoliageFactory` (Tuscan cypress & maple trees), `createRoadsideUndergrowthAssets`, `createPhotorealRoadPBR` (`wet-gp-tarmac` / dry GP asphalt), `createBiomeSplatTerrain`, `createPhysicalAutoMaterial`, `createDetailedWheelAssembly`, `createPhotorealRiderRig`, `createVolumetricHeadlightRig`, `createVolumetricBeam`, and `createGroundedContactAo`, plus an authentic SVG carbon-fiber **Helmet Visor** overlay in `CAM: VISOR`. Exposes **8/8 live toggleable `FX Layers`** via `createFxToggleHud`:
+  1. `pbr` — `1. PBR Normal + Roughness`
+  2. `sky` — `2. HDRI Sky + Clouds`
+  3. `shadows` — `3. Soft Shadows + AO` *(also drives Depth SSAO)*
+  4. `water` — `4. Planar Reflections`
+  5. `dust` — `5. Tire Plumes + Skids`
+  6. `volumetric` — `6. Volumetric Lights`
+  7. `bloom` — `7. HDR Bloom + Shafts`
+  8. `motion` — `8. Motion Blur + Grade`
+- **Mehedi Hasan Shihab / MHS Branding:** Persistent `.dev-watermark` HUD pill & Paddock `.dev-credit` (`Mehedi Hasan Shihab` → `https://sshihabb007.github.io/`), player canonically racing as **`#07 M. Shihab (SHI)`** for **`MHS Factory Racing`**, fairing decal **`MHS #07`**, overhead circuit bridges **`MHS GP · MUGELLO`** / **`MHS GP · SILVERSTONE`** / **`MHS GP · SEPANG WET`**, **`APEX GP · PRO SUPERBIKE · MHS RACING`**, **`MHS RACING · #07`**, **`MHS GP CHAMPIONSHIP`**, trackside **`MHS FACTORY #07`** & **`MHS RACING`** billboards, and **`MHS GP LIVE`** broadcast tower signage.
+- **Persistence (`saveKey`):** `gamespark_apex_gp_save_v1` persists `bestLapByCircuit{}`, `topSpeedKmh`, `wins`, `podiums`, `plays`, `liveryId`, `favoriteLivery`, selected circuit, TCS level, racing line toggle, camera mode, and race length across the 4-layer Save Vault.
+- **Desktop & Pro-Mobile Circle D-Pad v2 / MOBA Controls:**
+  - **Desktop:** `W` / `↑` Full Throttle · `S` / `↓` Front Carbon Brake · `A` / `D` or `←` / `→` 60° Knee-Down Lean · `Space` Aero Tuck & Slipstream Draft · `Shift` Rear Trail Brake · `C` Camera (`CAM: CHASE` / `VISOR` / `TANK`) · `L` Toggle Dynamic Racing Line · `R` Restart Grid · `P` / `Esc` Pause · `M` Mute.
+  - **Pro-Mobile (`landscape-mode.js`):** Left enlarged **Circle D-Pad v2** lean steering (`◀`, `▶`); Right **MOBA Action Arc** — `primary`: **`▲ GAS`**, `arc-1`: **`■ BRAKE`**, `arc-2`: **`⚡ TUCK`**, `arc-3`: **`◎ TRAIL`**. Broadcast HUD: `← Hub` (standalone), `APEX GP` / `LAP`, `07 SHI | 01/16 | TIMER | GAP`, 5-light start gantry, Overtake Ticker, Corner Radar (`1 · San Donato`), Bottom-right MotoGP Telemetry Cluster (LED `6K–17.5K RPM` strip, `KM/H`, Gear, `TCS`/`AW`/`EB` bars, `LEAN°`, `SLIPSTREAM`, Front/Rear tire temps), `CAM`, `LINE: ON`, Touch Toggle, Mute, Restart, Pause.
+- **QA / `window.__GAME__` Hooks:** Exposes `window.__APEX_GP__` and `window.__GAME__` (`getState()`, `getRealismAudit()`, `selectLivery()`, `selectCircuit()`, `startRace()`, `setCamera()`, `toggleRacingLine()`, `setFxLayer()`, `setFxAll()`, `stepFrame()`) plus `window.__GA_READY__ = true`.

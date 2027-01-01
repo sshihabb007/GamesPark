@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#ff4d6d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Micro Turbo GP">
+  <title>Micro Turbo: Toy House Grand Prix</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body class="modal-open">
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Micro Turbo: Toy House Grand Prix 3D Stunt Track Canvas"></canvas>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+
+          <div class="hud-left-stack">
+            <div class="hud-race-pill" aria-label="Position, Stars and Points">
+              <span class="hud-pos-badge">
+                <span class="hud-lbl">POS</span>
+                <strong id="hud-pos">1st / 4</strong>
+              </span>
+              <span class="hud-sep" aria-hidden="true"></span>
+              <span class="hud-star-stat" aria-label="Stars collected">
+                <span class="hud-star-glyph" aria-hidden="true">★</span>
+                <strong id="hud-stars">0</strong>
+              </span>
+              <span class="hud-sep" aria-hidden="true"></span>
+              <span class="hud-score-stat">
+                <span class="hud-lbl">PTS</span>
+                <strong id="hud-score" data-ga-meter="score">0</strong>
+              </span>
+            </div>
+
+            <div id="hud-objective" class="hud-objective">SPRINT · RACE TO THE CHECKERED FLAG</div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-timer-pill" aria-label="Live Split Timer">
+            <span class="hud-lbl">TIME</span>
+            <strong id="hud-timer" class="hud-timer">00:00.00</strong>
+          </div>
+
+          <div class="hud-btn-group">
+            <button type="button" id="btn-cam" class="hud-btn hud-btn--pill" aria-label="Switch Camera View" title="Camera View (C)">CAM: CHASE</button>
+            <button type="button" id="btn-touch-toggle" class="hud-btn" aria-label="Toggle touch controls" aria-pressed="false" title="Touch Controls">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="4"/>
+                <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-mute" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart race" title="Restart (R)" hidden>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause" title="Pause (P / Esc)" hidden>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="fx-hud-anchor" class="fx-hud-anchor" aria-label="Visual FX Layers Anchor"></div>
+
+      <div class="hud-center-rail" aria-label="Track Progress and Hazard Alerts">
+        <div class="track-progress-card">
+          <div id="hud-track-badge" class="hud-track-badge">SPRINT · BREAKFAST BASH</div>
+          <div class="hud-progress-track" aria-label="Track completion progress">
+            <div id="hud-progress-fill" class="hud-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="hazard-banner" class="hazard-banner" role="alert" aria-live="assertive" hidden>
+          <span id="hazard-icon" class="hazard-icon" aria-hidden="true">⚠</span>
+          <strong id="hazard-text" class="hazard-text">PAW SWIPE &lt;&lt; LEFT</strong>
+        </div>
+      </div>
+
+      <div id="countdown-display" class="countdown-display" role="status" aria-live="assertive" hidden>3</div>
+
+      <div id="nametag-layer" class="nametag-layer" aria-hidden="true"></div>
+
+      <aside class="hud-bottom-left" aria-label="Overdrive, Bubble Shield and Drift Feed">
+        <div id="hud-feed" class="hud-feed" aria-live="polite"></div>
+
+        <div class="hud-gauge-card">
+          <div class="nitro-header">
+            <span class="nitro-lbl">OVERDRIVE</span>
+            <strong id="hud-nitro-val" class="nitro-val">100%</strong>
+          </div>
+          <div class="nitro-track" aria-hidden="true">
+            <div id="hud-nitro-fill" class="nitro-fill" style="width: 100%"></div>
+          </div>
+
+          <div id="hud-shield-status" class="hud-shield-pill is-ready" aria-label="Bubble Shield Status">
+            <span class="shield-orb" aria-hidden="true"></span>
+            <span id="hud-shield-text" class="shield-text">BUBBLE SHIELD READY</span>
+            <kbd>Q</kbd>
+          </div>
+        </div>
+      </aside>
+
+      <div id="stunt-card" class="stunt-card" role="status" aria-live="polite">
+        <span id="stunt-badge" class="stunt-badge">START GRID</span>
+        <strong id="stunt-name" class="stunt-name">PERFECT LAUNCH</strong>
+        <span id="stunt-sub" class="stunt-sub">WAIT FOR GREEN — TAP GAS!</span>
+      </div>
+
+      <aside class="hud-bottom-right" aria-label="Toy Kart Speedometer">
+        <div id="speedo-card" class="speedo-card">
+          <div class="speedo-row">
+            <strong id="hud-speed" class="hud-speed">0</strong>
+            <span class="speedo-unit">KM/H</span>
+          </div>
+          <div id="hud-boost-tag" class="hud-boost-tag">GEAR 1 · CRUISE</div>
+        </div>
+      </aside>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab — Open Portfolio" title="Mehedi Hasan Shihab — Portfolio"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Touch toy-kart racing controls">
+        <div class="dpad-cluster" role="group" aria-label="Steering Pad">
+          <button type="button" id="btn-touch-left" class="pad-btn pad-btn--steer" data-touch="left" aria-label="Steer Left">◀</button>
+          <button type="button" id="btn-touch-right" class="pad-btn pad-btn--steer" data-touch="right" aria-label="Steer Right">▶</button>
+        </div>
+
+        <div class="action-cluster" role="group" aria-label="Overdrive, Stunt, Shield and Drift Controls">
+          <button type="button" id="btn-touch-surge" class="pad-btn pad-btn--surge" data-touch="surge" data-gp-arc-slot="primary" aria-label="Overdrive Turbo Boost">
+            <strong>⚡</strong>
+            <span>OVERDRIVE</span>
+          </button>
+          <button type="button" id="btn-touch-brake" class="pad-btn pad-btn--brake" data-touch="brake" data-gp-arc-slot="arc-1" aria-label="Drift and Brake">
+            <strong>↺</strong>
+            <span>DRIFT</span>
+          </button>
+          <button type="button" id="btn-touch-stunt" class="pad-btn pad-btn--stunt" data-touch="stunt" data-gp-arc-slot="arc-2" aria-label="Mid-Air Stunt Flip">
+            <strong>★</strong>
+            <span>STUNT</span>
+          </button>
+          <button type="button" id="btn-touch-shield" class="pad-btn pad-btn--shield" data-touch="shield" data-gp-arc-slot="arc-3" aria-label="Bubble Shield Pulse">
+            <strong>◉</strong>
+            <span>SHIELD</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="start-modal" class="modal-backdrop modal-backdrop--showcase" role="dialog" aria-modal="true" aria-labelledby="start-title" data-ga-run-ready>
+        <div class="modal-card modal-card--garage">
+          <div class="title-kicker">1:43 SCALE TOY HOUSE STUNT RACER · 3 GIANT ROOMS</div>
+          <h1 id="start-title" class="game-title" data-ga-copy="title">MICRO TURBO<span class="title-sub">TOY HOUSE GRAND PRIX</span></h1>
+          <p class="modal-sub" data-ga-goal>Blast across sunlit kitchen counters, backyard flowerbeds, and midnight wooden train loops! Pull mid-air flips for turbo boost, deflect giant kitten paw swipes with Bubble Shield, and win the House Cup.</p>
+
+          <div class="garage-section" aria-label="Animal Driver Selector">
+            <div class="section-head">
+              <span class="garage-label">TOY BOX DRIVER</span>
+              <span id="racer-tagline" class="racer-tagline">Pip · Mouse · Red Roadster</span>
+            </div>
+
+            <div id="racer-grid" class="racer-grid" role="radiogroup" aria-label="Choose Animal Driver">
+              <button type="button" class="racer-card is-active" data-racer="pip" aria-checked="true">
+                <span class="racer-dot" style="--kart-accent: #ff4757"></span>
+                <span class="racer-info">
+                  <strong class="racer-name">Pip</strong>
+                  <small class="racer-vehicle">Mouse · Roadster</small>
+                </span>
+              </button>
+              <button type="button" class="racer-card" data-racer="clover" aria-checked="false">
+                <span class="racer-dot" style="--kart-accent: #a855f7"></span>
+                <span class="racer-info">
+                  <strong class="racer-name">Clover</strong>
+                  <small class="racer-vehicle">Bunny · Buggy</small>
+                </span>
+              </button>
+              <button type="button" class="racer-card" data-racer="mochi" aria-checked="false">
+                <span class="racer-dot" style="--kart-accent: #14b8a6"></span>
+                <span class="racer-info">
+                  <strong class="racer-name">Mochi</strong>
+                  <small class="racer-vehicle">Hamster · Jeep</small>
+                </span>
+              </button>
+              <button type="button" class="racer-card" data-racer="bramble" aria-checked="false">
+                <span class="racer-dot" style="--kart-accent: #f59e0b"></span>
+                <span class="racer-info">
+                  <strong class="racer-name">Bramble</strong>
+                  <small class="racer-vehicle">Bear · Muscle</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="kart-stats" aria-label="Selected Kart Stats">
+              <div class="kart-stat-row">
+                <span class="kart-stat-lbl">SPEED</span>
+                <div class="kart-stat-track"><div id="stat-speed" class="kart-stat-fill kart-stat-fill--speed" style="width: 88%"></div></div>
+              </div>
+              <div class="kart-stat-row">
+                <span class="kart-stat-lbl">STUNT AIR</span>
+                <div class="kart-stat-track"><div id="stat-stunt" class="kart-stat-fill kart-stat-fill--stunt" style="width: 86%"></div></div>
+              </div>
+              <div class="kart-stat-row">
+                <span class="kart-stat-lbl">OVERDRIVE</span>
+                <div class="kart-stat-track"><div id="stat-boost" class="kart-stat-fill kart-stat-fill--boost" style="width: 82%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="selector-section">
+            <div class="selector-row">
+              <span class="garage-label">HOUSE TRACK</span>
+              <div id="track-pills" class="pill-group" role="radiogroup" aria-label="Select Household Track">
+                <button type="button" class="select-pill is-active" data-track="breakfast-bash" aria-checked="true">Kitchen · Breakfast Bash</button>
+                <button type="button" class="select-pill" data-track="petal-park" aria-checked="false">Garden · Petal Park</button>
+                <button type="button" class="select-pill" data-track="midnight-express" aria-checked="false">Playroom · Midnight Express</button>
+                <button type="button" class="select-pill select-pill--cup" data-track="grand-prix" aria-checked="false">🏆 Grand Prix (All 3)</button>
+              </div>
+            </div>
+
+            <div class="selector-row selector-row--inline">
+              <span class="garage-label">MODE</span>
+              <div id="mode-pills" class="pill-group" role="radiogroup" aria-label="Select Race Mode">
+                <button type="button" class="select-pill is-active" data-mode="sprint" aria-checked="true">Sprint Race</button>
+                <button type="button" class="select-pill select-pill--stunt" data-mode="stunt" aria-checked="false">★ Stunt Run</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-strip" aria-label="Desktop Controls">
+            <div class="ctrl-chip"><b>W/S/A/D</b><span>Drive &amp; Drift</span></div>
+            <div class="ctrl-chip"><b>Space/Shift</b><span>Overdrive</span></div>
+            <div class="ctrl-chip"><b>F / E</b><span>Stunt Flip</span></div>
+            <div class="ctrl-chip"><b>Q</b><span>Bubble Shield</span></div>
+            <div class="ctrl-chip"><b>C</b><span>Camera</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">RACE THE HOUSE</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Saved Career Trophy Vault">
+            <div class="ready-stat"><span>BEST PTS</span><strong id="ready-best-score">0</strong></div>
+            <div class="ready-stat"><span>BEST STUNT</span><strong id="ready-best-combo">0</strong></div>
+            <div class="ready-stat"><span>STARS</span><strong id="ready-stars">0</strong></div>
+            <div class="ready-stat"><span>CUPS WON</span><strong id="ready-cups">0</strong></div>
+          </div>
+
+          <div class="dev-credit">Developed by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker">PIT STOP HOLD</div>
+          <h2 id="pause-title" class="modal-heading">TOY BOX PAUSE</h2>
+          <p class="modal-sub">Mini-turbo idling on the countertop. Jump back into the stunt run or swap animal racers in the Toy Box.</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME RACE</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RESTART TRACK</button>
+            <button type="button" id="btn-pause-garage" class="btn-ghost" data-ga-ui="reset">TOY BOX GARAGE</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="finish-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="finish-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div id="finish-trophy" class="finish-trophy" aria-hidden="true">🏆</div>
+          <div id="finish-kicker" class="title-kicker">CHECKERED FLAG · BREAKFAST BASH</div>
+          <h2 id="finish-title" class="modal-heading">1ST PLACE TROPHY!</h2>
+          <p id="finish-sub" class="modal-sub" data-ga-cause>You owned the giant kitchen track with spotless pro landings!</p>
+
+          <div class="stats-row">
+            <div class="stat-box"><span>POSITION</span><strong id="finish-pos">1st / 4</strong></div>
+            <div class="stat-box"><span>TIME</span><strong id="finish-time">00:00.00</strong></div>
+            <div class="stat-box"><span>SCORE</span><strong id="finish-score">0</strong></div>
+            <div class="stat-box"><span>BEST STUNT</span><strong id="finish-stunts">0</strong></div>
+          </div>
+
+          <div class="finish-bonus-row">
+            <span class="finish-chip">★ <strong id="finish-stars">0</strong> STARS</span>
+            <span id="finish-record" class="finish-chip finish-chip--record" hidden>NEW RECORD!</span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-next-track" class="btn-primary" hidden>NEXT TRACK →</button>
+            <button type="button" id="btn-finish-restart" class="btn-primary" data-ga-ui="restart">RACE AGAIN</button>
+            <button type="button" id="btn-finish-garage" class="btn-secondary" data-ga-ui="reset">TOY BOX GARAGE</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Micro Turbo GP"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "Alpine Ride: Classic Moto Sim",
+  "short_name": "Alpine Ride",
+  "description": "Sunlit 3D alpine mountain classic motorcycle simulation by Mehedi Hasan Shihab (MHS Arcade · GamesPark). Ride 4 classic parallel-twin roadsters and cafe racers across winding pine passes with 6-speed gearbox, manual clutch, ABS/TCS/Wheelie assists, and 8-rider pack racing.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b141a",
+  "theme_color": "#10b981",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
