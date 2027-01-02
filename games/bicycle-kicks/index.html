@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f59e0b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bicycle Kicks">
+  <title>Bicycle Kicks: Sunset Pitch — GamesPark</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body class="modal-open">
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Bicycle Kicks: Sunset Pitch 3D Mediterranean Park Soccer Canvas"></canvas>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+
+          <div id="hud-scoreboard" class="hud-scoreboard" aria-label="Match Scoreboard">
+            <span id="hud-score-home" class="score-badge score-badge--home" data-ga-meter="score" aria-label="Home Score">0</span>
+            <span id="hud-score-away" class="score-badge score-badge--away" aria-label="Away Score">0</span>
+            <span class="hud-clock-wrap" aria-label="Match Clock">
+              <svg class="hud-clock-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="13" r="8"/>
+                <polyline points="12 9 12 13 14.8 14.8"/>
+                <line x1="9" y1="2" x2="15" y2="2"/>
+                <line x1="12" y1="2" x2="12" y2="5"/>
+              </svg>
+              <span id="hud-clock" class="hud-clock">01:30</span>
+            </span>
+          </div>
+
+          <span id="hud-mode" class="hud-mode-pill">QUICK PLAY · 3v3</span>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-btn-group">
+            <button type="button" id="btn-format" class="hud-btn hud-btn--pill" aria-label="Toggle 3v3 or 4v4 Format" title="Match Format (3v3 / 4v4)">3v3</button>
+            <button type="button" id="btn-cam" class="hud-btn hud-btn--pill" aria-label="Cycle Camera Mode" title="Camera Mode (C)">SIDE</button>
+            <button type="button" id="btn-time" class="hud-btn hud-btn--pill" aria-label="Cycle Time of Day" title="Time of Day (T)">☀ DAY</button>
+            <button type="button" id="btn-quality" class="hud-btn hud-btn--pill" aria-label="Cycle Graphics Quality" title="Graphics Quality Tier">ULTRA</button>
+            <button type="button" id="btn-audio" class="hud-btn" aria-label="Toggle Audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart Match" title="Restart Match (R)" hidden>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause Match" title="Pause (P / Esc)" hidden>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="shot-meter" class="shot-meter" role="progressbar" aria-label="Timed Shot Power Meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+        <div id="shot-meter-label" class="shot-meter-label">RELEASE ON GOLD · DASH TO FAKE</div>
+        <div class="shot-meter-track">
+          <div class="shot-meter-gold-zone" aria-hidden="true"></div>
+          <div id="shot-meter-fill" class="shot-meter-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="match-toast" class="match-toast is-hidden" role="status" aria-live="polite"></div>
+
+      <div id="pass-callout" class="pass-callout" aria-hidden="true" hidden>PASS!</div>
+
+      <div id="goal-banner" class="goal-banner" role="status" aria-live="polite" hidden>
+        <div id="goal-banner-title" class="goal-banner-title">BICYCLE KICK GOAL!</div>
+        <div id="goal-banner-sub" class="goal-banner-sub">M. SHIHAB #07 · SUNSET PITCH</div>
+      </div>
+
+      <div id="fx-drawer-wrap" class="fx-drawer-wrap" aria-label="3D Graphics FX Layers">
+        <button type="button" id="fx-toggle-btn" class="fx-toggle-btn" aria-expanded="false" aria-controls="fx-panel" data-gp-fx-toggle="drawer">
+          <span class="fx-dot" aria-hidden="true"></span>
+          <span>FX Layers (<span id="fx-count">8/8</span>)</span>
+        </button>
+        <div id="fx-panel" class="fx-panel" role="region" aria-label="FX Layer Toggles" hidden>
+          <div class="fx-panel-actions">
+            <button type="button" id="btn-fx-all-on" class="fx-mini-btn" data-gp-fx-toggle="all-on">All ON (After)</button>
+            <button type="button" id="btn-fx-all-off" class="fx-mini-btn" data-gp-fx-toggle="all-off">Blocky (Before)</button>
+          </div>
+          <label class="fx-row"><input type="checkbox" id="fx-noise" class="fx-layer-cb" data-fx-layer="noise" checked><span>Procedural Turf Noise</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-normals" class="fx-layer-cb" data-fx-layer="normals" checked><span>Sobel PBR Normals</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-roughness" class="fx-layer-cb" data-fx-layer="roughness" checked><span>Micro Roughness</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-hdri" class="fx-layer-cb" data-fx-layer="hdri" checked><span>Sky HDRI &amp; IBL</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-shadows" class="fx-layer-cb" data-fx-layer="shadows" checked><span>PCF Soft Shadows</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-planar" class="fx-layer-cb" data-fx-layer="planar" checked><span>Fountain Reflection</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-particles" class="fx-layer-cb" data-fx-layer="particles" checked><span>Turf &amp; Kick VFX</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-postfx" class="fx-layer-cb" data-fx-layer="postfx" checked><span>SSAO / FXAA / Bloom</span></label>
+        </div>
+      </div>
+
+      <div id="controls-hint" class="controls-hint" aria-label="Desktop Keyboard Controls">
+        <span class="hint-item"><kbd>WASD</kbd> Move</span>
+        <span class="hint-dot" aria-hidden="true">·</span>
+        <span class="hint-item"><kbd>J</kbd> Pass</span>
+        <span class="hint-dot" aria-hidden="true">·</span>
+        <span class="hint-item"><kbd>U</kbd> Through</span>
+        <span class="hint-dot" aria-hidden="true">·</span>
+        <span class="hint-item"><kbd>K</kbd>/<kbd>Space</kbd> Shoot (Release on Gold)</span>
+        <span class="hint-dot" aria-hidden="true">·</span>
+        <span class="hint-item"><kbd>Shift</kbd> Dash/Fake</span>
+        <span class="hint-dot" aria-hidden="true">·</span>
+        <span class="hint-item"><kbd>E</kbd> Chip/Bicycle</span>
+      </div>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab — Open Portfolio" title="Mehedi Hasan Shihab — Portfolio"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Bicycle Kicks mobile touch controls">
+        <div id="mobile-dpad" class="dpad-cluster" data-gp-pad role="group" aria-label="360-degree movement pad">
+          <button type="button" id="btn-mob-up" class="pad-btn pad-btn--dir" data-touch="up" aria-label="Move Up">▲</button>
+          <button type="button" id="btn-mob-left" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">◀</button>
+          <button type="button" id="btn-mob-right" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">▶</button>
+          <button type="button" id="btn-mob-down" class="pad-btn pad-btn--dir" data-touch="down" aria-label="Move Down">▼</button>
+        </div>
+
+        <div id="mobile-actions" class="action-cluster" role="group" aria-label="Soccer actions">
+          <button type="button" id="btn-mob-shoot" class="pad-btn pad-btn--shoot" data-touch="shoot" data-gp-arc-slot="primary" aria-label="Shoot or Bicycle Kick">
+            <strong>⚽</strong>
+            <span>SHOOT</span>
+          </button>
+          <button type="button" id="btn-mob-pass" class="pad-btn pad-btn--pass" data-touch="pass" data-gp-arc-slot="arc-1" aria-label="Pass">
+            <strong>➜</strong>
+            <span>PASS</span>
+          </button>
+          <button type="button" id="btn-mob-dash" class="pad-btn pad-btn--dash" data-touch="dash" data-gp-arc-slot="arc-2" aria-label="Dash or Shot Fake">
+            <strong>»</strong>
+            <span>DASH</span>
+          </button>
+          <button type="button" id="btn-mob-chip" class="pad-btn pad-btn--chip" data-touch="chip" data-gp-arc-slot="arc-3" aria-label="Chip or Lob">
+            <strong>⤴</strong>
+            <span>CHIP</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="start-modal" class="modal-backdrop modal-backdrop--bottom" role="dialog" aria-modal="true" aria-labelledby="start-title" data-ga-run-ready>
+        <div class="modal-card modal-card--dock">
+          <div class="dock-top-row">
+            <div class="dock-brand">
+              <h1 id="start-title" class="game-title" data-ga-copy="title">BICYCLE KICKS: <span class="title-accent">SUNSET PITCH</span></h1>
+              <div class="dev-credit">Created by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
+            </div>
+
+            <div class="ready-stats" aria-label="Career Park Records">
+              <div class="ready-stat"><span>GOALS</span><strong id="ready-goals">0</strong></div>
+              <div class="ready-stat"><span>BICYCLES</span><strong id="ready-bicycles">0</strong></div>
+              <div class="ready-stat"><span>WINS</span><strong id="ready-wins">0</strong></div>
+              <div class="ready-stat"><span>CUPS</span><strong id="ready-cups">0</strong></div>
+            </div>
+          </div>
+
+          <div id="mode-tabs" class="mode-tabs" role="tablist" aria-label="Select Match Mode">
+            <button type="button" class="mode-btn is-active" data-mode="quick" role="tab" aria-selected="true">QUICK PLAY</button>
+            <button type="button" class="mode-btn" data-mode="local2p" role="tab" aria-selected="false">LOCAL 2P</button>
+            <button type="button" class="mode-btn" data-mode="cup" role="tab" aria-selected="false">SUNSET CUP</button>
+            <button type="button" class="mode-btn" data-mode="training" role="tab" aria-selected="false">TRAINING</button>
+            <button type="button" class="mode-btn" data-mode="free" role="tab" aria-selected="false">FREE PLAY</button>
+          </div>
+
+          <div class="dock-bottom-row">
+            <div class="dock-options-wrap">
+              <p id="mode-sub" class="mode-sub" data-ga-goal>VS CPU · FIRST TO 3 GOALS</p>
+
+              <div class="dock-pill-groups">
+                <div class="pill-group" role="group" aria-label="Team Format">
+                  <button type="button" class="format-pill is-active" data-format="3v3" aria-pressed="true">3v3</button>
+                  <button type="button" class="format-pill" data-format="4v4" aria-pressed="false">4v4</button>
+                </div>
+
+                <div class="pill-group" role="group" aria-label="Time of Day">
+                  <button type="button" class="tod-pill is-active" data-tod="afternoon" aria-pressed="true">☀ DAY</button>
+                  <button type="button" class="tod-pill" data-tod="sunset" aria-pressed="false">🌅 SUNSET</button>
+                  <button type="button" class="tod-pill" data-tod="night" aria-pressed="false">🌙 NIGHT</button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="btn-start" class="btn-primary btn-kickoff" data-ga-ui="start">KICK OFF</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker">SUNSET PITCH · TOUCHLINE BREAK</div>
+          <h2 id="pause-title" class="modal-heading">MATCH PAUSED</h2>
+          <p id="pause-sub" class="modal-sub">Catch your breath by the Mediterranean plaza, adjust your camera, or dive right back into the action.</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME MATCH</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RESTART MATCH</button>
+            <button type="button" id="btn-pause-menu" class="btn-ghost" data-ga-ui="reset">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="finish-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="finish-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div id="finish-kicker" class="title-kicker">FULL TIME</div>
+          <h2 id="finish-title" class="modal-heading">SUNSET VICTORY!</h2>
+          <div id="finish-score" class="finish-score-banner">3 — 1</div>
+          <p id="finish-sub" class="modal-sub" data-ga-cause>What a match on the sunlit coastal pitch!</p>
+          <div class="stats-row">
+            <div class="stat-box"><span>GOALS</span><strong id="finish-goals">0</strong></div>
+            <div class="stat-box"><span>BICYCLES</span><strong id="finish-bicycles">0</strong></div>
+            <div class="stat-box"><span>GOLD SHOTS</span><strong id="finish-gold-shots">0</strong></div>
+            <div class="stat-box"><span>BEST SCORE</span><strong id="finish-best-score">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-finish-next" class="btn-primary" hidden>NEXT CUP ROUND</button>
+            <button type="button" id="btn-finish-restart" class="btn-primary" data-ga-ui="restart">PLAY AGAIN</button>
+            <button type="button" id="btn-finish-menu" class="btn-secondary" data-ga-ui="reset">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Bicycle Kicks"></script>
+</body>
+</html>

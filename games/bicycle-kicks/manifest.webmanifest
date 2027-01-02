@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "Bicycle Kicks: Sunset Pitch — GamesPark",
+  "short_name": "Bicycle Kicks",
+  "author": "Mehedi Hasan Shihab",
+  "description": "Sunlit Mediterranean 3D park soccer and acrobatic overhead bicycle kicks by Mehedi Hasan Shihab (MHS Arcade · GamesPark). Master Gold Timed Shots, Shot Fakes, and 360-degree Bicycle Kicks across 3v3 & 4v4 Quick Play, Local 2P, Sunset Cup, Training, and Free Play.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#14332a",
+  "theme_color": "#f59e0b",
+  "categories": [
+    "games",
+    "sports"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

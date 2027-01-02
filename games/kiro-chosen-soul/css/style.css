@@ -1,0 +1,1823 @@
+:root {
+  --bg-abyss: #071422;
+  --glass-bg: rgba(7, 20, 34, 0.80);
+  --glass-panel: rgba(9, 24, 40, 0.88);
+  --glass-card: rgba(7, 18, 30, 0.92);
+  --rune-border: rgba(103, 232, 249, 0.28);
+  --rune-bright: rgba(103, 232, 249, 0.65);
+  --soul-cyan: #22d3ee;
+  --soul-bright: #67e8f9;
+  --soul-pale: #ecfeff;
+  --sanctum-gold: #f59e0b;
+  --sanctum-gold-bright: #fbbf24;
+  --abyss-crimson: #ef4444;
+  --abyss-deep: #991b1b;
+  --void-violet: #a855f7;
+  --moss-emerald: #10b981;
+  --text-main: #f8fafc;
+  --text-sub: #cbd5e1;
+  --text-muted: #8fa6ba;
+  --font-ui: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-display: 'Cinzel', 'Trajan Pro', 'Bahnschrift', 'Segoe UI', Georgia, serif;
+  --font-num: 'Bahnschrift', 'DIN Condensed', 'Segoe UI', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+[hidden],
+svg[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg-abyss);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.app-shell,
+.world-stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-abyss);
+  touch-action: none;
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* =========================================================================
+   Top Atmospheric Sanctuary HUD Bar (Center Play Theatre Pull-Tab Safe)
+   ========================================================================= */
+.hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding:
+    max(10px, env(safe-area-inset-top, 0px))
+    max(14px, env(safe-area-inset-right, 0px))
+    0
+    max(14px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+body.modal-open .hud-telemetry-pill,
+body.modal-open .hud-right,
+body.modal-open .boss-hud,
+body.modal-open .kiro-vitals,
+body.modal-open .ability-bar,
+body.modal-open .story-toast {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hud-left,
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  min-width: 0;
+}
+
+.hud-telemetry-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: linear-gradient(155deg, rgba(10, 26, 44, 0.84), rgba(6, 16, 28, 0.84));
+  border: 1px solid var(--rune-border);
+  border-left: 3px solid var(--soul-cyan);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+  transition: opacity 150ms ease, border-color 180ms ease;
+}
+
+body.stage-abyss .hud-telemetry-pill {
+  border-left-color: var(--abyss-crimson);
+  border-color: rgba(239, 68, 68, 0.36);
+}
+
+.hud-stage-badge {
+  font-family: var(--font-num);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: var(--soul-bright);
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(34, 211, 238, 0.42);
+}
+
+body.stage-abyss .hud-stage-badge {
+  color: #fca5a5;
+  text-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+}
+
+.hud-souls,
+.hud-combo {
+  font-family: var(--font-num);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+.hud-souls {
+  color: #fef3c7;
+}
+
+.hud-combo {
+  color: var(--soul-pale);
+  transition: transform 110ms ease, color 120ms ease;
+}
+
+.hud-combo.is-hot {
+  color: var(--sanctum-gold-bright);
+  text-shadow: 0 0 12px rgba(251, 191, 36, 0.65);
+}
+
+.hud-sep {
+  width: 1px;
+  height: 13px;
+  background: rgba(148, 197, 212, 0.24);
+  flex: 0 0 auto;
+}
+
+.hud-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--rune-border);
+  background: var(--glass-bg);
+  color: var(--text-main);
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+  transition: border-color 140ms ease, background-color 140ms ease, transform 90ms ease;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+
+.hud-btn:hover {
+  border-color: var(--soul-bright);
+  background: rgba(14, 34, 54, 0.94);
+}
+
+.hud-btn:active {
+  transform: scale(0.95);
+}
+
+.hud-hub-btn {
+  padding: 0 11px;
+  color: var(--soul-pale);
+  border-left: 2.5px solid var(--soul-cyan);
+}
+
+.hud-btn--pill {
+  padding: 0 10px;
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.hud-btn[aria-pressed="true"],
+.hud-btn.is-active {
+  border-color: var(--sanctum-gold-bright);
+  background: rgba(120, 62, 14, 0.44);
+  color: #fef3c7;
+}
+
+/* =========================================================================
+   Stage 2 Boss Health Bar (Top-Center Below Pull-Tab Corridor: top >= 52px)
+   ========================================================================= */
+.boss-hud {
+  position: absolute;
+  top: max(54px, env(safe-area-inset-top, 0px) + 46px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 36;
+  width: min(470px, 52vw);
+  padding: 8px 14px 9px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(8, 16, 28, 0.86), rgba(6, 12, 22, 0.82));
+  border: 1px solid rgba(103, 232, 249, 0.34);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.62),
+    0 0 22px rgba(34, 211, 238, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+  animation: bossReveal 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes bossReveal {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.boss-hud-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.boss-name {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #f8fafc;
+  text-shadow: 0 0 14px rgba(239, 68, 68, 0.45), 0 1px 4px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+
+.boss-phase {
+  font-family: var(--font-num);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--soul-bright);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.boss-hp-track {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(4, 10, 18, 0.92);
+  border: 1px solid rgba(248, 250, 252, 0.22);
+  overflow: hidden;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.78);
+}
+
+.boss-hp-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #991b1b 0%, #ef4444 48%, #f97316 74%, #22d3ee 100%);
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.58), 0 0 12px rgba(34, 211, 238, 0.36);
+  transition: width 110ms ease-out;
+}
+
+.boss-stagger-track {
+  width: 100%;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: rgba(4, 10, 18, 0.88);
+  overflow: hidden;
+}
+
+.boss-stagger-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d97706 0%, #fbbf24 55%, #fef08a 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
+  transition: width 100ms ease-out;
+}
+
+.boss-hud.is-staggered {
+  border-color: rgba(251, 191, 36, 0.85);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62), 0 0 26px rgba(251, 191, 36, 0.36);
+}
+
+/* =========================================================================
+   Collapsible FX Layers (8/8) Drawer
+   ========================================================================= */
+.fx-drawer-wrap {
+  position: absolute;
+  top: max(54px, env(safe-area-inset-top, 0px) + 46px);
+  left: max(14px, env(safe-area-inset-left, 0px));
+  z-index: 38;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+body.modal-open .fx-drawer-wrap {
+  opacity: 0.72;
+}
+
+.fx-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 211, 238, 0.48);
+  background: rgba(7, 20, 34, 0.84);
+  color: var(--soul-pale);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
+  touch-action: manipulation;
+  transition: border-color 130ms ease, background-color 130ms ease;
+}
+
+.fx-toggle-btn:hover {
+  border-color: var(--soul-bright);
+  background: rgba(12, 32, 52, 0.94);
+}
+
+.fx-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--soul-cyan);
+  box-shadow: 0 0 8px var(--soul-cyan);
+}
+
+.fx-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 222px;
+  max-height: 58vh;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 11px;
+  border: 1px solid var(--rune-border);
+  background: rgba(6, 16, 28, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.56);
+}
+
+.fx-panel-actions {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 3px;
+}
+
+.fx-mini-btn {
+  flex: 1;
+  padding: 4px 6px;
+  border-radius: 7px;
+  border: 1px solid rgba(103, 232, 249, 0.3);
+  background: rgba(15, 34, 54, 0.78);
+  color: #e0f2fe;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.fx-mini-btn:hover {
+  border-color: var(--soul-bright);
+  color: #ffffff;
+}
+
+.fx-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(12, 26, 42, 0.68);
+  color: var(--text-sub);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.fx-row:hover {
+  border-color: rgba(103, 232, 249, 0.48);
+  color: #ffffff;
+}
+
+.fx-layer-cb {
+  accent-color: var(--soul-cyan);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+/* =========================================================================
+   Atmospheric Stage / Victory Story Toast
+   ========================================================================= */
+.story-toast {
+  position: absolute;
+  top: max(124px, env(safe-area-inset-top, 0px) + 116px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  padding: 8px 26px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(7, 20, 34, 0.12) 0%, rgba(9, 28, 46, 0.88) 20%, rgba(9, 28, 46, 0.88) 80%, rgba(7, 20, 34, 0.12) 100%);
+  border-top: 1px solid rgba(103, 232, 249, 0.62);
+  border-bottom: 1px solid rgba(103, 232, 249, 0.62);
+  color: var(--soul-pale);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-shadow: 0 0 18px rgba(34, 211, 238, 0.68), 0 2px 6px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+.story-toast:empty,
+.story-toast.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, -8px);
+}
+
+.story-toast.is-abyss {
+  border-color: rgba(239, 68, 68, 0.78);
+  color: #fecaca;
+  text-shadow: 0 0 18px rgba(239, 68, 68, 0.72), 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.story-toast.is-finisher,
+.story-toast.is-portal {
+  border-color: rgba(251, 191, 36, 0.88);
+  color: #fef08a;
+  text-shadow: 0 0 20px rgba(251, 191, 36, 0.76), 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+/* =========================================================================
+   Bottom-Left Kiro Vitals (Sleek Minimal Reference Sheet Style)
+   ========================================================================= */
+.kiro-vitals {
+  position: absolute;
+  left: max(20px, env(safe-area-inset-left, 0px) + 12px);
+  bottom: max(24px, env(safe-area-inset-bottom, 0px) + 18px);
+  z-index: 32;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.vitals-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px 7px 9px;
+  border-radius: 10px;
+  background: linear-gradient(150deg, rgba(8, 22, 36, 0.82), rgba(5, 13, 24, 0.76));
+  border: 1px solid rgba(103, 232, 249, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+}
+
+.vitals-crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.28), rgba(7, 20, 34, 0.85));
+  border: 1px solid rgba(103, 232, 249, 0.56);
+  color: var(--soul-bright);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.34);
+  flex: 0 0 auto;
+}
+
+.vitals-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 196px;
+}
+
+.vital-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.vital-track {
+  position: relative;
+  flex: 1 1 auto;
+  border-radius: 999px;
+  background: rgba(4, 10, 18, 0.9);
+  border: 1px solid rgba(226, 232, 240, 0.16);
+  overflow: hidden;
+}
+
+.vital-track--hp {
+  height: 8px;
+}
+
+.vital-track--spirit {
+  height: 5px;
+}
+
+.vital-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 95ms ease-out;
+}
+
+.vital-fill--hp {
+  background: linear-gradient(90deg, #f59e0b 0%, #fde68a 60%, #ffffff 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.52);
+}
+
+.vital-fill--hp.is-low {
+  background: linear-gradient(90deg, #991b1b 0%, #ef4444 70%, #fca5a5 100%);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.72);
+}
+
+.vital-fill--spirit {
+  background: linear-gradient(90deg, #0284c7 0%, #22d3ee 60%, #ecfeff 100%);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.72);
+}
+
+.vital-hp-text {
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fef3c7;
+  min-width: 52px;
+  text-align: right;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.finisher-prompt {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.9);
+  background: linear-gradient(90deg, rgba(14, 116, 144, 0.88), rgba(146, 64, 14, 0.88));
+  color: #fef9c3;
+  font-family: var(--font-num);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.48), 0 0 22px rgba(251, 191, 36, 0.35);
+  animation: finisherPulse 1s ease-in-out infinite alternate;
+  touch-action: manipulation;
+}
+
+.finisher-prompt kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(7, 20, 34, 0.85);
+  border: 1px solid rgba(254, 240, 138, 0.75);
+  font-family: var(--font-num);
+  font-size: 10px;
+  color: #ffffff;
+}
+
+.finisher-rune {
+  color: var(--soul-bright);
+  font-size: 13px;
+}
+
+@keyframes finisherPulse {
+  from {
+    transform: scale(0.98);
+    filter: brightness(0.95);
+  }
+  to {
+    transform: scale(1.03);
+    filter: brightness(1.18);
+  }
+}
+
+/* =========================================================================
+   Bottom-Right 4 Diamond Ability Runes (Desktop — Hidden on Touch Mobile)
+   ========================================================================= */
+.ability-bar {
+  position: absolute;
+  right: max(28px, env(safe-area-inset-right, 0px) + 18px);
+  bottom: max(26px, env(safe-area-inset-bottom, 0px) + 18px);
+  z-index: 32;
+  width: 148px;
+  height: 148px;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.ability-rune {
+  --cd: 0;
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  transition: transform 90ms ease, filter 120ms ease;
+}
+
+.ability-rune--flame {
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ability-rune--parry {
+  top: 50%;
+  left: 2px;
+  transform: translateY(-50%);
+}
+
+.ability-rune--dash {
+  top: 50%;
+  right: 2px;
+  transform: translateY(-50%);
+}
+
+.ability-rune--slash {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58px;
+  height: 58px;
+}
+
+.ability-rune:active {
+  filter: brightness(1.24);
+}
+
+.rune-diamond {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  transform: rotate(45deg);
+  border-radius: 6px;
+  background: linear-gradient(145deg, rgba(14, 38, 60, 0.9), rgba(6, 16, 28, 0.92));
+  border: 1.5px solid rgba(103, 232, 249, 0.62);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.54),
+    0 0 14px rgba(34, 211, 238, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.ability-rune--slash .rune-diamond {
+  width: 46px;
+  height: 46px;
+  border-color: rgba(103, 232, 249, 0.92);
+  background: linear-gradient(145deg, rgba(14, 116, 144, 0.82), rgba(7, 24, 42, 0.94));
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.58),
+    0 0 18px rgba(34, 211, 238, 0.45);
+}
+
+.ability-rune--flame .rune-diamond {
+  border-color: rgba(251, 191, 36, 0.78);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52), 0 0 14px rgba(245, 158, 11, 0.32);
+}
+
+.ability-rune--parry .rune-diamond {
+  border-color: rgba(167, 243, 208, 0.72);
+}
+
+.ability-rune--dash .rune-diamond {
+  border-color: rgba(125, 211, 252, 0.78);
+}
+
+.rune-cd-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--cd, 0) * 100%);
+  background: rgba(2, 8, 16, 0.76);
+  pointer-events: none;
+  transition: height 60ms linear;
+}
+
+.ability-rune.is-cooling .rune-diamond {
+  border-color: rgba(148, 163, 184, 0.34);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.46);
+  filter: saturate(0.45);
+}
+
+.ability-rune.is-active .rune-diamond {
+  border-color: #ffffff;
+  box-shadow: 0 0 22px rgba(103, 232, 249, 0.88);
+}
+
+.rune-icon {
+  position: relative;
+  z-index: 2;
+  transform: rotate(-45deg);
+  color: var(--soul-pale);
+  filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.65));
+}
+
+.ability-rune--flame .rune-icon {
+  color: #fde68a;
+  filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.7));
+}
+
+.rune-key {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  z-index: 3;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(5, 14, 24, 0.94);
+  border: 1px solid rgba(103, 232, 249, 0.45);
+  color: #e0f2fe;
+  font-family: var(--font-num);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+/* Hide desktop diamond rune bar on touch mobile where MOBA Action Arc takes over */
+html.gp-landscape-active[data-gp-touch="true"] .ability-bar,
+html.gp-dpad-phone .ability-bar,
+body.touch-forced-on .ability-bar {
+  display: none !important;
+}
+
+/* =========================================================================
+   Persistent Bottom-Center Developer Watermark (GamesPark Standard)
+   ========================================================================= */
+.dev-watermark {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(7, 20, 34, 0.66);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  color: #cbd5e1;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0.76;
+  white-space: nowrap;
+  transition: opacity 140ms ease, border-color 140ms ease;
+}
+
+.dev-watermark:hover {
+  opacity: 1;
+  border-color: var(--soul-bright);
+}
+
+.dev-wm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--soul-cyan);
+  box-shadow: 0 0 8px var(--soul-cyan);
+}
+
+/* =========================================================================
+   Pro-Mobile Touch Controls (Circle D-Pad v2 + MOBA Action Arc)
+   ========================================================================= */
+.touch-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 32;
+  display: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding:
+    0
+    var(--gp-pad-right, max(28px, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 24px)))
+    var(--gp-pad-bottom, max(28px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 24px)))
+    var(--gp-pad-left, max(40px, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 32px)));
+  pointer-events: none;
+}
+
+.touch-controls.is-visible,
+body.touch-forced-on .touch-controls {
+  display: flex;
+}
+
+.touch-controls.is-forced-off,
+body.touch-forced-off .touch-controls {
+  display: none !important;
+}
+
+/* Tablet / Non-Phone Directional Cross inside #mobile-dpad */
+.dpad-cluster {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 52px);
+  gap: 5px;
+  pointer-events: none;
+}
+
+#btn-touch-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+#btn-touch-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+#btn-touch-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+#btn-touch-down {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.action-cluster {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-items: end;
+  align-items: end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.action-cluster .pad-btn--flame {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.action-cluster .pad-btn--jump {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.action-cluster .pad-btn--dash {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.action-cluster .pad-btn--slash {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.pad-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid rgba(103, 232, 249, 0.52);
+  background: rgba(7, 20, 34, 0.82);
+  color: #f8fafc;
+  font-weight: 900;
+  font-size: 16px;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 80ms ease, filter 80ms ease, border-color 80ms ease;
+}
+
+.pad-btn--dir {
+  width: 52px;
+  height: 52px;
+  font-size: 15px;
+}
+
+.pad-btn strong {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.pad-btn span {
+  font-size: 7.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+  color: #e0f2fe;
+}
+
+.pad-btn--slash {
+  width: 74px;
+  height: 74px;
+  border-color: rgba(103, 232, 249, 0.94);
+  background: linear-gradient(145deg, rgba(6, 182, 212, 0.92), rgba(8, 76, 110, 0.95));
+  color: #ecfeff;
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.45), 0 8px 22px rgba(0, 0, 0, 0.54);
+}
+
+.pad-btn--dash {
+  border-color: rgba(56, 189, 248, 0.86);
+  background: radial-gradient(circle at 35% 30%, rgba(14, 116, 144, 0.62), rgba(8, 24, 42, 0.92));
+  color: #e0f2fe;
+}
+
+.pad-btn--flame {
+  border-color: rgba(251, 191, 36, 0.9);
+  background: radial-gradient(circle at 35% 30%, rgba(234, 88, 12, 0.62), rgba(48, 18, 8, 0.92));
+  color: #fef3c7;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.36), 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+
+.pad-btn--jump {
+  border-color: rgba(167, 243, 208, 0.84);
+  background: radial-gradient(circle at 35% 30%, rgba(16, 185, 129, 0.5), rgba(8, 32, 34, 0.92));
+  color: #d1fae5;
+}
+
+.pad-btn--jump span {
+  font-size: 6.5px;
+  letter-spacing: 0.03em;
+}
+
+.pad-btn.is-pressed,
+.pad-btn:active {
+  transform: scale(0.92);
+  border-color: #ffffff;
+  filter: brightness(1.22);
+}
+
+/* =========================================================================
+   Modals (Side-Docked Sanctum Showcase / Pause / Victory-Fallen)
+   ========================================================================= */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: radial-gradient(circle at 50% 42%, rgba(8, 24, 40, 0.45), rgba(4, 10, 18, 0.82));
+  pointer-events: auto;
+}
+
+/* Leaves right 55%+ clear for the live orbiting 3D showcase of Kiro in Sky Sanctuary */
+.modal-backdrop--showcase {
+  justify-content: flex-start;
+  padding:
+    max(16px, env(safe-area-inset-top, 0px))
+    max(18px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(22px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(
+    90deg,
+    rgba(6, 16, 28, 0.88) 0%,
+    rgba(8, 20, 34, 0.64) 40%,
+    rgba(8, 20, 34, 0.1) 62%,
+    rgba(6, 16, 28, 0.2) 100%
+  );
+}
+
+.modal-card {
+  width: min(500px, 100%);
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  padding: 18px 20px 14px;
+  border-radius: 14px;
+  background: var(--glass-card);
+  border: 1px solid rgba(103, 232, 249, 0.34);
+  border-top: 3px solid var(--soul-cyan);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(34, 211, 238, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-align: center;
+}
+
+.modal-card--sanctum {
+  width: min(464px, 44vw);
+  text-align: left;
+}
+
+.modal-card--compact {
+  width: min(432px, 100%);
+}
+
+.title-kicker {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  color: var(--soul-bright);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.game-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.9vw, 2.18rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.04;
+  color: #ffffff;
+  text-shadow: 0 0 24px rgba(34, 211, 238, 0.42), 0 3px 8px rgba(0, 0, 0, 0.85);
+  margin-bottom: 6px;
+}
+
+.title-sub {
+  display: block;
+  font-size: 0.56em;
+  letter-spacing: 0.18em;
+  background: linear-gradient(90deg, #67e8f9 0%, #fef08a 58%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.modal-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.4vw, 1.72rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  color: #f8fafc;
+}
+
+.modal-sub {
+  font-size: 11.5px;
+  line-height: 1.44;
+  color: var(--text-sub);
+  margin-bottom: 10px;
+}
+
+.sanctum-section {
+  padding: 9px 11px;
+  margin-bottom: 9px;
+  border-radius: 10px;
+  background: rgba(5, 13, 24, 0.76);
+  border: 1px solid rgba(103, 232, 249, 0.18);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.section-label {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+  color: var(--sanctum-gold-bright);
+  white-space: nowrap;
+}
+
+.section-note {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mode-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(103, 232, 249, 0.22);
+  background: rgba(11, 27, 44, 0.78);
+  color: var(--text-sub);
+  cursor: pointer;
+  text-align: left;
+  transition: all 120ms ease;
+  touch-action: manipulation;
+}
+
+.mode-pill strong {
+  font-size: 11px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.mode-pill small {
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+
+.mode-pill:hover {
+  border-color: var(--soul-bright);
+}
+
+.mode-pill.is-active {
+  border-color: var(--soul-bright);
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(14, 116, 144, 0.22));
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.24);
+}
+
+.mode-pill--abyss.is-active {
+  border-color: rgba(248, 113, 113, 0.85);
+  background: linear-gradient(135deg, rgba(185, 28, 28, 0.3), rgba(14, 34, 58, 0.35));
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.28);
+}
+
+.aspect-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.aspect-card {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(103, 232, 249, 0.2);
+  background: rgba(11, 27, 44, 0.78);
+  color: var(--text-sub);
+  cursor: pointer;
+  text-align: left;
+  transition: all 120ms ease;
+  touch-action: manipulation;
+  min-width: 0;
+}
+
+.aspect-card:hover {
+  border-color: var(--soul-bright);
+  color: #ffffff;
+}
+
+.aspect-card.is-active {
+  border-color: var(--soul-bright);
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(15, 23, 42, 0.42));
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.26);
+}
+
+.aspect-gem {
+  width: 10px;
+  height: 24px;
+  border-radius: 4px;
+  flex: 0 0 auto;
+  background: var(--aspect-accent, var(--soul-cyan));
+  box-shadow: 0 0 10px var(--aspect-accent, var(--soul-cyan));
+}
+
+.aspect-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.aspect-meta strong {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aspect-meta small {
+  font-size: 8.5px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.controls-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.ctrl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(10, 24, 38, 0.78);
+  border: 1px solid rgba(103, 232, 249, 0.18);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.ctrl-chip b {
+  color: var(--soul-bright);
+  font-weight: 900;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.modal-card--sanctum .modal-actions {
+  justify-content: stretch;
+}
+
+.modal-card--sanctum .modal-actions .btn-primary {
+  width: 100%;
+}
+
+.modal-actions--stack {
+  flex-direction: column;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost {
+  padding: 10px 20px;
+  border-radius: 9px;
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  border: none;
+  transition: transform 100ms ease, filter 130ms ease, border-color 130ms ease;
+  touch-action: manipulation;
+  text-transform: uppercase;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #67e8f9 0%, #22d3ee 46%, #0284c7 100%);
+  color: #041320;
+  box-shadow: 0 8px 24px rgba(34, 211, 238, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn-secondary {
+  background: rgba(11, 27, 44, 0.92);
+  color: var(--soul-pale);
+  border: 1px solid rgba(103, 232, 249, 0.48);
+}
+
+.btn-secondary:hover {
+  border-color: var(--soul-bright);
+  color: #ffffff;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid rgba(148, 197, 212, 0.28);
+}
+
+.btn-ghost:hover {
+  color: #ffffff;
+  border-color: rgba(103, 232, 249, 0.52);
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.btn-ghost:active {
+  transform: scale(0.97);
+}
+
+.ready-stats,
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.ready-stat,
+.stat-box {
+  padding: 6px 5px;
+  border-radius: 8px;
+  background: rgba(5, 13, 24, 0.82);
+  border: 1px solid rgba(103, 232, 249, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ready-stat span,
+.stat-box span {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.ready-stat strong,
+.stat-box strong {
+  font-family: var(--font-num);
+  font-size: 13px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+}
+
+.finish-record-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(103, 232, 249, 0.34);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--soul-bright);
+}
+
+.finish-record-strip strong {
+  font-family: var(--font-num);
+  font-size: 13px;
+  color: #ffffff;
+  margin-left: 4px;
+}
+
+.dev-credit {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.dev-credit a {
+  color: var(--soul-bright);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+/* =========================================================================
+   Compact Viewport & Tablet Tuning
+   ========================================================================= */
+@media (max-width: 960px), (max-height: 540px) {
+  .hud-top {
+    gap: 5px;
+    padding:
+      max(6px, env(safe-area-inset-top, 0px))
+      max(10px, env(safe-area-inset-right, 0px))
+      0
+      max(10px, env(safe-area-inset-left, 0px));
+  }
+
+  .hud-telemetry-pill {
+    height: 30px;
+    padding: 0 9px;
+    gap: 6px;
+  }
+
+  .hud-stage-badge {
+    font-size: 9.5px;
+  }
+
+  .hud-souls,
+  .hud-combo {
+    font-size: 10.5px;
+  }
+
+  .hud-top .hud-btn {
+    min-width: 30px;
+    min-height: 30px;
+    height: 30px;
+    padding: 0 7px;
+    font-size: 9.5px;
+  }
+
+  .boss-hud {
+    top: max(46px, env(safe-area-inset-top, 0px) + 40px);
+    width: min(360px, 46vw);
+    padding: 6px 11px;
+  }
+
+  .fx-drawer-wrap {
+    top: max(46px, env(safe-area-inset-top, 0px) + 40px);
+  }
+
+  .modal-card--sanctum {
+    width: min(432px, 52vw);
+  }
+}
+
+/* =========================================================================
+   Pro-Mobile Phone Landscape Zero-Overlap Rules
+   (915x412, 844x390, 390x844 CW-90, Play Theatre Pull-Tab Safe)
+   ========================================================================= */
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top {
+  align-items: center !important;
+  gap: 5px !important;
+  min-height: 32px !important;
+}
+
+/* Keep top-left & top-right strictly clear of Play Theatre pull-tab corridor
+   ([430..485] on 915px and [395..450] on 844px) */
+html.gp-landscape-active[data-gp-form="phone"] .hud-left {
+  max-width: min(326px, calc(var(--gp-stage-w, 100vw) * 0.5 - 64px));
+  gap: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-right {
+  max-width: min(240px, calc(var(--gp-stage-w, 100vw) * 0.5 - 64px));
+  gap: 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-telemetry-pill {
+  height: 26px;
+  padding: 0 7px;
+  gap: 5px;
+  border-radius: 7px;
+  min-width: 0;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-stage-badge {
+  font-size: 8px;
+  letter-spacing: 0.06em;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-souls,
+html.gp-landscape-active[data-gp-form="phone"] .hud-combo {
+  font-size: 8.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn-group {
+  gap: 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn {
+  min-width: 26px !important;
+  min-height: 26px !important;
+  height: 26px !important;
+  padding: 0 6px !important;
+  font-size: 8.5px !important;
+  border-radius: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Park compact Kiro Vitals at top-left BELOW top HUD bar, leaving Circle D-Pad 100% clear */
+html.gp-landscape-active[data-gp-form="phone"] .kiro-vitals,
+html.gp-dpad-phone .kiro-vitals {
+  top: max(40px, calc(var(--gp-hud-pad-top, 6px) + 34px));
+  left: var(--gp-hud-pad-left, 10px);
+  bottom: auto;
+  gap: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .vitals-row,
+html.gp-dpad-phone .vitals-row {
+  padding: 4px 8px 4px 6px;
+  gap: 6px;
+  border-radius: 8px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .vitals-crest,
+html.gp-dpad-phone .vitals-crest {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .vitals-crest svg,
+html.gp-dpad-phone .vitals-crest svg {
+  width: 12px;
+  height: 12px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .vitals-bars,
+html.gp-dpad-phone .vitals-bars {
+  width: 128px;
+  gap: 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .vital-track--hp,
+html.gp-dpad-phone .vital-track--hp {
+  height: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .vital-track--spirit,
+html.gp-dpad-phone .vital-track--spirit {
+  height: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .vital-hp-text,
+html.gp-dpad-phone .vital-hp-text {
+  font-size: 8.5px;
+  min-width: 38px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .finisher-prompt,
+html.gp-dpad-phone .finisher-prompt {
+  padding: 3px 9px;
+  font-size: 8.5px;
+  gap: 4px;
+}
+
+/* Park Boss Health Bar cleanly top-center below pull-tab (top = 42px >= 24px),
+   narrowed to keep wide horizontal gap from Vitals (left) & FX Layers (right) */
+html.gp-landscape-active[data-gp-form="phone"] .boss-hud,
+html.gp-dpad-phone .boss-hud {
+  top: max(42px, calc(var(--gp-hud-pad-top, 6px) + 36px));
+  width: min(286px, calc(var(--gp-stage-w, 100vw) - 392px));
+  min-width: 210px;
+  padding: 4px 9px 5px;
+  border-radius: 8px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .boss-name,
+html.gp-dpad-phone .boss-name {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .boss-phase,
+html.gp-dpad-phone .boss-phase {
+  font-size: 7.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .boss-hp-track,
+html.gp-dpad-phone .boss-hp-track {
+  height: 7px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .boss-stagger-track,
+html.gp-dpad-phone .boss-stagger-track {
+  height: 3px;
+  margin-top: 3px;
+}
+
+/* Park FX Layers cleanly at top-right BELOW top HUD bar, well above MOBA Action Arc */
+html.gp-landscape-active[data-gp-form="phone"] .fx-drawer-wrap,
+html.gp-dpad-phone .fx-drawer-wrap {
+  top: max(40px, calc(var(--gp-hud-pad-top, 6px) + 34px));
+  right: var(--gp-hud-pad-right, 10px);
+  left: auto;
+  align-items: flex-end;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .fx-toggle-btn,
+html.gp-dpad-phone .fx-toggle-btn {
+  padding: 3px 8px;
+  font-size: 8.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .fx-panel,
+html.gp-dpad-phone .fx-panel {
+  width: 196px;
+  max-height: 46vh;
+  padding: 6px;
+}
+
+/* Park Story Toast cleanly below Boss HUD in open upper-center arena sky */
+html.gp-landscape-active[data-gp-form="phone"] .story-toast,
+html.gp-dpad-phone .story-toast {
+  top: max(92px, calc(var(--gp-hud-pad-top, 6px) + 86px));
+  padding: 4px 16px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+
+/* Tablet touch spacing: keep Kiro Vitals above left D-Pad */
+html.gp-landscape-active[data-gp-form="tablet"][data-gp-touch="true"] .kiro-vitals {
+  top: max(56px, calc(var(--gp-hud-pad-top, 10px) + 46px));
+  left: var(--gp-hud-pad-left, 16px);
+  bottom: auto;
+}
+
+html.gp-landscape-active[data-gp-form="tablet"][data-gp-touch="true"] .fx-drawer-wrap {
+  top: max(56px, calc(var(--gp-hud-pad-top, 10px) + 46px));
+  right: var(--gp-hud-pad-right, 16px);
+  left: auto;
+  align-items: flex-end;
+}
+
+/* Compact phone-landscape Side-Docked Sanctum Menu keeps right 52%+ clear for live 3D Kiro */
+html.gp-landscape-active[data-gp-form="phone"] .modal-backdrop--showcase {
+  justify-content: flex-start;
+  padding:
+    max(8px, var(--gp-safe-top, 0px))
+    max(12px, var(--gp-safe-right, 0px))
+    max(8px, var(--gp-safe-bottom, 0px))
+    max(12px, var(--gp-safe-left, 0px));
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-card--sanctum {
+  width: min(392px, 47%);
+  padding: 9px 11px 8px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-card--sanctum .title-kicker {
+  font-size: 7.5px;
+  margin-bottom: 2px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-card--sanctum .game-title {
+  font-size: clamp(1.05rem, 2.4vw, 1.38rem);
+  margin-bottom: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-card--sanctum .modal-sub {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .sanctum-section {
+  padding: 5px 7px;
+  margin-bottom: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .mode-pill {
+  padding: 4px 7px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .mode-pill strong {
+  font-size: 9.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .mode-pill small {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .aspect-grid {
+  gap: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .aspect-card {
+  padding: 4px 5px;
+  gap: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .aspect-gem {
+  width: 6px;
+  height: 16px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .aspect-meta strong {
+  font-size: 8.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .aspect-meta small {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .btn-primary {
+  padding: 7px 14px;
+  font-size: 12px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ready-stats {
+  gap: 4px;
+  margin-bottom: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ready-stat {
+  padding: 4px 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ready-stat strong {
+  font-size: 10.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .dev-credit {
+  font-size: 8.5px;
+}
+
+/* =========================================================================
+   Eco Quality Tier — Strip Heavy Glass Blur & Glow Filters
+   ========================================================================= */
+html[data-gp-quality="eco"] .hud-telemetry-pill,
+html[data-gp-quality="eco"] .hud-btn,
+html[data-gp-quality="eco"] .boss-hud,
+html[data-gp-quality="eco"] .fx-toggle-btn,
+html[data-gp-quality="eco"] .fx-panel,
+html[data-gp-quality="eco"] .vitals-row,
+html[data-gp-quality="eco"] .modal-card,
+html[data-gp-quality="eco"] .pad-btn {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (max-width: 640px) {
+  .modal-backdrop--showcase {
+    justify-content: center;
+  }
+
+  .modal-card--sanctum {
+    width: 100%;
+  }
+
+  .aspect-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ready-stats,
+  .stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

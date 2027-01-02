@@ -1,0 +1,2047 @@
+:root {
+  --bg-deep: #0e1726;
+  --glass-bg: rgba(11, 20, 34, 0.84);
+  --glass-panel: rgba(14, 24, 40, 0.91);
+  --glass-card: rgba(11, 19, 32, 0.92);
+  --steel-border: rgba(186, 212, 236, 0.24);
+  --steel-bright: rgba(226, 240, 252, 0.48);
+  --amber-gold: #f59e0b;
+  --amber-bright: #fbbf24;
+  --sunset-orange: #f97316;
+  --hud-green: #4ade80;
+  --hud-phosphor: #39ff88;
+  --sky-cyan: #38bdf8;
+  --danger-red: #ef4444;
+  --text-main: #f8fafc;
+  --text-sub: #cbd5e1;
+  --text-muted: #8fa3bc;
+  --font-ui: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-avionics: 'Bahnschrift', 'DIN Condensed', 'Consolas', 'Segoe UI', monospace, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+[hidden],
+svg[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.app-shell,
+.world-stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-deep);
+  touch-action: none;
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* =========================================================================
+   Top Naval Aviation HUD (Splits Cleanly Around Center Play Theatre Pull-Tab)
+   ========================================================================= */
+.hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding:
+    max(10px, env(safe-area-inset-top, 0px))
+    max(12px, env(safe-area-inset-right, 0px))
+    0
+    max(12px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+body.modal-open .hud-tactical-box,
+body.modal-open .hud-right,
+body.modal-open .tactical-console,
+body.modal-open .combat-toast,
+body.modal-open .cockpit-hud,
+body.modal-open .hud-lock-box {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hud-left,
+.hud-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: auto;
+  min-width: 0;
+}
+
+.hud-right {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.hud-tactical-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  background: linear-gradient(155deg, rgba(16, 28, 46, 0.88), rgba(9, 16, 28, 0.86));
+  border: 1px solid var(--steel-border);
+  border-left: 3px solid var(--amber-gold);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: opacity 150ms ease;
+}
+
+.hud-tactical-row,
+.hud-tactical-subrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.hud-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.52);
+  color: #fde68a;
+  font-family: var(--font-avionics);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.hud-score {
+  font-family: var(--font-avionics);
+  font-size: 15px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.78);
+  white-space: nowrap;
+}
+
+.hud-kills {
+  font-family: var(--font-avionics);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+
+.hud-hull {
+  font-family: var(--font-avionics);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: #a7f3d0;
+  white-space: nowrap;
+}
+
+.hud-hull.is-low {
+  color: #fca5a5;
+  animation: tomcatPulse 0.45s ease-in-out infinite alternate;
+}
+
+.hud-hull-track {
+  width: 66px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(6, 12, 22, 0.92);
+  border: 1px solid rgba(186, 212, 236, 0.22);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.hud-hull-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981, #4ade80);
+  transition: width 120ms linear, background-color 140ms ease;
+}
+
+.hud-hull-fill.is-warn {
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.hud-hull-fill.is-low {
+  background: linear-gradient(90deg, #dc2626, #f87171);
+}
+
+.hud-wave {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #bae6fd;
+  font-family: var(--font-avionics);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.hud-sep {
+  width: 1px;
+  height: 11px;
+  background: rgba(186, 212, 236, 0.24);
+  flex: 0 0 auto;
+}
+
+.hud-flight-strip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+
+.hud-flight-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  background: linear-gradient(155deg, rgba(14, 26, 44, 0.88), rgba(9, 16, 28, 0.86));
+  border: 1px solid var(--steel-border);
+  font-family: var(--font-avionics);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+  white-space: nowrap;
+}
+
+.hud-flight-pill--spd {
+  border-bottom: 2px solid var(--sky-cyan);
+  color: #e0f2fe;
+}
+
+.hud-flight-pill--alt {
+  border-bottom: 2px solid var(--hud-green);
+  color: #dcfce7;
+}
+
+.hud-flight-pill--sweep {
+  border-bottom: 2px solid var(--amber-gold);
+  color: #fef3c7;
+}
+
+.hud-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--steel-border);
+  background: var(--glass-bg);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+  transition: border-color 140ms ease, background-color 140ms ease, transform 90ms ease;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+
+.hud-btn:hover {
+  border-color: var(--amber-bright);
+  background: rgba(22, 36, 56, 0.94);
+}
+
+.hud-btn:active {
+  transform: scale(0.95);
+}
+
+.hud-hub-btn {
+  padding: 0 11px;
+  color: #fef3c7;
+  border-left: 2.5px solid var(--amber-gold);
+}
+
+.hud-btn--pill {
+  padding: 0 9px;
+  font-family: var(--font-avionics);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.hud-btn.is-cockpit,
+.hud-btn[aria-pressed="true"] {
+  border-color: rgba(74, 222, 128, 0.8);
+  background: rgba(14, 62, 42, 0.72);
+  color: #dcfce7;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.26);
+}
+
+#btn-audio[aria-pressed="true"] {
+  border-color: rgba(248, 113, 113, 0.78);
+  background: rgba(127, 29, 29, 0.68);
+  color: #fee2e2;
+  box-shadow: none;
+}
+
+/* =========================================================================
+   Collapsible FX Layers (8/8) + Optional Retro Pixel Mode Drawer
+   ========================================================================= */
+.fx-drawer-wrap {
+  position: absolute;
+  top: max(68px, env(safe-area-inset-top, 0px) + 60px);
+  left: max(12px, env(safe-area-inset-left, 0px));
+  z-index: 38;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+body.modal-open .fx-drawer-wrap {
+  opacity: 0.78;
+}
+
+.fx-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  background: rgba(11, 20, 34, 0.84);
+  color: #fef3c7;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
+  touch-action: manipulation;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.fx-toggle-btn:hover {
+  border-color: var(--amber-bright);
+  background: rgba(20, 34, 54, 0.94);
+}
+
+.fx-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber-bright);
+  box-shadow: 0 0 8px var(--amber-bright);
+}
+
+.fx-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 240px;
+  max-height: min(64vh, 360px);
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(186, 212, 236, 0.28);
+  background: rgba(9, 16, 28, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.56);
+}
+
+.fx-panel-actions {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 3px;
+}
+
+.fx-mini-btn {
+  flex: 1;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(186, 212, 236, 0.28);
+  background: rgba(24, 39, 60, 0.8);
+  color: #e2e8f0;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.fx-mini-btn:hover {
+  border-color: var(--amber-bright);
+  color: #ffffff;
+}
+
+.fx-check-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: rgba(17, 28, 46, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  color: #e2e8f0;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.fx-check-row:hover {
+  border-color: rgba(251, 191, 36, 0.5);
+  background: rgba(24, 38, 60, 0.88);
+}
+
+.fx-check-row input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  accent-color: var(--amber-gold);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.fx-divider {
+  height: 1px;
+  margin: 3px 2px;
+  background: rgba(186, 212, 236, 0.22);
+}
+
+.fx-check-row--retro {
+  border-color: rgba(56, 189, 248, 0.34);
+  background: rgba(12, 34, 54, 0.72);
+  color: #bae6fd;
+}
+
+.fx-check-row--retro input[type="checkbox"] {
+  accent-color: var(--sky-cyan);
+}
+
+.fx-opt-tag {
+  margin-left: auto;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+/* =========================================================================
+   Combat Event Toast (Strict Clearance Below Top Play Theatre Pull-Tab)
+   ========================================================================= */
+.combat-toast {
+  position: absolute;
+  top: max(64px, env(safe-area-inset-top, 0px) + 56px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 36;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(11, 19, 32, 0.86), rgba(24, 38, 58, 0.94), rgba(11, 19, 32, 0.86));
+  border: 1px solid rgba(251, 191, 36, 0.74);
+  color: #fef3c7;
+  font-family: var(--font-avionics);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(245, 158, 11, 0.28);
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 150ms ease, transform 150ms ease, border-color 140ms ease;
+}
+
+.combat-toast:empty,
+.combat-toast.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, -6px);
+}
+
+.combat-toast.is-splash {
+  border-color: rgba(251, 191, 36, 0.95);
+  color: #fef08a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 24px rgba(245, 158, 11, 0.44);
+}
+
+.combat-toast.is-lock {
+  border-color: rgba(74, 222, 128, 0.92);
+  color: #bbf7d0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 22px rgba(74, 222, 128, 0.36);
+}
+
+.combat-toast.is-burn {
+  border-color: rgba(56, 189, 248, 0.92);
+  color: #e0f2fe;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 22px rgba(56, 189, 248, 0.38);
+}
+
+.combat-toast.is-ring {
+  border-color: rgba(52, 211, 153, 0.95);
+  color: #a7f3d0;
+}
+
+.combat-toast.is-warn {
+  border-color: rgba(239, 68, 68, 0.95);
+  color: #fecaca;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 24px rgba(239, 68, 68, 0.45);
+}
+
+/* =========================================================================
+   Dynamic Target Lock-On Bracket (Works in Both Chase & Cockpit Cameras)
+   ========================================================================= */
+.hud-lock-box {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 58px;
+  height: 58px;
+  transform: translate(-50%, -50%);
+  z-index: 34;
+  pointer-events: none;
+  color: var(--hud-phosphor);
+  transition: color 100ms ease, width 110ms ease, height 110ms ease;
+}
+
+.hud-lock-box.is-acquiring {
+  color: var(--amber-bright);
+  width: 68px;
+  height: 68px;
+}
+
+.hud-lock-box.is-locked {
+  color: #ff4d4f;
+  width: 54px;
+  height: 54px;
+  filter: drop-shadow(0 0 8px rgba(255, 77, 79, 0.8));
+}
+
+.lock-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: currentColor;
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+.lock-corner--tl {
+  top: 0;
+  left: 0;
+  border-top-width: 2.2px;
+  border-left-width: 2.2px;
+}
+
+.lock-corner--tr {
+  top: 0;
+  right: 0;
+  border-top-width: 2.2px;
+  border-right-width: 2.2px;
+}
+
+.lock-corner--bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2.2px;
+  border-left-width: 2.2px;
+}
+
+.lock-corner--br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 2.2px;
+  border-right-width: 2.2px;
+}
+
+.lock-diamond {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border: 1.8px solid currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+  opacity: 0.9;
+}
+
+.hud-lock-label {
+  position: absolute;
+  left: 50%;
+  bottom: -17px;
+  transform: translateX(-50%);
+  font-family: var(--font-avionics);
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: currentColor;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
+  white-space: nowrap;
+}
+
+/* =========================================================================
+   Fighter Cockpit Avionics HUD Overlay (#cockpit-hud)
+   ========================================================================= */
+.cockpit-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 150ms ease;
+}
+
+.cockpit-combiner {
+  position: absolute;
+  top: 41%;
+  left: 50%;
+  width: min(468px, 60vw);
+  height: min(296px, 50vh);
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 18px 18px 8px 8px;
+  border: 1px solid rgba(57, 255, 136, 0.2);
+  background: radial-gradient(circle at 50% 48%, rgba(12, 46, 28, 0.07), rgba(8, 28, 18, 0.01));
+  box-shadow: inset 0 0 22px rgba(57, 255, 136, 0.05);
+  color: var(--hud-phosphor);
+  font-family: var(--font-avionics);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.78), 0 0 8px rgba(57, 255, 136, 0.65);
+}
+
+.cockpit-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cockpit-callsign {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: rgba(167, 243, 208, 0.94);
+  white-space: nowrap;
+}
+
+.hud-heading-tape {
+  position: relative;
+  width: 176px;
+  height: 28px;
+  overflow: hidden;
+  border-bottom: 1.5px solid rgba(57, 255, 136, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.heading-track {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(110, 231, 183, 0.9);
+  white-space: nowrap;
+  transform: translateX(var(--hud-hdg-offset, 0px));
+}
+
+.heading-caret {
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8px;
+  line-height: 1;
+  color: var(--hud-phosphor);
+}
+
+.heading-val {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 5px;
+  background: rgba(6, 22, 14, 0.72);
+  border: 1px solid rgba(57, 255, 136, 0.6);
+  font-size: 10px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.cockpit-aero-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.cockpit-aero-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: #bbf7d0;
+  white-space: nowrap;
+}
+
+.cockpit-center-glass {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 0;
+}
+
+.cockpit-side-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  padding: 5px 7px;
+  border: 1.5px solid rgba(57, 255, 136, 0.62);
+  background: rgba(6, 22, 14, 0.36);
+  border-radius: 4px;
+}
+
+.cockpit-side-lbl {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: rgba(134, 239, 172, 0.85);
+}
+
+.cockpit-side-box strong {
+  font-size: 16px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  color: var(--hud-phosphor);
+}
+
+.hud-pitch-ladder {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pitch-ladder-svg {
+  width: 100%;
+  height: 100%;
+  max-width: 260px;
+  max-height: 220px;
+  overflow: visible;
+}
+
+.pitch-ladder-svg line,
+.pitch-ladder-svg circle {
+  fill: none;
+  stroke: var(--hud-phosphor);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px rgba(57, 255, 136, 0.72));
+}
+
+.pitch-horizon line {
+  stroke-width: 2.1;
+}
+
+.pitch-ladder-svg text {
+  fill: var(--hud-phosphor);
+  font-family: var(--font-avionics);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* =========================================================================
+   Amber Threat Radar & Ordnance Console (Bottom-Right Desktop / Cockpit MFD)
+   ========================================================================= */
+.tactical-console {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 180ms ease;
+}
+
+.radar-wrap {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  padding: 4px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 48%, rgba(42, 26, 8, 0.88), rgba(12, 10, 8, 0.96));
+  border: 1.5px solid rgba(245, 158, 11, 0.56);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.58),
+    inset 0 0 22px rgba(245, 158, 11, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+#radar-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+}
+
+.radar-bezel-lbl {
+  position: absolute;
+  left: 6px;
+  bottom: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(12, 9, 5, 0.84);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #fde68a;
+  font-family: var(--font-avionics);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.ordnance-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 112px;
+}
+
+.ordnance-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: linear-gradient(155deg, rgba(14, 24, 40, 0.9), rgba(8, 14, 24, 0.9));
+  border: 1px solid var(--steel-border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.44);
+}
+
+.ordnance-pill--msl {
+  border-left: 2.5px solid var(--amber-gold);
+}
+
+.ordnance-pill--flr {
+  border-left: 2.5px solid var(--hud-green);
+}
+
+.ordnance-pill--ab {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  border-left: 2.5px solid var(--sky-cyan);
+}
+
+.ord-ab-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ord-lbl {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.ordnance-pill strong {
+  font-family: var(--font-avionics);
+  font-size: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+.ord-ab-track {
+  display: block;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(6, 12, 22, 0.92);
+  border: 1px solid rgba(186, 212, 236, 0.2);
+  overflow: hidden;
+}
+
+.ord-ab-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #f59e0b 65%, #f97316 100%);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+  transition: width 70ms linear;
+}
+
+/* =========================================================================
+   Persistent Bottom-Center Developer Watermark (Mehedi Hasan Shihab)
+   ========================================================================= */
+.dev-watermark {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(11, 19, 32, 0.68);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  color: #cbd5e1;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0.78;
+  transition: opacity 140ms ease, border-color 140ms ease;
+  white-space: nowrap;
+}
+
+.dev-watermark:hover {
+  opacity: 1;
+  border-color: var(--amber-bright);
+}
+
+.dev-wm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--amber-bright);
+  box-shadow: 0 0 8px var(--amber-bright);
+}
+
+/* =========================================================================
+   Pro-Mobile Controls (Circle D-Pad v2 Left + MOBA Action Arc Right)
+   ========================================================================= */
+.touch-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 32;
+  display: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding:
+    0
+    var(--gp-pad-right, max(28px, calc(var(--gp-safe-right, env(safe-area-inset-right, 0px)) + 24px)))
+    var(--gp-pad-bottom, max(28px, calc(var(--gp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 24px)))
+    var(--gp-pad-left, max(40px, calc(var(--gp-safe-left, env(safe-area-inset-left, 0px)) + 32px)));
+  pointer-events: none;
+}
+
+.touch-controls.is-visible,
+body.touch-forced-on .touch-controls {
+  display: flex;
+}
+
+.touch-controls.is-forced-off,
+body.touch-forced-off .touch-controls {
+  display: none !important;
+}
+
+.dpad-cluster {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 52px);
+  gap: 6px;
+  pointer-events: none;
+}
+
+.dpad-cluster #btn-mob-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dpad-cluster #btn-mob-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.dpad-cluster #btn-mob-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.dpad-cluster #btn-mob-down {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.action-cluster {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-items: end;
+  align-items: end;
+  gap: 9px;
+  pointer-events: none;
+}
+
+.action-cluster .pad-btn--burn {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.action-cluster .pad-btn--flare {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.action-cluster .pad-btn--missile {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.action-cluster .pad-btn--fire {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.pad-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid rgba(186, 212, 236, 0.52);
+  background: rgba(11, 20, 34, 0.82);
+  color: #f8fafc;
+  font-weight: 900;
+  font-size: 16px;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 80ms ease, background-color 80ms ease, border-color 80ms ease, filter 80ms ease;
+}
+
+.pad-btn strong {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.pad-btn span {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+  color: #e2e8f0;
+}
+
+.pad-btn--fire {
+  width: 74px;
+  height: 74px;
+  border-color: rgba(248, 113, 113, 0.94);
+  background: linear-gradient(145deg, rgba(220, 38, 38, 0.92), rgba(127, 29, 29, 0.95));
+  color: #fef2f2;
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.44), 0 8px 22px rgba(0, 0, 0, 0.54);
+}
+
+.pad-btn--missile {
+  border-color: rgba(251, 191, 36, 0.9);
+  background: radial-gradient(circle at 35% 30%, rgba(217, 119, 6, 0.62), rgba(45, 22, 8, 0.94));
+  color: #fef3c7;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.36), 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+
+.pad-btn--burn {
+  border-color: rgba(56, 189, 248, 0.9);
+  background: radial-gradient(circle at 35% 30%, rgba(14, 116, 144, 0.64), rgba(10, 24, 42, 0.94));
+  color: #e0f2fe;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.36), 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+
+.pad-btn--flare {
+  border-color: rgba(74, 222, 128, 0.86);
+  background: radial-gradient(circle at 35% 30%, rgba(21, 128, 61, 0.58), rgba(8, 32, 22, 0.94));
+  color: #dcfce7;
+}
+
+.pad-btn.is-pressed,
+.pad-btn:active {
+  transform: scale(0.92);
+  border-color: #ffffff;
+  filter: brightness(1.22);
+}
+
+/* =========================================================================
+   Modals (Side-Docked Carrier Hangar Showcase / Pause / Debrief)
+   ========================================================================= */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: radial-gradient(circle at 50% 42%, rgba(14, 26, 44, 0.45), rgba(7, 12, 22, 0.84));
+  pointer-events: auto;
+}
+
+.modal-backdrop--showcase {
+  justify-content: flex-start;
+  padding:
+    max(16px, env(safe-area-inset-top, 0px))
+    max(18px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(22px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(
+    90deg,
+    rgba(9, 16, 28, 0.88) 0%,
+    rgba(11, 20, 34, 0.64) 40%,
+    rgba(11, 20, 34, 0.12) 62%,
+    rgba(9, 16, 28, 0.22) 100%
+  );
+}
+
+.modal-card {
+  width: min(520px, 100%);
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  padding: 18px 20px 14px;
+  border-radius: 14px;
+  background: var(--glass-card);
+  border: 1px solid rgba(186, 212, 236, 0.3);
+  border-top: 3px solid var(--amber-gold);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(245, 158, 11, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-align: center;
+}
+
+.modal-card--hangar {
+  width: min(456px, 43vw);
+  text-align: left;
+}
+
+.modal-card--compact {
+  width: min(430px, 100%);
+}
+
+.title-kicker {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--amber-bright);
+  margin-bottom: 4px;
+}
+
+.game-title {
+  font-family: var(--font-avionics);
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.02;
+  color: #ffffff;
+  text-shadow: 0 0 24px rgba(245, 158, 11, 0.34), 0 3px 8px rgba(0, 0, 0, 0.85);
+  margin-bottom: 6px;
+}
+
+.title-sub {
+  display: block;
+  font-size: 0.54em;
+  letter-spacing: 0.18em;
+  background: linear-gradient(90deg, #fde68a 0%, #f59e0b 52%, #f97316 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.modal-heading {
+  font-family: var(--font-avionics);
+  font-size: clamp(1.35rem, 2.7vw, 1.85rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+  color: #f8fafc;
+}
+
+.modal-sub {
+  font-size: 11.5px;
+  line-height: 1.44;
+  color: var(--text-sub);
+  margin-bottom: 10px;
+}
+
+.hangar-section,
+.mode-section {
+  padding: 9px 11px;
+  margin-bottom: 9px;
+  border-radius: 10px;
+  background: rgba(8, 14, 24, 0.76);
+  border: 1px solid rgba(186, 212, 236, 0.18);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.hangar-label {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--amber-bright);
+  white-space: nowrap;
+}
+
+.jet-tagline {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-sub);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 9px;
+}
+
+.jet-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(186, 212, 236, 0.2);
+  background: rgba(16, 28, 44, 0.8);
+  color: var(--text-sub);
+  cursor: pointer;
+  text-align: left;
+  transition: all 120ms ease;
+  touch-action: manipulation;
+  min-width: 0;
+}
+
+.jet-card:hover {
+  border-color: var(--amber-bright);
+  color: #ffffff;
+}
+
+.jet-card.is-active {
+  border-color: var(--amber-bright);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(14, 116, 144, 0.22));
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.28);
+}
+
+.jet-swatch {
+  width: 9px;
+  height: 24px;
+  border-radius: 4px;
+  flex: 0 0 auto;
+  background: var(--jet-accent, var(--amber-gold));
+  box-shadow: 0 0 10px var(--jet-accent, var(--amber-gold));
+}
+
+.jet-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.jet-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: #f8fafc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jet-class {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jet-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.jet-stat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.jet-stat-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.jet-stat-lbl {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.jet-stat-val {
+  font-family: var(--font-avionics);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.jet-stat-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(6, 12, 20, 0.92);
+  border: 1px solid rgba(186, 212, 236, 0.14);
+  overflow: hidden;
+}
+
+.jet-stat-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 180ms ease;
+}
+
+.jet-stat-fill--speed {
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+
+.jet-stat-fill--agility {
+  background: linear-gradient(90deg, #10b981, #4ade80);
+}
+
+.jet-stat-fill--firepower {
+  background: linear-gradient(90deg, #f59e0b, #ef4444);
+}
+
+.mode-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.select-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(186, 212, 236, 0.24);
+  background: rgba(16, 28, 44, 0.82);
+  color: var(--text-sub);
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 120ms ease;
+  touch-action: manipulation;
+}
+
+.select-pill:hover {
+  border-color: var(--amber-bright);
+  color: #ffffff;
+}
+
+.select-pill.is-active {
+  border-color: var(--amber-bright);
+  background: rgba(245, 158, 11, 0.24);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.28);
+}
+
+.select-pill--rings.is-active {
+  border-color: var(--hud-green);
+  background: rgba(16, 185, 129, 0.24);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.28);
+}
+
+.controls-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.ctrl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(14, 24, 38, 0.8);
+  border: 1px solid rgba(186, 212, 236, 0.18);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.ctrl-chip b {
+  color: var(--amber-bright);
+  font-weight: 900;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.modal-card--hangar .modal-actions {
+  justify-content: stretch;
+}
+
+.modal-card--hangar .modal-actions .btn-primary {
+  width: 100%;
+}
+
+.modal-actions--stack {
+  flex-direction: column;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost {
+  padding: 10px 20px;
+  border-radius: 9px;
+  font-family: var(--font-avionics);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  border: none;
+  transition: transform 100ms ease, filter 130ms ease, border-color 130ms ease;
+  touch-action: manipulation;
+  text-transform: uppercase;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 48%, #ea580c 100%);
+  color: #160a02;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn-secondary {
+  background: rgba(16, 28, 44, 0.92);
+  color: #fef3c7;
+  border: 1px solid rgba(251, 191, 36, 0.48);
+}
+
+.btn-secondary:hover {
+  border-color: var(--amber-bright);
+  color: #ffffff;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid rgba(186, 212, 236, 0.28);
+}
+
+.btn-ghost:hover {
+  color: #ffffff;
+  border-color: rgba(251, 191, 36, 0.52);
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.btn-ghost:active {
+  transform: scale(0.97);
+}
+
+.ready-stats,
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.ready-stat,
+.stat-box {
+  padding: 6px 5px;
+  border-radius: 8px;
+  background: rgba(8, 14, 24, 0.82);
+  border: 1px solid rgba(186, 212, 236, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ready-stat span,
+.stat-box span {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.ready-stat strong,
+.stat-box strong {
+  font-family: var(--font-avionics);
+  font-size: 13.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+}
+
+.finish-record-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #fde68a;
+}
+
+.finish-record-strip strong {
+  font-family: var(--font-avionics);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.dev-credit {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.dev-credit a {
+  color: var(--amber-bright);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+@keyframes tomcatPulse {
+  0% { filter: brightness(0.92); }
+  100% { filter: brightness(1.3); }
+}
+
+/* =========================================================================
+   Compact Viewport & Tablet Tuning
+   ========================================================================= */
+@media (max-width: 960px), (max-height: 520px) {
+  .hud-top {
+    gap: 5px;
+    padding:
+      max(6px, env(safe-area-inset-top, 0px))
+      max(8px, env(safe-area-inset-right, 0px))
+      0
+      max(8px, env(safe-area-inset-left, 0px));
+  }
+
+  .hud-left {
+    gap: 5px;
+  }
+
+  .hud-tactical-box {
+    padding: 4px 8px;
+    gap: 2px;
+  }
+
+  .hud-score {
+    font-size: 12.5px;
+  }
+
+  .hud-kills,
+  .hud-hull {
+    font-size: 10.5px;
+  }
+
+  .hud-flight-pill {
+    height: 22px;
+    padding: 0 7px;
+    font-size: 10px;
+  }
+
+  .hud-top .hud-btn {
+    min-width: 28px;
+    min-height: 28px;
+    height: 28px;
+    padding: 0 7px;
+    font-size: 9.5px;
+  }
+
+  .fx-drawer-wrap {
+    top: max(56px, env(safe-area-inset-top, 0px) + 50px);
+  }
+
+  .modal-card--hangar {
+    width: min(428px, 54vw);
+  }
+}
+
+/* =========================================================================
+   Pro-Mobile Phone Landscape Zero-Overlap Rules
+   (915x412, 844x390, 390x844 CW-90, Play Theatre Pull-Tab Safe)
+   ========================================================================= */
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top {
+  align-items: flex-start !important;
+  gap: 4px !important;
+  min-height: 32px !important;
+}
+
+/* Strict Play Theatre pull-tab corridor clearance: [395..450] on 844px & [430..485] on 915px */
+html.gp-landscape-active[data-gp-form="phone"] .hud-left {
+  max-width: min(334px, calc(var(--gp-stage-w, 100vw) * 0.5 - 66px));
+  gap: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-right {
+  max-width: min(334px, calc(var(--gp-stage-w, 100vw) * 0.5 - 66px));
+  gap: 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-tactical-box {
+  padding: 3px 6px;
+  gap: 1px;
+  border-radius: 7px;
+  min-width: 0;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-tactical-row,
+html.gp-landscape-active[data-gp-form="phone"] .hud-tactical-subrow {
+  gap: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-mode-badge {
+  font-size: 7.5px;
+  padding: 1px 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-score {
+  font-size: 10.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-kills,
+html.gp-landscape-active[data-gp-form="phone"] .hud-hull {
+  font-size: 8.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-hull-track {
+  width: 34px;
+  height: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-wave {
+  font-size: 7.5px;
+  padding: 0 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-flight-strip {
+  gap: 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-flight-pill {
+  height: 19px;
+  padding: 0 5px;
+  font-size: 8px;
+  border-radius: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn-group {
+  gap: 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn {
+  min-width: 25px !important;
+  min-height: 25px !important;
+  height: 25px !important;
+  padding: 0 5px !important;
+  font-size: 8px !important;
+  border-radius: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top .hud-btn--pill {
+  padding: 0 6px !important;
+  font-size: 7.5px !important;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] header.hud-top #btn-restart {
+  display: none !important;
+}
+
+/* FX Layers Drawer parked cleanly top-left above Circle D-Pad v2 */
+html.gp-landscape-active[data-gp-form="phone"] .fx-drawer-wrap,
+html.gp-dpad-phone .fx-drawer-wrap {
+  top: max(54px, calc(var(--gp-hud-pad-top, 6px) + 48px));
+  left: var(--gp-hud-pad-left, 10px);
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .fx-toggle-btn,
+html.gp-dpad-phone .fx-toggle-btn {
+  padding: 3px 8px;
+  font-size: 8.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .fx-panel,
+html.gp-dpad-phone .fx-panel {
+  width: 204px;
+  max-height: 210px;
+  padding: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .fx-check-row {
+  padding: 3px 5px;
+  font-size: 9px;
+}
+
+/* Tactical Radar + Ordnance Console parked top-right ABOVE MOBA Action Arc (>= 50px clear!) */
+html.gp-landscape-active[data-gp-form="phone"] .tactical-console,
+html.gp-landscape-active[data-gp-touch="true"] .tactical-console,
+html.gp-dpad-phone .tactical-console {
+  top: max(56px, calc(var(--gp-hud-pad-top, 6px) + 50px));
+  right: var(--gp-hud-pad-right, 10px);
+  bottom: auto;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .radar-wrap,
+html.gp-dpad-phone .radar-wrap {
+  width: 68px;
+  height: 68px;
+  padding: 2px;
+  border-radius: 8px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .radar-bezel-lbl,
+html.gp-dpad-phone .radar-bezel-lbl {
+  left: 3px;
+  bottom: 2px;
+  padding: 0 3px;
+  font-size: 6.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ordnance-strip,
+html.gp-dpad-phone .ordnance-strip {
+  min-width: 78px;
+  gap: 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ordnance-pill,
+html.gp-dpad-phone .ordnance-pill {
+  padding: 2px 5px;
+  gap: 4px;
+  border-radius: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ord-lbl,
+html.gp-dpad-phone .ord-lbl {
+  font-size: 6.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ordnance-pill strong,
+html.gp-dpad-phone .ordnance-pill strong {
+  font-size: 9px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ord-ab-track,
+html.gp-dpad-phone .ord-ab-track {
+  height: 3.5px;
+}
+
+/* Combat Toast parked in clear upper-center sky strictly below pull-tab */
+html.gp-landscape-active[data-gp-form="phone"] .combat-toast,
+html.gp-dpad-phone .combat-toast {
+  top: max(46px, calc(var(--gp-hud-pad-top, 6px) + 40px));
+  max-width: min(320px, calc(var(--gp-stage-w, 100vw) * 0.44));
+  padding: 3px 10px;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Compact Phone Cockpit HUD keeps left/right thumb controls unobstructed */
+html.gp-landscape-active[data-gp-form="phone"] .cockpit-combiner,
+html.gp-dpad-phone .cockpit-combiner {
+  top: 46%;
+  width: min(320px, 50%);
+  height: min(210px, 56%);
+  padding: 6px 8px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .cockpit-callsign,
+html.gp-dpad-phone .cockpit-callsign {
+  font-size: 7.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hud-heading-tape,
+html.gp-dpad-phone .hud-heading-tape {
+  width: 112px;
+  height: 22px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .cockpit-aero-pill,
+html.gp-dpad-phone .cockpit-aero-pill {
+  font-size: 8px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .cockpit-side-box,
+html.gp-dpad-phone .cockpit-side-box {
+  min-width: 40px;
+  padding: 3px 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .cockpit-side-box strong,
+html.gp-dpad-phone .cockpit-side-box strong {
+  font-size: 11px;
+}
+
+/* Compact Side-Docked Carrier Hangar Modal leaves right 52%+ open for 3D Tomcat */
+html.gp-landscape-active[data-gp-form="phone"] .modal-backdrop--showcase {
+  justify-content: flex-start;
+  padding:
+    max(8px, var(--gp-safe-top, 0px))
+    max(12px, var(--gp-safe-right, 0px))
+    max(8px, var(--gp-safe-bottom, 0px))
+    max(12px, var(--gp-safe-left, 0px));
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-card--hangar {
+  width: min(384px, 47%);
+  padding: 9px 11px 8px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-card--hangar .title-kicker {
+  font-size: 7.5px;
+  margin-bottom: 2px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-card--hangar .game-title {
+  font-size: clamp(1.05rem, 2.4vw, 1.38rem);
+  margin-bottom: 4px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .modal-card--hangar .modal-sub {
+  display: none;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .hangar-section,
+html.gp-landscape-active[data-gp-form="phone"] .mode-section {
+  padding: 5px 7px;
+  margin-bottom: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .jet-grid {
+  gap: 4px;
+  margin-bottom: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .jet-card {
+  padding: 4px 6px;
+  gap: 6px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .jet-swatch {
+  width: 6px;
+  height: 18px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .jet-name {
+  font-size: 9px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .jet-class {
+  font-size: 7.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .select-pill {
+  padding: 3px 6px;
+  font-size: 8.5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .btn-primary {
+  padding: 7px 14px;
+  font-size: 12px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ready-stats {
+  gap: 4px;
+  margin-bottom: 5px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ready-stat {
+  padding: 4px 3px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .ready-stat strong {
+  font-size: 11px;
+}
+
+html.gp-landscape-active[data-gp-form="phone"] .dev-credit {
+  font-size: 8.5px;
+}
+
+/* =========================================================================
+   Eco Quality Tier — Strip Expensive Backdrop Blur & Shadows
+   ========================================================================= */
+html[data-gp-quality="eco"] .hud-tactical-box,
+html[data-gp-quality="eco"] .hud-flight-pill,
+html[data-gp-quality="eco"] .hud-btn,
+html[data-gp-quality="eco"] .fx-toggle-btn,
+html[data-gp-quality="eco"] .fx-panel,
+html[data-gp-quality="eco"] .radar-wrap,
+html[data-gp-quality="eco"] .ordnance-pill,
+html[data-gp-quality="eco"] .modal-card,
+html[data-gp-quality="eco"] .pad-btn {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-gp-quality="eco"] .radar-wrap,
+html[data-gp-quality="eco"] .btn-primary {
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .modal-backdrop--showcase {
+    justify-content: center;
+  }
+
+  .modal-card--hangar {
+    width: 100%;
+  }
+
+  .ready-stats,
+  .stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

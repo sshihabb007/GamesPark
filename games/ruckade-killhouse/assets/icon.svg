@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Ruckade: Killhouse Protocol icon">
+  <defs>
+    <radialGradient id="floorBg" cx="50%" cy="50%" r="64%">
+      <stop offset="0%" stop-color="#182433"/>
+      <stop offset="58%" stop-color="#101924"/>
+      <stop offset="100%" stop-color="#0a1018"/>
+    </radialGradient>
+    <radialGradient id="sodiumPool" cx="65%" cy="35%" r="48%">
+      <stop offset="0%" stop-color="#ffbb55" stop-opacity="0.72"/>
+      <stop offset="32%" stop-color="#f59e0b" stop-opacity="0.34"/>
+      <stop offset="68%" stop-color="#b45309" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#0e1620" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blastGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.98"/>
+      <stop offset="28%" stop-color="#fbbf24" stop-opacity="0.88"/>
+      <stop offset="60%" stop-color="#ea580c" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#7c2d12" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="laserGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff4d4d" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#ef4444" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="barrelBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="48%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#450a0a"/>
+    </linearGradient>
+    <linearGradient id="barrelTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fca5a5"/>
+      <stop offset="45%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="armorWhite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="58%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="helmetWhite" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="gunMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="55%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#090d14"/>
+    </linearGradient>
+    <linearGradient id="hazardStripe" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.1"/>
+      <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.1"/>
+    </linearGradient>
+    <pattern id="chevronPattern" width="32" height="16" patternUnits="userSpaceOnUse">
+      <polygon points="0,16 14,0 24,0 10,16" fill="#f59e0b" fill-opacity="0.58"/>
+    </pattern>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#floorBg)"/>
+
+  <g stroke="#243447" stroke-width="2" opacity="0.55">
+    <line x1="0" y1="128" x2="512" y2="128"/>
+    <line x1="0" y1="256" x2="512" y2="256"/>
+    <line x1="0" y1="384" x2="512" y2="384"/>
+    <line x1="128" y1="0" x2="128" y2="512"/>
+    <line x1="256" y1="0" x2="256" y2="512"/>
+    <line x1="384" y1="0" x2="384" y2="512"/>
+  </g>
+
+  <rect x="0" y="384" width="512" height="14" fill="url(#chevronPattern)" opacity="0.82"/>
+  <line x1="0" y1="384" x2="512" y2="384" stroke="url(#hazardStripe)" stroke-width="2"/>
+  <line x1="0" y1="398" x2="512" y2="398" stroke="url(#hazardStripe)" stroke-width="2"/>
+
+  <rect x="0" y="102" width="512" height="10" fill="url(#chevronPattern)" opacity="0.45"/>
+
+  <circle cx="332" cy="176" r="245" fill="url(#sodiumPool)"/>
+
+  <g id="stencil-07" opacity="0.78" transform="translate(88 98)">
+    <rect x="-10" y="-8" width="94" height="54" rx="6" fill="#091019" fill-opacity="0.62" stroke="#f59e0b" stroke-opacity="0.58" stroke-width="2"/>
+    <text x="37" y="30" text-anchor="middle" font-family="'Bahnschrift','Arial Black',Impact,sans-serif" font-size="38" font-weight="900" letter-spacing="4" fill="#fbbf24">07</text>
+    <line x1="-10" y1="19" x2="84" y2="19" stroke="#0e1620" stroke-width="2.2"/>
+  </g>
+
+  <g id="crate-shadow" opacity="0.42" transform="translate(336 184)">
+    <ellipse cx="0" cy="18" rx="68" ry="44" fill="#05080d"/>
+  </g>
+
+  <g id="explosive-barrel-zone" transform="translate(336 176)">
+    <circle cx="0" cy="0" r="102" fill="url(#blastGlow)"/>
+
+    <polygon points="0,-84 14,-35 58,-66 33,-18 84,-12 37,12 68,54 18,33 8,80 -14,33 -62,56 -33,12 -80,-14 -31,-22 -54,-68 -12,-35" fill="#f97316" opacity="0.9"/>
+    <polygon points="0,-62 11,-24 43,-45 22,-11 62,-6 24,11 47,39 12,22 4,58 -11,22 -43,39 -22,9 -58,-8 -21,-15 -37,-47 -9,-24" fill="#fde047" opacity="0.95"/>
+
+    <g transform="translate(0 2)">
+      <ellipse cx="0" cy="12" rx="40" ry="36" fill="url(#barrelBody)" stroke="#290505" stroke-width="3"/>
+      <ellipse cx="0" cy="0" rx="38" ry="33" fill="url(#barrelTop)" stroke="#fecaca" stroke-opacity="0.58" stroke-width="2.5"/>
+      <ellipse cx="0" cy="0" rx="28" ry="24" fill="none" stroke="#450a0a" stroke-width="2.2" opacity="0.72"/>
+      <circle cx="-13" cy="-9" r="5" fill="#1e293b" stroke="#fca5a5" stroke-width="1.5"/>
+      <circle cx="14" cy="10" r="3.5" fill="#1e293b"/>
+      <polygon points="0,-16 14,10 -14,10" fill="#fbbf24" stroke="#450a0a" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M0 -8 L0 1 M0 5 L0 7" stroke="#450a0a" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+
+    <g fill="#fef08a">
+      <circle cx="-64" cy="-42" r="4"/>
+      <circle cx="68" cy="-38" r="3.5"/>
+      <circle cx="72" cy="36" r="4.5" fill="#fb923c"/>
+      <circle cx="-54" cy="56" r="3.2"/>
+      <circle cx="16" cy="-76" r="3"/>
+    </g>
+  </g>
+
+  <g id="laser-beam">
+    <line x1="246" y1="266" x2="336" y2="176" stroke="#ef4444" stroke-width="11" stroke-linecap="round" opacity="0.3"/>
+    <line x1="246" y1="266" x2="336" y2="176" stroke="#ff4d4d" stroke-width="4.4" stroke-linecap="round" opacity="0.95"/>
+    <line x1="246" y1="266" x2="336" y2="176" stroke="#fff1f2" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="336" cy="176" r="15" fill="url(#laserGlow)"/>
+    <circle cx="336" cy="176" r="4.8" fill="#ffffff"/>
+  </g>
+
+  <g id="tactical-crosshair" transform="translate(336 176)">
+    <circle r="76" fill="none" stroke="#ef4444" stroke-width="5.5" opacity="0.28"/>
+    <circle r="76" fill="none" stroke="#ff4d4d" stroke-width="2.8" stroke-dasharray="30 18"/>
+    <circle r="54" fill="none" stroke="#fca5a5" stroke-width="1.6" opacity="0.76"/>
+    <g stroke="#ff4d4d" stroke-width="4.5" stroke-linecap="round">
+      <line x1="0" y1="-98" x2="0" y2="-64"/>
+      <line x1="0" y1="64" x2="0" y2="98"/>
+      <line x1="-98" y1="0" x2="-64" y2="0"/>
+      <line x1="64" y1="0" x2="98" y2="0"/>
+    </g>
+    <g stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.92">
+      <line x1="-18" y1="-18" x2="-7" y2="-7"/>
+      <line x1="18" y1="-18" x2="7" y2="-7"/>
+      <line x1="-18" y1="18" x2="-7" y2="7"/>
+      <line x1="18" y1="18" x2="7" y2="7"/>
+    </g>
+  </g>
+
+  <g id="spec-ops-operator" transform="translate(154 358) rotate(45)">
+    <ellipse cx="0" cy="10" rx="64" ry="42" fill="#04070c" opacity="0.62"/>
+
+    <rect x="-26" y="18" width="22" height="32" rx="10" fill="#1e293b" stroke="#090f17" stroke-width="3"/>
+    <rect x="6" y="14" width="22" height="32" rx="10" fill="#1e293b" stroke="#090f17" stroke-width="3"/>
+
+    <path d="M -52 14 C -58 -14, -38 -28, -14 -26 L 14 -26 C 38 -28, 58 -14, 52 14 C 46 30, 26 32, 0 32 C -26 32, -46 30, -52 14 Z" fill="url(#armorWhite)" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+
+    <rect x="-26" y="-12" width="52" height="34" rx="8" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+    <line x1="-16" y1="-4" x2="16" y2="-4" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+    <line x1="-16" y1="6" x2="16" y2="6" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+    <rect x="-12" y="12" width="24" height="6" rx="2" fill="#f59e0b"/>
+
+    <path d="M -40 -12 C -46 -32, -30 -54, -10 -62" fill="none" stroke="url(#armorWhite)" stroke-width="18" stroke-linecap="round"/>
+    <path d="M -40 -12 C -46 -32, -30 -54, -10 -62" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+
+    <path d="M 40 -10 C 44 -28, 30 -44, 10 -46" fill="none" stroke="url(#armorWhite)" stroke-width="18" stroke-linecap="round"/>
+
+    <g id="as-val-rifle" transform="translate(0 -6)">
+      <rect x="-7" y="-108" width="14" height="68" rx="4" fill="url(#gunMetal)" stroke="#020617" stroke-width="2.5"/>
+      <rect x="-5" y="-126" width="10" height="22" rx="3" fill="#334155" stroke="#020617" stroke-width="2"/>
+      <rect x="-11" y="-60" width="22" height="10" rx="3" fill="#0f172a"/>
+      <circle cx="0" cy="-126" r="6" fill="#fef08a" opacity="0.92"/>
+      <circle cx="0" cy="-126" r="3" fill="#ffffff"/>
+      <circle cx="5" cy="-84" r="2.8" fill="#ef4444"/>
+    </g>
+
+    <circle cx="-10" cy="-64" r="9.5" fill="#1e293b" stroke="#090f17" stroke-width="2.5"/>
+    <circle cx="10" cy="-46" r="9.5" fill="#1e293b" stroke="#090f17" stroke-width="2.5"/>
+
+    <circle cx="0" cy="-10" r="30" fill="url(#helmetWhite)" stroke="#0f172a" stroke-width="4"/>
+    <path d="M -20 -28 C -8 -36, 8 -36, 20 -28 L 15 -18 C 6 -23, -6 -23, -15 -18 Z" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.8"/>
+    <path d="M -10 -31 L 0 -37 L 10 -31" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="-34" y="-18" width="8" height="16" rx="3" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+    <rect x="26" y="-18" width="8" height="16" rx="3" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+  </g>
+</svg>

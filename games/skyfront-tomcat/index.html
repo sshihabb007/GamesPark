@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f59e0b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Skyfront Tomcat">
+  <title>Skyfront Tomcat: Island Strike — GamesPark</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body class="modal-open">
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Skyfront Tomcat: Island Strike 3D Archipelago Canvas"></canvas>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+
+          <div class="hud-tactical-box" aria-label="Sortie Combat Telemetry">
+            <div class="hud-tactical-row">
+              <span id="hud-mode" class="hud-mode-badge">ACE DOGFIGHT</span>
+              <span class="hud-sep" aria-hidden="true"></span>
+              <strong id="hud-score" class="hud-score" data-ga-meter="score">00000</strong>
+              <span class="hud-sep" aria-hidden="true"></span>
+              <span id="hud-kills" class="hud-kills">KILLS 0</span>
+            </div>
+            <div class="hud-tactical-subrow">
+              <span id="hud-hull" class="hud-hull">HULL 100%</span>
+              <span class="hud-hull-track" aria-hidden="true"><span id="hud-hull-fill" class="hud-hull-fill" style="width: 100%"></span></span>
+              <span id="hud-wave" class="hud-wave">WAVE 1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-flight-strip" aria-label="Airspeed, Altitude and Wing Sweep">
+            <span id="hud-speed" class="hud-flight-pill hud-flight-pill--spd">480 KT</span>
+            <span id="hud-alt" class="hud-flight-pill hud-flight-pill--alt">1,240 FT</span>
+            <span id="hud-sweep" class="hud-flight-pill hud-flight-pill--sweep">SWEEP 20°</span>
+          </div>
+
+          <div class="hud-btn-group">
+            <button type="button" id="btn-cam" class="hud-btn hud-btn--pill" aria-label="Switch Camera View" title="Camera: Chase / Cockpit (C)">CAM: CHASE</button>
+            <button type="button" id="btn-quality" class="hud-btn hud-btn--pill" aria-label="Cycle Graphics Quality" title="Graphics Quality Tier">HIGH</button>
+            <button type="button" id="btn-audio" class="hud-btn" aria-label="Toggle Audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart Sortie" title="Restart Sortie (R)" hidden>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause Sortie" title="Pause (P / Esc)" hidden>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="fx-drawer-wrap" class="fx-drawer-wrap" aria-label="3D Realism FX Layers">
+        <button type="button" id="fx-toggle-btn" class="fx-toggle-btn" aria-expanded="false" aria-controls="fx-panel">
+          <span class="fx-dot" aria-hidden="true"></span>
+          <span>FX Layers (<span id="fx-count">8/8</span>)</span>
+        </button>
+
+        <div id="fx-panel" class="fx-panel" hidden>
+          <div class="fx-panel-actions">
+            <button type="button" id="btn-fx-all-on" class="fx-mini-btn">All ON (After)</button>
+            <button type="button" id="btn-fx-classic" class="fx-mini-btn">Blocky (Before)</button>
+          </div>
+
+          <label class="fx-check-row"><input type="checkbox" id="fx-noise" data-fx="noise" checked><span>1. Archipelago Perlin Noise</span></label>
+          <label class="fx-check-row"><input type="checkbox" id="fx-normals" data-fx="normals" checked><span>2. PBR Normal Maps &amp; Rivets</span></label>
+          <label class="fx-check-row"><input type="checkbox" id="fx-roughness" data-fx="roughness" checked><span>3. Clearcoat &amp; Roughness</span></label>
+          <label class="fx-check-row"><input type="checkbox" id="fx-hdri" data-fx="hdri" checked><span>4. Sunset HDRI &amp; Clouds</span></label>
+          <label class="fx-check-row"><input type="checkbox" id="fx-shadows" data-fx="shadows" checked><span>5. Soft Shadows &amp; SSAO</span></label>
+          <label class="fx-check-row"><input type="checkbox" id="fx-planar" data-fx="planar" checked><span>6. Planar Ocean Reflections</span></label>
+          <label class="fx-check-row"><input type="checkbox" id="fx-particles" data-fx="particles" checked><span>7. Afterburners &amp; Contrails</span></label>
+          <label class="fx-check-row"><input type="checkbox" id="fx-postfx" data-fx="postfx" checked><span>8. Bloom, FXAA &amp; ACES Grade</span></label>
+
+          <div class="fx-divider" aria-hidden="true"></div>
+          <label class="fx-check-row fx-check-row--retro">
+            <input type="checkbox" id="fx-retro-pixel" data-fx="retro-pixel">
+            <span>Retro Pixel Mode</span>
+            <em class="fx-opt-tag">OPT</em>
+          </label>
+        </div>
+      </div>
+
+      <div id="combat-toast" class="combat-toast is-hidden" role="status" aria-live="polite"></div>
+
+      <div id="hud-lock-box" class="hud-lock-box" hidden aria-hidden="true">
+        <span class="lock-corner lock-corner--tl"></span>
+        <span class="lock-corner lock-corner--tr"></span>
+        <span class="lock-corner lock-corner--bl"></span>
+        <span class="lock-corner lock-corner--br"></span>
+        <span class="lock-diamond"></span>
+        <span id="hud-lock-label" class="hud-lock-label">LOCK</span>
+      </div>
+
+      <section id="cockpit-hud" class="cockpit-hud" hidden aria-label="F-14D Fighter Cockpit Avionics HUD">
+        <div class="cockpit-combiner">
+          <div class="cockpit-top-row">
+            <span id="hud-callsign" class="cockpit-callsign">F-14D MHS-07 · M. SHIHAB</span>
+            <div id="hud-heading-tape" class="hud-heading-tape" aria-label="Magnetic Heading Tape">
+              <div class="heading-track">
+                <span>330</span><span>N</span><span>030</span><span>060</span><span>E</span><span>120</span><span>150</span><span>S</span><span>210</span><span>240</span><span>W</span><span>300</span>
+              </div>
+              <span class="heading-caret" aria-hidden="true">▼</span>
+              <strong id="hud-heading-val" class="heading-val">045°</strong>
+            </div>
+            <div class="cockpit-aero-readout">
+              <span id="hud-mach" class="cockpit-aero-pill">M 0.82</span>
+              <span id="hud-gforce" class="cockpit-aero-pill">1.2 G</span>
+            </div>
+          </div>
+
+          <div class="cockpit-center-glass">
+            <div class="cockpit-side-box cockpit-side-box--left">
+              <span class="cockpit-side-lbl">KIAS</span>
+              <strong id="cockpit-spd">480</strong>
+            </div>
+
+            <div id="hud-pitch-ladder" class="hud-pitch-ladder" aria-hidden="true">
+              <svg class="pitch-ladder-svg" viewBox="0 0 260 220" preserveAspectRatio="xMidYMid meet">
+                <g id="hud-pitch-group" class="pitch-group">
+                  <g class="pitch-rung pitch-rung--pos">
+                    <line x1="78" y1="30" x2="112" y2="30"/>
+                    <line x1="112" y1="30" x2="112" y2="38"/>
+                    <line x1="148" y1="30" x2="182" y2="30"/>
+                    <line x1="148" y1="30" x2="148" y2="38"/>
+                    <text x="64" y="34">20</text>
+                    <text x="188" y="34">20</text>
+                  </g>
+                  <g class="pitch-rung pitch-rung--pos">
+                    <line x1="86" y1="70" x2="114" y2="70"/>
+                    <line x1="114" y1="70" x2="114" y2="76"/>
+                    <line x1="146" y1="70" x2="174" y2="70"/>
+                    <line x1="146" y1="70" x2="146" y2="76"/>
+                    <text x="72" y="74">10</text>
+                    <text x="180" y="74">10</text>
+                  </g>
+                  <g class="pitch-horizon">
+                    <line x1="24" y1="110" x2="108" y2="110"/>
+                    <line x1="152" y1="110" x2="236" y2="110"/>
+                  </g>
+                  <g class="pitch-rung pitch-rung--neg">
+                    <line x1="86" y1="150" x2="114" y2="150" stroke-dasharray="6 4"/>
+                    <line x1="114" y1="150" x2="114" y2="144"/>
+                    <line x1="146" y1="150" x2="174" y2="150" stroke-dasharray="6 4"/>
+                    <line x1="146" y1="150" x2="146" y2="144"/>
+                    <text x="66" y="154">-10</text>
+                    <text x="180" y="154">-10</text>
+                  </g>
+                  <g class="pitch-rung pitch-rung--neg">
+                    <line x1="78" y1="190" x2="112" y2="190" stroke-dasharray="6 4"/>
+                    <line x1="112" y1="190" x2="112" y2="182"/>
+                    <line x1="148" y1="190" x2="182" y2="190" stroke-dasharray="6 4"/>
+                    <line x1="148" y1="190" x2="148" y2="182"/>
+                    <text x="60" y="194">-20</text>
+                    <text x="188" y="194">-20</text>
+                  </g>
+                </g>
+
+                <g class="hud-boresight">
+                  <circle cx="130" cy="110" r="7"/>
+                  <line x1="112" y1="110" x2="123" y2="110"/>
+                  <line x1="137" y1="110" x2="148" y2="110"/>
+                  <line x1="130" y1="96" x2="130" y2="103"/>
+                  <circle cx="130" cy="110" r="1.8" fill="currentColor"/>
+                </g>
+              </svg>
+            </div>
+
+            <div class="cockpit-side-box cockpit-side-box--right">
+              <span class="cockpit-side-lbl">ALT FT</span>
+              <strong id="cockpit-alt">1,240</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside id="tactical-console" class="tactical-console" aria-label="Amber Threat Radar and Ordnance Console">
+        <div id="ordnance-strip" class="ordnance-strip" aria-label="Weapons and Afterburner Telemetry">
+          <div class="ordnance-pill ordnance-pill--msl">
+            <span class="ord-lbl">AIM-9</span>
+            <strong id="hud-missiles">MSL 6</strong>
+          </div>
+          <div class="ordnance-pill ordnance-pill--flr">
+            <span class="ord-lbl">CMDS</span>
+            <strong id="hud-flares">FLR 8</strong>
+          </div>
+          <div class="ordnance-pill ordnance-pill--ab">
+            <div class="ord-ab-head">
+              <span class="ord-lbl">BURN</span>
+              <strong id="hud-afterburner">100%</strong>
+            </div>
+            <span class="ord-ab-track" aria-hidden="true"><span id="hud-afterburner-fill" class="ord-ab-fill" style="width: 100%"></span></span>
+          </div>
+        </div>
+
+        <div id="radar-wrap" class="radar-wrap" aria-label="Live Amber Threat Radar">
+          <canvas id="radar-canvas" width="120" height="120"></canvas>
+          <span class="radar-bezel-lbl">RWR · 40NM</span>
+        </div>
+      </aside>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab — Open Portfolio" title="Mehedi Hasan Shihab — Portfolio"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Fighter Flight Touch Controls">
+        <div id="mobile-dpad" class="dpad-cluster" role="group" aria-label="Pitch and Bank Flight Stick">
+          <button type="button" id="btn-mob-up" class="pad-btn pad-btn--dir" data-touch="up" aria-label="Pitch Up">▲</button>
+          <button type="button" id="btn-mob-left" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Bank Left">◀</button>
+          <button type="button" id="btn-mob-right" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Bank Right">▶</button>
+          <button type="button" id="btn-mob-down" class="pad-btn pad-btn--dir" data-touch="down" aria-label="Pitch Down">▼</button>
+        </div>
+
+        <div id="mobile-actions" class="action-cluster" role="group" aria-label="Vulcan Cannon, Sidewinder, Afterburner and Flares">
+          <button type="button" id="btn-mob-fire" class="pad-btn pad-btn--fire" data-touch="fire" data-gp-arc-slot="primary" aria-label="Fire 20mm Vulcan Cannon">
+            <strong>◎</strong>
+            <span>FIRE</span>
+          </button>
+          <button type="button" id="btn-mob-missile" class="pad-btn pad-btn--missile" data-touch="missile" data-gp-arc-slot="arc-1" aria-label="Launch AIM-9 Sidewinder">
+            <strong>▲</strong>
+            <span>MSL</span>
+          </button>
+          <button type="button" id="btn-mob-burn" class="pad-btn pad-btn--burn" data-touch="burn" data-gp-arc-slot="arc-2" aria-label="Engage Afterburner">
+            <strong>⚡</strong>
+            <span>BURN</span>
+          </button>
+          <button type="button" id="btn-mob-flare" class="pad-btn pad-btn--flare" data-touch="flare" data-gp-arc-slot="arc-3" aria-label="Deploy Countermeasure Flares">
+            <strong>✦</strong>
+            <span>FLARE</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="start-modal" class="modal-backdrop modal-backdrop--showcase" role="dialog" aria-modal="true" aria-labelledby="start-title" data-ga-run-ready>
+        <div class="modal-card modal-card--hangar">
+          <div class="title-kicker">SUNSET ARCHIPELAGO · CARRIER AIR WING MHS-07 · 4 JETS</div>
+          <h1 id="start-title" class="game-title" data-ga-copy="title">SKYFRONT TOMCAT<span class="title-sub">ISLAND STRIKE</span></h1>
+          <p class="modal-sub" data-ga-goal>Launch off the carrier deck into a golden-sunset autumn archipelago. Sweep variable-geometry wings, track bandits on live amber RWR radar, lock AIM-9 Sidewinders, and shred waves with twin 20mm Vulcan cannons.</p>
+
+          <div class="hangar-section" aria-label="Combat Aircraft Selector">
+            <div class="section-head">
+              <span class="hangar-label">CARRIER AIR WING</span>
+              <span id="jet-tagline" class="jet-tagline">F-14D MHS-07 · Variable-Sweep Twin Turbofan</span>
+            </div>
+
+            <div id="jet-grid" class="jet-grid" role="radiogroup" aria-label="Choose Fighter Aircraft">
+              <button type="button" class="jet-card is-active" data-jet="f14-tomcat" aria-checked="true">
+                <i class="jet-swatch" style="--jet-accent: #f59e0b"></i>
+                <span class="jet-card-meta">
+                  <strong class="jet-name">F-14D MHS-07 Tomcat</strong>
+                  <small class="jet-class">Sweep-Wing Ace</small>
+                </span>
+              </button>
+              <button type="button" class="jet-card" data-jet="f22-raptor" aria-checked="false">
+                <i class="jet-swatch" style="--jet-accent: #38bdf8"></i>
+                <span class="jet-card-meta">
+                  <strong class="jet-name">F-22A Raptor</strong>
+                  <small class="jet-class">Stealth Superiority</small>
+                </span>
+              </button>
+              <button type="button" class="jet-card" data-jet="su35-flanker" aria-checked="false">
+                <i class="jet-swatch" style="--jet-accent: #ef4444"></i>
+                <span class="jet-card-meta">
+                  <strong class="jet-name">Su-35S Flanker</strong>
+                  <small class="jet-class">Thrust-Vector Ace</small>
+                </span>
+              </button>
+              <button type="button" class="jet-card" data-jet="a10-warthog" aria-checked="false">
+                <i class="jet-swatch" style="--jet-accent: #10b981"></i>
+                <span class="jet-card-meta">
+                  <strong class="jet-name">A-10C Warthog</strong>
+                  <small class="jet-class">Armored Striker</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="jet-stats" aria-label="Selected Aircraft Specifications">
+              <div class="jet-stat-row">
+                <div class="jet-stat-head">
+                  <span class="jet-stat-lbl">SPEED</span>
+                  <span id="jet-val-speed" class="jet-stat-val">92</span>
+                </div>
+                <div class="jet-stat-track"><div id="jet-stat-speed" class="jet-stat-fill jet-stat-fill--speed" style="width: 92%"></div></div>
+              </div>
+              <div class="jet-stat-row">
+                <div class="jet-stat-head">
+                  <span class="jet-stat-lbl">AGILITY</span>
+                  <span id="jet-val-agility" class="jet-stat-val">88</span>
+                </div>
+                <div class="jet-stat-track"><div id="jet-stat-agility" class="jet-stat-fill jet-stat-fill--agility" style="width: 88%"></div></div>
+              </div>
+              <div class="jet-stat-row">
+                <div class="jet-stat-head">
+                  <span class="jet-stat-lbl">FIREPOWER</span>
+                  <span id="jet-val-firepower" class="jet-stat-val">90</span>
+                </div>
+                <div class="jet-stat-track"><div id="jet-stat-firepower" class="jet-stat-fill jet-stat-fill--firepower" style="width: 90%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <span class="hangar-label">SORTIE MODE</span>
+            <div id="mode-pills" class="pill-group" role="radiogroup" aria-label="Select Sortie Mode">
+              <button type="button" class="select-pill select-pill--dogfight is-active" data-mode="dogfight" aria-checked="true">Ace Dogfight Wave</button>
+              <button type="button" class="select-pill" data-mode="patrol" aria-checked="false">Free Island Patrol</button>
+              <button type="button" class="select-pill select-pill--rings" data-mode="rings" aria-checked="false">Canyon Ring Run</button>
+            </div>
+          </div>
+
+          <div class="controls-strip" aria-label="Desktop Flight Controls">
+            <div class="ctrl-chip"><b>W / S</b><span>Pitch</span></div>
+            <div class="ctrl-chip"><b>A / D</b><span>Bank &amp; Roll</span></div>
+            <div class="ctrl-chip"><b>Space</b><span>20mm Vulcan</span></div>
+            <div class="ctrl-chip"><b>E / F</b><span>AIM-9 Lock</span></div>
+            <div class="ctrl-chip"><b>Shift</b><span>Afterburner</span></div>
+            <div class="ctrl-chip"><b>Q</b><span>Flares</span></div>
+            <div class="ctrl-chip"><b>C</b><span>Chase / Cockpit</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">LAUNCH SORTIE</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Pilot Flight Log">
+            <div class="ready-stat"><span>BEST SCORE</span><strong id="ready-best-score">0</strong></div>
+            <div class="ready-stat"><span>TOTAL KILLS</span><strong id="ready-total-kills">0</strong></div>
+            <div class="ready-stat"><span>TOP WAVE</span><strong id="ready-highest-wave">0</strong></div>
+            <div class="ready-stat"><span>RINGS</span><strong id="ready-rings-cleared">0</strong></div>
+          </div>
+
+          <div class="dev-credit">Created by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker">HOLDING PATTERN · MHS-07</div>
+          <h2 id="pause-title" class="modal-heading">SORTIE PAUSED</h2>
+          <p id="pause-mode-label" class="modal-sub">Twin turbofans holding altitude over the autumn archipelago. Resume combat or return to the carrier hangar.</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME SORTIE</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RELAUNCH SORTIE</button>
+            <button type="button" id="btn-pause-hangar" class="btn-ghost" data-ga-ui="reset">CARRIER HANGAR</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="finish-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="finish-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div id="finish-kicker" class="title-kicker">CARRIER DEBRIEFING</div>
+          <h2 id="finish-title" class="modal-heading">SORTIE COMPLETE</h2>
+          <p id="finish-sub" class="modal-sub" data-ga-cause>Airspace secured over the golden archipelago. Ready for next carrier catapult launch.</p>
+          <div class="stats-row">
+            <div class="stat-box"><span>SCORE</span><strong id="finish-score">0</strong></div>
+            <div class="stat-box"><span>KILLS</span><strong id="finish-kills">0</strong></div>
+            <div class="stat-box"><span>WAVE</span><strong id="finish-wave">1</strong></div>
+            <div class="stat-box"><span>RINGS</span><strong id="finish-rings">0</strong></div>
+          </div>
+          <div class="finish-record-strip">
+            <span>CAREER BEST SCORE</span>
+            <strong id="finish-best-score">0</strong>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-finish-restart" class="btn-primary" data-ga-ui="restart">FLY AGAIN</button>
+            <button type="button" id="btn-finish-hangar" class="btn-secondary" data-ga-ui="reset">CARRIER HANGAR</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Skyfront Tomcat"></script>
+</body>
+</html>

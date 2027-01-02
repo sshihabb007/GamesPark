@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Kiro: The Chosen Soul icon">
+  <defs>
+    <radialGradient id="bgSky" cx="50%" cy="44%" r="54%">
+      <stop offset="0%" stop-color="#0f304d"/>
+      <stop offset="56%" stop-color="#091d32"/>
+      <stop offset="100%" stop-color="#071422"/>
+    </radialGradient>
+    <radialGradient id="sanctumSun" cx="50%" cy="32%" r="44%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.72"/>
+      <stop offset="32%" stop-color="#38bdf8" stop-opacity="0.34"/>
+      <stop offset="72%" stop-color="#0e3a5c" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#071422" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="abyssGlow" cx="50%" cy="57%" r="40%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#0891b2" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#071422" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="templeStone" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#264b69"/>
+      <stop offset="55%" stop-color="#142b42"/>
+      <stop offset="100%" stop-color="#0a1726"/>
+    </linearGradient>
+    <linearGradient id="templeGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="runeRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5f3fc"/>
+      <stop offset="45%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="bladeAura" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#67e8f9" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#ecfeff" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="bladeCore" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="35%" stop-color="#e0faff"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="hiltMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="50%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="slashArc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0"/>
+      <stop offset="52%" stop-color="#67e8f9" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#fef08a" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bgSky)"/>
+  <circle cx="256" cy="176" r="228" fill="url(#sanctumSun)"/>
+  <circle cx="256" cy="292" r="204" fill="url(#abyssGlow)"/>
+
+  <g opacity="0.28" stroke="#fbbf24" stroke-width="2" stroke-linecap="round">
+    <line x1="256" y1="54" x2="256" y2="96"/>
+    <line x1="178" y1="74" x2="196" y2="110"/>
+    <line x1="334" y1="74" x2="316" y2="110"/>
+    <line x1="120" y1="122" x2="152" y2="144"/>
+    <line x1="392" y1="122" x2="360" y2="144"/>
+  </g>
+
+  <g id="sanctuary-silhouette">
+    <polygon points="108,162 126,136 144,162 126,192" fill="#13314b" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5"/>
+    <polygon points="368,154 388,124 408,154 388,188" fill="#13314b" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5"/>
+
+    <path d="M138 268 L154 242 L176 242 L176 156 L196 138 L224 138 L224 114 L256 88 L288 114 L288 138 L316 138 L336 156 L336 242 L358 242 L374 268 Z" fill="url(#templeStone)" stroke="url(#templeGold)" stroke-opacity="0.65" stroke-width="2.5"/>
+
+    <path d="M214 264 L214 176 L256 142 L298 176 L298 264 Z" fill="#071422" stroke="#38bdf8" stroke-opacity="0.72" stroke-width="2.5"/>
+    <path d="M232 264 L232 188 L256 168 L280 188 L280 264 Z" fill="#0e3a5c" opacity="0.55"/>
+
+    <rect x="190" y="168" width="12" height="74" rx="2" fill="#1e4260"/>
+    <rect x="310" y="168" width="12" height="74" rx="2" fill="#1e4260"/>
+    <path d="M168 258 L344 258 M156 268 L356 268" stroke="#fbbf24" stroke-opacity="0.55" stroke-width="2"/>
+  </g>
+
+  <g id="abyss-rune-ring" transform="translate(256 284)">
+    <circle r="134" fill="#071422" fill-opacity="0.55"/>
+    <circle r="130" fill="none" stroke="url(#runeRing)" stroke-width="7" opacity="0.92"/>
+    <circle r="110" fill="none" stroke="#67e8f9" stroke-width="2" stroke-dasharray="16 10 4 10" opacity="0.82"/>
+    <circle r="90" fill="none" stroke="#38bdf8" stroke-width="3.5" opacity="0.68"/>
+    <circle r="62" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="8 8" opacity="0.52"/>
+
+    <g stroke="#a5f3fc" stroke-width="3.2" stroke-linecap="round" opacity="0.9">
+      <line x1="0" y1="-130" x2="0" y2="-106"/>
+      <line x1="0" y1="130" x2="0" y2="106"/>
+      <line x1="-130" y1="0" x2="-106" y2="0"/>
+      <line x1="130" y1="0" x2="106" y2="0"/>
+      <line x1="-92" y1="-92" x2="-76" y2="-76"/>
+      <line x1="92" y1="-92" x2="76" y2="-76"/>
+      <line x1="-92" y1="92" x2="-76" y2="76"/>
+      <line x1="92" y1="92" x2="76" y2="76"/>
+    </g>
+
+    <polygon points="0,-102 22,-78 0,-54 -22,-78" fill="none" stroke="#67e8f9" stroke-width="2.4" opacity="0.85"/>
+    <polygon points="0,102 22,78 0,54 -22,78" fill="none" stroke="#67e8f9" stroke-width="2.4" opacity="0.85"/>
+    <polygon points="-102,0 -78,22 -54,0 -78,-22" fill="none" stroke="#38bdf8" stroke-width="2.4" opacity="0.78"/>
+    <polygon points="102,0 78,22 54,0 78,-22" fill="none" stroke="#38bdf8" stroke-width="2.4" opacity="0.78"/>
+
+    <path d="M -112 36 A 118 118 0 0 1 92 -76" fill="none" stroke="url(#slashArc)" stroke-width="10" stroke-linecap="round" opacity="0.75"/>
+  </g>
+
+  <g id="soul-blade" transform="translate(256 266) rotate(-42)">
+    <path d="M -20 44 L -12 -152 L 0 -196 L 12 -152 L 20 44 Z" fill="#22d3ee" opacity="0.26"/>
+    <path d="M -13 42 L -8 -148 L 0 -184 L 8 -148 L 13 42 Z" fill="url(#bladeAura)"/>
+    <path d="M -5.5 36 L -3.5 -142 L 0 -174 L 3.5 -142 L 5.5 36 Z" fill="url(#bladeCore)"/>
+    <line x1="0" y1="24" x2="0" y2="-156" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.95"/>
+
+    <path d="M -44 46 L -14 34 L 0 44 L 14 34 L 44 46 L 26 60 L 0 54 L -26 60 Z" fill="url(#templeGold)" stroke="#0a1726" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="0,33 11,47 0,61 -11,47" fill="#67e8f9" stroke="#ecfeff" stroke-width="2"/>
+
+    <rect x="-8" y="56" width="16" height="58" rx="4" fill="url(#hiltMetal)" stroke="#0a1726" stroke-width="2"/>
+    <g stroke="#22d3ee" stroke-width="2" opacity="0.75">
+      <line x1="-6" y1="68" x2="6" y2="68"/>
+      <line x1="-6" y1="80" x2="6" y2="80"/>
+      <line x1="-6" y1="92" x2="6" y2="92"/>
+      <line x1="-6" y1="104" x2="6" y2="104"/>
+    </g>
+
+    <polygon points="0,112 16,128 0,146 -16,128" fill="url(#templeGold)" stroke="#0a1726" stroke-width="2.5"/>
+    <circle cx="0" cy="128" r="5.5" fill="#67e8f9"/>
+  </g>
+
+  <g fill="#ecfeff">
+    <circle cx="152" cy="186" r="3.5" opacity="0.88"/>
+    <circle cx="352" cy="196" r="4" opacity="0.92" fill="#67e8f9"/>
+    <circle cx="378" cy="242" r="2.8" opacity="0.78" fill="#fef08a"/>
+    <circle cx="136" cy="342" r="3.2" opacity="0.82" fill="#67e8f9"/>
+    <circle cx="348" cy="364" r="3.5" opacity="0.84" fill="#fbbf24"/>
+    <polygon points="366,138 370,148 380,152 370,156 366,166 362,156 352,152 362,148" fill="#ecfeff" opacity="0.92"/>
+  </g>
+</svg>

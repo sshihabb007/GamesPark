@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#22d3ee">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kiro Soul">
+  <title>Kiro: The Chosen Soul — GamesPark</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body class="modal-open">
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Kiro: The Chosen Soul 3D Sanctuary and Abyss Arena Canvas"></canvas>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+
+          <div class="hud-telemetry-pill" aria-label="Sanctuary Combat Telemetry">
+            <span id="hud-stage" class="hud-stage-badge">SKY SANCTUARY</span>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <span id="hud-souls" class="hud-souls" data-ga-meter="score">SOULS 0</span>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <span id="hud-combo" class="hud-combo">0 HIT</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-btn-group">
+            <button type="button" id="btn-quality" class="hud-btn hud-btn--pill" aria-label="Cycle Graphics Quality" title="Graphics Quality Tier">HIGH</button>
+            <button type="button" id="btn-audio" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart chapter" title="Restart (R)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause game" title="Pause (P / Esc)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section id="boss-hud" class="boss-hud" aria-label="Abyss Guardian Boss Health" hidden>
+        <div class="boss-hud-head">
+          <span id="boss-name" class="boss-name">ABYSS GUARDIAN</span>
+          <span id="boss-phase" class="boss-phase">PHASE I · SHADOW TITAN</span>
+        </div>
+        <div class="boss-hp-track" role="progressbar" aria-label="Abyss Guardian Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <div id="boss-hp-fill" class="boss-hp-fill" style="width: 100%"></div>
+        </div>
+        <div class="boss-stagger-track" role="progressbar" aria-label="Abyss Guardian Stagger" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="boss-stagger-fill" class="boss-stagger-fill" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <div id="fx-drawer-wrap" class="fx-drawer-wrap" aria-label="3D Graphics FX Layers">
+        <button type="button" id="fx-toggle-btn" class="fx-toggle-btn" aria-expanded="false" aria-controls="fx-panel" data-gp-fx-toggle="drawer">
+          <span class="fx-dot" aria-hidden="true"></span>
+          <span>FX Layers (<span id="fx-count">8/8</span>)</span>
+        </button>
+        <div id="fx-panel" class="fx-panel" role="region" aria-label="FX Layer Toggles" hidden>
+          <div class="fx-panel-actions">
+            <button type="button" id="btn-fx-all-on" class="fx-mini-btn" data-gp-fx-toggle="all-on">All ON (After)</button>
+            <button type="button" id="btn-fx-all-off" class="fx-mini-btn" data-gp-fx-toggle="all-off">Blocky (Before)</button>
+          </div>
+          <label class="fx-row"><input type="checkbox" class="fx-layer-cb" data-fx-layer="ssao" checked><span>Depth SSAO</span></label>
+          <label class="fx-row"><input type="checkbox" class="fx-layer-cb" data-fx-layer="bloom" checked><span>Soul Kawase Bloom</span></label>
+          <label class="fx-row"><input type="checkbox" class="fx-layer-cb" data-fx-layer="fxaa" checked><span>Subpixel FXAA 3.11</span></label>
+          <label class="fx-row"><input type="checkbox" class="fx-layer-cb" data-fx-layer="aerial" checked><span>Aerial Mist &amp; Sky</span></label>
+          <label class="fx-row"><input type="checkbox" class="fx-layer-cb" data-fx-layer="shadows" checked><span>PCF Soft Shadows</span></label>
+          <label class="fx-row"><input type="checkbox" class="fx-layer-cb" data-fx-layer="foliage" checked><span>Botanical Foliage</span></label>
+          <label class="fx-row"><input type="checkbox" class="fx-layer-cb" data-fx-layer="particles" checked><span>Spirit &amp; Flame VFX</span></label>
+          <label class="fx-row"><input type="checkbox" class="fx-layer-cb" data-fx-layer="grading" checked><span>ACES Filmic Grade</span></label>
+        </div>
+      </div>
+
+      <div id="story-toast" class="story-toast is-hidden" role="status" aria-live="polite"></div>
+
+      <aside id="kiro-vitals" class="kiro-vitals" aria-label="Kiro Health and Spirit Energy">
+        <div class="vitals-row">
+          <div class="vitals-crest" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 20 12 12 22 4 12"/>
+              <line x1="12" y1="6" x2="12" y2="18"/>
+            </svg>
+          </div>
+          <div class="vitals-bars">
+            <div class="vital-line vital-line--hp">
+              <div class="vital-track vital-track--hp">
+                <div id="kiro-hp-fill" class="vital-fill vital-fill--hp" style="width: 100%"></div>
+              </div>
+              <span id="kiro-hp-text" class="vital-hp-text">100 / 100</span>
+            </div>
+            <div class="vital-line vital-line--spirit">
+              <div class="vital-track vital-track--spirit">
+                <div id="kiro-spirit-fill" class="vital-fill vital-fill--spirit" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="finisher-prompt" class="finisher-prompt" aria-label="Trigger Sky-Leap Finisher" hidden>
+          <span class="finisher-rune" aria-hidden="true">✦</span>
+          <span>SKY-LEAP FINISHER READY</span>
+          <kbd>F</kbd>
+        </button>
+      </aside>
+
+      <nav id="ability-bar" class="ability-bar" aria-label="Soul-Blade Ability Runes">
+        <button type="button" id="rune-flame" class="ability-rune ability-rune--flame" data-ability="flame" title="Flame Blast (K)" aria-label="Flame Blast (K)">
+          <span class="rune-diamond">
+            <span class="rune-cd-fill" aria-hidden="true"></span>
+            <svg class="rune-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2c2.5 3.4 6 6.2 6 10.6A6 6 0 1 1 6 12.6C6 9.5 7.9 7.1 9.4 5.5c.3 1.7 1.2 2.9 2.6 3.3-.4-2.2-.2-4.6 0-6.8z"/>
+            </svg>
+          </span>
+          <span class="rune-key">K</span>
+        </button>
+
+        <button type="button" id="rune-parry" class="ability-rune ability-rune--parry" data-ability="parry" title="Soul Parry (E)" aria-label="Soul Parry (E)">
+          <span class="rune-diamond">
+            <span class="rune-cd-fill" aria-hidden="true"></span>
+            <svg class="rune-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l7 3v5c0 4.8-3 8.4-7 10-4-1.6-7-5.2-7-10V6l7-3z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </span>
+          <span class="rune-key">E</span>
+        </button>
+
+        <button type="button" id="rune-dash" class="ability-rune ability-rune--dash" data-ability="dash" title="Spirit Dash (Shift)" aria-label="Spirit Dash (Shift)">
+          <span class="rune-diamond">
+            <span class="rune-cd-fill" aria-hidden="true"></span>
+            <svg class="rune-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12h13"/>
+              <path d="M12 6l7 6-7 6"/>
+              <path d="M3 7h6M3 17h6"/>
+            </svg>
+          </span>
+          <span class="rune-key">Shift</span>
+        </button>
+
+        <button type="button" id="rune-slash" class="ability-rune ability-rune--slash" data-ability="slash" title="Soul-Blade Slash (J)" aria-label="Soul-Blade Slash (J)">
+          <span class="rune-diamond">
+            <span class="rune-cd-fill" aria-hidden="true"></span>
+            <svg class="rune-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 4L9 14"/>
+              <path d="M14.5 4H19v4.5"/>
+              <path d="M6.5 11.5l6 6"/>
+              <path d="M5 19l4-4"/>
+            </svg>
+          </span>
+          <span class="rune-key">J</span>
+        </button>
+      </nav>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab — Open Portfolio" title="Mehedi Hasan Shihab — Portfolio"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Kiro mobile touch controls">
+        <div id="mobile-dpad" class="dpad-cluster" role="group" aria-label="360-degree movement pad">
+          <button type="button" id="btn-touch-up" class="pad-btn pad-btn--dir" data-touch="up" aria-label="Move Forward">▲</button>
+          <button type="button" id="btn-touch-left" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move Left">◀</button>
+          <button type="button" id="btn-touch-right" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move Right">▶</button>
+          <button type="button" id="btn-touch-down" class="pad-btn pad-btn--dir" data-touch="down" aria-label="Move Back">▼</button>
+        </div>
+
+        <div class="action-cluster" role="group" aria-label="Soul-Blade combat actions">
+          <button type="button" id="btn-mob-slash" class="pad-btn pad-btn--slash" data-touch="slash" data-gp-arc-slot="primary" aria-label="Soul Slash">
+            <strong>⚔</strong>
+            <span>SLASH</span>
+          </button>
+          <button type="button" id="btn-mob-dash" class="pad-btn pad-btn--dash" data-touch="dash" data-gp-arc-slot="arc-1" aria-label="Spirit Dash">
+            <strong>»</strong>
+            <span>DASH</span>
+          </button>
+          <button type="button" id="btn-mob-flame" class="pad-btn pad-btn--flame" data-touch="flame" data-gp-arc-slot="arc-2" aria-label="Flame Blast">
+            <strong>🔥</strong>
+            <span>FLAME</span>
+          </button>
+          <button type="button" id="btn-mob-jump" class="pad-btn pad-btn--jump" data-touch="jump" data-gp-arc-slot="arc-3" aria-label="Jump or Soul Parry">
+            <strong>▲</strong>
+            <span>JUMP/PARRY</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="start-modal" class="modal-backdrop modal-backdrop--showcase" role="dialog" aria-modal="true" aria-labelledby="start-title" data-ga-run-ready>
+        <div class="modal-card modal-card--sanctum">
+          <div class="title-kicker">SKY SANCTUARY · THE ABYSS SANCTUM · SOUL-BLADE COMBAT</div>
+          <h1 id="start-title" class="game-title" data-ga-copy="title">KIRO:<span class="title-sub">THE CHOSEN SOUL</span></h1>
+          <p class="modal-sub" data-ga-goal>Leap across sunlit cliff bridges, cleave Void Wraiths with your luminous Soul-Blade and Flame Blast, unseal the carved temple gate, and vanquish the towering Abyss Guardian with a thunderous Sky-Leap Finisher.</p>
+
+          <div class="sanctum-section" aria-label="Chapter and Mode Selection">
+            <div class="section-head">
+              <span class="section-label">CHAPTER MODE</span>
+              <span id="mode-tagline" class="section-note">2 Stages · Full Story Arc</span>
+            </div>
+            <div id="mode-pills" class="mode-list" role="radiogroup" aria-label="Select Chapter Mode">
+              <button type="button" class="mode-pill is-active" data-mode="journey" aria-checked="true">
+                <strong>Full Journey: Sanctuary → Abyss</strong>
+                <small>Clear Wraiths, open Portal &amp; slay Guardian</small>
+              </button>
+              <button type="button" class="mode-pill" data-mode="sanctuary" aria-checked="false">
+                <strong>Stage 1: Sky Sanctuary</strong>
+                <small>Sunlit cliff bridges &amp; Void Wraith gauntlet</small>
+              </button>
+              <button type="button" class="mode-pill mode-pill--abyss" data-mode="boss-rush" aria-checked="false">
+                <strong>Stage 2: Abyss Guardian Boss</strong>
+                <small>Enter the carved rune arena immediately</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="sanctum-section" aria-label="Soul-Blade Aspect Selection">
+            <div class="section-head">
+              <span class="section-label">SOUL-BLADE ASPECT</span>
+              <span id="aspect-tagline" class="section-note">Azure Resonance · Balanced Flow</span>
+            </div>
+            <div id="aspect-grid" class="aspect-grid" role="radiogroup" aria-label="Choose Soul-Blade Aspect">
+              <button type="button" class="aspect-card is-active" data-aspect="azure" aria-checked="true">
+                <i class="aspect-gem" style="--aspect-accent: #22d3ee"></i>
+                <span class="aspect-meta">
+                  <strong>Azure Soul</strong>
+                  <small>Cyan Blade · Spirit Flow</small>
+                </span>
+              </button>
+              <button type="button" class="aspect-card" data-aspect="solar" aria-checked="false">
+                <i class="aspect-gem" style="--aspect-accent: #f59e0b"></i>
+                <span class="aspect-meta">
+                  <strong>Solar Ember</strong>
+                  <small>Gold Flame · Heavy Cleave</small>
+                </span>
+              </button>
+              <button type="button" class="aspect-card" data-aspect="void" aria-checked="false">
+                <i class="aspect-gem" style="--aspect-accent: #a855f7"></i>
+                <span class="aspect-meta">
+                  <strong>Void Eclipse</strong>
+                  <small>Astral Dash · Parry Crit</small>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="controls-strip" aria-label="Desktop Controls">
+            <div class="ctrl-chip"><b>WASD</b><span>Move</span></div>
+            <div class="ctrl-chip"><b>J / Click</b><span>Soul Slash</span></div>
+            <div class="ctrl-chip"><b>K</b><span>Flame Blast</span></div>
+            <div class="ctrl-chip"><b>Shift</b><span>Spirit Dash</span></div>
+            <div class="ctrl-chip"><b>E</b><span>Soul Parry</span></div>
+            <div class="ctrl-chip"><b>Space</b><span>Jump</span></div>
+            <div class="ctrl-chip"><b>F</b><span>Sky-Leap Finisher</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">AWAKEN KIRO</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Saved Sanctum Records">
+            <div class="ready-stat"><span>BEST SOULS</span><strong id="ready-best-score">0</strong></div>
+            <div class="ready-stat"><span>GUARDIANS</span><strong id="ready-bosses">0</strong></div>
+            <div class="ready-stat"><span>WRAITHS</span><strong id="ready-wraiths">0</strong></div>
+            <div class="ready-stat"><span>FASTEST BOSS</span><strong id="ready-fastest-boss">--.-s</strong></div>
+          </div>
+
+          <div class="dev-credit">Created by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker">SANCTUM MEDITATION</div>
+          <h2 id="pause-title" class="modal-heading">JOURNEY PAUSED</h2>
+          <p id="pause-stage-label" class="modal-sub">The Soul-Blade hums softly while the realm stands still. Resume combat or return to the Sanctum altar.</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME JOURNEY</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RESTART CHAPTER</button>
+            <button type="button" id="btn-pause-menu" class="btn-ghost" data-ga-ui="reset">SANCTUM MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="finish-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="finish-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div id="finish-kicker" class="title-kicker">THE ABYSS SILENCED</div>
+          <h2 id="finish-title" class="modal-heading">VICTORY — CHOSEN SOUL</h2>
+          <p id="finish-sub" class="modal-sub" data-ga-cause>Your luminous Soul-Blade shattered the Abyss Guardian and restored dawn across the Sky Sanctuary.</p>
+          <div class="stats-row">
+            <div class="stat-box"><span>SOULS</span><strong id="finish-score">0</strong></div>
+            <div class="stat-box"><span>WRAITHS</span><strong id="finish-wraiths">0</strong></div>
+            <div class="stat-box"><span>MAX COMBO</span><strong id="finish-combo">0 HIT</strong></div>
+            <div class="stat-box"><span>TIME</span><strong id="finish-time">00:00</strong></div>
+          </div>
+          <div class="finish-record-strip">
+            <span>BEST SOULS <strong id="finish-best-score">0</strong></span>
+            <span>FASTEST BOSS <strong id="finish-fastest-boss">--.-s</strong></span>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-finish-restart" class="btn-primary" data-ga-ui="restart">FIGHT AGAIN</button>
+            <button type="button" id="btn-finish-menu" class="btn-secondary" data-ga-ui="reset">SANCTUM MENU</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Kiro Soul"></script>
+</body>
+</html>

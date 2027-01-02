@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Bicycle Kicks: Sunset Pitch icon">
+  <defs>
+    <linearGradient id="skySunset" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#153558"/>
+      <stop offset="28%" stop-color="#29607c"/>
+      <stop offset="56%" stop-color="#e98038"/>
+      <stop offset="76%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+
+    <radialGradient id="sunGlow" cx="56%" cy="44%" r="44%">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.98"/>
+      <stop offset="30%" stop-color="#fde047" stop-opacity="0.84"/>
+      <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="pitchHillBack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#48a84c"/>
+      <stop offset="54%" stop-color="#217240"/>
+      <stop offset="100%" stop-color="#14332a"/>
+    </linearGradient>
+
+    <linearGradient id="pitchHillFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b8949"/>
+      <stop offset="55%" stop-color="#185436"/>
+      <stop offset="100%" stop-color="#102a22"/>
+    </linearGradient>
+
+    <linearGradient id="goldArcOuter" x1="12%" y1="88%" x2="88%" y2="14%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.06"/>
+      <stop offset="40%" stop-color="#fbbf24" stop-opacity="0.72"/>
+      <stop offset="78%" stop-color="#fef08a" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+
+    <linearGradient id="goldArcInner" x1="18%" y1="84%" x2="90%" y2="18%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#fde047" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+
+    <linearGradient id="silhouetteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#102a34"/>
+      <stop offset="58%" stop-color="#0b1f28"/>
+      <stop offset="100%" stop-color="#07131a"/>
+    </linearGradient>
+
+    <linearGradient id="jerseyTeal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14b8a6"/>
+      <stop offset="58%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#0b4644"/>
+    </linearGradient>
+
+    <radialGradient id="ballShade" cx="34%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="56%" stop-color="#f1f5f9"/>
+      <stop offset="86%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </radialGradient>
+
+    <linearGradient id="townSilhouette" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#6d352e" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#2a222a" stop-opacity="0.86"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#skySunset)"/>
+  <circle cx="282" cy="224" r="218" fill="url(#sunGlow)"/>
+  <circle cx="282" cy="222" r="88" fill="#fef3c7" opacity="0.94"/>
+  <circle cx="282" cy="222" r="76" fill="#fffbeb" opacity="0.92"/>
+
+  <g opacity="0.44" fill="#fff7ed">
+    <path d="M22 146 Q70 116 122 132 Q156 104 204 126 Q230 134 224 154 L22 154 Z"/>
+    <path d="M326 116 Q364 92 406 110 Q444 96 486 124 L486 140 L320 140 Z"/>
+    <path d="M66 230 Q106 212 146 226 Q172 220 190 236 L62 236 Z" opacity="0.62"/>
+  </g>
+
+  <g fill="url(#townSilhouette)">
+    <path d="M0 348 L0 310 L26 298 L54 310 L54 336 L66 336 L66 292 L98 278 L130 292 L130 338 L148 338 L156 286 L164 338 L178 338 L178 312 L214 300 L246 312 L246 348 Z"/>
+    <path d="M324 348 L324 314 L356 300 L386 314 L386 336 L400 336 L408 282 L416 336 L430 336 L430 298 L470 284 L512 302 L512 348 Z"/>
+    <ellipse cx="44" cy="306" rx="18" ry="20" fill="#2d4c3b" opacity="0.82"/>
+    <ellipse cx="468" cy="302" rx="22" ry="22" fill="#2d4c3b" opacity="0.82"/>
+  </g>
+
+  <path d="M0 344 Q138 316 268 334 Q396 350 512 326 L512 512 L0 512 Z" fill="url(#pitchHillBack)"/>
+  <path d="M0 378 Q176 354 336 376 Q438 390 512 372 L512 512 L0 512 Z" fill="url(#pitchHillFront)"/>
+
+  <g opacity="0.18" fill="#86efac">
+    <path d="M36 512 L104 348 L156 350 L108 512 Z"/>
+    <path d="M196 512 L228 346 L282 348 L268 512 Z"/>
+    <path d="M352 512 L346 350 L398 346 L428 512 Z"/>
+  </g>
+
+  <path d="M58 434 Q256 376 454 434" fill="none" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" opacity="0.62"/>
+  <ellipse cx="256" cy="434" rx="86" ry="20" fill="none" stroke="#f8fafc" stroke-width="4" opacity="0.45"/>
+  <ellipse cx="236" cy="414" rx="84" ry="14" fill="#091c16" opacity="0.48"/>
+
+  <g id="golden-kick-arc">
+    <path d="M 102 350 C 98 214 190 124 332 148" fill="none" stroke="url(#goldArcOuter)" stroke-width="26" stroke-linecap="round" opacity="0.34"/>
+    <path d="M 110 338 C 114 212 198 134 334 150" fill="none" stroke="url(#goldArcOuter)" stroke-width="14" stroke-linecap="round"/>
+    <path d="M 134 312 C 150 212 220 152 334 154" fill="none" stroke="url(#goldArcInner)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M 176 356 C 228 320 290 258 338 182" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round" stroke-dasharray="16 14" opacity="0.72"/>
+  </g>
+
+  <g id="bicycle-striker">
+    <path d="M 206 276 C 186 258 164 242 138 232 C 132 230 127 235 131 241 C 149 258 171 274 194 288 Z" fill="url(#silhouetteGrad)" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round"/>
+
+    <path d="M 244 264 L 266 252 L 296 296 C 301 304 299 313 292 318 L 254 352 C 246 359 235 358 231 350 C 228 344 231 337 238 332 L 268 304 L 244 276 Z" fill="url(#silhouetteGrad)" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round"/>
+
+    <path d="M 250 232 L 288 206 L 320 170 C 325 164 333 162 340 165 L 346 172 C 349 176 346 182 340 185 L 328 190 L 304 226 C 296 238 282 248 266 254 Z" fill="url(#silhouetteGrad)" stroke="#fde047" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M 318 174 L 336 158 C 341 154 348 158 347 165 L 336 180 Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.6" stroke-linejoin="round"/>
+
+    <path d="M 192 292 C 184 280 190 264 206 252 L 246 228 C 258 221 272 225 276 236 C 280 247 273 259 260 268 L 222 294 C 210 301 198 300 192 292 Z" fill="url(#jerseyTeal)" stroke="#fde047" stroke-width="2.4" stroke-linejoin="round"/>
+
+    <path d="M 204 288 C 194 314 184 338 164 358 C 159 363 164 371 171 368 C 195 356 211 330 222 296 Z" fill="url(#silhouetteGrad)" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round"/>
+
+    <circle cx="174" cy="306" r="22" fill="url(#silhouetteGrad)" stroke="#fde047" stroke-width="2.2"/>
+    <path d="M 152 302 C 150 286 164 276 180 280 C 188 282 194 286 196 293 C 182 288 168 292 156 306 Z" fill="#07131a"/>
+
+    <text x="234" y="268" text-anchor="middle" fill="#fef3c7" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="23" font-weight="900" letter-spacing="1" transform="rotate(-31 234 268)" opacity="0.98">07</text>
+  </g>
+
+  <g id="soccer-ball" transform="translate(362 150)">
+    <circle r="44" fill="#fde047" opacity="0.28"/>
+    <circle r="34" fill="url(#ballShade)" stroke="#1e293b" stroke-width="2.8"/>
+    <polygon points="0,-12 11,-4 7,10 -7,10 -11,-4" fill="#1e293b"/>
+    <polygon points="0,-34 10,-26 -10,-26" fill="#1e293b"/>
+    <polygon points="32,-10 24,-18 22,2 32,6" fill="#1e293b"/>
+    <polygon points="-32,-10 -24,-18 -22,2 -32,6" fill="#1e293b"/>
+    <polygon points="18,28 24,18 8,20 4,33" fill="#1e293b"/>
+    <polygon points="-18,28 -24,18 -8,20 -4,33" fill="#1e293b"/>
+    <g stroke="#334155" stroke-width="2" fill="none" opacity="0.82">
+      <line x1="0" y1="-12" x2="0" y2="-26"/>
+      <line x1="11" y1="-4" x2="24" y2="-10"/>
+      <line x1="-11" y1="-4" x2="-24" y2="-10"/>
+      <line x1="7" y1="10" x2="14" y2="22"/>
+      <line x1="-7" y1="10" x2="-14" y2="22"/>
+    </g>
+    <ellipse cx="-10" cy="-12" rx="10" ry="6" fill="#ffffff" opacity="0.58" transform="rotate(-26 -10 -12)"/>
+  </g>
+
+  <g fill="#fffbeb">
+    <polygon points="324,132 328,144 340,148 328,152 324,164 320,152 308,148 320,144" opacity="0.96"/>
+    <polygon points="396,100 399,108 407,111 399,114 396,122 393,114 385,111 393,108" fill="#fde047" opacity="0.92"/>
+    <circle cx="284" cy="126" r="4.5" fill="#fef08a" opacity="0.9"/>
+    <circle cx="408" cy="190" r="4" fill="#fde047" opacity="0.86"/>
+    <circle cx="148" cy="206" r="3.5" fill="#fef08a" opacity="0.82"/>
+  </g>
+</svg>

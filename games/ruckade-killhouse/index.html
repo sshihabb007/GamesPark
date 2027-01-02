@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f59e0b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ruckade">
+  <title>Ruckade: Killhouse Protocol — GamesPark</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body class="modal-open">
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Ruckade: Killhouse Protocol 3D Tactical Arena Canvas"></canvas>
+      <div class="damage-vignette" aria-hidden="true"></div>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+
+          <div class="hud-telemetry-pill" aria-label="Killhouse Tactical Telemetry">
+            <span id="hud-mode" class="hud-mode-badge">KILLHOUSE · WAVE 1</span>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <span id="hud-score" class="hud-score" data-ga-meter="score">SCORE 0</span>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <span id="hud-kills" class="hud-kills">KILLS 0</span>
+          </div>
+
+          <div class="hud-vitals-group" aria-label="Operator Health and Streak">
+            <div class="hud-hp-pill" aria-label="Operator Health">
+              <span class="hud-hp-tag" aria-hidden="true">HP</span>
+              <div class="hud-hp-track">
+                <div id="hud-hp-fill" class="hud-hp-fill" style="width: 100%"></div>
+              </div>
+              <span id="hud-hp-text" class="hud-hp-text">100</span>
+            </div>
+            <span id="hud-combo" class="hud-combo" hidden>×2 STREAK</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-weapon-pill" aria-label="Active Weapon and Ammunition">
+            <span id="hud-weapon" class="hud-weapon-name">AS VAL</span>
+            <span class="hud-sep" aria-hidden="true"></span>
+            <span id="hud-ammo" class="hud-ammo">30 / 120</span>
+          </div>
+
+          <div id="hud-grenades" class="hud-grenades" aria-label="Frag Grenades">FRAG ×3</div>
+
+          <div class="hud-btn-group">
+            <button type="button" id="btn-quality" class="hud-btn hud-btn--pill" aria-label="Cycle Graphics Quality" title="Graphics Quality Tier">ULTRA</button>
+            <button type="button" id="btn-audio" class="hud-btn" aria-label="Toggle audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart mission" title="Restart Mission" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause game" title="Pause (P / Esc)" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="fx-drawer-wrap" class="fx-drawer-wrap" aria-label="3D Graphics FX Layers">
+        <button type="button" id="fx-toggle-btn" class="fx-toggle-btn" aria-expanded="false" aria-controls="fx-panel" data-gp-fx-toggle="drawer">
+          <span class="fx-dot" aria-hidden="true"></span>
+          <span>FX Layers (<span id="fx-count">8/8</span>)</span>
+        </button>
+        <div id="fx-panel" class="fx-panel" role="region" aria-label="FX Layer Toggles" hidden>
+          <div class="fx-panel-actions">
+            <button type="button" id="btn-fx-all-on" class="fx-mini-btn" data-gp-fx-toggle="all-on">All ON (After)</button>
+            <button type="button" id="btn-fx-all-off" class="fx-mini-btn" data-gp-fx-toggle="all-off">Blocky (Before)</button>
+          </div>
+          <label class="fx-row"><input type="checkbox" id="fx-noise" class="fx-layer-cb" data-fx-layer="noise" checked><span>Concrete &amp; Metal Grain</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-normals" class="fx-layer-cb" data-fx-layer="normals" checked><span>Sobel PBR Normals</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-roughness" class="fx-layer-cb" data-fx-layer="roughness" checked><span>Specular Roughness</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-hdri" class="fx-layer-cb" data-fx-layer="hdri" checked><span>Night Proving HDRI</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-shadows" class="fx-layer-cb" data-fx-layer="shadows" checked><span>PCF Soft Shadows</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-planar" class="fx-layer-cb" data-fx-layer="planar" checked><span>Rain Puddle Mirror</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-particles" class="fx-layer-cb" data-fx-layer="particles" checked><span>Sparks, Smoke &amp; Shells</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-postfx" class="fx-layer-cb" data-fx-layer="postfx" checked><span>SSAO, FXAA &amp; Bloom</span></label>
+        </div>
+      </div>
+
+      <div id="combat-toast" class="combat-toast is-hidden" role="status" aria-live="polite"></div>
+
+      <div id="tactical-reticle" class="tactical-reticle" aria-hidden="true">
+        <span class="reticle-tick reticle-tick--n"></span>
+        <span class="reticle-tick reticle-tick--s"></span>
+        <span class="reticle-tick reticle-tick--w"></span>
+        <span class="reticle-tick reticle-tick--e"></span>
+        <span class="reticle-dot"></span>
+      </div>
+
+      <div id="kill-marker" class="kill-marker" aria-hidden="true" hidden>
+        <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="12.5" y2="12.5"/>
+          <line x1="26" y1="6" x2="19.5" y2="12.5"/>
+          <line x1="6" y1="26" x2="12.5" y2="19.5"/>
+          <line x1="26" y1="26" x2="19.5" y2="19.5"/>
+        </svg>
+      </div>
+
+      <nav id="weapon-strip" class="weapon-strip" aria-label="Quick Weapon Switch">
+        <button type="button" class="wpn-pill is-active" data-weapon="as-val" aria-pressed="true"><kbd>1</kbd><span>AS VAL</span></button>
+        <button type="button" class="wpn-pill" data-weapon="m4a1" aria-pressed="false"><kbd>2</kbd><span>M4A1-S</span></button>
+        <button type="button" class="wpn-pill" data-weapon="spas12" aria-pressed="false"><kbd>3</kbd><span>SPAS-12</span></button>
+        <button type="button" class="wpn-pill" data-weapon="mp7" aria-pressed="false"><kbd>4</kbd><span>MP7</span></button>
+      </nav>
+
+      <div id="stamina-wrap" class="stamina-wrap" aria-label="Operator Stamina">
+        <span id="stamina-label" class="stamina-label">STAMINA 100</span>
+        <div class="stamina-track">
+          <div id="stamina-fill" class="stamina-fill" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab — Open Portfolio" title="Mehedi Hasan Shihab — Portfolio"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Ruckade mobile touch controls">
+        <div id="mobile-dpad" class="dpad-cluster" data-gp-pad role="group" aria-label="360-degree movement pad">
+          <button type="button" id="btn-mob-up" class="pad-btn pad-btn--dir" data-touch="up" aria-label="Move North">▲</button>
+          <button type="button" id="btn-mob-left" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Move West">◀</button>
+          <button type="button" id="btn-mob-right" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Move East">▶</button>
+          <button type="button" id="btn-mob-down" class="pad-btn pad-btn--dir" data-touch="down" aria-label="Move South">▼</button>
+        </div>
+
+        <div id="mobile-actions" class="action-cluster" role="group" aria-label="Tactical combat actions">
+          <button type="button" id="btn-mob-fire" class="pad-btn pad-btn--fire" data-touch="fire" data-gp-arc-slot="primary" aria-label="Fire Weapon">
+            <strong>◎</strong>
+            <span>FIRE</span>
+          </button>
+          <button type="button" id="btn-mob-dash" class="pad-btn pad-btn--dash" data-touch="dash" data-gp-arc-slot="arc-1" aria-label="Tactical Roll">
+            <strong>»</strong>
+            <span>ROLL</span>
+          </button>
+          <button type="button" id="btn-mob-grenade" class="pad-btn pad-btn--grenade" data-touch="grenade" data-gp-arc-slot="arc-2" aria-label="Throw Frag Grenade">
+            <strong>✹</strong>
+            <span>FRAG</span>
+          </button>
+          <button type="button" id="btn-mob-reload" class="pad-btn pad-btn--reload" data-touch="reload" data-gp-arc-slot="arc-3" aria-label="Reload Weapon">
+            <strong>↻</strong>
+            <span>RELOAD</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="start-modal" class="modal-backdrop modal-backdrop--showcase" role="dialog" aria-modal="true" aria-labelledby="start-title" data-ga-run-ready>
+        <div class="modal-card modal-card--armory">
+          <div class="title-kicker">SECTOR 07 · PROVING GROUND · CALLSIGN MHS-07</div>
+          <h1 id="start-title" class="game-title" data-ga-copy="title">RUCKADE:<span class="title-sub">KILLHOUSE PROTOCOL</span></h1>
+          <p class="modal-sub" data-ga-goal>Breach the sodium-lit industrial kill-house as Spec-Ops MHS-07. Shred wooden crates and concrete barriers, chain explosive fuel barrels, and neutralize hostile fireteams.</p>
+
+          <div class="armory-section" aria-label="Operation Mode Selection">
+            <div class="section-head">
+              <span class="section-label">OPERATION MODE</span>
+              <span id="mode-tagline" class="section-note">Escalating Hostiles · Resupply Drops</span>
+            </div>
+            <div id="mode-pills" class="mode-list" role="radiogroup" aria-label="Select Operation Mode">
+              <button type="button" class="mode-pill is-active" data-mode="waves" aria-checked="true">
+                <strong>KILLHOUSE WAVES</strong>
+                <small>Endless tactical waves with ammo &amp; medkit drops</small>
+              </button>
+              <button type="button" class="mode-pill mode-pill--raid" data-mode="raid" aria-checked="false">
+                <strong>SECTOR CLEAR</strong>
+                <small>3-zone breach ending in Juggernaut Boss showdown</small>
+              </button>
+              <button type="button" class="mode-pill" data-mode="sandbox" aria-checked="false">
+                <strong>RANGE SANDBOX</strong>
+                <small>Unlimited ammo &amp; frags for live ballistic testing</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="armory-section" aria-label="Primary Weapon Armory">
+            <div class="section-head">
+              <span class="section-label">PRIMARY LOADOUT</span>
+              <span id="weapon-tagline" class="section-note">Suppressed 9×39mm · Precision Subsonic</span>
+            </div>
+            <div id="weapon-grid" class="weapon-grid" role="radiogroup" aria-label="Select Primary Weapon">
+              <button type="button" class="weapon-card is-active" data-weapon="as-val" aria-checked="true">
+                <i class="weapon-stripe" style="--wpn-accent: #34d399"></i>
+                <span class="weapon-meta">
+                  <strong>AS VAL</strong>
+                  <small>30/120 · Suppressed</small>
+                </span>
+              </button>
+              <button type="button" class="weapon-card" data-weapon="m4a1" aria-checked="false">
+                <i class="weapon-stripe" style="--wpn-accent: #f59e0b"></i>
+                <span class="weapon-meta">
+                  <strong>M4A1-S</strong>
+                  <small>30/150 · Carbine</small>
+                </span>
+              </button>
+              <button type="button" class="weapon-card" data-weapon="spas12" aria-checked="false">
+                <i class="weapon-stripe" style="--wpn-accent: #ef4444"></i>
+                <span class="weapon-meta">
+                  <strong>SPAS-12</strong>
+                  <small>8/48 · Breacher</small>
+                </span>
+              </button>
+              <button type="button" class="weapon-card" data-weapon="mp7" aria-checked="false">
+                <i class="weapon-stripe" style="--wpn-accent: #38bdf8"></i>
+                <span class="weapon-meta">
+                  <strong>MP7</strong>
+                  <small>40/160 · 900 RPM</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="wpn-stats" aria-label="Weapon Ballistics">
+              <div class="wpn-stat-row">
+                <span class="wpn-stat-name">DAMAGE</span>
+                <div class="wpn-stat-track"><div id="wpn-stat-dmg" class="wpn-stat-fill wpn-stat-fill--dmg" style="width: 80%"></div></div>
+                <strong id="wpn-val-dmg" class="wpn-stat-val">80</strong>
+              </div>
+              <div class="wpn-stat-row">
+                <span class="wpn-stat-name">FIRE RATE</span>
+                <div class="wpn-stat-track"><div id="wpn-stat-rof" class="wpn-stat-fill wpn-stat-fill--rof" style="width: 84%"></div></div>
+                <strong id="wpn-val-rof" class="wpn-stat-val">84</strong>
+              </div>
+              <div class="wpn-stat-row">
+                <span class="wpn-stat-name">BREACH</span>
+                <div class="wpn-stat-track"><div id="wpn-stat-breach" class="wpn-stat-fill wpn-stat-fill--breach" style="width: 72%"></div></div>
+                <strong id="wpn-val-breach" class="wpn-stat-val">72</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-strip" aria-label="Desktop Controls">
+            <div class="ctrl-chip"><b>WASD</b><span>Move</span></div>
+            <div class="ctrl-chip"><b>Mouse</b><span>Aim</span></div>
+            <div class="ctrl-chip"><b>LMB</b><span>Fire</span></div>
+            <div class="ctrl-chip"><b>Shift</b><span>Roll</span></div>
+            <div class="ctrl-chip"><b>G / RMB</b><span>Frag</span></div>
+            <div class="ctrl-chip"><b>R</b><span>Reload</span></div>
+            <div class="ctrl-chip"><b>1-4 / Q</b><span>Weapon</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">DEPLOY TO SECTOR 07</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Saved Service Records">
+            <div class="ready-stat"><span>BEST SCORE</span><strong id="ready-best-score">0</strong></div>
+            <div class="ready-stat"><span>HIGHEST WAVE</span><strong id="ready-highest-wave">0</strong></div>
+            <div class="ready-stat"><span>TOTAL KILLS</span><strong id="ready-total-kills">0</strong></div>
+            <div class="ready-stat"><span>SECTORS</span><strong id="ready-sectors">0</strong></div>
+          </div>
+
+          <div class="dev-credit">Developed by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="modal-backdrop modal-backdrop--dialog" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker">SECTOR 07 · TACTICAL HOLD</div>
+          <h2 id="pause-title" class="modal-heading">OPERATION PAUSED</h2>
+          <p id="pause-sub" class="modal-sub">Proving ground telemetry suspended. Resume live breach or reconfigure loadout in the Sector 07 armory.</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME OPERATION</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RESTART BREACH</button>
+            <button type="button" id="btn-pause-menu" class="btn-ghost" data-ga-ui="reset">ARMORY MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="finish-modal" class="modal-backdrop modal-backdrop--dialog" role="dialog" aria-modal="true" aria-labelledby="finish-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div id="finish-kicker" class="title-kicker">AFTER-ACTION DEBRIEF</div>
+          <h2 id="finish-title" class="modal-heading">SECTOR 07 COMPLETE</h2>
+          <p id="finish-sub" class="modal-sub" data-ga-cause>Hostile fireteams neutralized across the kill-house floor.</p>
+          <div class="stats-row">
+            <div class="stat-box"><span>SCORE</span><strong id="finish-score">0</strong></div>
+            <div class="stat-box"><span>KILLS</span><strong id="finish-kills">0</strong></div>
+            <div class="stat-box"><span>WAVE</span><strong id="finish-wave">1</strong></div>
+            <div class="stat-box"><span>BARREL KILLS</span><strong id="finish-barrel-kills">0</strong></div>
+          </div>
+          <div class="finish-record-strip">
+            <span>ALL-TIME BEST SCORE</span>
+            <strong id="finish-best-score">0</strong>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-finish-restart" class="btn-primary" data-ga-ui="restart">REDEPLOY</button>
+            <button type="button" id="btn-finish-menu" class="btn-secondary" data-ga-ui="reset">ARMORY MENU</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Ruckade"></script>
+</body>
+</html>

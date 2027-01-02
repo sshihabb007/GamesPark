@@ -1,0 +1,36 @@
+{
+  "id": "./",
+  "name": "Kiro: The Chosen Soul — GamesPark",
+  "short_name": "Kiro Soul",
+  "author": "Mehedi Hasan Shihab",
+  "description": "Atmospheric 3D Soul-Blade action adventure by Mehedi Hasan Shihab (MHS Arcade · GamesPark). Traverse the sunlit Sky Sanctuary cliffs, wield Azure, Solar, or Void Soul-Blade aspects against Void Wraiths, and descend into the Abyss Sanctum to vanquish the Abyss Guardian.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#071422",
+  "theme_color": "#22d3ee",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

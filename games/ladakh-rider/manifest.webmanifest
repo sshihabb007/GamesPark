@@ -1,0 +1,36 @@
+{
+  "id": "./",
+  "name": "Ladakh Rider: Himalayan Pass — GamesPark",
+  "short_name": "Ladakh Rider",
+  "author": "Mehedi Hasan Shihab",
+  "description": "Photoreal 3D Manali-to-Leh Himalayan motorcycle expedition by Mehedi Hasan Shihab (MHS Arcade · GamesPark). Ride 6 adventure motorcycles across Solang Valley, Atal Tunnel, Keylong, Pangong Lake, and Khardung La with fuel management, tyre PSI, key ignition, glacier crossings, and procedural Himalayan thumper audio.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0c1b2a",
+  "theme_color": "#0284c7",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

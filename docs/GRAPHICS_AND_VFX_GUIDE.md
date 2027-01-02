@@ -18,7 +18,7 @@ flowchart LR
     KAWASE["3b. 2-Pass Kawase Blur\n(Ping-pong bloomA <-> bloomB\noffsets 1.25 & 2.75 @ 0.30x-0.20x)"]
     COMP["4. Unified Composite Pass\n(Radial Velocity Motion Blur ->\n8-Tap Spiral Depth SSAO via dFdx/dFdy ->\nDepth Aerial Perspective ->\n5-Tap Sun Shafts ->\nACES Filmic + Split-Tone Grade)"]
     LDR["ldrRT\n(RGBA8 + Rec.601 Luma in Alpha)"]
-    FXAA["5. Subpixel FXAA 3.11 Pass\n(5-step edge span + subpixel blend)"]
+    FXAA["5. Subpixel FXAA 3.11 / Optional uPixelScale Pass\n(uPixelScale <= 0.5: 5-step FXAA edge span;\nuPixelScale > 0.5: Post-ACES Block Quantization)"]
     SCREEN["Final Screen Output"]
     FALLBACK["WebGL 1.0 / Non-HDR Fallback\n(UnsignedByteType RT, no DepthTexture SSAO,\nCanvas2D Equirect Sky PMREM)"]
 
@@ -30,7 +30,7 @@ flowchart LR
     COMP --> LDR
     LDR --> FXAA
     FXAA --> SCREEN
-    COMP -. "FXAA disabled" .-> SCREEN
+    COMP -. "FXAA & uPixelScale both off" .-> SCREEN
     SCENE -. "WebGL 1.0 / no EXT_color_buffer_float" .-> FALLBACK
     FALLBACK --> SCREEN
 ```
@@ -55,8 +55,9 @@ flowchart LR
    - **Depth-Aware Aerial Perspective:** Blends distant terrain and architecture smoothly toward `uAerialColor` over `[uAerialStart, uAerialEnd]` with vertical height attenuation so horizons gain real atmospheric depth without washing out nearby vehicles.
    - **Crepuscular Sun Shafts:** Projects `sunDir` into screen space and runs 5 decaying radial samples clamped to `vec3(6.0)`.
    - **ACES Filmic Tone Map + Split-Tone Color Grade:** Applies Narkowicz ACES filmic tone mapping (`acesFilm`), linear-to-sRGB gamma, subtle recess AO, shadow lift, S-curve contrast, white-balance temperature/tint, shadow/highlight split-toning, saturation, and vignette—packing Rec.601 luma (`dot(col, vec3(0.299, 0.587, 0.114))`) into `gl_FragColor.a` when FXAA is active.
-5. **Subpixel FXAA 3.11 (`POST_FXAA_FRAG`):**
-   - Reads `ldrRT` (sRGB color + precomputed alpha luma), exits early on low-contrast pixels (`range < max(0.0312, rangeMax * 0.125)`), classifies horizontal vs. vertical edges via 3×3 neighborhood contrast, searches up to 5 variable-stride steps (`1.5, 1.5, 2.0, 2.0, 4.0`) along the edge, and blends using `max(edgeOffset, subpixOffset)`.
+5. **Subpixel FXAA 3.11 & Optional `uPixelScale` Quantization (`POST_FXAA_FRAG`):**
+   - **Default Photoreal Mode (`uPixelScale <= 0.5`, default `0.0`):** Reads `ldrRT` (sRGB color + precomputed alpha luma), exits early on low-contrast pixels (`range < max(0.0312, rangeMax * 0.125)`), classifies horizontal vs. vertical edges via 3×3 neighborhood contrast, searches up to 5 variable-stride steps (`1.5, 1.5, 2.0, 2.0, 4.0`) along the edge, and blends using `max(edgeOffset, subpixOffset)`.
+   - **Optional Retro-Pixel Quantization Mode (`uPixelScale > 0.5`):** Quantizes `ldrRT` UV coordinates to crisp pixel-block centers `(floor(vUv * res / uPixelScale) + vec2(0.5)) * uPixelScale / res` using `uResolution` **after** HDR Depth SSAO, Kawase bloom, aerial perspective, and ACES filmic grading have completed. When `uPixelScale > 0.5`, the final pass still runs even if FXAA is toggled off. Controlled via constructor `opts.pixelScale`, `pipeline.setPixelScale(scale)` (clamped `[0, 16]`, non-positive/`NaN` resets to `0.0`), or per-frame `render({ pixelScale })`, and reported on `getState()` / `getStatus()`. Used in `#41 Skyfront Tomcat` as an opt-in retro-pixel toggle (`2.6` when checked, `0.0` by default).
 6. **WebGL 1.0 / Context-Fallback Path:**
    - When WebGL 2.0 or half-float render targets are unavailable, `detectPostCapabilities` downgrades cleanly to `THREE.UnsignedByteType` without `USE_DEPTH_SSAO`, `bakeBiomeHdriPmrem` falls back to `bakeBiomeEquirectFallback` (512×256 equirectangular Canvas2D sky or 32×16 headless `DataTexture`), and `bindWebGLRecovery` handles GPU context loss/restore cleanly.
 
@@ -82,10 +83,10 @@ Primary entry point for all GamesPark 3D games. Consolidates v1 cinema/realism h
 | Export | Exact Frozen Values |
 | :--- | :--- |
 | `PBR_PRESET_NAMES` | `'asphalt-worn'`, `'asphalt-gp'`, `'dirt-ruts'`, `'wood-counter'`, `'wood-polished'`, `'sandstone'`, `'brick-wall'`, `'cobble-wet'`, `'clearcoat-paint'`, `'chrome-metal'`, `'carbon-weave'`, `'rubber-tire'`, `'rubber-slick'`, `'plush-fabric'`, `'terracotta'` *(15 presets)* |
-| `BIOME_PRESET_NAMES` | `'alpine-gold'`, `'toy-morning'`, `'toy-garden'`, `'toy-midnight'`, `'autumn-uk'`, `'california-sunset'`, `'tuscan-gp'`, `'wet-twilight'` *(8 presets)* |
+| `BIOME_PRESET_NAMES` | `'alpine-gold'`, `'toy-morning'`, `'toy-garden'`, `'toy-midnight'`, `'autumn-uk'`, `'california-sunset'`, `'tuscan-gp'`, `'wet-twilight'`, `'ladakh-pass'`, `'abyss-sanctum'` *(10 presets)* |
 | `BOTANICAL_SPECIES_NAMES` | `'alpine-pine'`, `'autumn-birch'`, `'autumn-oak'`, `'tuscan-cypress'`, `'street-maple'` *(5 species; 3 bark sets: `pine-bark`, `birch-bark`, `oak-bark`)* |
 | `PHOTOREAL_ROAD_STYLES` | `'alpine-asphalt'`, `'uk-autumn-tarmac'`, `'sf-city-asphalt'`, `'gp-circuit-tarmac'`, `'wet-gp-tarmac'` *(5 styles)* |
-| `TERRAIN_BIOME_NAMES` | `'alpine'`, `'autumn-uk'`, `'california'`, `'tuscan-gp'` *(4 biomes)* |
+| `TERRAIN_BIOME_NAMES` | `'alpine'`, `'autumn-uk'`, `'california'`, `'tuscan-gp'`, `'ladakh-pass'`, `'abyss-sanctum'` *(6 biomes)* |
 | `PHYSICAL_AUTO_KINDS` | `'clearcoat'`, `'glass'`, `'carbon'`, `'chrome'`, `'leather'` *(5 `MeshPhysicalMaterial` kinds)* |
 
 #### Suite Factories & Pipeline Functions (16 Exports)
@@ -93,21 +94,31 @@ Primary entry point for all GamesPark 3D games. Consolidates v1 cinema/realism h
 | Export | Signature & Key Options | Returns / Behavior |
 | :--- | :--- | :--- |
 | `createGaussianSobelPBR` | `(opts = {})` — `preset` (15 built-ins) or custom `draw(ctx, w, h, helpers)`, `size` (`512`), `repeatX`/`repeatY`, `anisotropy` (`8`), `smoothPasses` (`1–2`), `normalStrength`, `color`, `metalnessMap`, `seed` | `{ map, normalMap, roughnessMap, metalnessMap?, preset, size, dispose() }`. Smooths height field via 3×3 Gaussian before Sobel to prevent sparkling fireflies. |
-| `buildBiomeHdriEnvironment` | `(renderer, scene, preset = 'alpine-gold', opts = {})` — `intensity`, `radius` (`220`), `skyVisible`, `clouds`, `cloudCount` (`48`), `cloudMinY`, `cloudMaxY`, `cloudSpread`, `windX`, `windZ`, `seed` | `{ skyDome, cloudLayer, sunDir, preset, envMap, isHdrEnvironment, setPreset(name, blend), setIntensity(v), setSkyVisible(on), update(dt, camPos), dispose() }`. Bakes HDR PMREM sky clamped `<= 6.8`. |
-| `createShadowSunRig` | `(scene, qualityTier = 'high', opts = {})` — `renderer`, `sunDir`, `sunColor`, `sunIntensity`, `hemiSky`, `hemiGround`, `hemiIntensity`, `ambientColor`, `ambientIntensity` (keep `<= 0.14`), `frustumRadius` (`40`), `lookAhead` (`8`), `bias`, `normalBias`, `radius` | `{ dirLight, hemiLight, ambientLight, sunDir, updateTarget(worldPos, forwardVec, frustumRadius), setEnabled(on), setQuality(tier), setColors(cfg), setSunDir(dir), getShadowMapSize(), getShadowType(), isEnabled(), dispose() }`. Texel-snapped `PCFSoftShadowMap` (`2048`/`1024`/`512`). |
+| `buildBiomeHdriEnvironment` | `(renderer, scene, preset = 'alpine-gold', opts = {})` — `intensity`, `radius` (`220`), `skyVisible`, `clouds`, `cloudCount` (`48`), `cloudMinY`, `cloudMaxY`, `cloudSpread`, `windX`, `windZ`, `seed` | `{ skyDome, cloudLayer, sunDir, preset, envMap, isHdrEnvironment, fogColor, fogDensity, setPreset(name, blend), setIntensity(v), setSkyVisible(on), update(dt, camPos), dispose() }`. Bakes HDR PMREM sky clamped `<= 6.8` across all `10` `BIOME_PRESET_NAMES`. |
+| `createShadowSunRig` | `(scene, qualityTier = 'high', opts = {})` — `renderer`, `preset`/`biome` (optional `BIOME_PRESETS` lighting defaults; explicit `opts.*` always override), `sunDir`, `sunColor`, `sunIntensity`, `hemiSky`, `hemiGround`, `hemiIntensity`, `ambientColor`, `ambientIntensity` (keep `<= 0.14`), `frustumRadius` (`40`), `lookAhead` (`8`), `bias`, `normalBias`, `radius` | `{ dirLight, hemiLight, ambientLight, sunDir, updateTarget(worldPos, forwardVec, frustumRadius), setEnabled(on), setQuality(tier), setColors(cfg), setSunDir(dir), getShadowMapSize(), getShadowType(), isEnabled(), dispose() }`. Texel-snapped `PCFSoftShadowMap` (`2048`/`1024`/`512`). |
 | `createDirectionalPlanarManager` | `(renderer, qualityTier = 'high')` | `{ addReflector(opts), update(scene, camera, playerPosOrS, signedDeltaFn, dt), setEnabled(on), setQuality(tier), resize(w, h), getCount(), getActiveCount(), isEnabled(), dispose() }`. `addReflector` accepts `id`, `meshOrGeo`, `width`, `height`, `planeY`, `position`, `rotation`, `isLargeWater`, `puddleShape`, `trackS`, `forwardRange` (`135`), `backRange` (`40`), `activePredicate`. |
 | `createTireVfxPool` | `(scene, qualityTier = 'high')` | `{ group, emitPlume(x, y, z, vx, vy, vz, surfaceType, intensity), emitSkid(x, y, z, yaw, width, opacity, surfaceType, length), update(dt), setEnabled(on), setQuality(tier), clear(), getStats(), dispose() }`. Supports 8 surface types: `'dirt'`, `'wet'`, `'smoke'`, `'gravel'`, `'sparks'`, `'flour'`, `'petals'`, `'stars'`. |
 | `createVolumetricHeadlightRig` | `(opts = {})` — `single`, `offsetX`, `height`, `z`, `pitch`, `toeIn`, `floorOffset`, `length` (`20.5`), `coreLength`, `spillLength`, `nearRadius`, `farRadius`, `color`, `coreColor`, `spillColor`, `intensity` | `{ group, beams, beamCount, setIntensity(val), setColors(cfg), getIntensity(), dispose() }`. Dual Fresnel cones + tapered ground `floorSpill`. |
 | `createGroundedContactAo` | `(opts = {})` — `motorcycle` / `wheels` (`2` or `4`), `width`, `length`, `wheelBase`, `trackWidth`, `tireWidth`, `tireLength`, `wheelPositions`, `opacity`, `tireOpacity`, `groundOffset` | `{ group, chassisDecal, tireDecals, decalCount, updateGrounded(worldY, pitch, roll, steerAngle), setVisible(on), dispose() }`. Counter-rotates pitch/roll so footprints stay flush on uneven roads. |
-| `createRealismPostPipeline` | `(renderer, scene, camera, opts = {})` — `tier`, `gradePreset` (8 biome presets + `'neutral'`), `threshold`, `bloomStrength`, `bloomEnabled`, `motionEnabled`, `colorGradingEnabled`, `sunShaftsEnabled`, `ssaoEnabled`, `fxaaEnabled`, `ssaoStrength` (`0.64`), `ssaoRadius` (`0.85`), `aerialStrength`, `aerialColor`, `aerialStart`, `aerialEnd` | `{ render(arg1, arg2, arg3), setSize(w, h, dpr), resize, setQuality(tier), setBloomEnabled, setMotionEnabled, setMotionBlurEnabled, setColorGradingEnabled, setSunShaftsEnabled, setSsaoEnabled, setFxaaEnabled, setAerialPerspective(cfg), setGradePreset(preset), recreateTargets(), getState(), dispose() }`. |
+| `createRealismPostPipeline` | `(renderer, scene, camera, opts = {})` — `tier`, `gradePreset` (`10` biome presets + `'neutral'`), `threshold`, `bloomStrength`, `bloomEnabled`, `motionEnabled`, `colorGradingEnabled`, `sunShaftsEnabled`, `ssaoEnabled`, `fxaaEnabled`, `pixelScale` (`0.0` default, `[0..16]`), `ssaoStrength` (`0.64`), `ssaoRadius` (`0.85`), `aerialStrength`, `aerialColor`, `aerialStart`, `aerialEnd` | `{ render(arg1, arg2, arg3), setSize(w, h, dpr), resize, setQuality(tier), setBloomEnabled, setMotionEnabled, setMotionBlurEnabled, setColorGradingEnabled, setSunShaftsEnabled, setSsaoEnabled, setFxaaEnabled, setPixelScale(scale), setAerialPerspective(cfg), setGradePreset(preset), recreateTargets(), getState(), getStatus(), dispose() }`. `getStatus` aliases `getState` and reports `pixelScale`. |
 | `buildRealismAuditReport` | `(ctx = {})` — `fx`, `scene`/`sceneRoots`, `renderer`, `env`, `shadowRig`, `planarManager`, `tireVfx`, `suspension`, `headlightRig`, `postPipeline`, `getSurfaceBump`, `pbrSets` | Standardized 10-point audit object `{ engine, score, checks, ssaoActive, fxaaActive, depthTextureActive, physicalClearcoat, botanicalFoliage, splatTerrain }`. |
 | `createBotanicalFoliageFactory` | `(opts = {})` — `size` (`512`), `anisotropy` (`4`), `sharedWindUniforms`, `windStrength` | `{ speciesNames, windUniforms, getBarkPBR(barkType), getFoliagePBR(species), buildTreeSpec(species, specOpts), updateWind(dt), dispose() }`. Each tree spec returns `{ species, barkType, height, trunkGeo, trunkMat, canopyGeo, canopyMat, windUniforms, contactAoRadius, dispose() }`. |
-| `createRoadsideUndergrowthAssets` | `(biome = 'alpine', opts = {})` — `biome` (`'alpine'`, `'autumn-uk'`, `'california'`, `'tuscan-gp'`), `size` (`512`), `sharedWindUniforms`, `windStrength`, `grassWidth`, `grassHeight`, `scatterSize` | `{ biome, grassGeo, grassMat, scatterGeo, scatterMat, rockGeo, rockMat, windUniforms, dispose() }`. |
+| `createRoadsideUndergrowthAssets` | `(biome = 'alpine', opts = {})` — `biome` (`'alpine'`, `'autumn-uk'`, `'california'`, `'tuscan-gp'`, `'ladakh-pass'`, `'abyss-sanctum'`), `size` (`512`), `sharedWindUniforms`, `windStrength`, `grassWidth`, `grassHeight`, `scatterSize` | `{ biome, grassGeo, grassMat, scatterGeo, scatterMat, rockGeo, rockMat, windUniforms, dispose() }`. |
 | `createPhotorealRoadPBR` | `(style = 'alpine-asphalt', opts = {})` — `size` (`512`), `repeatX` (`1`), `repeatY` (`1`), `anisotropy` (`8`), `markings` (`true`), `seed` | `{ map, normalMap, roughnessMap, style, size, dispose() }`. Coarse basalt grain, tire wear tracks, tar cracks, shoulders, chipped markings. |
-| `createBiomeSplatTerrain` | `(biome = 'alpine', opts = {})` — `size` (`512`), `uvScale`, `cliffUvScale`, `slopeStart`, `slopeEnd`, `peakHeightStart`, `peakHeightEnd`, `normalStrength`, `roughness` (`0.92–0.98`), `vertexColors`, `side` | Patched `THREE.MeshStandardMaterial` with `material.splatUniforms`, `material.applyToMesh(mesh)`, `material.userData._splatTerrain = true`, and managed texture `dispose()`. |
+| `createBiomeSplatTerrain` | `(biome = 'alpine', opts = {})` — `size` (`512`), `uvScale`, `cliffUvScale`, `slopeStart`, `slopeEnd`, `peakHeightStart`, `peakHeightEnd`, `normalStrength`, `roughness` (`0.92–0.98`), `vertexColors`, `side` | Patched `THREE.MeshStandardMaterial` across all `6` `TERRAIN_BIOME_NAMES` with `material.splatUniforms`, `material.applyToMesh(mesh)`, `material.userData._splatTerrain = true`, and managed texture `dispose()`. |
 | `createPhysicalAutoMaterial` | `(opts = {})` — `kind` (`'clearcoat'`, `'glass'`, `'carbon'`, `'chrome'`, `'leather'`), `color`, `map`, `normalMap`, `roughnessMap`, `roughness`, `metalness`, `clearcoat`, `clearcoatRoughness`, `ior`, `opacity`, `envMapIntensity`, `emissive`, `emissiveIntensity` | `THREE.MeshPhysicalMaterial` tagged with `userData._physicalAutoMaterial = kind` using cached micro-flake/carbon/chrome/leather PBR maps. |
 | `createDetailedWheelAssembly` | `(opts = {})` — `radius` (`0.34`), `width`, `spokes` (`3–24`, wire spokes `>= 12`), `tireStyle` (`'street'`, `'slick'`, `'knobby'`), `rimColor`, `caliperColor`, `hasRotor` (`true`), `side` (`'left' | 'right'`) | `{ wheelGroup, spinGroup, caliperMesh, rotorMesh, tireMesh, rimMesh, radius, width, setSpin(angleRad), dispose() }`. Spins tire/rim/rotor while brake caliper stays stationary. |
 | `createPhotorealRiderRig` | `(opts = {})` — `style` (`'classic'`, `'outlaw'`, `'gp'`), `suitColor`, `accentColor`, `helmetColor`, `visorColor`, `bootColor`, `gloveColor`, `number` | `{ group, pelvisGroup, torsoGroup, headGroup, helmetMesh, visorMesh, leftArm, rightArm, leftLeg, rightLeg, style, setPose({ lean, tuck, steer, punchSide, punchAmt, kickSide, kickAmt, kneeOut }), dispose() }`. |
+
+#### Additive `v2.1` Extensions (`'ladakh-pass'`, `'abyss-sanctum'`, & `setPixelScale()`)
+
+All additions preserve 100% backwards compatibility across the `40` exported symbols and all existing games:
+
+| Extension | Target Subsystems | Tuned Parameters & Shipped Usage |
+| :--- | :--- | :--- |
+| **`'ladakh-pass'`** | `BIOME_PRESET_NAMES` (`10`), `TERRAIN_BIOME_NAMES` (`6`), `GRADE_PRESETS`, `createRoadsideUndergrowthAssets`, `createShadowSunRig` | High-altitude Himalayan daylight: cobalt zenith (`#0b2e75`), thin-air horizon (`#d9ecfa`), `36°` sun (`[-0.39, 0.59, -0.71]`), `fogColor: 0xb9d2ec`, `fogDensity: 0.00115`, `ambientIntensity: 0.12`, grade `shadowLift: 0.015`, aerial haze `64–340 m`, 4-layer matte gravel/soil/granite/snow terrain (`roughness: 0.95`). Powers `#40 Ladakh Rider` & `#43 Apex Climb 3D` (`arctic-ridge`). |
+| **`'abyss-sanctum'`** | `BIOME_PRESET_NAMES` (`10`), `TERRAIN_BIOME_NAMES` (`6`), `GRADE_PRESETS`, `createRoadsideUndergrowthAssets`, `createShadowSunRig` | Subterranean obsidian cavern: deep slate-teal vault (`#071422` → `#0e2b3d`), cool cyan-emerald key (`0x7ef2e2`), `fogColor: 0x0b2435`, `fogDensity: 0.0042`, `ambientIntensity: 0.13`, grade `shadowLift: 0.028`, tight cavernous aerial mist `22–155 m`, matte limestone/granite/bioluminescent-gravel splat terrain (`roughness: 0.93`). Powers `#42 Kiro: The Chosen Soul` Stage 2 (`Abyss Sanctum`). |
+| **`uPixelScale` / `setPixelScale(scale)`** | `POST_FXAA_FRAG`, `createRealismPostPipeline` (`opts.pixelScale`, `render({ pixelScale })`, `setPixelScale`, `getState` / `getStatus`) | Default `0.0` runs untouched Subpixel FXAA 3.11 photorealism; setting `scale > 0.5` (clamped `[0, 16]`) quantizes post-ACES/SSAO/bloom `ldrRT` output into crisp retro pixel blocks via `uResolution`. Powers `#41 Skyfront Tomcat`'s opt-in `#fx-retro-pixel` toggle (`2.6` on / `0.0` off). |
 
 ---
 
@@ -269,6 +280,21 @@ Every flagship 3D game mounts `createFxToggleHud(anchor, FX_LAYERS, onToggle)` w
 | 6 | `volumetric` | `6. Volumetric Lights` | `headlightRig.setIntensity(...)` + track light shafts |
 | 7 | `bloom` | `7. HDR Bloom + Shafts` | `postPipeline.setBloomEnabled(on)` + `setSunShaftsEnabled(on)` |
 | 8 | `motion` | `8. Motion Blur + Grade` | `postPipeline.setMotionEnabled(on)` + `setColorGradingEnabled(on)` |
+
+### 3.6 Camera-First Craft Patterns (`Worn Edges`, Low-Sun / Blue-Hour, `Handheld Camera`)
+
+To prevent sterile "plastic CG" output in every new 3D game (`#47+`), combine the shared v2 suite with these concrete scene-craft recipes:
+
+- **Procedural `Worn Edges` & Patina in Canvas/Sobel PBR Builders:**
+  - When authoring custom textures or wrapping `createGaussianSobelPBR`, paint darker grime/AO occlusion strips along panel borders, window sills, baseboards, and wheel-arch seams (`rgba(18,16,14,0.22–0.38)`), scatter subtle metallic/primer edge-chipping ticks along bevels and roof trim, and raise roughness locally (`+0.12–0.24`) over dust/rust/scuff patches while keeping untouched paint clearcoated (`clearcoat: 1.0`).
+  - Use world-space or `repeatY: 1` detail breakup on large floors, concrete pads, and walls so repeating crack/plaster tiling never betrays procedural synthesis.
+- **Raking `Low Sun, Long Shadows` & `Blue Hour` Warm/Cool Lighting Split:**
+  - Position primary outdoor directional suns at grazing raking elevations (`14°–28°`) so buildings, trees, wheels, and curbs cast long, readable soft shadows across normal-mapped surfaces (`ambientIntensity <= 0.14`).
+  - In twilight, night, or `Blue Hour` stages (`'abyss-sanctum'`, `'wet-twilight'`), pair a cool cobalt/indigo sky & shadow fill (`shadowLift: 0.025–0.028`, zero crushed black!) with warm tungsten interior windows, amber sodium lamps, or glowing headlights (`#ffb84d`–`#ffd480`) reflected across wet planar ground.
+- **Zero-Stall Invariant `PointLight`s & Single Boot Pre-Warm:**
+  - Never add, remove, or toggle `.visible` on `THREE.PointLight` instances during active gameplay (changing `NUM_POINT_LIGHTS` forces Three.js to recompile every lit shader mid-frame, causing multi-second frame freezes). Keep dynamic explosion/muzzle/flash `PointLight`s permanently attached to `scene` with `visible = true` and modulate `.intensity = 0` when idle, running a single warm-up `renderer.compile(scene, camera)` + 1 warm-up `postPipeline.render(...)` at boot.
+- **Organic `Handheld Camera` Presence Rig:**
+  - Drive follow cameras through critically damped springs (`1 - Math.exp(-stiffness * dt)`) rather than hard position copies, adding subtle dual-sine handheld breathing (`Math.sin(t * 1.7) * 0.014`, `Math.cos(t * 2.3) * 0.010`), subtle Dutch roll proportional to lateral velocity/banking (`±0.015–0.045 rad`), dynamic boost FOV kick (`+3°–6°`), and decaying trauma shake on impacts/explosions/landings—while verifying 100% unobstructed camera corridors across all corners of the playfield.
 
 ---
 

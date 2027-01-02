@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#dc2626">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Apex Climb 3D">
+  <title>Apex Climb: 3D Hill Physics — GamesPark</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body class="modal-open">
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Apex Climb: 3D Hill Physics Off-Road Terrain Canvas"></canvas>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+
+          <div id="hud-telemetry-box" class="hud-telemetry-box" aria-label="Fuel, Coins and Hill Distance Telemetry">
+            <div class="hud-row-primary">
+              <div id="hud-fuel-wrap" class="hud-fuel-wrap" aria-label="Fuel Level">
+                <svg class="hud-fuel-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 22V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v17"/>
+                  <path d="M2 22h13"/>
+                  <path d="M14 9h2a2 2 0 0 1 2 2v5a2 2 0 0 0 4 0v-6l-3-3"/>
+                  <rect x="6" y="7" width="5" height="5" rx="1"/>
+                </svg>
+                <div class="hud-fuel-track">
+                  <div id="hud-fuel-bar" class="hud-fuel-bar" style="width: 100%"></div>
+                </div>
+                <strong id="hud-fuel-pct" class="hud-fuel-pct">100%</strong>
+              </div>
+
+              <span class="hud-sep" aria-hidden="true"></span>
+
+              <div class="hud-coins-wrap" aria-label="Coins Wallet">
+                <span class="hud-coin-badge" aria-hidden="true">$</span>
+                <strong id="hud-coins" class="hud-coins-val" data-ga-meter="coins">250</strong>
+              </div>
+            </div>
+
+            <div class="hud-row-secondary">
+              <span class="hud-dist-stat">
+                <span class="hud-lbl">DIST</span>
+                <strong id="hud-dist" data-ga-meter="score">0 m</strong>
+              </span>
+              <span class="hud-sep" aria-hidden="true"></span>
+              <span id="hud-best" class="hud-best-val">BEST 0 m</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-right-controls">
+            <div id="hud-speed" class="hud-speed-pill" aria-label="Current Speed">0 KM/H</div>
+            <button type="button" id="btn-cam" class="hud-btn hud-btn--pill" aria-label="Switch Camera View" title="Camera View: Side-3/4 / Chase / Hood (C)">CAM: SIDE-3/4</button>
+            <button type="button" id="btn-garage" class="hud-btn hud-btn--pill hud-btn--garage" aria-label="Open MHS Garage" title="Open MHS Garage (G)">MHS GARAGE</button>
+            <button type="button" id="btn-quality" class="hud-btn hud-btn--pill" aria-label="Cycle Graphics Quality" title="Graphics Quality: Ultra / High / Eco (Q)">HIGH</button>
+            <button type="button" id="btn-audio" class="hud-btn" aria-label="Toggle Audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart Climb" title="Restart Run (R)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause Climb" title="Pause (P / Esc)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="fx-drawer-wrap" class="fx-drawer-wrap" aria-label="3D Realism FX Layers">
+        <button type="button" id="fx-toggle-btn" class="fx-toggle-btn" aria-expanded="false" aria-controls="fx-panel" data-gp-fx-toggle="drawer">
+          <span class="fx-dot" aria-hidden="true"></span>
+          <span id="fx-toggle-label">FX Layers (8/8)</span>
+        </button>
+
+        <div id="fx-panel" class="fx-panel" role="region" aria-label="Photoreal 3D FX Layer Toggles" hidden>
+          <div class="fx-panel-actions">
+            <button type="button" id="fx-btn-all-on" class="fx-mini-btn" data-gp-fx-toggle="all-on">All ON (After)</button>
+            <button type="button" id="fx-btn-all-off" class="fx-mini-btn" data-gp-fx-toggle="all-off">Blocky (Before)</button>
+          </div>
+          <label class="fx-row"><input type="checkbox" id="fx-noise" class="fx-layer-cb" data-fx-layer="noise" checked><span>Micro-Grain Noise</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-normals" class="fx-layer-cb" data-fx-layer="normals" checked><span>Dirt &amp; Rock Normals</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-roughness" class="fx-layer-cb" data-fx-layer="roughness" checked><span>PBR Clearcoat &amp; Roughness</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-hdri" class="fx-layer-cb" data-fx-layer="hdri" checked><span>Biome Sky HDRI</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-shadows" class="fx-layer-cb" data-fx-layer="shadows" checked><span>Sun Soft Shadows</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-planar" class="fx-layer-cb" data-fx-layer="planar" checked><span>Planar Water Reflections</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-particles" class="fx-layer-cb" data-fx-layer="particles" checked><span>Mud, Dust &amp; Exhaust VFX</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-postfx" class="fx-layer-cb" data-fx-layer="postfx" checked><span>SSAO, FXAA &amp; ACES Bloom</span></label>
+        </div>
+      </div>
+
+      <div id="stunt-toast" class="stunt-toast is-hidden" role="status" aria-live="polite"></div>
+
+      <div id="pedal-deck" class="pedal-deck" aria-label="Off-Road Hill Climb Pedals">
+        <div class="pedal-cluster-left" role="group" aria-label="Brake and Frontflip Pedal">
+          <button type="button" id="btn-pedal-brake" class="pedal-btn pedal-btn--brake" data-pedal="brake" aria-label="Brake and Frontflip">
+            <span class="pedal-plate" aria-hidden="true">
+              <span class="pedal-studs">
+                <i></i><i></i><i></i>
+                <i></i><i></i><i></i>
+                <i></i><i></i><i></i>
+              </span>
+            </span>
+            <strong class="pedal-label">BRAKE</strong>
+            <span class="pedal-key-hint">A / ◀</span>
+          </button>
+        </div>
+
+        <div class="pedal-cluster-right" role="group" aria-label="4WD Boost and Gas Accelerator Pedals">
+          <button type="button" id="btn-pedal-boost" class="pedal-btn pedal-btn--boost" data-pedal="boost" aria-label="4WD Turbo Boost">
+            <span class="boost-badge-top">4WD</span>
+            <strong class="pedal-label">BOOST</strong>
+            <span class="boost-meter-track" aria-hidden="true"><span id="boost-bar-fill" class="boost-meter-fill" style="width: 100%"></span></span>
+            <span class="pedal-key-hint">SPACE</span>
+          </button>
+
+          <button type="button" id="btn-pedal-gas" class="pedal-btn pedal-btn--gas" data-pedal="gas" aria-label="Gas Throttle and Backflip">
+            <span class="pedal-plate pedal-plate--gas" aria-hidden="true">
+              <span class="pedal-treads">
+                <i></i><i></i><i></i><i></i><i></i>
+              </span>
+            </span>
+            <strong class="pedal-label">GAS</strong>
+            <span class="pedal-key-hint">D / ▶</span>
+          </button>
+        </div>
+      </div>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab — Open Portfolio" title="Mehedi Hasan Shihab — Portfolio"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <section id="start-modal" class="modal-backdrop modal-backdrop--showcase" role="dialog" aria-modal="true" aria-labelledby="start-title" data-ga-run-ready>
+        <div class="modal-card modal-card--garage">
+          <div class="garage-top-bar">
+            <span class="title-kicker">MHS GARAGE · 5 CLIMBERS · 4 BIOMES</span>
+            <span class="garage-wallet-pill" aria-label="Available Garage Coins">
+              <span class="hud-coin-badge" aria-hidden="true">$</span>
+              <strong id="garage-coins">250</strong>
+            </span>
+          </div>
+
+          <h1 id="start-title" class="game-title" data-ga-copy="title">APEX CLIMB<span class="title-sub">3D HILL PHYSICS</span></h1>
+          <p class="modal-sub" data-ga-goal>Conquer steep sunlit ridges with real coilover suspension, mid-air backflips, +FUEL refills, and MHS Garage upgrades.</p>
+
+          <div class="garage-section" aria-label="Off-Road Vehicle Selector">
+            <div class="section-head">
+              <span class="garage-label">OFF-ROAD VEHICLES</span>
+              <span id="veh-tagline" class="veh-tagline">SHIHAB 07 · Open-Top 4×4 Trail Jeep</span>
+            </div>
+
+            <div id="vehicle-grid" class="vehicle-grid" role="radiogroup" aria-label="Choose Off-Road Vehicle">
+              <button type="button" class="vehicle-card is-active" data-vehicle="crimson-jeep" aria-checked="true">
+                <i class="veh-swatch" style="--veh-accent: #dc2626"></i>
+                <span class="veh-meta">
+                  <strong class="veh-name">SHIHAB 07 Jeep</strong>
+                  <small class="veh-class">Open-Top 4×4</small>
+                </span>
+              </button>
+              <button type="button" class="vehicle-card" data-vehicle="baja-buggy" aria-checked="false">
+                <i class="veh-swatch" style="--veh-accent: #f59e0b"></i>
+                <span class="veh-meta">
+                  <strong class="veh-name">Baja Buggy</strong>
+                  <small class="veh-class">Dune Tube-Frame</small>
+                </span>
+              </button>
+              <button type="button" class="vehicle-card" data-vehicle="dirt-moto" aria-checked="false">
+                <i class="veh-swatch" style="--veh-accent: #10b981"></i>
+                <span class="veh-meta">
+                  <strong class="veh-name">Dirt Moto</strong>
+                  <small class="veh-class">2-Stroke Flipper</small>
+                </span>
+              </button>
+              <button type="button" class="vehicle-card" data-vehicle="monster-6x6" aria-checked="false">
+                <i class="veh-swatch" style="--veh-accent: #38bdf8"></i>
+                <span class="veh-meta">
+                  <strong class="veh-name">Monster 6×6</strong>
+                  <small class="veh-class">Heavy Crusher</small>
+                </span>
+              </button>
+              <button type="button" class="vehicle-card" data-vehicle="arctic-cat" aria-checked="false">
+                <i class="veh-swatch" style="--veh-accent: #a855f7"></i>
+                <span class="veh-meta">
+                  <strong class="veh-name">Arctic Cat</strong>
+                  <small class="veh-class">Track Crawler</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="veh-stats" aria-label="Selected Vehicle Specs">
+              <div class="veh-stat-row">
+                <div class="veh-stat-head"><span class="veh-stat-lbl">POWER</span><span id="veh-val-power" class="veh-stat-val">78</span></div>
+                <div class="veh-stat-track"><div id="veh-stat-power" class="veh-stat-fill veh-stat-fill--power" style="width: 78%"></div></div>
+              </div>
+              <div class="veh-stat-row">
+                <div class="veh-stat-head"><span class="veh-stat-lbl">GRIP</span><span id="veh-val-grip" class="veh-stat-val">84</span></div>
+                <div class="veh-stat-track"><div id="veh-stat-grip" class="veh-stat-fill veh-stat-fill--grip" style="width: 84%"></div></div>
+              </div>
+              <div class="veh-stat-row">
+                <div class="veh-stat-head"><span class="veh-stat-lbl">AIR FLIP</span><span id="veh-val-air" class="veh-stat-val">80</span></div>
+                <div class="veh-stat-track"><div id="veh-stat-air" class="veh-stat-fill veh-stat-fill--air" style="width: 80%"></div></div>
+              </div>
+              <div class="veh-stat-row">
+                <div class="veh-stat-head"><span class="veh-stat-lbl">FUEL</span><span id="veh-val-fuel" class="veh-stat-val">82</span></div>
+                <div class="veh-stat-track"><div id="veh-stat-fuel" class="veh-stat-fill veh-stat-fill--fuel" style="width: 82%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="garage-section" aria-label="Photoreal Biome Selector">
+            <div class="section-head">
+              <span class="garage-label">PHOTOREAL BIOMES</span>
+              <span id="biome-best-label" class="veh-tagline">BEST 0 m</span>
+            </div>
+            <div id="biome-grid" class="biome-grid" role="radiogroup" aria-label="Choose Biome">
+              <button type="button" class="biome-card is-active" data-biome="alpine-hills" aria-checked="true">
+                <i class="biome-dot" style="--biome-accent: #4d9a3f"></i>
+                <span>Alpine Hills</span>
+              </button>
+              <button type="button" class="biome-card" data-biome="canyon-gorge" aria-checked="false">
+                <i class="biome-dot" style="--biome-accent: #d97706"></i>
+                <span>Canyon Gorge</span>
+              </button>
+              <button type="button" class="biome-card" data-biome="arctic-ridge" aria-checked="false">
+                <i class="biome-dot" style="--biome-accent: #38bdf8"></i>
+                <span>Arctic Ridge</span>
+              </button>
+              <button type="button" class="biome-card" data-biome="sunset-dunes" aria-checked="false">
+                <i class="biome-dot" style="--biome-accent: #f97316"></i>
+                <span>Sunset Dunes</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="garage-upgrades" class="garage-section garage-section--upgrades" aria-label="MHS Garage 4-Stat Upgrades">
+            <div class="section-head">
+              <span class="garage-label">MHS GARAGE UPGRADES</span>
+              <span class="veh-tagline">Tap to Upgrade (Lv 1–5)</span>
+            </div>
+
+            <div class="upgrade-grid">
+              <button type="button" id="upg-engine" class="upgrade-card" data-upgrade="engine" aria-label="Upgrade Engine">
+                <span class="upg-head">
+                  <strong class="upg-name">ENGINE</strong>
+                  <span id="upg-engine-lvl" class="upg-lvl">Lv 1/5</span>
+                </span>
+                <span id="upg-engine-bar" class="upg-pips" data-level="1" aria-hidden="true">
+                  <i class="is-filled"></i><i></i><i></i><i></i><i></i>
+                </span>
+                <span class="upg-foot">
+                  <span class="upg-cta">UPGRADE</span>
+                  <strong id="upg-engine-cost" class="upg-cost">$100</strong>
+                </span>
+              </button>
+
+              <button type="button" id="upg-suspension" class="upgrade-card" data-upgrade="suspension" aria-label="Upgrade Suspension">
+                <span class="upg-head">
+                  <strong class="upg-name">SUSPENSION</strong>
+                  <span id="upg-suspension-lvl" class="upg-lvl">Lv 1/5</span>
+                </span>
+                <span id="upg-suspension-bar" class="upg-pips" data-level="1" aria-hidden="true">
+                  <i class="is-filled"></i><i></i><i></i><i></i><i></i>
+                </span>
+                <span class="upg-foot">
+                  <span class="upg-cta">UPGRADE</span>
+                  <strong id="upg-suspension-cost" class="upg-cost">$100</strong>
+                </span>
+              </button>
+
+              <button type="button" id="upg-tires" class="upgrade-card" data-upgrade="tires" aria-label="Upgrade Tires">
+                <span class="upg-head">
+                  <strong class="upg-name">TIRES</strong>
+                  <span id="upg-tires-lvl" class="upg-lvl">Lv 1/5</span>
+                </span>
+                <span id="upg-tires-bar" class="upg-pips" data-level="1" aria-hidden="true">
+                  <i class="is-filled"></i><i></i><i></i><i></i><i></i>
+                </span>
+                <span class="upg-foot">
+                  <span class="upg-cta">UPGRADE</span>
+                  <strong id="upg-tires-cost" class="upg-cost">$100</strong>
+                </span>
+              </button>
+
+              <button type="button" id="upg-fuel" class="upgrade-card" data-upgrade="fuel" aria-label="Upgrade Fuel Tank">
+                <span class="upg-head">
+                  <strong class="upg-name">FUEL TANK</strong>
+                  <span id="upg-fuel-lvl" class="upg-lvl">Lv 1/5</span>
+                </span>
+                <span id="upg-fuel-bar" class="upg-pips" data-level="1" aria-hidden="true">
+                  <i class="is-filled"></i><i></i><i></i><i></i><i></i>
+                </span>
+                <span class="upg-foot">
+                  <span class="upg-cta">UPGRADE</span>
+                  <strong id="upg-fuel-cost" class="upg-cost">$100</strong>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="controls-strip" aria-label="Desktop Controls">
+            <div class="ctrl-chip"><b>D / ▶</b><span>Gas &amp; Backflip</span></div>
+            <div class="ctrl-chip"><b>A / ◀</b><span>Brake &amp; Frontflip</span></div>
+            <div class="ctrl-chip"><b>Space</b><span>4WD Boost</span></div>
+            <div class="ctrl-chip"><b>C / G / R</b><span>Cam · Garage · Reset</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">DRIVE HILLS</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Career Records">
+            <div class="ready-stat"><span>BEST DIST</span><strong id="ready-best-dist">0 m</strong></div>
+            <div class="ready-stat"><span>FLIPS</span><strong id="ready-total-flips">0</strong></div>
+            <div class="ready-stat"><span>COINS</span><strong id="ready-coins">250</strong></div>
+            <div class="ready-stat"><span>RUNS</span><strong id="ready-runs">0</strong></div>
+          </div>
+
+          <div class="dev-credit">Created by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker">TRAIL OVERLOOK</div>
+          <h2 id="pause-title" class="modal-heading">CLIMB PAUSED</h2>
+          <p id="pause-sub" class="modal-sub">Engine idling on the hillside. Resume your climb or tune up inside MHS Garage.</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME CLIMB</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RESTART RUN</button>
+            <button type="button" id="btn-pause-garage" class="btn-ghost" data-ga-ui="reset">MHS GARAGE</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="finish-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="finish-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div id="finish-reason" class="title-kicker title-kicker--alert">OUT OF FUEL</div>
+          <h2 id="finish-title" class="modal-heading">RUN OVER</h2>
+          <p id="finish-sub" class="modal-sub" data-ga-cause>Spend your coins in MHS Garage to upgrade engine torque, suspension, tires, and fuel tank.</p>
+          <div class="stats-row">
+            <div class="stat-box"><span>DISTANCE</span><strong id="finish-dist">0 m</strong></div>
+            <div class="stat-box"><span>BEST</span><strong id="finish-best">0 m</strong></div>
+            <div class="stat-box"><span>COINS</span><strong id="finish-coins">+0</strong></div>
+            <div class="stat-box"><span>FLIPS</span><strong id="finish-flips">0</strong></div>
+          </div>
+          <div class="finish-wallet-strip">
+            <span>GARAGE WALLET</span>
+            <strong id="finish-wallet">250 COINS</strong>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-finish-garage" class="btn-secondary" data-ga-ui="reset">MHS GARAGE</button>
+            <button type="button" id="btn-finish-restart" class="btn-primary" data-ga-ui="restart">DRIVE AGAIN</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Apex Climb 3D"></script>
+</body>
+</html>

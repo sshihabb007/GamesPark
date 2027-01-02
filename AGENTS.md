@@ -1,6 +1,6 @@
 # GamesPark — AI Agent & Engineering Rules
 
-Authoritative repository rules for **MHS Arcade · GamesPark**. Every AI coding agent working inside `GamesPark` **must** read and enforce these rules automatically for **every** new game (`#40+`), visual upgrade, engine change, or Hub update—without waiting for the user to repeat them.
+Authoritative repository rules for **MHS Arcade · GamesPark**. Every AI coding agent working inside `GamesPark` **must** read and enforce these rules automatically for **every** new game (`#47+`), visual upgrade, engine change, or Hub update—without waiting for the user to repeat them.
 
 ---
 
@@ -28,6 +28,8 @@ Before writing code for any new game or visual/UI upgrade, read and strictly app
   - **NO** flat single-color plastic slopes or double-tiled wavy roads → mandatory 4-layer matte splat terrain + `repeatY: 1` coarse basalt road PBR.
   - **NO** angular box-wedge cars, painted solid windshields, cylinder wheels, or Lego riders → mandatory lofted `MeshPhysicalMaterial` bodywork, recessed Fresnel glass cabins revealing interiors, concave rotor/caliper wheels, and sculpted riders.
   - **NO** empty void rooms/horizons or ambient washout (`ambientIntensity <= 0.14`).
+  - **NO** sterile spotless factory-plastic surfaces or vague *"make it realistic"* guessing → enforce **Camera-First Scene Direction**: lock plain silhouettes/proportions first, then layer concrete camera-observable craft: **`Wet Reflections`**, **`Volumetric Fog`**, **`Low Sun, Long Shadows`** (`14°–28°` raking sun), **`Worn Edges`** (procedural edge chipping, crevice grime, rust/scuff patina & roughness breakup), **`Handheld Camera`** (spring-damped inertia, subtle breathing, dynamic banking/recoil), and cohesive **`Blue Hour` / warm-cool color scripts**.
+  - **NO** runtime `PointLight` toggle shader-compile stalls (`maxDelta < 40 ms`) and **NO** trees, poles, or props entering camera sightlines across any playfield corner.
 - **Live FX Drawer:** Mount `createFxToggleHud` (`FX Layers (8/8)`) or `create2DFxDrawer` with working `All ON (After)` / `Blocky (Before)` comparison.
 
 ---
@@ -71,8 +73,8 @@ Never sign off a game or graphics change without running and passing:
 | [`docs/README.md`](./docs/README.md) | Master documentation index & reading paths |
 | [`docs/REALISM_STANDARDS.md`](./docs/REALISM_STANDARDS.md) | Universal 3D & 2D realism rules, anti-cartoon gates & 10-step prompt sequence |
 | [`docs/GRAPHICS_AND_VFX_GUIDE.md`](./docs/GRAPHICS_AND_VFX_GUIDE.md) | Shaders, PBR, SSAO, FXAA, API tables, VFX pooling, 60 FPS budgets & Web Audio |
-| [`docs/NEW_GAME_CONTRACT.md`](./docs/NEW_GAME_CONTRACT.md) | Mandatory Game `#40+` build, branding, mobile, PWA & QA checklist |
-| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Platform topology, 40 PWAs, Save Vault, Play Theatre & engine stack |
+| [`docs/NEW_GAME_CONTRACT.md`](./docs/NEW_GAME_CONTRACT.md) | Mandatory Game `#47+` build, branding, mobile, PWA & QA checklist |
+| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Platform topology, 47 PWAs, Save Vault, Play Theatre & engine stack |
 | [`docs/DESIGN.md`](./docs/DESIGN.md) | `v5 shihabCV` visual system & Pro-Mobile Circle D-Pad v2 / MOBA Arc spec |
 | [`docs/GAME_BEHAVIOR.md`](./docs/GAME_BEHAVIOR.md) | Complete per-game mechanics, fleets, controls & QA hooks |
 | [`docs/PLANNING.md`](./docs/PLANNING.md) | Release roadmap, QA matrix & maintenance workflows |

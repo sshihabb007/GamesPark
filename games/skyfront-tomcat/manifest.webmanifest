@@ -1,0 +1,36 @@
+{
+  "id": "./",
+  "name": "Skyfront Tomcat: Island Strike — GamesPark",
+  "short_name": "Skyfront Tomcat",
+  "author": "Mehedi Hasan Shihab",
+  "description": "Golden-sunset 3D F-14 Tomcat naval combat flight simulation over an autumn archipelago by Mehedi Hasan Shihab (MHS Arcade · GamesPark). Sweep variable-geometry wings, track threats on live amber radar, lock AIM-9 Sidewinders, fire 20mm Vulcan cannons, pop flares, and fly 4 jets across Ace Dogfight, Free Island Patrol, and Canyon Ring Run.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0e1726",
+  "theme_color": "#f59e0b",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

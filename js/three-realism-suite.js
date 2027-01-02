@@ -818,7 +818,7 @@ export function createGaussianSobelPBR(opts = {}) {
 }
 
 // =========================================================================
-// 2. Biome HDRI Procedural Sky & IBL Environment (8 Presets)
+// 2. Biome HDRI Procedural Sky & IBL Environment (10 Presets)
 // =========================================================================
 export const BIOME_PRESET_NAMES = Object.freeze([
   'alpine-gold',
@@ -829,6 +829,8 @@ export const BIOME_PRESET_NAMES = Object.freeze([
   'california-sunset',
   'tuscan-gp',
   'wet-twilight',
+  'ladakh-pass',
+  'abyss-sanctum',
 ]);
 
 const BIOME_PRESETS = Object.freeze({
@@ -1047,6 +1049,78 @@ const BIOME_PRESETS = Object.freeze({
     cloudOpacity: 0.76,
     windX: 5.2,
     windZ: 2.6,
+  }),
+  'ladakh-pass': Object.freeze({
+    sunDir: [-0.39, 0.59, -0.71],
+    envIntensity: 1.26,
+    zenith: [0.04, 0.14, 0.48],
+    midSky: [0.34, 0.58, 0.90],
+    horizon: [1.58, 1.82, 2.12],
+    ground: [0.16, 0.18, 0.21],
+    horizonBand: [0.68, 0.84, 1.08],
+    mieColor: [2.25, 2.18, 1.98],
+    sunCore: [6.7, 6.5, 5.9],
+    oppositeRim: [0.46, 0.66, 0.96],
+    accentHotspots: 0.0,
+    skyZenithHex: 0x0b2e75,
+    skyHorizonHex: 0xd9ecfa,
+    skyGroundHex: 0x3b444f,
+    rayleigh: [0.16, 0.42, 0.94],
+    mieCoeff: 0.34,
+    mieG: 0.78,
+    sunDisk: 2.15,
+    stars: 0.0,
+    hazePower: 4.8,
+    cloudTop: 0xffffff,
+    cloudBase: 0x8ea8c6,
+    cloudOpacity: 0.44,
+    windX: 4.2,
+    windZ: 1.6,
+    fogColor: 0xb9d2ec,
+    fogDensity: 0.00115,
+    ambientColor: 0x8ca9c9,
+    ambientIntensity: 0.12,
+    sunColor: 0xfff8ed,
+    sunIntensity: 2.55,
+    hemiSky: 0x9ec6f7,
+    hemiGround: 0x4a4e54,
+    hemiIntensity: 0.58,
+  }),
+  'abyss-sanctum': Object.freeze({
+    sunDir: [-0.30, 0.58, -0.76],
+    envIntensity: 1.16,
+    zenith: [0.035, 0.11, 0.19],
+    midSky: [0.08, 0.24, 0.34],
+    horizon: [0.22, 0.58, 0.68],
+    ground: [0.05, 0.11, 0.14],
+    horizonBand: [0.18, 0.56, 0.58],
+    mieColor: [0.36, 1.18, 1.12],
+    sunCore: [2.4, 4.6, 4.2],
+    oppositeRim: [0.18, 0.62, 0.58],
+    accentHotspots: 0.0,
+    skyZenithHex: 0x071422,
+    skyHorizonHex: 0x0e2b3d,
+    skyGroundHex: 0x05101a,
+    rayleigh: [0.018, 0.075, 0.115],
+    mieCoeff: 0.16,
+    mieG: 0.64,
+    sunDisk: 0.30,
+    stars: 0.18,
+    hazePower: 3.4,
+    cloudTop: 0x267486,
+    cloudBase: 0x091b29,
+    cloudOpacity: 0.38,
+    windX: 1.2,
+    windZ: 0.5,
+    fogColor: 0x0b2435,
+    fogDensity: 0.0042,
+    ambientColor: 0x164458,
+    ambientIntensity: 0.13,
+    sunColor: 0x7ef2e2,
+    sunIntensity: 1.75,
+    hemiSky: 0x1e6b7c,
+    hemiGround: 0x0b1f2c,
+    hemiIntensity: 0.62,
   }),
 });
 
@@ -1547,6 +1621,12 @@ export function buildBiomeHdriEnvironment(renderer, scene, preset = 'alpine-gold
     get isHdrEnvironment() {
       return Boolean(envBundle.isHdrEnvironment);
     },
+    get fogColor() {
+      return cfg.fogColor !== undefined ? cfg.fogColor : cfg.skyHorizonHex;
+    },
+    get fogDensity() {
+      return Number.isFinite(cfg.fogDensity) ? cfg.fogDensity : 0.0014;
+    },
     setPreset,
     setIntensity,
     setSkyVisible,
@@ -1574,27 +1654,38 @@ export function createShadowSunRig(scene, qualityTier = 'high', opts = {}) {
   const lookAhead = Number.isFinite(opts.lookAhead) ? opts.lookAhead : 8.0;
   const minSunY = Number.isFinite(opts.minSunY) ? opts.minSunY : 0.52;
   const renderer = opts.renderer || null;
+  const presetKey = typeof opts.preset === 'string'
+    ? opts.preset
+    : typeof opts.biome === 'string'
+      ? opts.biome
+      : null;
+  const biomeDefaults = presetKey && BIOME_PRESETS[presetKey] ? BIOME_PRESETS[presetKey] : null;
 
-  const sunDir = parseVec3Safe(opts.sunDir, -0.34, 0.62, -0.71).normalize();
+  const sunDir = parseVec3Safe(
+    opts.sunDir !== undefined ? opts.sunDir : biomeDefaults?.sunDir,
+    -0.34,
+    0.62,
+    -0.71
+  ).normalize();
   if (sunDir.y < minSunY) {
     sunDir.y = minSunY;
     sunDir.normalize();
   }
 
   const hemiLight = new THREE.HemisphereLight(
-    opts.hemiSky !== undefined ? opts.hemiSky : 0xd2e4ff,
-    opts.hemiGround !== undefined ? opts.hemiGround : 0x4b3828,
-    Number.isFinite(opts.hemiIntensity) ? opts.hemiIntensity : 0.84
+    opts.hemiSky !== undefined ? opts.hemiSky : (biomeDefaults?.hemiSky ?? 0xd2e4ff),
+    opts.hemiGround !== undefined ? opts.hemiGround : (biomeDefaults?.hemiGround ?? 0x4b3828),
+    Number.isFinite(opts.hemiIntensity) ? opts.hemiIntensity : (biomeDefaults?.hemiIntensity ?? 0.84)
   );
 
   const ambientLight = new THREE.AmbientLight(
-    opts.ambientColor !== undefined ? opts.ambientColor : 0x8f7e6e,
-    Number.isFinite(opts.ambientIntensity) ? opts.ambientIntensity : 0.34
+    opts.ambientColor !== undefined ? opts.ambientColor : (biomeDefaults?.ambientColor ?? 0x8f7e6e),
+    Number.isFinite(opts.ambientIntensity) ? opts.ambientIntensity : (biomeDefaults?.ambientIntensity ?? 0.34)
   );
 
   const dirLight = new THREE.DirectionalLight(
-    opts.sunColor !== undefined ? opts.sunColor : 0xffe0b2,
-    Number.isFinite(opts.sunIntensity) ? opts.sunIntensity : 2.35
+    opts.sunColor !== undefined ? opts.sunColor : (biomeDefaults?.sunColor ?? 0xffe0b2),
+    Number.isFinite(opts.sunIntensity) ? opts.sunIntensity : (biomeDefaults?.sunIntensity ?? 2.35)
   );
   dirLight.position.copy(sunDir).multiplyScalar(lightDistance);
   dirLight.target.position.set(0, 0, 0);
@@ -3627,6 +3718,38 @@ const GRADE_PRESETS = Object.freeze({
     aerialStart: 34.0,
     aerialEnd: 205.0,
   }),
+  'ladakh-pass': Object.freeze({
+    exposure: 1.15,
+    temperature: -0.04,
+    tint: -0.01,
+    shadowTint: [0.91, 0.96, 1.07],
+    highlightTint: [1.03, 1.02, 0.99],
+    shadowLift: 0.015,
+    contrast: 0.15,
+    saturation: 1.13,
+    recessAo: 0.12,
+    vignette: 0.17,
+    aerialStrength: 0.30,
+    aerialColor: [0.48515, 0.64448, 0.8388],
+    aerialStart: 64.0,
+    aerialEnd: 340.0,
+  }),
+  'abyss-sanctum': Object.freeze({
+    exposure: 1.18,
+    temperature: -0.07,
+    tint: -0.04,
+    shadowTint: [0.89, 1.01, 1.07],
+    highlightTint: [0.95, 1.05, 1.06],
+    shadowLift: 0.028,
+    contrast: 0.14,
+    saturation: 1.14,
+    recessAo: 0.10,
+    vignette: 0.22,
+    aerialStrength: 0.44,
+    aerialColor: [0.00335, 0.01764, 0.0356],
+    aerialStart: 22.0,
+    aerialEnd: 155.0,
+  }),
   neutral: Object.freeze({
     exposure: 1.12,
     temperature: 0.0,
@@ -3911,7 +4034,9 @@ const POST_COMPOSITE_FRAG = `
 const POST_FXAA_FRAG = `
   uniform sampler2D tInput;
   uniform vec2 uTexel;
+  uniform vec2 uResolution;
   uniform float uFxaaEnabled;
+  uniform float uPixelScale;
   varying vec2 vUv;
 
   float sampleLuma(vec2 uv) {
@@ -3920,6 +4045,14 @@ const POST_FXAA_FRAG = `
   }
 
   void main() {
+    if (uPixelScale > 0.5) {
+      vec2 res = max(uResolution, vec2(1.0));
+      vec2 blockUv = (floor(vUv * res / uPixelScale) + vec2(0.5)) * uPixelScale / res;
+      vec3 pixCol = texture2D(tInput, clamp(blockUv, vec2(0.0005), vec2(0.9995))).rgb;
+      gl_FragColor = vec4(pixCol, 1.0);
+      return;
+    }
+
     vec4 centerSample = texture2D(tInput, vUv);
     if (uFxaaEnabled < 0.5) {
       gl_FragColor = vec4(centerSample.rgb, 1.0);
@@ -4057,6 +4190,8 @@ export function createRealismPostPipeline(renderer, scene, camera, opts = {}) {
   let sunShaftsEnabled = opts.sunShaftsEnabled !== false;
   let ssaoEnabled = opts.ssaoEnabled !== false;
   let fxaaEnabled = opts.fxaaEnabled !== false;
+  const initPixelScale = Number(opts.pixelScale);
+  let pixelScale = Number.isFinite(initPixelScale) && initPixelScale > 0 ? clamp(initPixelScale, 0, 16) : 0.0;
   let activeGradePreset = typeof opts.gradePreset === 'string' && GRADE_PRESETS[opts.gradePreset]
     ? opts.gradePreset
     : 'alpine-gold';
@@ -4243,7 +4378,9 @@ export function createRealismPostPipeline(renderer, scene, camera, opts = {}) {
     uniforms: {
       tInput: { value: ldrRT.texture },
       uTexel: { value: new THREE.Vector2(1 / curW, 1 / curH) },
+      uResolution: { value: new THREE.Vector2(curW, curH) },
       uFxaaEnabled: { value: fxaaEnabled ? 1.0 : 0.0 },
+      uPixelScale: { value: pixelScale },
     },
     vertexShader: POST_FS_VERT,
     fragmentShader: POST_FXAA_FRAG,
@@ -4318,6 +4455,7 @@ export function createRealismPostPipeline(renderer, scene, camera, opts = {}) {
     }
     fxaaMat.uniforms.tInput.value = ldrRT.texture;
     fxaaMat.uniforms.uTexel.value.set(1 / curW, 1 / curH);
+    fxaaMat.uniforms.uResolution.value.set(curW, curH);
   }
 
   function setSize(w, h, dpr) {
@@ -4347,6 +4485,7 @@ export function createRealismPostPipeline(renderer, scene, camera, opts = {}) {
     extractMat.uniforms.uTexel.value.set(1 / rw, 1 / rh);
     kawaseMat.uniforms.uTexel.value.set(1 / nbw, 1 / nbh);
     fxaaMat.uniforms.uTexel.value.set(1 / rw, 1 / rh);
+    fxaaMat.uniforms.uResolution.value.set(rw, rh);
   }
 
   function setQuality(nextTier) {
@@ -4420,6 +4559,13 @@ export function createRealismPostPipeline(renderer, scene, camera, opts = {}) {
     if (cfg.color !== undefined) parseColorSafe(cfg.color, 0x738294, _gradeState.aerialColor);
     if (Number.isFinite(cfg.start)) _gradeState.aerialStart = cfg.start;
     if (Number.isFinite(cfg.end)) _gradeState.aerialEnd = cfg.end;
+  }
+
+  function setPixelScale(scale) {
+    const n = Number(scale);
+    pixelScale = Number.isFinite(n) && n > 0 ? clamp(n, 0, 16) : 0.0;
+    fxaaMat.uniforms.uPixelScale.value = pixelScale;
+    return pixelScale;
   }
 
   function isSsaoActive() {
@@ -4551,9 +4697,17 @@ export function createRealismPostPipeline(renderer, scene, camera, opts = {}) {
       (Number.isFinite(params.vignette) ? params.vignette : _gradeState.vignette) +
       (motionEnabled ? boostVal * 0.07 : 0);
 
+    const activePixelScale =
+      params.pixelScale !== undefined
+        ? (Number.isFinite(Number(params.pixelScale)) && Number(params.pixelScale) > 0
+            ? clamp(Number(params.pixelScale), 0, 16)
+            : 0.0)
+        : pixelScale;
     const runFxaa = isFxaaActive();
+    const runFinalPass = runFxaa || activePixelScale > 0.5;
     u.uOutputLumaAlpha.value = runFxaa ? 1.0 : 0.0;
     fxaaMat.uniforms.uFxaaEnabled.value = runFxaa ? 1.0 : 0.0;
+    fxaaMat.uniforms.uPixelScale.value = activePixelScale;
 
     if (!isValidWebGLRenderer(renderer)) {
       return false;
@@ -4594,7 +4748,7 @@ export function createRealismPostPipeline(renderer, scene, camera, opts = {}) {
         u.tDepth.value = sceneRT.depthTexture;
       }
 
-      if (runFxaa) {
+      if (runFinalPass) {
         renderer.setRenderTarget(ldrRT);
         renderer.render(fsScene, fsCam);
 
@@ -4634,6 +4788,7 @@ export function createRealismPostPipeline(renderer, scene, camera, opts = {}) {
       depthTextureActive: Boolean(!disposed && depthTextureActive && sceneRT.depthTexture),
       aerialStrength: Number(_gradeState.aerialStrength.toFixed(3)),
       gradePreset: activeGradePreset,
+      pixelScale,
       width: curW,
       height: curH,
       lastMotionStrength: Number(lastMotionStrength.toFixed(4)),
@@ -4685,10 +4840,12 @@ export function createRealismPostPipeline(renderer, scene, camera, opts = {}) {
     setFxaaEnabled(on) {
       fxaaEnabled = Boolean(on);
     },
+    setPixelScale,
     setAerialPerspective,
     setGradePreset,
     recreateTargets,
     getState,
+    getStatus: getState,
     dispose,
   };
 }
@@ -6247,6 +6404,36 @@ const UNDERGROWTH_BIOMES = Object.freeze({
     rockMoss: [78, 86, 54],
     seed: 4421,
   }),
+  'ladakh-pass': Object.freeze({
+    grassFallback: [98, 94, 62],
+    grassPalette: [
+      [92, 92, 58],
+      [114, 106, 68],
+      [76, 84, 54],
+      [128, 114, 74],
+    ],
+    fernColor: [74, 86, 56],
+    scatterMode: 'pebbles',
+    scatterFallback: [106, 102, 96],
+    rockBase: [94, 96, 104],
+    rockMoss: [78, 86, 72],
+    seed: 4523,
+  }),
+  'abyss-sanctum': Object.freeze({
+    grassFallback: [34, 84, 88],
+    grassPalette: [
+      [28, 76, 84],
+      [42, 104, 108],
+      [24, 62, 74],
+      [52, 122, 122],
+    ],
+    fernColor: [36, 94, 98],
+    scatterMode: 'pebbles',
+    scatterFallback: [44, 66, 78],
+    rockBase: [38, 54, 68],
+    rockMoss: [36, 96, 102],
+    seed: 4637,
+  }),
 });
 
 function buildGrassTuftPbr(cfg, size, anisotropy) {
@@ -6932,6 +7119,8 @@ export const TERRAIN_BIOME_NAMES = Object.freeze([
   'autumn-uk',
   'california',
   'tuscan-gp',
+  'ladakh-pass',
+  'abyss-sanctum',
 ]);
 
 const TERRAIN_BIOME_CONFIGS = Object.freeze({
@@ -6986,6 +7175,32 @@ const TERRAIN_BIOME_CONFIGS = Object.freeze({
     layer3Mode: 2.0,
     baseRoughness: 0.95,
     seed: 7421,
+  }),
+  'ladakh-pass': Object.freeze({
+    l0: { base: [108, 96, 78], accent: [134, 118, 94], mode: 'gravel' },
+    l1: { base: [74, 68, 62], accent: [96, 86, 74], mode: 'soil' },
+    l2: { base: [86, 88, 96], accent: [122, 118, 114], mode: 'granite' },
+    l3: { base: [220, 228, 238], accent: [176, 188, 202], mode: 'snow' },
+    slopeStart: 0.18,
+    slopeEnd: 0.44,
+    peakStart: 14.0,
+    peakEnd: 32.0,
+    layer3Mode: 0.0,
+    baseRoughness: 0.95,
+    seed: 7529,
+  }),
+  'abyss-sanctum': Object.freeze({
+    l0: { base: [34, 48, 58], accent: [48, 68, 80], mode: 'limestone' },
+    l1: { base: [24, 38, 46], accent: [38, 56, 66], mode: 'soil' },
+    l2: { base: [28, 42, 54], accent: [52, 76, 90], mode: 'granite' },
+    l3: { base: [36, 96, 102], accent: [54, 134, 138], mode: 'gravel' },
+    slopeStart: 0.18,
+    slopeEnd: 0.45,
+    peakStart: 0.0,
+    peakEnd: 14.0,
+    layer3Mode: 1.0,
+    baseRoughness: 0.93,
+    seed: 7639,
   }),
 });
 

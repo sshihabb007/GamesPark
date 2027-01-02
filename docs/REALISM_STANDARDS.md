@@ -2,7 +2,7 @@
 
 The permanent, engine-backed visual quality specification for **every** game in **MHS Arcade · GamesPark**—covering both **3D WebGL** (`Three.js r170` via [`../js/three-realism-suite.js`](../js/three-realism-suite.js)) and **2D / 2.5D Canvas** ([`../js/gfx-2d-realism.js`](../js/gfx-2d-realism.js)).
 
-> **Related Docs:** For shader internals, render passes, and full API signatures, see [GRAPHICS_AND_VFX_GUIDE.md](./GRAPHICS_AND_VFX_GUIDE.md). For the end-to-end build, branding, mobile, and QA checklist for Game `#40+`, see [NEW_GAME_CONTRACT.md](./NEW_GAME_CONTRACT.md).
+> **Related Docs:** For shader internals, render passes, weathered patina/handheld camera recipes, and full API signatures, see [GRAPHICS_AND_VFX_GUIDE.md](./GRAPHICS_AND_VFX_GUIDE.md). For the end-to-end build, branding, mobile, and QA checklist for Game `#47+`, see [NEW_GAME_CONTRACT.md](./NEW_GAME_CONTRACT.md).
 
 ---
 
@@ -17,6 +17,22 @@ GamesPark holds every title to a **physically grounded, high-detail realism bar*
 3. **Natural Desaturated Albedos:** Real outdoor environments never use neon `#00ff00` grass or `#ffffff` pure-white plaster. Foliage, soil, asphalt, and stone live in grounded, naturally desaturated luminance ranges so directional sunlight, sky bounce, and ACES filmic tone mapping produce photographic contrast.
 4. **Silhouettes With Real Botanical, Mechanical, and Architectural Craft:** Every tree must show airy branch clusters and sky gaps; every car or motorcycle must use lofted bodywork, visible interior cabins, concave multi-spoke wheels with brake rotors/calipers, and sculpted riders; every track or arena must sit inside a believable, furnished world or layered atmospheric horizon.
 5. **Measured & Machine-Audited:** Visual realism is verified both **programmatically** (`getRealismAudit().score === 10` plus all 6 v2 telemetry flags) and **visually** via multi-viewport Playwright screenshots before sign-off.
+
+### 1.1 Camera-First Scene Direction — Stop Guessing Plastic
+
+Never rely on vague instructions like *"make it realistic"* — when an engine or AI has to guess what "realistic" means, **it defaults to smooth, sterile plastic**. Every GamesPark scene must be built and directed by **naming concrete phenomena a physical cinema camera actually captures**, in strict layered order:
+
+1. **Plain Shapes & Proportions First (Before Lighting):** Lock silhouette, architectural/mechanical proportions, focal framing, and uncluttered sightlines on the plain scene first. Lighting and post-FX amplify strong geometry—they never fix boxy toy proportions.
+2. **Direct One Camera-Observable Layer at a Time (The 6 Cinematic Realism Laws):**
+
+| # | Camera-First Phrase | What a Real Camera Sees | Mandatory GamesPark Implementation |
+| :-: | :--- | :--- | :--- |
+| **1** | **Wet Reflections** | Rain-slicked streets, puddle streaks, and specular ground mirrors catching warm headlights, signage, and twilight sky. | `createDirectionalPlanarManager` (`<= 1` active mirror pass/frame) + varied wet/dry roughness breakup (`0.12–0.28` wet streaks vs. `0.86–0.96` dry stone/asphalt), never uniform plastic glaze. |
+| **2** | **Volumetric Fog** | Layered atmospheric scattering and visible light beams carving crisp depth separation between foreground hero, midground structures, and distant skyline. | `createVolumetricHeadlightRig` + fixture-anchored lamp/sun shafts + depth-aware Aerial Perspective (`uAerialColor`, `uAerialStart..uAerialEnd`) in `createRealismPostPipeline`. |
+| **3** | **Low Sun, Long Shadows** | Grazing raking directional key light (`~14°–28°` elevation) casting dramatic long soft shadows across textured cobblestones, roads, and terrain. | `createShadowSunRig` (`PCFSoftShadowMap`, `2048` texel-snapped) with low-angle key light & `ambientIntensity <= 0.14`, letting directional sun + IBL + Depth SSAO sculpt real form. |
+| **4** | **Worn Edges** | Chipped paint along window frames, roof trim, bumpers, and armor seams; subtle rust/grime in corners; micro-scuffs and patina breaking up uniform fills. | Bake procedural edge-wear, corner crevice grime, subtle rust/scuff variation, and local roughness variance directly into every canvas/Sobel PBR map (`createGaussianSobelPBR` / custom PBR builders) so zero surfaces look factory-toy sterile. |
+| **5** | **Handheld Camera** | Living physical camera operator presence—micro-breathing, inertia lag on turns/acceleration, subtle Dutch bank, and impact shock impulses. | Critically damped spring-follow tracking + subtle multi-frequency organic breathing (`0.008–0.025 m` low-frequency sway, disabled on static UI menus when distracting) + recoil/landing/boost impulse + crisp inner focus window (`smoothstep(0.22, 0.86, dist)`). |
+| **6** | **Blue Hour / Cohesive Color Script** | Intentional warm-vs-cool cinematic contrast (e.g., deep cobalt-indigo twilight sky paired with warm tungsten interior windows, streetlamps, and headlights reflecting across wet ground). | Deliberate biome HDRI + warm-key / cool-shadow split lighting unified by ACES Filmic split-tone color grading (`createRealismPostPipeline`) with zero crushed-black shadows (`shadowLift: 0.015–0.028`). |
 
 ---
 
@@ -97,6 +113,8 @@ Any game build exhibiting **even one** of the banned patterns below is **rejecte
 | **Cars & Vehicles** | Flat angular box wedges, opaque painted blocks for windshields, plain cylinders for wheels, or flat `MeshLambertMaterial` paint. | Multi-station lofted bodywork with **`createPhysicalAutoMaterial`** (`clearcoat` `MeshPhysicalMaterial` `clearcoat: 1.0`, `carbon`, `chrome`, `leather`), **recessed dark smoked Fresnel glass cabins** (`kind: 'glass'`, `ior: 1.52`, `roughness: 0.04`) revealing interior seats, steering wheel/dash, and A/B/C pillars, plus **`createDetailedWheelAssembly`** (lathe-profiled tire with Sobel tread normals, concave multi-spoke rim, spinning slotted/drilled brake rotor, and stationary painted brake caliper). |
 | **Motorcycles & Riders** | "Lego" sphere-head / cylinder-torso / detached-stick-limb riders, flat untextured bike fairings, or rigid non-leaning mannequins. | **`createPhotorealRiderRig`** (`style: 'classic' | 'outlaw' | 'gp'`) with sculpted anatomical torso, seamless deltoid/elbow/knee joints, leather PBR roughness/normal grain, aerodynamic helmet with reflective smoked visor (`kind: 'glass'`), race number badge, and live pose animation (`lean`, `tuck`, `steer`, `kneeOut`, `punchSide`/`kickSide`). |
 | **Environments & Rooms** | Empty void horizons, floating arenas with cut-off sky edges, flat unlit room boxes, or washed-out ambient light (`ambientIntensity > 0.14`). | Furnished architectural storytelling (walls, wainscoting, ceiling beams, window light shafts, kitchen/bedroom/garden props for indoor tracks; pit garages, grandstands, gantries, barriers, layered mountain silhouettes for outdoor tracks), ambient fill `<= 0.14`, and depth-aware aerial perspective haze. |
+| **Surface Weathering (`Worn Edges`)** | Sterile, spotless, factory-plastic surfaces with uniform zero-wear solid paint, pristine untextured CG corners, or identical flat roughness across trim and bodywork. | Procedural edge-chipping along seams/window frames/bumpers, darkened crevice grime, subtle rust/oil patina, scuffed trim, and organic roughness breakup baked into Sobel PBR maps so every vehicle, facade, weapon, and prop feels physically lived-in. |
+| **Camera Presence (`Handheld Camera`)** | Dead-rigid mathematical tripod offsets with zero inertia, zero turn/impact response, or foreground foliage/poles blocking the camera corridor. | Spring-damped inertia tracking with subtle organic handheld micro-breathing (`0.008–0.025 m`), dynamic banking/boost FOV kick/impact recoil shock, and **100% unobstructed camera sightlines** verified across all corners of the playfield. |
 
 ---
 
@@ -226,3 +244,14 @@ Context: I am building a 3D game in [ENGINE]. Apply only the single upgrade requ
 8. **Suspension & Drift Physics:** `Implement realistic suspension and drift physics in my [ENGINE] game so vehicles bounce over uneven terrain and slide naturally through turns.`
 9. **Volumetric Lighting:** `Add volumetric lighting to the headlights/key light sources in my [ENGINE] game so light beams visibly cut through the air and dust.`
 10. **Motion Blur & Color Grading:** `Add motion blur and color grading post-processing in my [ENGINE] game to enhance the sense of speed and cinematic polish.`
+
+### 6.1 Camera-First 6-Phrase Scene Directing Sequence (Anti-Plastic Pass)
+
+Whenever designing or polishing a new 3D game scene, apply this concise camera-first pass **after** plain shapes and proportions are verified (one visual layer at a time, visually verifying each step):
+
+1. **Plain Shapes & Proportions First:** Lock vehicle/character/architecture silhouettes, scale, and 4-corner camera sightlines before layering lighting.
+2. **`Wet Reflections`:** Add specular wet/dry roughness contrast and directional planar reflections (`<= 1`/frame) catching lights, signage, and sky.
+3. **`Volumetric Fog`:** Layer depth-aware aerial perspective and grazing-safe volumetric light cones/shafts to separate foreground, midground, and horizon.
+4. **`Low Sun, Long Shadows`:** Angle the directional sun (`14°–28°`) to carve long soft `PCFSoftShadowMap` shadows across textured ground with `ambientIntensity <= 0.14`.
+5. **`Worn Edges`:** Add chipped paint along trims/corners, crevice grime, patina, scuffs, and micro-roughness breakup so zero surfaces look like fresh plastic.
+6. **`Handheld Camera` & `Blue Hour` Grade:** Add spring-damped inertia, subtle handheld micro-breathing, dynamic turn/impact feel, and a cohesive warm-vs-cool ACES Filmic color script.

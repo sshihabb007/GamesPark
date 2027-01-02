@@ -1,0 +1,36 @@
+{
+  "id": "./",
+  "name": "Skybreakers: Dieselpunk Armada — GamesPark",
+  "short_name": "Skybreakers",
+  "author": "Mehedi Hasan Shihab",
+  "description": "3D dieselpunk aerial combat across floating sky-islands by Mehedi Hasan Shihab (MHS Arcade · GamesPark). Pilot WASP-07, Ironclad MK-II, and Zephyr Ace, unleash SWARM homing rockets and Shockwave Bombs, dodge incoming Rammers with 360-degree Barrel Rolls, demolish sky-fortress defenses, and sink the colossal Dreadnought Leviathan airship.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#14263b",
+  "theme_color": "#f59e0b",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

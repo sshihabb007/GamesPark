@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f59e0b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Skybreakers">
+  <title>Skybreakers: Dieselpunk Armada — GamesPark</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="../../css/landscape-mode.css">
+</head>
+<body class="modal-open">
+  <div id="app" class="app-shell">
+    <div id="world" class="world-stage" data-ga-world>
+      <canvas id="game-canvas" aria-label="Skybreakers: Dieselpunk Armada 3D Aerial Combat Canvas"></canvas>
+      <div class="damage-vignette" aria-hidden="true"></div>
+      <div class="plane-lost-vignette" aria-hidden="true"></div>
+
+      <header class="hud-top" data-ga-hud>
+        <div class="hud-left">
+          <a id="btn-hub" class="hud-btn hud-hub-btn" href="../../index.html" aria-label="Back to GamesPark Hub" title="Back to GamesPark Hub">← Hub</a>
+
+          <div class="hud-vitals-card" aria-label="Hull Integrity, Reserve Planes, and Hostiles">
+            <div class="hud-hull-row">
+              <span class="hud-plane-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                  <path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                </svg>
+              </span>
+              <div class="hud-hull-track" aria-label="Aircraft Hull Integrity">
+                <div id="hud-hull-fill" class="hud-hull-fill" style="width: 100%"></div>
+                <span class="hud-seg-grid" aria-hidden="true"></span>
+              </div>
+              <strong id="hud-hull-val" class="hud-hull-val">100</strong>
+            </div>
+
+            <div class="hud-vitals-sub">
+              <span class="hud-sub-lbl">RESERVE</span>
+              <div id="hud-reserve" class="hud-reserve" aria-label="Reserve Planes">
+                <span class="reserve-icon" aria-hidden="true">✈</span>
+                <span class="reserve-icon" aria-hidden="true">✈</span>
+                <span class="reserve-icon" aria-hidden="true">✈</span>
+              </div>
+              <span class="hud-sep" aria-hidden="true"></span>
+              <span id="hud-foes" class="hud-foes">FOES 05</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-score-stack">
+            <div class="hud-score-pill" aria-label="Sortie Score">
+              <span class="hud-score-lbl">SCORE</span>
+              <strong id="hud-score" class="hud-score" data-ga-meter="score">000000</strong>
+            </div>
+            <span id="hud-combo" class="hud-combo" hidden>×4 COMBO</span>
+          </div>
+
+          <div class="hud-btn-group">
+            <button type="button" id="btn-quality" class="hud-btn hud-btn--pill" aria-label="Cycle Graphics Quality" title="Graphics Quality Tier">ULTRA</button>
+            <button type="button" id="btn-audio" class="hud-btn" aria-label="Toggle Audio" aria-pressed="false" title="Mute / Unmute (M)">
+              <svg id="icon-snd-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <svg id="icon-snd-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="23" y1="9" x2="17" y2="15"/>
+                <line x1="17" y1="9" x2="23" y2="15"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-restart" class="hud-btn" aria-label="Restart Sortie" title="Restart Sortie" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-pause" class="hud-btn" data-ga-ui="pause" aria-label="Pause Sortie" title="Pause (P / Esc)" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="hud-center-cluster" class="hud-objective-stack" aria-label="Sortie Objective and Threat Warnings">
+        <div id="hud-objective" class="hud-objective">
+          <div class="hud-obj-main">
+            <span id="hud-obj-num" class="hud-obj-num">01</span>
+            <span id="hud-obj-title" class="hud-obj-title">BREAK THE PATROL</span>
+            <strong id="hud-obj-prog" class="hud-obj-prog">0/12</strong>
+          </div>
+          <div class="hud-obj-sub">
+            <span id="hud-wave" class="hud-wave">WAVE 1/3</span>
+          </div>
+        </div>
+
+        <div id="hud-rammer-warn" class="hud-rammer-warn" role="alert" hidden>RAMMER LEFT · Q or E</div>
+
+        <div id="boss-hud" class="boss-hud" aria-label="Airship Boss Integrity" hidden>
+          <div class="boss-hud-head">
+            <span id="boss-name" class="boss-name">DREADNOUGHT LEVIATHAN</span>
+            <span id="boss-turrets" class="boss-turrets">6 TURRETS</span>
+          </div>
+          <div class="boss-hp-track">
+            <div id="boss-hp-fill" class="boss-hp-fill" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div id="flight-toast" class="flight-toast is-hidden" role="status" aria-live="polite"></div>
+      </div>
+
+      <div id="fx-drawer-wrap" class="fx-drawer-wrap" aria-label="3D Graphics FX Layers">
+        <button type="button" id="fx-toggle-btn" class="fx-toggle-btn" aria-expanded="false" aria-controls="fx-panel" data-gp-fx-toggle="drawer">
+          <span class="fx-dot" aria-hidden="true"></span>
+          <span>FX Layers (<span id="fx-count">8/8</span>)</span>
+        </button>
+        <div id="fx-panel" class="fx-panel" role="region" aria-label="FX Layer Toggles" hidden>
+          <div class="fx-panel-actions">
+            <button type="button" id="btn-fx-all-on" class="fx-mini-btn" data-gp-fx-toggle="all-on">All ON (After)</button>
+            <button type="button" id="btn-fx-all-off" class="fx-mini-btn" data-gp-fx-toggle="all-off">Blocky (Before)</button>
+          </div>
+          <label class="fx-row"><input type="checkbox" id="fx-noise" class="fx-layer-cb" data-fx-layer="noise" checked><span>Archipelago Perlin Grain</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-normals" class="fx-layer-cb" data-fx-layer="normals" checked><span>Riveted Sobel Normals</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-roughness" class="fx-layer-cb" data-fx-layer="roughness" checked><span>Clearcoat &amp; Roughness</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-hdri" class="fx-layer-cb" data-fx-layer="hdri" checked><span>Cobalt-Sunset Sky HDRI</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-shadows" class="fx-layer-cb" data-fx-layer="shadows" checked><span>PCF Soft Shadows</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-planar" class="fx-layer-cb" data-fx-layer="planar" checked><span>Emerald Ocean Reflections</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-particles" class="fx-layer-cb" data-fx-layer="particles" checked><span>Thrusters, Smoke &amp; Sparks</span></label>
+          <label class="fx-row"><input type="checkbox" id="fx-postfx" class="fx-layer-cb" data-fx-layer="postfx" checked><span>SSAO, FXAA &amp; Bloom</span></label>
+        </div>
+      </div>
+
+      <div id="impact-layer" class="impact-layer" aria-hidden="true"></div>
+      <div id="plane-lost-banner" class="plane-lost-banner" role="alert" hidden>PLANE LOST · LAUNCHING RESERVE</div>
+
+      <aside id="flight-telemetry" class="flight-telemetry" aria-label="Airspeed, Boost, Guns, and Special Telemetry">
+        <div class="telem-speed-row">
+          <strong id="hud-speed" class="hud-speed">382</strong>
+          <div class="hud-speed-meta">
+            <span class="hud-speed-chevrons" aria-hidden="true">›››</span>
+            <span class="hud-speed-unit">KM/H</span>
+          </div>
+        </div>
+
+        <div class="telem-bars">
+          <div class="telem-bar-row">
+            <span class="telem-lbl">BOOST</span>
+            <div class="telem-track">
+              <div id="hud-boost-fill" class="telem-fill telem-fill--boost" style="width: 100%"></div>
+              <span class="hud-seg-grid" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="telem-bar-row">
+            <span class="telem-lbl">GUNS</span>
+            <div class="telem-track">
+              <div id="hud-guns-fill" class="telem-fill telem-fill--guns" style="width: 0%"></div>
+              <span class="hud-seg-grid" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div id="hud-special" class="hud-special is-ready">
+            <div class="hud-special-track">
+              <div id="hud-special-fill" class="hud-special-fill" style="width: 100%"></div>
+            </div>
+            <span id="hud-special-label" class="hud-special-label">X SWARM · READY</span>
+          </div>
+        </div>
+
+        <button type="button" id="hud-plane-tag" class="hud-plane-tag" title="Swap Warplane (C)">WASP-07 · [C] SWAP</button>
+      </aside>
+
+      <aside id="radar-wrap" class="radar-wrap" aria-label="360-Degree Emerald Threat Radar and Pursue Assist">
+        <div id="hud-pursue" class="hud-pursue">HOLD F · PURSUE</div>
+        <div class="radar-bezel">
+          <canvas id="radar-canvas" width="120" height="120"></canvas>
+          <span class="radar-cardinal radar-cardinal--n" aria-hidden="true">N</span>
+        </div>
+      </aside>
+
+      <a class="dev-watermark" href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mehedi Hasan Shihab — Open Portfolio" title="Mehedi Hasan Shihab — Portfolio"><span class="dev-wm-dot" aria-hidden="true"></span><span>Mehedi Hasan Shihab</span></a>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Skybreakers mobile flight touch controls">
+        <div id="mobile-dpad" class="dpad-cluster" data-gp-pad role="group" aria-label="Flight pitch and bank pad">
+          <button type="button" id="btn-mob-up" class="pad-btn pad-btn--dir" data-touch="up" aria-label="Pitch Up">▲</button>
+          <button type="button" id="btn-mob-left" class="pad-btn pad-btn--dir" data-touch="left" aria-label="Bank Left">◀</button>
+          <button type="button" id="btn-mob-right" class="pad-btn pad-btn--dir" data-touch="right" aria-label="Bank Right">▶</button>
+          <button type="button" id="btn-mob-down" class="pad-btn pad-btn--dir" data-touch="down" aria-label="Pitch Down">▼</button>
+        </div>
+
+        <div id="mobile-actions" class="action-cluster" role="group" aria-label="Aerial combat controls">
+          <button type="button" id="btn-mob-fire" class="pad-btn pad-btn--fire" data-touch="fire" data-gp-arc-slot="primary" aria-label="Fire Autocannons">
+            <strong>◎</strong>
+            <span>GUNS</span>
+          </button>
+          <button type="button" id="btn-mob-special" class="pad-btn pad-btn--special" data-touch="special" data-gp-arc-slot="arc-1" aria-label="Launch Special Weapon">
+            <strong>✦</strong>
+            <span>SWARM</span>
+          </button>
+          <button type="button" id="btn-mob-roll" class="pad-btn pad-btn--roll" data-touch="roll" data-gp-arc-slot="arc-2" aria-label="Barrel Roll Dodge">
+            <strong>↻</strong>
+            <span>ROLL</span>
+          </button>
+          <button type="button" id="btn-mob-boost" class="pad-btn pad-btn--boost" data-touch="boost" data-gp-arc-slot="arc-3" aria-label="Afterburner Boost">
+            <strong>⚡</strong>
+            <span>BOOST</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="start-modal" class="modal-backdrop modal-backdrop--showcase" role="dialog" aria-modal="true" aria-labelledby="start-title" data-ga-run-ready>
+        <div class="modal-card modal-card--hangar">
+          <div class="title-kicker">SKY-DOCK HANGAR · SQUADRON MHS-07 · 3 WARPLANES</div>
+          <h1 id="start-title" class="game-title" data-ga-copy="title">SKYBREAKERS:<span class="title-sub">DIESELPUNK ARMADA</span></h1>
+          <p class="modal-sub" data-ga-goal>Launch over floating riveted sky-islands in twin-boom dieselpunk warplanes. Shred hostile squadrons, dodge incoming rammers with barrel rolls, demolish fortress defenses, and sink the Dreadnought Leviathan.</p>
+
+          <div class="hangar-section" aria-label="Sortie Mode Selection">
+            <div class="section-head">
+              <span class="section-label">SORTIE MODE</span>
+              <span id="mode-tagline" class="section-note">Destroy 12 Fighters Across 3 Waves</span>
+            </div>
+            <div id="mode-pills" class="mode-grid" role="radiogroup" aria-label="Select Sortie Mode">
+              <button type="button" class="mode-pill is-active" data-mode="patrol" aria-checked="true">
+                <strong>BREAK PATROL</strong>
+                <small>12 bandits · 3 waves</small>
+              </button>
+              <button type="button" class="mode-pill mode-pill--boss" data-mode="boss" aria-checked="false">
+                <strong>LEVIATHAN</strong>
+                <small>78m 6-turret airship</small>
+              </button>
+              <button type="button" class="mode-pill mode-pill--siege" data-mode="siege" aria-checked="false">
+                <strong>FORTRESS SIEGE</strong>
+                <small>14 island targets</small>
+              </button>
+              <button type="button" class="mode-pill" data-mode="endless" aria-checked="false">
+                <strong>ENDLESS ACE</strong>
+                <small>Infinite wave survival</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="hangar-section" aria-label="Warplane Selection">
+            <div class="section-head">
+              <span class="section-label">WARPLANE DECK</span>
+              <span id="plane-tagline" class="section-note">WASP-07 · Twin-Boom SWARM Interceptor</span>
+            </div>
+            <div id="plane-grid" class="plane-grid" role="radiogroup" aria-label="Select Warplane">
+              <button type="button" class="plane-card is-active" data-plane="wasp-07" aria-checked="true">
+                <i class="plane-stripe" style="--pln-accent: #f4c21c"></i>
+                <span class="plane-meta">
+                  <strong>WASP-07</strong>
+                  <small>SWARM Rockets</small>
+                </span>
+              </button>
+              <button type="button" class="plane-card" data-plane="ironclad" aria-checked="false">
+                <i class="plane-stripe" style="--pln-accent: #d94f2b"></i>
+                <span class="plane-meta">
+                  <strong>IRONCLAD</strong>
+                  <small>Shockwave Bomb</small>
+                </span>
+              </button>
+              <button type="button" class="plane-card" data-plane="zephyr" aria-checked="false">
+                <i class="plane-stripe" style="--pln-accent: #22b8cf"></i>
+                <span class="plane-meta">
+                  <strong>ZEPHYR</strong>
+                  <small>Overdrive Roll</small>
+                </span>
+              </button>
+            </div>
+
+            <div class="pln-stats" aria-label="Warplane Specifications">
+              <div class="pln-stat-row">
+                <span class="pln-stat-name">SPEED</span>
+                <div class="pln-stat-track"><div id="pln-stat-spd" class="pln-stat-fill pln-stat-fill--spd" style="width: 84%"></div></div>
+                <strong id="pln-val-spd" class="pln-stat-val">84</strong>
+              </div>
+              <div class="pln-stat-row">
+                <span class="pln-stat-name">ARMOR</span>
+                <div class="pln-stat-track"><div id="pln-stat-arm" class="pln-stat-fill pln-stat-fill--arm" style="width: 78%"></div></div>
+                <strong id="pln-val-arm" class="pln-stat-val">78</strong>
+              </div>
+              <div class="pln-stat-row">
+                <span class="pln-stat-name">FIREPOWER</span>
+                <div class="pln-stat-track"><div id="pln-stat-fpw" class="pln-stat-fill pln-stat-fill--fpw" style="width: 88%"></div></div>
+                <strong id="pln-val-fpw" class="pln-stat-val">88</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-strip" aria-label="Desktop Flight Controls">
+            <div class="ctrl-chip"><b>WASD</b><span>Fly</span></div>
+            <div class="ctrl-chip"><b>Space</b><span>Guns</span></div>
+            <div class="ctrl-chip"><b>X / RMB</b><span>Special</span></div>
+            <div class="ctrl-chip"><b>Shift</b><span>Boost</span></div>
+            <div class="ctrl-chip"><b>Q / E</b><span>Roll</span></div>
+            <div class="ctrl-chip"><b>F</b><span>Pursue</span></div>
+            <div class="ctrl-chip"><b>C</b><span>Swap</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-start" class="btn-primary" data-ga-ui="start">LAUNCH SORTIE</button>
+          </div>
+
+          <div class="ready-stats" aria-label="Saved Flight Records">
+            <div class="ready-stat"><span>BEST SCORE</span><strong id="ready-best-score">0</strong></div>
+            <div class="ready-stat"><span>TOTAL KILLS</span><strong id="ready-total-kills">0</strong></div>
+            <div class="ready-stat"><span>STRUCTURES</span><strong id="ready-structures">0</strong></div>
+            <div class="ready-stat"><span>AIRSHIPS</span><strong id="ready-bosses">0</strong></div>
+          </div>
+
+          <div class="dev-credit">Developed by <a href="https://sshihabb007.github.io/" target="_blank" rel="noopener noreferrer">Mehedi Hasan Shihab</a></div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="modal-backdrop modal-backdrop--dialog" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div class="title-kicker">SQUADRON MHS-07 · HOLDING PATTERN</div>
+          <h2 id="pause-title" class="modal-heading">SORTIE PAUSED</h2>
+          <p id="pause-sub" class="modal-sub">Airspace telemetry suspended over the floating archipelago. Resume combat or return to the Sky-Dock Hangar.</p>
+          <div class="modal-actions modal-actions--stack">
+            <button type="button" id="btn-resume" class="btn-primary" data-ga-ui="resume">RESUME SORTIE</button>
+            <button type="button" id="btn-pause-restart" class="btn-secondary" data-ga-ui="restart">RELAUNCH SORTIE</button>
+            <button type="button" id="btn-pause-menu" class="btn-ghost" data-ga-ui="reset">SKY-DOCK HANGAR</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="finish-modal" class="modal-backdrop modal-backdrop--dialog" role="dialog" aria-modal="true" aria-labelledby="finish-title" hidden>
+        <div class="modal-card modal-card--compact">
+          <div id="finish-kicker" class="title-kicker">SORTIE DEBRIEF</div>
+          <h2 id="finish-title" class="modal-heading">SKIES CLEARED</h2>
+          <p id="finish-sub" class="modal-sub" data-ga-cause>Hostile armada shattered across the dieselpunk sky-archipelago.</p>
+          <div class="stats-row">
+            <div class="stat-box"><span>SCORE</span><strong id="finish-score">0</strong></div>
+            <div class="stat-box"><span>KILLS</span><strong id="finish-kills">0</strong></div>
+            <div class="stat-box"><span>STRUCTURES</span><strong id="finish-structures">0</strong></div>
+            <div class="stat-box"><span>MAX COMBO</span><strong id="finish-combo">×1</strong></div>
+          </div>
+          <div class="finish-record-strip">
+            <span>ALL-TIME BEST SCORE</span>
+            <strong id="finish-best-score">0</strong>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="btn-finish-restart" class="btn-primary" data-ga-ui="restart">FLY AGAIN</button>
+            <button type="button" id="btn-finish-menu" class="btn-secondary" data-ga-ui="reset">SKY-DOCK HANGAR</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../js/landscape-mode.js"></script>
+  <script type="module" src="./js/main.js"></script>
+  <script defer src="../../js/pwa-install.js" data-pwa-app="Skybreakers"></script>
+</body>
+</html>

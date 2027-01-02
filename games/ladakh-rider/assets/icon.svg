@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b1929"/>
+      <stop offset="28%" stop-color="#0f3c68"/>
+      <stop offset="58%" stop-color="#1d74b3"/>
+      <stop offset="80%" stop-color="#7cc4f5"/>
+      <stop offset="100%" stop-color="#f6c786"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="74%" cy="29%" r="36%">
+      <stop offset="0%" stop-color="#fff9db" stop-opacity="0.96"/>
+      <stop offset="35%" stop-color="#fde68a" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lakeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="50%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <linearGradient id="roadGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#273240"/>
+      <stop offset="52%" stop-color="#16202b"/>
+      <stop offset="100%" stop-color="#0c131c"/>
+    </linearGradient>
+    <linearGradient id="peakShade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334863"/>
+      <stop offset="100%" stop-color="#162333"/>
+    </linearGradient>
+    <linearGradient id="snowFace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#93c5fd"/>
+    </linearGradient>
+    <linearGradient id="headlampGlow" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tankGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="#0c1b2a"/>
+  <rect width="512" height="360" fill="url(#skyGrad)"/>
+  <rect width="512" height="360" fill="url(#sunGlow)"/>
+  <circle cx="378" cy="142" r="28" fill="#fffbeb" opacity="0.94"/>
+
+  <polygon points="0,308 86,188 158,248 252,114 340,228 412,152 512,260 512,340 0,340" fill="url(#peakShade)"/>
+  <polygon points="252,114 214,174 238,166 254,184 282,162 298,176" fill="url(#snowFace)"/>
+  <polygon points="86,188 58,232 80,224 98,236 116,218" fill="url(#snowFace)" opacity="0.92"/>
+  <polygon points="412,152 384,198 406,188 424,204 442,186" fill="url(#snowFace)" opacity="0.95"/>
+
+  <polygon points="0,322 118,246 206,298 314,242 426,292 512,250 512,364 0,364" fill="#3a2f29" opacity="0.92"/>
+  <polygon points="118,246 156,274 134,276 118,268" fill="#cbd5e1" opacity="0.5"/>
+  <polygon points="314,242 350,270 324,270 308,262" fill="#cbd5e1" opacity="0.46"/>
+
+  <path d="M 0 326 Q 130 314 256 326 T 512 318 L 512 368 L 0 368 Z" fill="url(#lakeGrad)"/>
+  <path d="M 48 338 L 164 338 M 298 334 L 442 334 M 120 350 L 244 350" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" opacity="0.48"/>
+
+  <path d="M 64 118 Q 256 168 448 114" fill="none" stroke="#1e293b" stroke-width="2.4" opacity="0.82"/>
+  <g>
+    <polygon points="94,126 116,131 112,151 90,146" fill="#2563eb"/>
+    <polygon points="130,134 152,138 149,158 127,154" fill="#f8fafc"/>
+    <polygon points="166,140 188,143 186,163 164,160" fill="#ef4444"/>
+    <polygon points="202,144 224,146 223,166 201,164" fill="#10b981"/>
+    <polygon points="238,146 260,146 260,166 238,166" fill="#facc15"/>
+    <polygon points="274,146 296,144 297,164 275,166" fill="#2563eb"/>
+    <polygon points="310,142 332,139 334,159 312,162" fill="#f8fafc"/>
+    <polygon points="346,136 368,132 371,152 349,156" fill="#ef4444"/>
+    <polygon points="382,128 404,123 408,143 386,148" fill="#10b981"/>
+  </g>
+
+  <polygon points="0,356 512,356 512,512 0,512" fill="#171d26"/>
+  <polygon points="210,356 302,356 468,512 44,512" fill="url(#roadGrad)"/>
+  <line x1="256" y1="364" x2="256" y2="390" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+  <line x1="256" y1="454" x2="256" y2="496" stroke="#facc15" stroke-width="6.5" stroke-linecap="round"/>
+
+  <ellipse cx="256" cy="390" rx="124" ry="13" fill="#040911" opacity="0.72"/>
+
+  <g id="himalayan-bike" transform="translate(256, 296) scale(0.9) translate(-256, -296)">
+    <polygon points="338,274 446,248 446,312 338,292" fill="url(#headlampGlow)" opacity="0.48"/>
+
+    <circle cx="176" cy="356" r="42" fill="#0b0f17" stroke="#334155" stroke-width="7"/>
+    <circle cx="176" cy="356" r="24" fill="none" stroke="#94a3b8" stroke-width="3"/>
+    <circle cx="176" cy="356" r="8" fill="#cbd5e1"/>
+    <g stroke="#94a3b8" stroke-width="2" opacity="0.78">
+      <line x1="176" y1="332" x2="176" y2="380"/>
+      <line x1="152" y1="356" x2="200" y2="356"/>
+      <line x1="159" y1="339" x2="193" y2="373"/>
+      <line x1="193" y1="339" x2="159" y2="373"/>
+    </g>
+
+    <circle cx="348" cy="356" r="44" fill="#0b0f17" stroke="#334155" stroke-width="7"/>
+    <circle cx="348" cy="356" r="25" fill="none" stroke="#94a3b8" stroke-width="3"/>
+    <circle cx="348" cy="356" r="8" fill="#cbd5e1"/>
+    <g stroke="#94a3b8" stroke-width="2" opacity="0.78">
+      <line x1="348" y1="331" x2="348" y2="381"/>
+      <line x1="323" y1="356" x2="373" y2="356"/>
+      <line x1="330" y1="338" x2="366" y2="374"/>
+      <line x1="366" y1="338" x2="330" y2="374"/>
+    </g>
+
+    <path d="M 176 356 L 244 352 L 288 300 L 236 296 Z" fill="#1e293b" stroke="#475569" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M 244 352 L 298 348 L 310 302 L 260 296 Z" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+    <path d="M 136 330 L 244 344" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+
+    <rect x="132" y="284" width="54" height="38" rx="6" fill="#273240" stroke="#94a3b8" stroke-width="3"/>
+    <line x1="138" y1="296" x2="180" y2="296" stroke="#f59e0b" stroke-width="3.5"/>
+
+    <path d="M 186 286 Q 222 292 252 284 L 260 298 L 182 298 Z" fill="#0f172a"/>
+    <path d="M 244 282 Q 272 250 316 266 L 312 296 L 246 294 Z" fill="url(#tankGold)" stroke="#0f172a" stroke-width="3.5"/>
+    <path d="M 258 276 L 306 276" stroke="#0f172a" stroke-width="4" stroke-linecap="round" opacity="0.72"/>
+
+    <line x1="306" y1="254" x2="348" y2="356" stroke="#cbd5e1" stroke-width="9" stroke-linecap="round"/>
+    <line x1="312" y1="274" x2="338" y2="336" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M 314 298 Q 344 294 368 308" fill="none" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+
+    <path d="M 318 250 L 328 222 L 340 248" fill="rgba(224,242,254,0.38)" stroke="#e0f2fe" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="334" cy="276" r="11" fill="#fef08a" stroke="#1e293b" stroke-width="3.5"/>
+
+    <path d="M 206 284 L 220 226 Q 242 216 266 228 L 274 268 L 244 290 Z" fill="#1e293b" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M 202 246 L 216 232 L 218 268 L 200 274 Z" fill="#334155" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 256 242 L 302 252" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 224 286 L 254 322 L 244 352" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <circle cx="246" cy="202" r="22" fill="#f8fafc" stroke="#0f172a" stroke-width="4"/>
+    <path d="M 250 192 L 270 194 L 268 210 L 248 208 Z" fill="#0284c7" stroke="#0f172a" stroke-width="2.5"/>
+    <path d="M 234 182 L 278 180 L 262 188 Z" fill="#0f172a"/>
+  </g>
+
+  <g transform="translate(256, 424)">
+    <rect x="-54" y="-16" width="108" height="32" rx="8" fill="#0c1b2a" stroke="#fbbf24" stroke-width="2.5"/>
+    <text x="0" y="6" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="900" letter-spacing="3" fill="#f8fafc">MHS · 07</text>
+  </g>
+</svg>

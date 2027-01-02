@@ -1,6 +1,6 @@
-# GamesPark Mandatory New-Game Contract (Game `#40+`)
+# GamesPark Mandatory New-Game Contract (Game `#47+`)
 
-The binding, step-by-step build, branding, ergonomics, offline PWA, and QA checklist executed for **every** new game (`#40+`) or major visual upgrade in **MHS Arcade · GamesPark**. No game may be marked complete or registered in the Hub until every gate below passes.
+The binding, step-by-step build, branding, ergonomics, offline PWA, and QA checklist executed for **every** new game (`#47+`) or major visual upgrade in **MHS Arcade · GamesPark**. No game may be marked complete or registered in the Hub until every gate below passes.
 
 > **Required Companion References:**
 > - [REALISM_STANDARDS.md](./REALISM_STANDARDS.md) — 10-point realism specification, numeric PBR budgets, anti-cartoon reject rules, and `getRealismAudit()` schema
@@ -31,7 +31,8 @@ Every game ships with consistent, tasteful, non-negotiable developer attribution
 
 ## Gate 2 — Realism, Anti-Cartoon & FX Layers
 
-- [ ] **Read & Apply [`REALISM_STANDARDS.md`](./REALISM_STANDARDS.md):** All 10 realism pillars implemented and all Anti-Cartoon rejection rules satisfied (no cone/sphere/dodecahedron trees, no single-color plastic slopes, no `repeatY > 1` wavy tiled roads, no angular box-wedge cars or Lego riders, no empty void horizons, `ambientIntensity <= 0.14`, physically desaturated natural albedos).
+- [ ] **Read & Apply [`REALISM_STANDARDS.md`](./REALISM_STANDARDS.md):** All 10 realism pillars implemented, **Camera-First Scene Direction** applied (plain silhouettes/proportions verified first, `Wet Reflections`, `Volumetric Fog`, `Low Sun & Long Shadows` / `Blue Hour` warm-cool script, `Worn Edges` surface patina & roughness breakup, and organic spring-damped `Handheld Camera` presence), and all Anti-Cartoon rejection rules satisfied (no cone/sphere/dodecahedron trees, no single-color plastic slopes, no `repeatY > 1` wavy tiled roads, no angular box-wedge cars or Lego riders, no sterile zero-wear factory-plastic surfaces, no empty void horizons, `ambientIntensity <= 0.14`, naturally desaturated albedos).
+- [ ] **Zero Runtime Shader Stalls & Unobstructed Camera Corridors:** Keep all dynamic explosion/muzzle/flash `PointLight`s permanently mounted with `visible = true` (`intensity = 0` when idle) and run a single boot `renderer.compile()` + warm-up render pass so live combat/blasts produce `0` shader-compile frame spikes (`maxDelta < 40 ms`); verify zero foreground trees, poles, or walls enter any camera corridor across all corners of the playfield.
 - [ ] **Reuse Shared Engine Modules (Zero Reinvention):**
   - **3D WebGL games:** import directly from `../../../js/three-realism-suite.js` (`createCinemaRenderer`, `buildBiomeHdriEnvironment`, `createShadowSunRig`, `createDirectionalPlanarManager`, `createTireVfxPool`, `createVolumetricHeadlightRig`, `createGroundedContactAo`, `createRealismPostPipeline`, `buildRealismAuditReport`, `createBotanicalFoliageFactory`, `createRoadsideUndergrowthAssets`, `createPhotorealRoadPBR`, `createBiomeSplatTerrain`, `createPhysicalAutoMaterial`, `createDetailedWheelAssembly`, `createPhotorealRiderRig`).
   - **2D / 2.5D Canvas games:** import from `../../../js/gfx-2d-realism.js` (and optional `../../../js/folio-fx.js`).
@@ -125,5 +126,7 @@ Capture and visually inspect screenshots from **Garage/Showcase**, **Mid-Action 
 - Angular box-wedge car hulls, painted solid windshields without interiors, plain cylinder wheels without rotors/calipers, or Lego stick-figure riders
 - Floating vehicles/props missing grounded Contact AO or broken shadow seams
 - Over-bloomed blown-out sky/road surfaces or washed-out ambient lighting (`ambientIntensity > 0.14`)
-- Clipped mobile controls, overlapping HUD badges, or `#theatre-float-expand` colliding with top-center HUD elements
+- Sterile, spotless factory-plastic surfaces lacking `Worn Edges` patina, crevice grime, or roughness breakup, or flat shadowless high-noon lighting lacking low-sun depth separation
+- Any foreground tree, pole, cloud blob, or prop blocking the camera corridor in any corner of the playfield, or dead-rigid zero-inertia camera behavior
+- Clipped mobile controls, overlapping HUD badges, `#gp-pwa-banner` colliding with HUD/FX toggles, `#btn-hub` blocked beneath modals, or `#theatre-float-expand` colliding with top-center HUD elements
 - Missing **Mehedi Hasan Shihab** `.dev-watermark` or `.dev-credit` attribution

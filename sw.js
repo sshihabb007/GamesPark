@@ -3,7 +3,7 @@
 // Never hijacks individual game SW scopes (./games/*), cross-origin requests, or .apk downloads.
 
 const CACHE_PREFIX = 'gamespark-hub-static-';
-const CACHE_NAME = `${CACHE_PREFIX}v3.11.0`;
+const CACHE_NAME = `${CACHE_PREFIX}v3.15.0`;
 
 const PRECACHE_ASSETS = [
   './',
@@ -30,7 +30,9 @@ const PRECACHE_ASSETS = [
   './assets/hub-icon-maskable-512.png',
   './assets/covers/alpine-moto-sim.jpg',
   './assets/covers/altos-adventure.jpg',
+  './assets/covers/apex-climb-3d.jpg',
   './assets/covers/apex-gp-superbike.jpg',
+  './assets/covers/bicycle-kicks.jpg',
   './assets/covers/block-buster.jpg',
   './assets/covers/cannoli-fury.jpg',
   './assets/covers/color-arrow-escape.jpg',
@@ -46,6 +48,8 @@ const PRECACHE_ASSETS = [
   './assets/covers/haak-wasteland.jpg',
   './assets/covers/horizon-autumn-gt.jpg',
   './assets/covers/huntdown-cyber.jpg',
+  './assets/covers/kiro-chosen-soul.jpg',
+  './assets/covers/ladakh-rider.jpg',
   './assets/covers/leos-fortune.jpg',
   './assets/covers/little-nightmares.jpg',
   './assets/covers/little-orpheus.jpg',
@@ -60,7 +64,10 @@ const PRECACHE_ASSETS = [
   './assets/covers/oddmar-viking.jpg',
   './assets/covers/rainy-forest-offroad.jpg',
   './assets/covers/road-rash-outlaws.jpg',
+  './assets/covers/ruckade-killhouse.jpg',
   './assets/covers/shank-fury.jpg',
+  './assets/covers/skybreakers-armada.jpg',
+  './assets/covers/skyfront-tomcat.jpg',
   './assets/covers/space-shoot-math.jpg',
   './assets/covers/super-mario.jpg',
   './assets/covers/teslagrad-spark.jpg',
